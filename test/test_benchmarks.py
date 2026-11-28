@@ -249,6 +249,12 @@ contract TestExp is Test {
             ],
         )
 
+    def test_normalize_chain_rpc_urls(self):
+        self.assertEqual(build_corpus.normalize_chain("https://eth.drpc.org"), "eth")
+        self.assertEqual(build_corpus.normalize_chain("https://bsc-mainnet.public.blastapi.io"), "bsc")
+        self.assertEqual(build_corpus.normalize_chain("https://polygon.drpc.org"), "polygon")
+        self.assertEqual(build_corpus.normalize_chain("https://hyperliquid.drpc.org"), "hyperevm")
+
 
 class TestCommittedCorpusIntegrity(unittest.TestCase):
     def test_schema_and_corpus_json_valid(self):

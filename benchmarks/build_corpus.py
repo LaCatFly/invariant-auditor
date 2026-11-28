@@ -278,6 +278,39 @@ def slugify(text: str) -> str:
     return s or "unit"
 
 
+RPC_URL_HINTS: List[Tuple[str, str]] = [
+    ("hyperliquid", "hyperevm"),
+    ("hyperevm", "hyperevm"),
+    ("bsc", "bsc"),
+    ("binance", "bsc"),
+    ("polygon", "polygon"),
+    ("matic", "polygon"),
+    ("arbitrum", "arbitrum"),
+    ("arb1", "arbitrum"),
+    ("arb-", "arbitrum"),
+    ("optimism", "optimism"),
+    ("op-mainnet", "optimism"),
+    ("base-mainnet", "base"),
+    ("base.", "base"),
+    ("/base", "base"),
+    ("avalanche", "avalanche"),
+    ("avax", "avalanche"),
+    ("linea", "linea"),
+    ("blast", "blast"),
+    ("mantle", "mantle"),
+    ("gnosis", "gnosis"),
+    ("scroll", "scroll"),
+    ("fantom", "fantom"),
+    ("ftm", "fantom"),
+    ("zksync", "zksync"),
+    ("celo", "celo"),
+    ("ethereum", "eth"),
+    ("eth-", "eth"),
+    ("eth.", "eth"),
+    ("/eth", "eth"),
+]
+
+
 def normalize_chain(raw: Optional[str]) -> Optional[str]:
     if not raw:
         return None
@@ -288,6 +321,9 @@ def normalize_chain(raw: Optional[str]) -> Optional[str]:
         return "hyperevm"
     if cleaned.startswith("http"):
         for hint, norm in EXPLORER_URL_HINTS:
+            if hint in cleaned:
+                return norm
+        for hint, norm in RPC_URL_HINTS:
             if hint in cleaned:
                 return norm
         return "custom-rpc"
