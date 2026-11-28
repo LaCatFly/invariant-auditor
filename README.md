@@ -147,15 +147,15 @@ graph TD
 
 ---
 
-## 🛰️ Satellite Standalone Repositories
+## 🛰️ Modular Satellite Skills
 
-For users who require only an individual capability without installing the entire suite, each skill is automatically mirrored to its own standalone GitHub repository:
+For users who require only an individual capability without installing the entire suite, each satellite skill is packaged as a standalone module in this repository and can be installed individually:
 
-- 🔍 **Recon & Scanner Triage**: [recon-triage](https://github.com/LaCatFly/recon-triage)
-- 🕵️ **Transaction & Deployer Tracer**: [transaction-tracer](https://github.com/LaCatFly/transaction-tracer)
-- 📐 **Boundary & Sensitivity Math**: [boundary-sensitivity](https://github.com/LaCatFly/boundary-sensitivity)
-- 💥 **PoC Engine & Diff Patcher**: [poc-engine](https://github.com/LaCatFly/poc-engine)
-- 🏛️ **Master Audit Orchestrator**: [invariant-auditor](https://github.com/LaCatFly/invariant-auditor)
+- 🔍 **Recon & Scanner Triage**: [`recon-triage`](./recon-triage) — `npx skills add LaCatFly/invariant-auditor --skill recon-triage`
+- 🕵️ **Transaction & Deployer Tracer**: [`transaction-tracer`](./transaction-tracer) — `npx skills add LaCatFly/invariant-auditor --skill transaction-tracer`
+- 📐 **Boundary & Sensitivity Math**: [`boundary-sensitivity`](./boundary-sensitivity) — `npx skills add LaCatFly/invariant-auditor --skill boundary-sensitivity`
+- 💥 **PoC Engine & Diff Patcher**: [`poc-engine`](./poc-engine) — `npx skills add LaCatFly/invariant-auditor --skill poc-engine`
+- 🏛️ **Master Audit Orchestrator**: [`invariant-auditor`](https://github.com/LaCatFly/invariant-auditor) — `npx skills add LaCatFly/invariant-auditor --all`
 
 ---
 

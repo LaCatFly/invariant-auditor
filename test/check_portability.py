@@ -33,8 +33,8 @@ def check_no_absolute_paths():
     violations = []
 
     for root, dirs, files in os.walk(ROOT_DIR):
-        # Skip git, cache, and output directories
-        if any(skip in root for skip in [".git", "__pycache__", ".pytest_cache", "output"]):
+        # Skip git, cache, local tool state, and output directories
+        if any(skip in root for skip in [".git", "__pycache__", ".pytest_cache", "output", ".impeccable", ".claude"]):
             continue
         for file in files:
             if file.endswith((".py", ".md", ".json", ".sh", ".toml", ".yml", ".yaml")):
@@ -181,6 +181,26 @@ def check_script_execution():
 
     return all_passed
 
+def check_script_parity():
+    print("[6/6] Verifying master <-> satellite script parity...")
+    pairs = [
+        ("scripts/audit_inspector.py", "recon-triage/scripts/audit_inspector.py"),
+        ("scripts/audit_tracer.py", "transaction-tracer/scripts/audit_tracer.py"),
+        ("scripts/liquidity_run_sim.py", "boundary-sensitivity/scripts/liquidity_run_sim.py"),
+        ("scripts/symbolic_sensitivity.py", "boundary-sensitivity/scripts/symbolic_sensitivity.py"),
+        ("scripts/generate_poc_scaffold.py", "poc-engine/scripts/generate_poc_scaffold.py"),
+    ]
+    all_match = True
+    for master_rel, sat_rel in pairs:
+        m_bytes = (ROOT_DIR / master_rel).read_bytes()
+        s_bytes = (ROOT_DIR / sat_rel).read_bytes()
+        if m_bytes != s_bytes:
+            print(f"  [FAIL] Script drift detected: {master_rel} != {sat_rel}")
+            all_match = False
+        else:
+            print(f"  [PASS] Parity verified: {master_rel} == {sat_rel}")
+    return all_match
+
 def main():
     print("=" * 60)
     print("  Invariant Auditor - Portability & Health Check")
@@ -191,6 +211,7 @@ def main():
         check_guidance_files(),
         check_bundled_scripts(),
         check_script_execution(),
+        check_script_parity(),
     ]
 
     print("=" * 60)

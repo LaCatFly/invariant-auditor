@@ -137,15 +137,16 @@ def main():
     parser = argparse.ArgumentParser(description="Dynamic Liquidity Outflow & Latency Simulator")
     parser.add_argument("--liabilities", type=float, required=True, help="Total liabilities / deposits ($)")
     parser.add_argument("--cash", type=float, required=True, help="Immediately withdrawable cash in vault ($)")
-    parser.add_argument("--t1", type=float, default=0.0, help="T+1 settlement assets ($)")
-    parser.add_argument("--t2", type=float, default=0.0, help="T+2 settlement assets ($)")
+    parser.add_argument("--t1", "--delayed-t1", dest="t1", type=float, default=0.0, help="T+1 settlement assets ($)")
+    parser.add_argument("--t2", "--delayed-t2", dest="t2", type=float, default=0.0, help="T+2 settlement assets ($)")
     parser.add_argument("--shock", type=float, default=0.25, help="24-hour shock fraction (e.g. 0.25 = 25%%)")
+    parser.add_argument("--hours", type=int, default=72, help="Simulation horizon in hours (default: 72)")
     parser.add_argument("--weekend", action="store_true", help="Model weekend banking gap (60h freeze on T+1/T+2)")
     parser.add_argument("--json", action="store_true", help="Output raw JSON")
     args = parser.parse_args()
 
     sim = LiquidityRunSimulator()
-    res = sim.simulate_shock(args.liabilities, args.cash, args.t1, args.t2, args.shock, args.weekend)
+    res = sim.simulate_shock(args.liabilities, args.cash, args.t1, args.t2, args.shock, args.weekend, args.hours)
 
     if args.json:
         print(json.dumps(res, indent=2))

@@ -64,6 +64,15 @@ KNOWN_DIRECTORIES = {
     "0x4e59b44847b379578588920ca78fbf26c0b4956c": {"name": "ERC-2470 Singleton Factory", "category": "INFRA", "risk_weight": 10},
 }
 
+EXPLORER_WEB = {
+    "eth": "https://eth.blockscout.com",
+    "bsc": "https://bscscan.com",
+    "arbitrum": "https://arbitrum.blockscout.com",
+    "base": "https://base.blockscout.com",
+    "polygon": "https://polygon.blockscout.com",
+    "optimism": "https://optimism.blockscout.com",
+}
+
 EXPLORER_APIS = {
     "eth": "https://eth.blockscout.com/api/v2",
     "bsc": "https://bsc.blockscout.com/api/v2",
@@ -240,7 +249,10 @@ class DeployerTracer:
         print(f"[+] Associated Cluster Deployments: {len(cluster_creations)} contracts found")
 
         # 4. Chronological Inflows (Oldest First)
-        inflows_sorted = sorted(inflows, key=lambda x: x.get("timestamp", ""))
+        inflows_sorted = sorted(
+            [inf for inf in inflows if inf.get("timestamp") is not None],
+            key=lambda x: x.get("timestamp", "")
+        )
         self.report_data["inflows"] = []
         
         for inf in inflows_sorted:
@@ -332,6 +344,7 @@ class DeployerTracer:
     def generate_markdown(self) -> str:
         d = self.report_data
         status_icon = "🟢" if d["risk_level"] == "LOW" else ("🟡" if d["risk_level"] == "MEDIUM" else "🔴")
+        explorer_base = EXPLORER_WEB.get(d.get("chain", "eth"), EXPLORER_WEB["eth"])
         
         md = []
         md.append(f"# Forensic On-Chain & Deployer Investigation Report")
@@ -373,12 +386,12 @@ class DeployerTracer:
         inflows = d.get("inflows", [])
         if inflows:
             for idx, inf in enumerate(inflows[:10], 1):
-                md.append(f"| **Hop {idx}** | `{inf['from']}`<br/>*({inf['entity']})* | `{inf['category']}` | `{inf['value']:.4f}` | [`{inf['hash'][:10]}...`](https://eth.blockscout.com/tx/{inf['hash']}) | {inf['timestamp']} |")
+                md.append(f"| **Hop {idx}** | `{inf['from']}`<br/>*({inf['entity']})* | `{inf['category']}` | `{inf['value']:.4f}` | [`{inf['hash'][:10]}...`]({explorer_base}/tx/{inf['hash']}) | {inf['timestamp']} |")
         else:
             md.append(f"| **Hop 1** | *Internal transaction or direct miner gas* | `N/A` | `0.0000` | `{d.get('creation_tx', 'N/A')}` | {d.get('creation_time', 'N/A')} |")
         
         if d.get("creation_tx"):
-            md.append(f"| **Creation** | Deployer `{d['deployer'][:10]}...` | `CONTRACT` | `0.0000` | [`{d['creation_tx'][:10]}...`](https://eth.blockscout.com/tx/{d['creation_tx']}) | {d.get('creation_time', 'N/A')} |")
+            md.append(f"| **Creation** | Deployer `{d['deployer'][:10]}...` | `CONTRACT` | `0.0000` | [`{d['creation_tx'][:10]}...`]({explorer_base}/tx/{d['creation_tx']}) | {d.get('creation_time', 'N/A')} |")
             
         md.append(f"")
         md.append(f"---")
@@ -391,18 +404,25 @@ class DeployerTracer:
         md.append(f"| Timestamp (UTC) | Deployed Contract Address | Deployment Tx Hash |")
         md.append(f"| :--- | :--- | :--- |")
         for dep in d.get("cluster_deployments", [])[:8]:
-            md.append(f"| {dep['timestamp']} | [`{dep['contract']}`](https://eth.blockscout.com/address/{dep['contract']}) | [`{dep['tx_hash'][:14]}...`](https://eth.blockscout.com/tx/{dep['tx_hash']}) |")
+            md.append(f"| {dep['timestamp']} | [`{dep['contract']}`]({explorer_base}/address/{dep['contract']}) | [`{dep['tx_hash'][:14]}...`]({explorer_base}/tx/{dep['tx_hash']}) |")
             
         md.append(f"")
         md.append(f"---")
         md.append(f"")
         md.append(f"## 4. Downstream Audit Handoff Directives")
+        has_cex = any(inf.get("category") == "CEX" for inf in inflows)
         if d["kill_switch"]:
             md.append(f"> [!CAUTION]")
             md.append(f"> **COUNTERPARTY KILL-SWITCH ALERT**: Deployer risk exceeds acceptable institutional thresholds. Halt audit or require comprehensive multisig ownership transfer proof.")
+        elif d["risk_level"] == "HIGH":
+            md.append(f"> [!WARNING]")
+            md.append(f"> **ELEVATED COUNTERPARTY RISK ({d['aml_score']}/100)**: Deployer funding is unverified or fresh-wallet. Require explicit team/multisig verification before capital allocation, and proceed to Session 2 (Live RPC Storage Archaeology).")
+        elif has_cex:
+            md.append(f"> [!NOTE]")
+            md.append(f"> **COUNTERPARTY VERIFIED (LOW RISK)**: Deployer gas trail includes regulated CEX infrastructure. Proceed to Session 2 (Live RPC Storage Archaeology) and Session 3 (Scanner Triage).")
         else:
             md.append(f"> [!NOTE]")
-            md.append(f"> **COUNTERPARTY VERIFIED**: Deployer genesis is traced to regulated CEX KYC infrastructure. Proceed to Session 2 (Live RPC Storage Archaeology) and Session 3 (Scanner Triage).")
+            md.append(f"> **KILL-SWITCH CLEARED ({d['risk_level']} RISK, {d['aml_score']}/100)**: No mixer/privacy-pool funding detected, though deployer is not directly CEX-attributed. Proceed to Session 2 (Live RPC Storage Archaeology) and verify governance custody.")
         md.append(f"")
         
         return "\n".join(md)

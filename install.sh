@@ -32,7 +32,9 @@ Options:
   -s, --skill <name>    Install a specific skill only
   -t, --target <path>   Explicit destination directory for skills
   --agent <agent>       Target specific agent: 'antigravity', 'claude', 'claude-workspace', or 'workspace'
-  --claude-md [dir]     Copy CLAUDE.md to target workspace root (default: current directory)
+  --claude-md [dir]     Install directives (CLAUDE.md, etc.) to target workspace root (default: current directory)
+  --merge               Merge directives into existing CLAUDE.md/AGENTS.md/GEMINI.md/CODEX.md instead of skipping
+  --force               Overwrite existing directive files in target workspace root
   -l, --link            Create symlinks instead of copying files (for developers)
   -h, --help            Show this help message
 
@@ -48,6 +50,8 @@ EOF
 
 INSTALL_CLAUDE_MD=false
 CLAUDE_MD_DEST="$(pwd)"
+MERGE_DIRECTIVES=false
+FORCE_DIRECTIVES=false
 
 # Parse CLI arguments
 while [[ $# -gt 0 ]]; do
@@ -109,6 +113,14 @@ while [[ $# -gt 0 ]]; do
       ;;
     -l|--link)
       USE_SYMLINK=true
+      shift
+      ;;
+    --merge)
+      MERGE_DIRECTIVES=true
+      shift
+      ;;
+    --force)
+      FORCE_DIRECTIVES=true
       shift
       ;;
     -h|--help)
@@ -216,16 +228,61 @@ else
   done
 fi
 
+install_directive_file() {
+  local src="$1"
+  local dest="$2"
+  local name
+  name="$(basename "$dest")"
+  local begin_marker="<!-- BEGIN INVARIANT-AUDITOR -->"
+  local end_marker="<!-- END INVARIANT-AUDITOR -->"
+
+  if [[ -e "$dest" || -L "$dest" ]]; then
+    if [[ "$FORCE_DIRECTIVES" == true ]]; then
+      rm -f "$dest"
+    elif [[ "$MERGE_DIRECTIVES" == true ]]; then
+      # If dest is a symlink, dereference or update via python safely
+      python3 - "$src" "$dest" "$begin_marker" "$end_marker" <<'PYEOF'
+import sys
+from pathlib import Path
+
+src_p, dest_p, begin_m, end_m = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], sys.argv[4]
+block = f"{begin_m}\n{src_p.read_text(encoding='utf-8').rstrip()}\n{end_m}\n"
+existing = dest_p.read_text(encoding='utf-8')
+if begin_m in existing and end_m in existing:
+    pre = existing.split(begin_m, 1)[0]
+    post = existing.split(end_m, 1)[1].lstrip("\n")
+    new_text = pre + block + ("\n" + post if post else "")
+else:
+    sep = "\n\n" if existing.strip() else ""
+    new_text = existing.rstrip() + sep + block
+dest_p.write_text(new_text, encoding='utf-8')
+PYEOF
+      echo "[+] Merged Invariant Auditor section into existing: $dest"
+      return 0
+    else
+      echo "[!] Skipping existing $dest (use --merge to append or --force to overwrite)."
+      local sidecar="$CLAUDE_MD_DEST/.invariant-auditor.md"
+      if [[ ! -f "$sidecar" ]]; then
+        cp -L "$SCRIPT_DIR/CLAUDE.md" "$sidecar"
+        echo "    Wrote standalone reference to $sidecar"
+      fi
+      return 0
+    fi
+  fi
+
+  if [[ "$USE_SYMLINK" == true ]]; then
+    ln -sf "$src" "$dest"
+    echo "[+] Symlinked: $name -> $dest"
+  else
+    cp -P "$src" "$dest"
+    echo "[+] Copied: $name -> $dest"
+  fi
+}
+
 if [[ "$INSTALL_CLAUDE_MD" == true ]]; then
   mkdir -p "$CLAUDE_MD_DEST"
   for directive in CLAUDE.md AGENTS.md GEMINI.md CODEX.md; do
-    if [[ "$USE_SYMLINK" == true ]]; then
-      ln -sf "$SCRIPT_DIR/$directive" "$CLAUDE_MD_DEST/$directive"
-      echo "[+] Symlinked: $directive -> $CLAUDE_MD_DEST/$directive"
-    else
-      cp -P "$SCRIPT_DIR/$directive" "$CLAUDE_MD_DEST/$directive"
-      echo "[+] Copied: $directive -> $CLAUDE_MD_DEST/$directive"
-    fi
+    install_directive_file "$SCRIPT_DIR/$directive" "$CLAUDE_MD_DEST/$directive"
   done
 fi
 
