@@ -33,9 +33,9 @@ from typing import Dict, Any, Optional, List, Tuple
 
 STORAGE_SLOTS = {
     "EIP_1967_IMPL": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
-    "EIP_1967_BEACON": "0xa3f0adfb68e35c6e0a6193ff75443ae9e10ce3e659f140f721a5645b30133c10",
+    "EIP_1967_BEACON": "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50",
     "EIP_1967_ADMIN": "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
-    "UUPS_PROXIABLE": "0xc5f1683af44ba74280299ca630f0d5f71f03fc6f1998b3718f6291ab460dc414"
+    "UUPS_PROXIABLE": "0xc5f16f0fcc639fa48a6947836d9850f504798523bf8c9a3a87d5876cf622bcf7"
 }
 
 SELECTORS = {
@@ -54,7 +54,7 @@ SELECTORS = {
     "balanceOf": "0x70a08231",
     "uiMultiplier": "0xa60bf13d",
     "adminBurn": "0x06dd0419",
-    "isBlocked": "0x24745215",
+    "isBlocked": "0xfbac3951",
     # Vaults (ERC-4626)
     "asset": "0x38d52e0f",
     "totalAssets": "0x01e1d114",
@@ -445,7 +445,7 @@ class TokenModule:
         combined_code = (bytecode + (impl_bytecode or "")).lower()
         if "06dd0419" in combined_code:
             info["has_admin_burn"] = True
-        if "24745215" in combined_code:
+        if "fbac3951" in combined_code:
             info["has_blacklist_or_block"] = True
 
         return info
@@ -732,7 +732,11 @@ class ProtocolAuditInspector:
         v = report["vault"]
         if v.get("is_erc4626"):
             print(f"[+] ERC-4626 Vault Detected: Underlying Asset = {v['asset']}")
-            print(f"    └── Total Assets: {v.get('total_assets'):,} | Total Supply: {v.get('total_supply'):,}")
+            ta = v.get('total_assets')
+            ts = v.get('total_supply')
+            ta_str = f"{ta:,}" if ta is not None else "0"
+            ts_str = f"{ts:,}" if ts is not None else "0"
+            print(f"    └── Total Assets: {ta_str} | Total Supply: {ts_str}")
             print(f"    └── Inflation Attack Risk: {v.get('inflation_risk')}")
 
         # Hook Findings

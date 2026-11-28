@@ -1,5 +1,5 @@
 ---
-name: audit-recon-triage
+name: recon-triage
 description: "Fast on-chain RPC state inspection, 4-tier proxy resolution, Uniswap v4 hook bitmask decoding, and 100% Slither/Aderyn static analysis triage with AST proofs."
 allowed-tools:
   - run_command
@@ -11,7 +11,7 @@ allowed-tools:
 
 <!-- argument-hint: [contract address, RPC URL, chain name, or source directory] -->
 
-# Fast On-Chain Recon & Scanner Triage Engine (`audit-recon-triage`)
+# Fast On-Chain Recon & Scanner Triage Engine (`recon-triage`)
 
 **Standard**: Institutional On-Chain Discovery | EIP-1967/UUPS/Diamond Dynamic Probing | 100% Slither Zero-Dismissal Standard  
 **Purpose**: Rapidly verify live deployed bytecode, resolve proxies without relying on marketing claims, validate administrative timelocks, and triage 100% of automated static analysis findings into confirmed attack paths or proven false positives.
@@ -97,10 +97,10 @@ cast storage <ADDRESS> 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca5
 cast storage <ADDRESS> 0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103 --rpc-url $RPC_URL
 
 # EIP-1967 Beacon Slot
-cast storage <ADDRESS> 0xa3f0adfb68e35c6e0a6193ff75443ae9e10ce3e659f140f721a5645b30133c10 --rpc-url $RPC_URL
+cast storage <ADDRESS> 0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50 --rpc-url $RPC_URL
 
-# UUPS Proxiable Slot (keccak256("PROXIED"))
-cast storage <ADDRESS> 0xc5f1683af44ba74280299ca630f0d5f71f03fc6f1998b3718f6291ab460dc414 --rpc-url $RPC_URL
+# UUPS Proxiable Slot (keccak256("PROXIABLE"))
+cast storage <ADDRESS> 0xc5f16f0fcc639fa48a6947836d9850f504798523bf8c9a3a87d5876cf622bcf7 --rpc-url $RPC_URL
 ```
 
 ### Tier 3: Runtime Bytecode DELEGATECALL SLOAD Tracing
@@ -220,7 +220,7 @@ python3 scripts/audit_inspector.py \
 
 ## 🔄 Suite Handoff: Triggering Milestone 1.5 Forensics
 
-Once admin keys and proxy deployer addresses are resolved in `CONTRACTS.md`, immediately pass them to [`audit-transaction-tracer`](../audit-transaction-tracer/SKILL.md) to execute **Milestone 1.5: Deployer Genesis & Counterparty Forensics**:
+Once admin keys and proxy deployer addresses are resolved in `CONTRACTS.md`, immediately pass them to [`transaction-tracer`](../transaction-tracer/SKILL.md) to execute **Milestone 1.5: Deployer Genesis & Counterparty Forensics**:
 ```bash
 # Hand off deployer address to forensic tracing
 # Emits FORENSIC_REPORT.md with 0-100 AML Risk Score

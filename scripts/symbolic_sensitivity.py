@@ -17,15 +17,23 @@ import sys
 import argparse
 import json
 from typing import Dict, Any, List, Optional
-try:
-    import sympy as sp
-    from sympy.parsing.sympy_parser import parse_expr, standard_transformations, implicit_multiplication_application
-except ImportError:
-    sys.stderr.write("[!] Error: 'sympy' is required for symbolic sensitivity analysis.\n")
-    sys.stderr.write("    Please install it using: pip install sympy\n")
-    sys.exit(1)
 
-TRANSFORMATIONS = standard_transformations + (implicit_multiplication_application,)
+
+def _load_sympy():
+    try:
+        import sympy as sp
+        from sympy.parsing.sympy_parser import (
+            parse_expr,
+            standard_transformations,
+            implicit_multiplication_application,
+            convert_xor,
+        )
+        transformations = standard_transformations + (implicit_multiplication_application, convert_xor)
+        return sp, parse_expr, transformations
+    except ImportError:
+        sys.stderr.write("[!] Error: 'sympy' is required for symbolic sensitivity analysis.\n")
+        sys.stderr.write("    Please install it using: pip install sympy\n")
+        sys.exit(1)
 
 class SymbolicSensitivityEngine:
     def __init__(self):
@@ -36,7 +44,8 @@ class SymbolicSensitivityEngine:
         Parses a mathematical expression, differentiates with respect to target variables,
         and checks for nonlinear boundary traps.
         """
-        expr = parse_expr(formula_str, transformations=TRANSFORMATIONS)
+        sp, parse_expr, transformations = _load_sympy()
+        expr = parse_expr(formula_str, transformations=transformations)
         free_symbols = {str(s): s for s in expr.free_symbols}
         
         if not target_vars:
