@@ -1,0 +1,14 @@
+{
+  "unit_id": "2026-06-topbpool_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "eth",
+  "year_stratum": "2026",
+  "label_status": "verified_exploit",
+  "root_contract": "0xb935c3d80229d5d92f3761b17cd81dc2610e3a45",
+  "root_contract_name": "Voting",
+  "root_function": "forward",
+  "mechanism_class": "needs_review",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : 944.20 WETH Vulnerable Contract : 0xb935c3d80229d5d92f3761b17cd81dc2610e3a45 @Analysis 2026-06/DIP_exp.sol) ### Link reference https://x.com/TenArmorAlert/status/2067059314519417163 --- ### 20260615 Thetanuts - Index vault component-share accounting flaw ### Lost: 105471.50 USDC ```sh forge test --contracts ./src/test/2",
+  "human_spotcheck_status": "pending"
+}

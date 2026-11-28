@@ -1,0 +1,14 @@
+{
+  "unit_id": "2025-08-d3xai_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "bsc",
+  "year_stratum": "2025",
+  "label_status": "verified_exploit",
+  "root_contract": "0x92b7807bF19b7DDdf89b706143896d05228f3121",
+  "root_contract_name": "PancakeV3Pool",
+  "root_function": "exchange",
+  "mechanism_class": "needs_review",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : 190 BNB Vulnerable Contract : N/A Vulnerable Contract Code : N/A",
+  "human_spotcheck_status": "pending"
+}

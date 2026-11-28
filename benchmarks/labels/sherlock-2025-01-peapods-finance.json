@@ -1,0 +1,14 @@
+{
+  "unit_id": "sherlock-2025-01-peapods-finance",
+  "category": "POS-AUDIT",
+  "chain": "evm-repo",
+  "year_stratum": "2025",
+  "label_status": "judged_high_crit",
+  "root_contract": null,
+  "root_contract_name": null,
+  "root_function": null,
+  "mechanism_class": "contest_judged_finding",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "Judged findings repo: https://github.com/sherlock-audit/2025-01-peapods-finance",
+  "human_spotcheck_status": "pending"
+}

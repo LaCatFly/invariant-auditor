@@ -1,0 +1,14 @@
+{
+  "unit_id": "2025-04-bitdog_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "bsc",
+  "year_stratum": "2025",
+  "label_status": "verified_exploit",
+  "root_contract": "0x4bbb53252b0cee84e6824e85989ea2eddeec25f1",
+  "root_contract_name": "BITDOG",
+  "root_function": "changeRouterVersion",
+  "mechanism_class": "access_control",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : 2.10 BNB Vulnerable Contract : 0x4bbb53252b0cee84e6824e85989ea2eddeec25f1 Vulnerable Contract Code : https://bscscan.com/address/0x4bbb53252b0cee84e6824e85989ea2eddeec25f1#code",
+  "human_spotcheck_status": "pending"
+}

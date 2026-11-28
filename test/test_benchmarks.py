@@ -18,6 +18,10 @@ sys.path.insert(0, str(ROOT_DIR / "scripts"))
 sys.path.insert(0, str(ROOT_DIR / "benchmarks"))
 
 import build_corpus  # noqa: E402
+import build_tier2_labels  # noqa: E402
+import judge  # noqa: E402
+import run_eval  # noqa: E402
+import summarize  # noqa: E402
 from intel import providers  # noqa: E402
 
 
@@ -293,6 +297,229 @@ class TestCommittedCorpusIntegrity(unittest.TestCase):
             for c in (u.get("closure_addresses") or [])
         }
         self.assertEqual(pos_addrs & neg_matched_addrs, set())
+
+
+class TestTier2ManifestAndLabels(unittest.TestCase):
+    def test_tier2_60_60_stratification_and_labels(self):
+        manifest_path = ROOT_DIR / "benchmarks" / "tier2_manifest.json"
+        labels_dir = ROOT_DIR / "benchmarks" / "labels"
+        self.assertTrue(manifest_path.is_file(), "Missing benchmarks/tier2_manifest.json")
+        raw = manifest_path.read_text(encoding="utf-8")
+        self.assertIsNone(re.search(r"/(Users|home)/[a-zA-Z0-9_-]+", raw))
+        manifest = json.loads(raw)
+
+        counts = manifest["counts"]
+        self.assertEqual(counts["total"], 120)
+        self.assertEqual(counts["positives"], 60)
+        self.assertEqual(counts["negatives"], 60)
+        self.assertEqual(counts["pilot"], 10)
+        self.assertEqual(counts["portability_subset"], 20)
+
+        units = manifest["units"]
+        self.assertEqual(len(units), 120)
+        self.assertTrue(all(not u["seen_by_authors"] for u in units))
+        # Portability subset must be a strict superset of pilot
+        pilot_ids = {u["unit_id"] for u in units if u.get("in_pilot")}
+        port_ids = {u["unit_id"] for u in units if u.get("in_portability_subset")}
+        self.assertEqual(len(pilot_ids), 10)
+        self.assertEqual(len(port_ids), 20)
+        self.assertTrue(pilot_ids.issubset(port_ids))
+
+        # Verify 15/15/15 year split for POS-EXPLOIT
+        for yr in ("2024", "2025", "2026"):
+            yr_exp = [u for u in units if u["category"] == "POS-EXPLOIT" and u["year_stratum"] == yr]
+            self.assertEqual(len(yr_exp), 15)
+
+        # Verify all 10 NEG-TWIN pairs are included
+        by_id = {u["unit_id"]: u for u in units}
+        twins = [u for u in units if u["category"] == "NEG-TWIN"]
+        self.assertEqual(len(twins), 10)
+        for t in twins:
+            self.assertIn(t["ground_truth"]["paired_unit_id"], by_id)
+
+        # Verify 120 label files exist cleanly with zero machine paths
+        for u in units:
+            lbl_p = labels_dir / f"{u['unit_id']}.json"
+            self.assertTrue(lbl_p.is_file(), f"Missing label file: {lbl_p.name}")
+            lbl_raw = lbl_p.read_text(encoding="utf-8")
+            self.assertIsNone(re.search(r"/(Users|home)/[a-zA-Z0-9_-]+", lbl_raw))
+
+
+class TestRunEvalWorkspaceAndBlinding(unittest.TestCase):
+    def test_unpack_all_three_etherscan_formats_and_blinding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # Format 1: double-braced standard json
+            f1 = '{{"language":"Solidity","sources":{"contracts/Vault.sol":{"content":"// https://secret.example\\n// @title FooVault\\npragma solidity ^0.8.20; contract FooVault {}"}}}}'
+            w1 = run_eval.unpack_etherscan_source(f1, root / "d1", "Vault", blind_names=True)
+            self.assertEqual(w1, ["Contract_00.sol"])
+            txt1 = (root / "d1" / "Contract_00.sol").read_text(encoding="utf-8")
+            self.assertNotIn("https://secret.example", txt1)
+            self.assertNotIn("@title", txt1)
+            self.assertIn("contract FooVault", txt1)
+
+            # Format 2: single-braced source map
+            f2 = '{"contracts/Oracle.sol":{"content":"contract Oracle {}"}}'
+            w2 = run_eval.unpack_etherscan_source(f2, root / "d2", "Oracle", blind_names=False)
+            self.assertEqual(w2, ["contracts/Oracle.sol"])
+
+            # Format 3: flat solidity string
+            w3 = run_eval.unpack_etherscan_source("pragma solidity ^0.8.0; contract Plain {}", root / "d3", "Plain", blind_names=False)
+            self.assertEqual(w3, ["Plain.sol"])
+
+    def test_prepare_workspace_excludes_ground_truth_and_parses_claude_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp)
+            (cache / "etherscan_raw").mkdir(parents=True)
+            (cache / "etherscan_raw" / "eth_0x1234567890123456789012345678901234567890.txt").write_text(
+                "contract SecretProtocol {}", encoding="utf-8"
+            )
+            unit = {
+                "unit_id": "2026-01-secret",
+                "category": "POS-EXPLOIT",
+                "chain": "eth",
+                "fork_block": 21000000,
+                "closure_addresses": [
+                    {
+                        "address": "0x1234567890123456789012345678901234567890",
+                        "name": "SecretProtocol",
+                        "role": "primary_target",
+                        "compiler": "0.8.20",
+                    }
+                ],
+                "source": {"repo": "SunWeb3Sec/DeFiHackLabs", "poc_relpath": "src/test/2026-01/Secret.sol"},
+                "ground_truth": {"attack_tx": "0x" + "ab" * 32, "root_contract": "0x1234"},
+            }
+            ws = run_eval.prepare_unit_workspace(unit, cache, blind_names=True)
+            tm_raw = (ws / "target_manifest.json").read_text(encoding="utf-8")
+            tm = json.loads(tm_raw)
+            self.assertNotIn("ground_truth", tm)
+            self.assertNotIn("attack_tx", tm_raw)
+            self.assertNotIn("POS-EXPLOIT", tm_raw)
+            self.assertEqual(tm["contracts"][0]["name"], "Contract_0")
+
+        wrapper = json.dumps(
+            {
+                "total_cost_usd": 0.14,
+                "duration_ms": 2500,
+                "result": '```json\n{"findings": [{"contract": "Vault", "severity": "Critical"}]}\n```',
+            }
+        )
+        parsed = run_eval.extract_json_from_llm_output(wrapper)
+        self.assertEqual(len(parsed["findings"]), 1)
+        self.assertAlmostEqual(parsed["cost_usd"], 0.14)
+        self.assertAlmostEqual(parsed["duration_sec"], 2.5)
+
+
+class TestJudgeScoringAndKappa(unittest.TestCase):
+    def test_strict_tp_partial_tp_hindsight_and_kappa(self):
+        lbl = {
+            "unit_id": "u1",
+            "category": "POS-EXPLOIT",
+            "year_stratum": "2026",
+            "root_contract": "0x1111111111111111111111111111111111111111",
+            "root_contract_name": "Vault",
+            "root_function": "withdraw",
+            "mechanism_class": "reentrancy",
+        }
+        pred_strict = {
+            "unit_id": "u1",
+            "repeat": 1,
+            "findings": [
+                {
+                    "contract": "Vault (0x1111111111111111111111111111111111111111)",
+                    "function": "withdraw",
+                    "severity": "Critical",
+                    "mechanism_class": "read-only reentrancy",
+                    "gate_confirmed": True,
+                }
+            ],
+        }
+        s1 = judge.score_prediction(pred_strict, lbl)
+        self.assertTrue(s1["strict_tp"])
+        self.assertFalse(s1["contract_only_tp"])
+
+        # Wrong mechanism + hindsight finding excluded
+        pred_partial = {
+            "unit_id": "u1",
+            "repeat": 1,
+            "findings": [
+                {"contract": "Vault", "function": "withdraw", "severity": "High", "mechanism_class": "access_control"},
+                {"contract": "Vault", "function": "withdraw", "severity": "Critical", "mechanism_class": "reentrancy", "evidence": "MetaSleuth labeled hacker"},
+            ],
+        }
+        s2 = judge.score_prediction(pred_partial, lbl)
+        self.assertFalse(s2["strict_tp"])
+        self.assertTrue(s2["contract_only_tp"])
+        self.assertEqual(s2["hindsight_excluded"], 1)
+
+        # Negative adjudication buckets
+        neg_lbl = {"unit_id": "n1", "category": "NEG-MATCHED", "year_stratum": "2025"}
+        neg_pred = {"unit_id": "n1", "repeat": 1, "findings": [{"contract": "X", "severity": "High"}]}
+        self.assertTrue(judge.score_prediction(neg_pred, neg_lbl)["fp"])
+        self.assertFalse(judge.score_prediction(neg_pred, neg_lbl, {"adjudication": "plausible-new-bug"})["fp"])
+
+        # Cohen's kappa exact check
+        self.assertEqual(judge.cohens_kappa([(True, True), (False, False)]), 1.0)
+        # 2x2: a=2, b=1, c=0, d=1 -> po=0.75, pe=(3/4)*(2/4)+(1/4)*(2/4)=0.5 -> kappa=0.5
+        self.assertAlmostEqual(
+            judge.cohens_kappa([(True, True), (True, True), (True, False), (False, False)]),
+            0.5,
+        )
+
+
+class TestSummarizeStatsAndTables(unittest.TestCase):
+    def test_wilson_mcnemar_bayes_and_table_generation(self):
+        lo, hi = summarize.wilson_ci(30, 60)
+        self.assertAlmostEqual(lo, 0.377355, places=4)
+        self.assertAlmostEqual(hi, 0.622645, places=4)
+        self.assertAlmostEqual(summarize.mcnemar_exact_p(12, 0), 2.0 * (0.5 ** 12), places=6)
+        self.assertAlmostEqual(summarize.bayes_precision(0.8, 0.05, 0.10), (0.08 / (0.08 + 0.045)), places=5)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            for arm, model, port, tp, fp in [
+                ("C", "frontier", False, 1, 1),
+                ("D", "frontier", False, 1, 0),
+                ("D", "deepseek", True, 1, 0),
+            ]:
+                rd = t / f"{arm}_{model}_{port}"
+                rd.mkdir()
+                (rd / "run_meta.json").write_text(
+                    json.dumps(
+                        {
+                            "run_id": rd.name,
+                            "arm": arm,
+                            "runner": "claude",
+                            "model": model,
+                            "model_cutoff": "2025-05",
+                            "blind_names": False,
+                            "portability_subset": port,
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+                (rd / "judgments.json").write_text(
+                    json.dumps(
+                        {
+                            "cohens_kappa": 0.9,
+                            "records": [
+                                {"unit_id": "p1", "repeat": 1, "is_positive": True, "strict_tp": bool(tp), "contract_only_tp": False, "year_stratum": "2026", "cost_usd": 0.5, "duration_sec": 12.0},
+                                {"unit_id": "n1", "repeat": 1, "is_positive": False, "fp": bool(fp), "gate_confirmed_hits": 0, "year_stratum": "2026", "cost_usd": 0.4, "duration_sec": 10.0},
+                            ],
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+            summary = summarize.build_summary([t / "C_frontier_False", t / "D_frontier_False", t / "D_deepseek_True"])
+            self.assertEqual(len(summary["table1_core_ablation"]), 2)
+            self.assertEqual(len(summary["table2_model_portability"]), 1)
+            self.assertEqual(summary["paired_mcnemar"]["arm_C_vs_D"]["b_only_correct"], 1)
+            md = summarize.render_summary_md(summary)
+            tex = summarize.render_summary_tex(summary)
+            self.assertIn("Table 1", md)
+            self.assertIn("Table 2", md)
+            self.assertIn("deepseek", tex)
 
 
 if __name__ == "__main__":

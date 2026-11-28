@@ -1,0 +1,14 @@
+{
+  "unit_id": "2026-09-mus_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "eth",
+  "year_stratum": "2026",
+  "label_status": "verified_exploit",
+  "root_contract": "0x9bdf81e6066d32764b7e75a1b5577237e06d9364",
+  "root_contract_name": "MUSystem",
+  "root_function": "CAUSE",
+  "mechanism_class": "oracle_price_manipulation",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "ROOT CAUSE (confirmed against the decompiled bytecode + the real call trace): c/test/2026-09/SKYDAO_exp.sol) ### 20260930 PositionManager - deposit values the vault's existing USDT at the manipulable PancakeSwap V3 spot price, so crashing the spot before depositing mints inflated shares that withdraw redeems in the s",
+  "human_spotcheck_status": "pending"
+}

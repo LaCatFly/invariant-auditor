@@ -1,0 +1,14 @@
+{
+  "unit_id": "2025-08-bebop_dex_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "arbitrum",
+  "year_stratum": "2025",
+  "label_status": "verified_exploit",
+  "root_contract": "0xbeb0b0623f66bE8cE162EbDfA2ec543A522F4ea6",
+  "root_contract_name": "JamSettlement",
+  "root_function": "settle",
+  "mechanism_class": "needs_review",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : 21k USD Vulnerable Contract : 0xbeb0b0623f66bE8cE162EbDfA2ec543A522F4ea6 Vulnerable Contract Code : https://arbiscan.io/address/0xbeb0b0623f66bE8cE162EbDfA2ec543A522F4ea6#code",
+  "human_spotcheck_status": "pending"
+}

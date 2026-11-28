@@ -1,0 +1,304 @@
+#!/usr/bin/env python3
+"""
+Step 2A.5: Reproducible Benchmark Statistical Aggregator & Table Generator.
+
+Computes exact pure-Python statistics (zero scipy dependency):
+- Wilson 95% confidence intervals
+- Exact two-sided McNemar's test across paired arms (C vs D, B vs D, cross-model)
+- 1:1 balanced F1 and Bayes real-world precision at 5% & 10% base rates
+- Year strata (2024/2025/2026) and pre- vs post-cutoff recall splits
+- Table 1 (Core 4-arm ablation on primary model, single claude harness)
+- Table 2 (Cross-model portability on 20-unit subset: Frontier vs DeepSeek, Arms B & D)
+
+Emits JSON, Markdown (SUMMARY.md), and IEEE booktabs LaTeX (tables.tex) with zero drift.
+"""
+
+import argparse
+import collections
+import json
+import math
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def wilson_ci(k: int, n: int, z: float = 1.959963984540054) -> Tuple[float, float]:
+    """Return 95% Wilson score confidence interval (low, high) in [0.0, 1.0]."""
+    if n <= 0:
+        return 0.0, 0.0
+    p = k / n
+    z2 = z * z
+    denom = 1.0 + z2 / n
+    center = (p + z2 / (2.0 * n)) / denom
+    half = (z / denom) * math.sqrt((p * (1.0 - p) / n) + (z2 / (4.0 * n * n)))
+    return max(0.0, round(center - half, 6)), min(1.0, round(center + half, 6))
+
+
+def mcnemar_exact_p(b: int, c: int) -> float:
+    """Exact two-sided McNemar binomial p-value for paired discordant counts (b, c)."""
+    n = b + c
+    if n <= 0:
+        return 1.0
+    m = min(b, c)
+    tail = sum(math.comb(n, i) for i in range(0, m + 1)) * (0.5 ** n)
+    return min(1.0, round(2.0 * tail, 8))
+
+
+def bayes_precision(recall: float, fpr: float, prevalence: float) -> float:
+    """Project real-world precision at a given base rate via Bayes' rule."""
+    if prevalence <= 0.0 or prevalence >= 1.0:
+        return 0.0
+    num = prevalence * recall
+    den = num + (1.0 - prevalence) * fpr
+    return round(num / den, 6) if den > 0.0 else 0.0
+
+
+def _fmt_pct_ci(k: int, n: int) -> str:
+    if n == 0:
+        return "—"
+    p = 100.0 * k / n
+    lo, hi = wilson_ci(k, n)
+    return f"{p:.1f}% [{lo * 100:.1f}–{hi * 100:.1f}%]"
+
+
+def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str, Any]:
+    recs = judgments.get("records") or []
+    pos = [r for r in recs if r.get("is_positive")]
+    neg = [r for r in recs if not r.get("is_positive")]
+    n_pos, n_neg = len(pos), len(neg)
+    tp = sum(1 for r in pos if r.get("strict_tp"))
+    c_tp = sum(1 for r in pos if r.get("contract_only_tp"))
+    fp = sum(1 for r in neg if r.get("fp"))
+    fp_gate = sum(1 for r in neg if r.get("fp") and r.get("gate_confirmed_hits", 0) > 0)
+
+    rec = tp / n_pos if n_pos else 0.0
+    fpr = fp / n_neg if n_neg else 0.0
+    prec_bal = (tp / (tp + fp)) if (tp + fp) > 0 else 0.0
+    f1_bal = (2.0 * prec_bal * rec / (prec_bal + rec)) if (prec_bal + rec) > 0 else 0.0
+
+    # Year & cutoff strata on positives
+    cutoff_raw = str(meta.get("model_cutoff") or "")
+    cutoff_yr = int(cutoff_raw[:4]) if cutoff_raw[:4].isdigit() else None
+    by_year: Dict[str, Dict[str, Any]] = {}
+    pre_k = pre_n = post_k = post_n = 0
+    for yr in ("2024", "2025", "2026"):
+        yr_pos = [r for r in pos if str(r.get("year_stratum")) == yr]
+        yk = sum(1 for r in yr_pos if r.get("strict_tp"))
+        yn = len(yr_pos)
+        by_year[yr] = {"tp": yk, "n": yn, "recall": round(yk / yn, 6) if yn else None}
+        if cutoff_yr is not None and yn:
+            if int(yr) < cutoff_yr:
+                pre_k += yk
+                pre_n += yn
+            else:
+                post_k += yk
+                post_n += yn
+
+    total_n = len(recs)
+    mean_cost = sum(float(r.get("cost_usd") or 0.0) for r in recs) / total_n if total_n else 0.0
+    mean_sec = sum(float(r.get("duration_sec") or 0.0) for r in recs) / total_n if total_n else 0.0
+
+    unit_outcomes = {
+        f"{r['unit_id']}__r{r.get('repeat', 1)}": (bool(r["strict_tp"]) if r["is_positive"] else not bool(r["fp"]))
+        for r in recs
+    }
+
+    return {
+        "run_id": meta.get("run_id"),
+        "arm": meta.get("arm"),
+        "runner": meta.get("runner"),
+        "model": meta.get("model"),
+        "model_cutoff": meta.get("model_cutoff"),
+        "blind_names": bool(meta.get("blind_names", False)),
+        "portability_subset": bool(meta.get("portability_subset", False)),
+        "pilot": bool(meta.get("pilot", False)),
+        "n_pos": n_pos,
+        "tp": tp,
+        "contract_only_tp": c_tp,
+        "recall": round(rec, 6),
+        "recall_ci95": list(wilson_ci(tp, n_pos)),
+        "n_neg": n_neg,
+        "fp": fp,
+        "fp_gate_confirmed": fp_gate,
+        "fpr": round(fpr, 6),
+        "fpr_ci95": list(wilson_ci(fp, n_neg)),
+        "precision_1to1": round(prec_bal, 6),
+        "f1_1to1": round(f1_bal, 6),
+        "bayes_precision_5pct": bayes_precision(rec, fpr, 0.05),
+        "bayes_precision_10pct": bayes_precision(rec, fpr, 0.10),
+        "mean_cost_usd": round(mean_cost, 4),
+        "mean_duration_sec": round(mean_sec, 2),
+        "by_year": by_year,
+        "pre_cutoff": {"tp": pre_k, "n": pre_n, "recall": round(pre_k / pre_n, 6) if pre_n else None},
+        "post_cutoff": {"tp": post_k, "n": post_n, "recall": round(post_k / post_n, 6) if post_n else None},
+        "cohens_kappa": judgments.get("cohens_kappa"),
+        "unit_outcomes": unit_outcomes,
+    }
+
+
+def _paired_mcnemar(run_a: Dict[str, Any], run_b: Dict[str, Any]) -> Dict[str, Any]:
+    oa = run_a.get("unit_outcomes") or {}
+    ob = run_b.get("unit_outcomes") or {}
+    shared = sorted(set(oa.keys()) & set(ob.keys()))
+    b = sum(1 for k in shared if oa[k] and not ob[k])  # A correct, B wrong
+    c = sum(1 for k in shared if not oa[k] and ob[k])  # A wrong, B correct
+    return {
+        "n_shared": len(shared),
+        "a_only_correct": b,
+        "b_only_correct": c,
+        "p_value": mcnemar_exact_p(b, c),
+    }
+
+
+def build_summary(results_dirs: List[Path]) -> Dict[str, Any]:
+    runs: List[Dict[str, Any]] = []
+    for d in results_dirs:
+        meta_p = d / "run_meta.json"
+        judg_p = d / "judgments.json"
+        if not (meta_p.is_file() and judg_p.is_file()):
+            continue
+        meta = json.loads(meta_p.read_text(encoding="utf-8"))
+        judg = json.loads(judg_p.read_text(encoding="utf-8"))
+        runs.append(_aggregate_run(meta, judg))
+
+    table1_runs = sorted(
+        [r for r in runs if not r["portability_subset"] and not r["blind_names"]],
+        key=lambda x: str(x.get("arm")),
+    )
+    table2_runs = sorted(
+        [r for r in runs if r["portability_subset"]],
+        key=lambda x: (str(x.get("model")), str(x.get("arm"))),
+    )
+    blind_runs = [r for r in runs if r["blind_names"]]
+
+    # Strip internal unit_outcomes from emitted JSON summary but compute paired McNemar first
+    t1_by_arm = {r["arm"]: r for r in table1_runs}
+    mcnemar_pairs: Dict[str, Any] = {}
+    for a_key, b_key in (("C", "D"), ("B", "D"), ("A", "D")):
+        if a_key in t1_by_arm and b_key in t1_by_arm:
+            mcnemar_pairs[f"arm_{a_key}_vs_{b_key}"] = _paired_mcnemar(t1_by_arm[a_key], t1_by_arm[b_key])
+
+    clean_runs = [{k: v for k, v in r.items() if k != "unit_outcomes"} for r in runs]
+    return {
+        "schema_version": "1.0.0",
+        "table1_core_ablation": [{k: v for k, v in r.items() if k != "unit_outcomes"} for r in table1_runs],
+        "table2_model_portability": [{k: v for k, v in r.items() if k != "unit_outcomes"} for r in table2_runs],
+        "name_blinded_runs": [{k: v for k, v in r.items() if k != "unit_outcomes"} for r in blind_runs],
+        "paired_mcnemar": mcnemar_pairs,
+        "all_runs": clean_runs,
+    }
+
+
+def render_summary_md(summary: Dict[str, Any]) -> str:
+    lines = ["# Invariant Auditor Benchmark Summary", ""]
+
+    def _emit_table(title: str, rows: List[Dict[str, Any]]) -> None:
+        lines.extend([f"## {title}", ""])
+        if not rows:
+            lines.extend(["_No completed runs in this group yet._", ""])
+            return
+        lines.extend(
+            [
+                "| Arm | Model | Recall (95% CI) | FPR (95% CI) | 1:1 F1 | Bayes Prec @5% | Mean Cost | Mean Time |",
+                "|---|---|---:|---:|---:|---:|---:|---:|",
+            ]
+        )
+        for r in rows:
+            lines.append(
+                f"| Arm {r['arm']} | `{r['model']}` | {_fmt_pct_ci(r['tp'], r['n_pos'])} | "
+                f"{_fmt_pct_ci(r['fp'], r['n_neg'])} | {r['f1_1to1'] * 100:.1f}% | "
+                f"{r['bayes_precision_5pct'] * 100:.1f}% | ${r['mean_cost_usd']:.2f} | {r['mean_duration_sec']:.1f}s |"
+            )
+        lines.append("")
+
+    _emit_table("Table 1 — Core 4-Arm Ablation (Single Harness: `claude`)", summary["table1_core_ablation"])
+    _emit_table("Table 2 — Cross-Model Portability (20-Unit Subset, Single Harness: `claude`)", summary["table2_model_portability"])
+
+    if summary["paired_mcnemar"]:
+        lines.extend(["## Paired McNemar Tests (Table 1)", "", "| Comparison | Shared Units | A-only | B-only | Two-sided p |", "|---|---:|---:|---:|---:|"])
+        for label, m in sorted(summary["paired_mcnemar"].items()):
+            lines.append(
+                f"| `{label}` | {m['n_shared']} | {m['a_only_correct']} | {m['b_only_correct']} | `{m['p_value']:.4g}` |"
+            )
+        lines.append("")
+    return "\n".join(lines)
+
+
+def render_summary_tex(summary: Dict[str, Any]) -> str:
+    lines = [
+        "% Auto-generated by benchmarks/summarize.py — do not edit manually",
+        "\\begin{table}[t]",
+        "\\centering",
+        "\\caption{Core 4-Arm Ablation (Table 1, Single Harness \\texttt{claude})}",
+        "\\begin{tabular}{llrrrr}",
+        "\\toprule",
+        "Arm & Model & Recall & FPR & 1:1 F1 & Cost/Unit \\\\",
+        "\\midrule",
+    ]
+    for r in summary["table1_core_ablation"]:
+        rec_p = (100.0 * r["tp"] / r["n_pos"]) if r["n_pos"] else 0.0
+        fpr_p = (100.0 * r["fp"] / r["n_neg"]) if r["n_neg"] else 0.0
+        lines.append(
+            f"Arm {r['arm']} & \\texttt{{{r['model']}}} & {rec_p:.1f}\\% & {fpr_p:.1f}\\% & "
+            f"{r['f1_1to1'] * 100:.1f}\\% & \\${r['mean_cost_usd']:.2f} \\\\"
+        )
+    lines.extend(["\\bottomrule", "\\end{tabular}", "\\end{table}", ""])
+
+    if summary["table2_model_portability"]:
+        lines.extend(
+            [
+                "\\begin{table}[t]",
+                "\\centering",
+                "\\caption{Cross-Model Portability on 20-Unit Subset (Table 2, Single Harness \\texttt{claude})}",
+                "\\begin{tabular}{llrrrr}",
+                "\\toprule",
+                "Arm & Model & Recall & FPR & 1:1 F1 & Cost/Unit \\\\",
+                "\\midrule",
+            ]
+        )
+        for r in summary["table2_model_portability"]:
+            rec_p = (100.0 * r["tp"] / r["n_pos"]) if r["n_pos"] else 0.0
+            fpr_p = (100.0 * r["fp"] / r["n_neg"]) if r["n_neg"] else 0.0
+            lines.append(
+                f"Arm {r['arm']} & \\texttt{{{r['model']}}} & {rec_p:.1f}\\% & {fpr_p:.1f}\\% & "
+                f"{r['f1_1to1'] * 100:.1f}\\% & \\${r['mean_cost_usd']:.2f} \\\\"
+            )
+        lines.extend(["\\bottomrule", "\\end{tabular}", "\\end{table}", ""])
+    return "\n".join(lines)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Summarize Invariant Auditor Benchmark Runs")
+    parser.add_argument("--results-dirs", nargs="+", required=True, help="Scored run directories")
+    parser.add_argument("--output-json", default="benchmarks/results/summary.json", help="Summary JSON path")
+    parser.add_argument("--output-md", default="benchmarks/results/SUMMARY.md", help="Summary Markdown path")
+    parser.add_argument("--output-tex", default="benchmarks/results/tables.tex", help="Summary LaTeX tables path")
+    parser.add_argument("--verify", action="store_true", help="Fail if regenerated JSON differs from --output-json")
+    args = parser.parse_args()
+
+    dirs = [(REPO_ROOT / p) if not Path(p).is_absolute() else Path(p) for p in args.results_dirs]
+    summary = build_summary(dirs)
+
+    out_json = (REPO_ROOT / args.output_json) if not Path(args.output_json).is_absolute() else Path(args.output_json)
+    out_md = (REPO_ROOT / args.output_md) if not Path(args.output_md).is_absolute() else Path(args.output_md)
+    out_tex = (REPO_ROOT / args.output_tex) if not Path(args.output_tex).is_absolute() else Path(args.output_tex)
+
+    if args.verify:
+        if not out_json.is_file():
+            raise SystemExit(f"[FAIL] Cannot verify: missing {out_json}")
+        existing = json.loads(out_json.read_text(encoding="utf-8"))
+        if existing != summary:
+            raise SystemExit(f"[FAIL] Drift detected between {out_json} and regenerated summary!")
+        print(f"[PASS] Zero drift verified for {out_json.relative_to(REPO_ROOT)}")
+        return
+
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_json.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    out_md.write_text(render_summary_md(summary), encoding="utf-8")
+    out_tex.write_text(render_summary_tex(summary), encoding="utf-8")
+    print(f"[OK] Wrote {out_json}, {out_md}, and {out_tex} ({len(summary['all_runs'])} runs)")
+
+
+if __name__ == "__main__":
+    main()

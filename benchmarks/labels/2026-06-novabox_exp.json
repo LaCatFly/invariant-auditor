@@ -1,0 +1,14 @@
+{
+  "unit_id": "2026-06-novabox_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "eth",
+  "year_stratum": "2026",
+  "label_status": "verified_exploit",
+  "root_contract": "0xbc4191167d4b0251cab5201a527daa8a7d3846b0",
+  "root_contract_name": "NovaBox",
+  "root_function": "depositTokens",
+  "mechanism_class": "needs_review",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : 56.73 ETH Vulnerable Contract : 0xbc4191167d4b0251cab5201a527daa8a7d3846b0 Vulnerable Contract Code : https://etherscan.io/address/0xbc4191167d4b0251cab5201a527daa8a7d3846b0#code etanuts_exp.sol) ### Link reference https://x.com/PeckShieldAlert/status/2066540451126190312 --- ### 20260614 Aztec Connect - numRealTxs Proof/Settlement Mismatch (permissionless RollupProcessorV3)",
+  "human_spotcheck_status": "pending"
+}

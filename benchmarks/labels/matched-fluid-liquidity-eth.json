@@ -1,0 +1,14 @@
+{
+  "unit_id": "matched-fluid-liquidity-eth",
+  "category": "NEG-MATCHED",
+  "chain": "eth",
+  "year_stratum": "2024",
+  "label_status": "no_known_crit_high_at_freeze",
+  "root_contract": null,
+  "root_contract_name": null,
+  "root_function": null,
+  "mechanism_class": null,
+  "proof_class": null,
+  "raw_excerpt": null,
+  "human_spotcheck_status": "not_required"
+}

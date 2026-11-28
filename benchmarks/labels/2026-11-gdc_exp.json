@@ -1,0 +1,14 @@
+{
+  "unit_id": "2026-11-gdc_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "bsc",
+  "year_stratum": "2026",
+  "label_status": "verified_exploit",
+  "root_contract": "0x39a90d082e19bD2AC30DA6964D3d2FDa50077777",
+  "root_contract_name": "GDCToken",
+  "root_function": "CAUSE",
+  "mechanism_class": "signature_replay_auth",
+  "proof_class": "PRIVILEGED_BLAST_RADIUS",
+  "raw_excerpt": "ROOT CAUSE (traced on the parent block; the token is not verified): ne (level 1 needs one deposited downline, level 2 needs three, matching the on-chain referral B), and ReferralPush and ReferralSwap are delegated onto those EOAs with signAndAttachDelegation. The deposits add WBNB to the pair, so the floor",
+  "human_spotcheck_status": "pending"
+}

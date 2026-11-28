@@ -1,0 +1,14 @@
+{
+  "unit_id": "2024-06-crb2_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "bsc",
+  "year_stratum": "2024",
+  "label_status": "verified_exploit",
+  "root_contract": "0xee6De822159765daf0Fd72d71529d7ab026ec2f2",
+  "root_contract_name": "ATOKEN",
+  "root_function": null,
+  "mechanism_class": "needs_review",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : 15k Vulnerable Contract : https://bscscan.com/address/0xee6De822159765daf0Fd72d71529d7ab026ec2f2 Vulnerable Contract Code : https://bscscan.com/address/0xee6De822159765daf0Fd72d71529d7ab026ec2f2#code",
+  "human_spotcheck_status": "pending"
+}

@@ -1,0 +1,14 @@
+{
+  "unit_id": "2024-03-mo_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "optimism",
+  "year_stratum": "2024",
+  "label_status": "verified_exploit",
+  "root_contract": "0x9eADD135641f8b8cC4E060D33d63F8245f42bE59",
+  "root_contract_name": "UniswapV2Router",
+  "root_function": "borrow",
+  "mechanism_class": "economic_logic_flaw",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "REASON : Bussiness Logic Flaw",
+  "human_spotcheck_status": "pending"
+}

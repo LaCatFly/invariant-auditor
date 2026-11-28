@@ -1,0 +1,14 @@
+{
+  "unit_id": "2025-08-autopooledtradingbot_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "eth",
+  "year_stratum": "2025",
+  "label_status": "verified_exploit",
+  "root_contract": "0x879e993e2E37DE3b47F38C13858e1f337D51448B",
+  "root_contract_name": "AutoPooledTradingBot",
+  "root_function": "withdrawInvestment",
+  "mechanism_class": "economic_logic_flaw",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : 0.15198 ETH Vulnerable Contract : 0x879e993e2E37DE3b47F38C13858e1f337D51448B Vulnerable Contract Code : https://etherscan.io/address/0x879e993e2E37DE3b47F38C13858e1f337D51448B#code",
+  "human_spotcheck_status": "pending"
+}

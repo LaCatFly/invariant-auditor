@@ -1,0 +1,14 @@
+{
+  "unit_id": "c4-2024-06-panoptic",
+  "category": "POS-AUDIT",
+  "chain": "evm-repo",
+  "year_stratum": "2024",
+  "label_status": "judged_high_crit",
+  "root_contract": null,
+  "root_contract_name": null,
+  "root_function": null,
+  "mechanism_class": "contest_judged_finding",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "Judged findings repo: https://github.com/code-423n4/2024-06-panoptic",
+  "human_spotcheck_status": "pending"
+}

@@ -1,0 +1,14 @@
+{
+  "unit_id": "2026-03-venus_the_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "bsc",
+  "year_stratum": "2026",
+  "label_status": "verified_exploit",
+  "root_contract": "0xF4C8E32EaDEC4BFe97E0F595AdD0f4450a863a11",
+  "root_contract_name": "Thena",
+  "root_function": "enterMarkets",
+  "mechanism_class": "access_control",
+  "proof_class": "PRIVILEGED_BLAST_RADIUS",
+  "raw_excerpt": "@KeyInfo - Total Lost : still held as raw CAKE + WBNB at the end of the tx --contracts ./src/test/2026-03/Revamp_exp.sol -vvv --evm-version cancun ``` #### Contract [Revamp_exp.sol](src/test/2026-03/Revamp_exp.sol) ### Link reference https://x.com/DefimonAlerts/status/2034532544239088053 --- ### 20260317 dTRINI",
+  "human_spotcheck_status": "pending"
+}

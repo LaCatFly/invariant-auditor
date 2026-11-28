@@ -1,0 +1,14 @@
+{
+  "unit_id": "2026-09-nimiq_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "polygon",
+  "year_stratum": "2026",
+  "label_status": "verified_exploit",
+  "root_contract": "0x6C28AfC105e65782D9Ea6F2cA68df84C9e7d750d",
+  "root_contract_name": "RelayHub",
+  "root_function": "cause",
+  "mechanism_class": "proxy_storage_collision",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "\u2500\u2500 Root cause (confirmed against the verified deployed source, ERC20PermitHTLCHandler) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 victim accounts; ~$2,876 USDC+USDT aggregate across 41 known batches) ```sh forge test --contracts src/test/2026-09/Startale_exp.sol -vvv ``` #### Contract [Startale_exp.sol](src/test/2026-09/Startale_exp.sol) ### 20260916 Flamincome - perm",
+  "human_spotcheck_status": "pending"
+}

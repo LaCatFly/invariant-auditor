@@ -1,0 +1,14 @@
+{
+  "unit_id": "2026-11-chaingames_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "polygon",
+  "year_stratum": "2026",
+  "label_status": "verified_exploit",
+  "root_contract": "0xd55fce7cdab84d84f2ef3f99816d765a2a94a509",
+  "root_contract_name": "AdminUpgradeabilityProxy",
+  "root_function": "buyVoucher",
+  "mechanism_class": "accounting_rounding_math",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@Root cause k before the exploit tx and reconstructs the attacker side with a fresh contract and typed interface calls on the real contracts, no vm.mock, no vm.store and no vm.prank of any protocol identity: the 1,000 CHAIN of stake is acquired honestl",
+  "human_spotcheck_status": "pending"
+}

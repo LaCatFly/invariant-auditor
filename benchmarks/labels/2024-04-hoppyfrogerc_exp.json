@@ -1,0 +1,14 @@
+{
+  "unit_id": "2024-04-hoppyfrogerc_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "eth",
+  "year_stratum": "2024",
+  "label_status": "verified_exploit",
+  "root_contract": "0xaA6f337f16E6658d9c9599c967D3126051b6c726",
+  "root_contract_name": "UniswapV3Pool",
+  "root_function": null,
+  "mechanism_class": "needs_review",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo -- Total Lost : ~0.3 ETH",
+  "human_spotcheck_status": "pending"
+}

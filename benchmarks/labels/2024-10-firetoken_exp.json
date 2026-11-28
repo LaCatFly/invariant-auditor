@@ -1,0 +1,14 @@
+{
+  "unit_id": "2024-10-firetoken_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "eth",
+  "year_stratum": "2024",
+  "label_status": "verified_exploit",
+  "root_contract": "0x18775475f50557b96C63E8bbf7D75bFeB412082D",
+  "root_contract_name": "FireToken",
+  "root_function": null,
+  "mechanism_class": "needs_review",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : 8.45 ETH (~$20K USD) Vulnerable Contract : https://etherscan.io/address/0x18775475f50557b96C63E8bbf7D75bFeB412082D Vulnerable Contract Code : https://etherscan.io/address/0x18775475f50557b96C63E8bbf7D75bFeB412082D#code",
+  "human_spotcheck_status": "pending"
+}

@@ -1,0 +1,14 @@
+{
+  "unit_id": "2026-10-x7finance_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "eth",
+  "year_stratum": "2026",
+  "label_status": "verified_exploit",
+  "root_contract": "0x70000299ee8910ccacd97b1bb560e34f49c9e4f7",
+  "root_contract_name": "X7Pioneer",
+  "root_function": "CAUSE",
+  "mechanism_class": "accounting_rounding_math",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "X7Pioneer : 0x70000299ee8910ccacd97b1bb560e34f49c9e4f7 (verified; vulnerable) ROOT CAUSE (confirmed against verified source - X7Pioneer.claimRewards, lines 1407-1432): 3. X7Pioneer source is verified on Etherscan, so the root cause is read directly from source. wn amount), the attacker then unwound the drained DAI plus flash-loaned capital to a net ~14,813 USDC profit ```sh forge test --contracts ",
+  "human_spotcheck_status": "pending"
+}

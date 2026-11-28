@@ -173,6 +173,11 @@ def check_script_execution():
         ROOT_DIR / "boundary-sensitivity" / "scripts" / "liquidity_run_sim.py",
         ROOT_DIR / "boundary-sensitivity" / "scripts" / "symbolic_sensitivity.py",
         ROOT_DIR / "poc-engine" / "scripts" / "generate_poc_scaffold.py",
+        ROOT_DIR / "benchmarks" / "build_corpus.py",
+        ROOT_DIR / "benchmarks" / "build_tier2_labels.py",
+        ROOT_DIR / "benchmarks" / "run_eval.py",
+        ROOT_DIR / "benchmarks" / "judge.py",
+        ROOT_DIR / "benchmarks" / "summarize.py",
     ]
     all_passed = True
     for tool in tools:

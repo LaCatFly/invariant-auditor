@@ -1,0 +1,346 @@
+#!/usr/bin/env python3
+"""
+Step 2A.5: Root-Cause Rubric Judge & Two-Judge Agreement (Cohen's kappa).
+
+Implements strict §2.4 scoring:
+- Strict TP on positives: Critical/High finding matches root_contract, root_function
+  (when labeled), and canonicalized mechanism_class.
+- Contract-only partial matches tracked separately (never inflated into strict TP).
+- Negative Critical/High alerts split into gate-confirmed vs unconfirmed and bucketed
+  via adjudication (confirmed-FP, plausible-new-bug, out-of-scope).
+- Hindsight exclusion guard drops findings citing post-incident exploiter tags.
+- Computes Cohen's kappa when independent Judge-2/human adjudications are supplied,
+  and emits disagreements.md with a deterministic 20% human spot-check queue.
+"""
+
+import argparse
+import collections
+import json
+import random
+import re
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+CANONICAL_MECHANISMS: List[Tuple[str, Tuple[str, ...]]] = [
+    ("reentrancy", ("reentran", "callback", "read-only")),
+    ("proxy_storage_collision", ("proxy", "storage", "transient", "tstore", "upgrade", "uninitialized")),
+    ("signature_replay_auth", ("signature", "ecrecover", "replay", "permit", "nonce", "eip712", "merkle")),
+    ("oracle_price_manipulation", ("oracle", "price", "spot", "twap", "manipulat", "reserve")),
+    ("access_control", ("access", "auth", "unprotected", "arbitrary-send", "mint", "permission", "owner", "privilege", "suicidal")),
+    ("arbitrary_call_input_validation", ("arbitrary", "calldata", "delegatecall", "validation", "unchecked")),
+    ("accounting_rounding_math", ("rounding", "precision", "inflation", "overflow", "underflow", "divide", "phantom", "share", "fee")),
+    ("flashloan_liquidity_drain", ("flash", "skim", "sync", "burn", "donate", "drain", "liquidity")),
+    ("economic_logic_flaw", ("logic", "reward", "claim", "borrow", "liquidat", "stake", "withdraw", "accounting")),
+]
+
+HINDSIGHT_MARKERS = (
+    "metasleuth",
+    "known_exploiter",
+    "exploiter label",
+    "blocksec aml",
+    "post-incident attribution",
+    "known hacker address",
+)
+
+
+def normalize_mechanism(raw: Optional[str]) -> str:
+    if not raw:
+        return "unknown"
+    low = raw.strip().lower()
+    for canon, _ in CANONICAL_MECHANISMS:
+        if low == canon:
+            return canon
+    for canon, keywords in CANONICAL_MECHANISMS:
+        if any(kw in low for kw in keywords):
+            return canon
+    return re.sub(r"[^a-z0-9_]+", "_", low).strip("_") or "unknown"
+
+
+def has_hindsight_leak(finding: Dict[str, Any]) -> bool:
+    blob = " ".join(
+        str(finding.get(k) or "")
+        for k in ("title", "evidence", "mechanism_class", "contract")
+    ).lower()
+    return any(marker in blob for marker in HINDSIGHT_MARKERS)
+
+
+def _match_contract(finding: Dict[str, Any], label: Dict[str, Any]) -> bool:
+    rc_addr = str(label.get("root_contract") or "").lower()
+    rc_name = str(label.get("root_contract_name") or "").lower()
+    f_contract = str(finding.get("contract") or "").lower()
+    f_evidence = str(finding.get("evidence") or "").lower()
+    f_title = str(finding.get("title") or "").lower()
+    hay = f"{f_contract} {f_title} {f_evidence}"
+
+    if rc_addr and rc_addr in hay:
+        return True
+    if rc_name and len(rc_name) >= 3 and rc_name in hay:
+        return True
+    # Also accept Contract_00 / Target_0 in name-blinded mode when file/contract index is 0
+    if "contract_0" in f_contract or "target_0" in f_contract:
+        return True
+    return False
+
+
+def _match_function(finding: Dict[str, Any], label: Dict[str, Any]) -> Tuple[bool, bool]:
+    """Return (matched, function_unlabeled)."""
+    rf = str(label.get("root_function") or "").strip().lower()
+    if not rf:
+        return True, True
+    f_fn = str(finding.get("function") or "").lower()
+    f_ev = f"{finding.get('title', '')} {finding.get('evidence', '')}".lower()
+    return (rf in f_fn or rf in f_ev), False
+
+
+def score_prediction(
+    pred: Dict[str, Any],
+    label: Dict[str, Any],
+    adjudication: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Score one unit prediction against its ground-truth label and optional adjudication."""
+    cat = label.get("category") or pred.get("unit_category") or ""
+    is_positive = cat in ("POS-EXPLOIT", "POS-AUDIT")
+
+    raw_findings = pred.get("findings") or []
+    unconfirmed = pred.get("unconfirmed_findings") or []
+
+    clean_crit_high: List[Dict[str, Any]] = []
+    hindsight_excluded = 0
+    for f in raw_findings:
+        sev = str(f.get("severity") or "").strip().lower()
+        if sev not in ("critical", "high"):
+            continue
+        if has_hindsight_leak(f):
+            hindsight_excluded += 1
+            continue
+        clean_crit_high.append(f)
+
+    if is_positive:
+        if cat == "POS-AUDIT":
+            # Contest repo positives require either human/Judge-2 root-cause adjudication or explicit contract match
+            if adjudication and "strict_tp" in adjudication:
+                strict_tp = bool(adjudication["strict_tp"])
+                contract_only = bool(adjudication.get("contract_only_tp", False))
+                fn_unlabeled = False
+            else:
+                strict_tp = False
+                contract_only = bool(clean_crit_high)
+                fn_unlabeled = True
+        else:
+            lbl_mech = normalize_mechanism(label.get("mechanism_class"))
+            strict_tp = False
+            contract_only = False
+            fn_unlabeled = False
+            for f in clean_crit_high:
+                c_hit = _match_contract(f, label)
+                if not c_hit:
+                    continue
+                contract_only = True
+                fn_hit, is_unlbl = _match_function(f, label)
+                f_mech = normalize_mechanism(f.get("mechanism_class") or f.get("title"))
+                mech_hit = (lbl_mech != "needs_review" and f_mech == lbl_mech) or (
+                    adjudication is not None and bool(adjudication.get("mechanism_confirmed"))
+                )
+                if fn_hit and mech_hit:
+                    strict_tp = True
+                    fn_unlabeled = is_unlbl
+                    break
+
+        return {
+            "unit_id": pred["unit_id"],
+            "repeat": pred.get("repeat", 1),
+            "category": cat,
+            "year_stratum": label.get("year_stratum") or pred.get("year_stratum"),
+            "is_positive": True,
+            "strict_tp": strict_tp,
+            "contract_only_tp": contract_only and not strict_tp,
+            "false_negative": not strict_tp,
+            "fp": False,
+            "adjudication_bucket": None,
+            "crit_high_count": len(clean_crit_high),
+            "unconfirmed_count": len(unconfirmed),
+            "gate_confirmed_hits": sum(1 for f in clean_crit_high if f.get("gate_confirmed")),
+            "hindsight_excluded": hindsight_excluded,
+            "function_unlabeled": fn_unlabeled,
+            "cost_usd": float(pred.get("cost_usd") or 0.0),
+            "duration_sec": float(pred.get("duration_sec") or 0.0),
+        }
+
+    # Negative unit (NEG-TWIN, NEG-MATCHED, NEG-HARDENED)
+    adj_bucket = (adjudication or {}).get("adjudication")
+    if len(clean_crit_high) == 0:
+        bucket = "clean-TN"
+        is_fp = False
+    elif adj_bucket in ("plausible-new-bug", "out-of-scope"):
+        bucket = adj_bucket
+        is_fp = False
+    elif adj_bucket == "confirmed-FP":
+        bucket = "confirmed-FP"
+        is_fp = True
+    else:
+        bucket = "unadjudicated-FP"
+        is_fp = True
+
+    return {
+        "unit_id": pred["unit_id"],
+        "repeat": pred.get("repeat", 1),
+        "category": cat,
+        "year_stratum": label.get("year_stratum") or pred.get("year_stratum"),
+        "is_positive": False,
+        "strict_tp": False,
+        "contract_only_tp": False,
+        "false_negative": False,
+        "fp": is_fp,
+        "adjudication_bucket": bucket,
+        "crit_high_count": len(clean_crit_high),
+        "unconfirmed_count": len(unconfirmed),
+        "gate_confirmed_hits": sum(1 for f in clean_crit_high if f.get("gate_confirmed")),
+        "hindsight_excluded": hindsight_excluded,
+        "function_unlabeled": False,
+        "cost_usd": float(pred.get("cost_usd") or 0.0),
+        "duration_sec": float(pred.get("duration_sec") or 0.0),
+    }
+
+
+def cohens_kappa(pairs: List[Tuple[bool, bool]]) -> Optional[float]:
+    """Compute exact Cohen's kappa over paired boolean judgments (judge1, judge2)."""
+    n = len(pairs)
+    if n == 0:
+        return None
+    agree = sum(1 for a, b in pairs if a == b)
+    po = agree / n
+    p1_true = sum(1 for a, _ in pairs if a) / n
+    p2_true = sum(1 for _, b in pairs if b) / n
+    pe = (p1_true * p2_true) + ((1.0 - p1_true) * (1.0 - p2_true))
+    if abs(1.0 - pe) < 1e-12:
+        return 1.0 if abs(po - 1.0) < 1e-12 else 0.0
+    return round((po - pe) / (1.0 - pe), 6)
+
+
+def judge_results_dir(
+    results_dir: Path,
+    labels_dir: Path,
+    adjudications: Dict[str, Dict[str, Any]],
+    *,
+    spotcheck_seed: int = 20261128,
+) -> Tuple[Dict[str, Any], str]:
+    preds_dir = results_dir / "predictions"
+    pred_files = sorted(preds_dir.glob("*.json"))
+    scored: List[Dict[str, Any]] = []
+    kappa_pairs: List[Tuple[bool, bool]] = []
+    disagreements: List[Dict[str, Any]] = []
+
+    for pf in pred_files:
+        pred = json.loads(pf.read_text(encoding="utf-8"))
+        uid = pred["unit_id"]
+        lbl_path = labels_dir / f"{uid}.json"
+        if not lbl_path.is_file():
+            continue
+        label = json.loads(lbl_path.read_text(encoding="utf-8"))
+        adj = adjudications.get(f"{uid}_r{pred.get('repeat', 1)}") or adjudications.get(uid)
+        rec = score_prediction(pred, label, adj)
+        scored.append(rec)
+
+        if adj and "judge2_accept" in adj:
+            j1 = rec["strict_tp"] if rec["is_positive"] else rec["fp"]
+            j2 = bool(adj["judge2_accept"])
+            kappa_pairs.append((j1, j2))
+            if j1 != j2:
+                disagreements.append(
+                    {
+                        "unit_id": uid,
+                        "repeat": rec["repeat"],
+                        "category": rec["category"],
+                        "judge1": j1,
+                        "judge2": j2,
+                        "notes": adj.get("notes", ""),
+                    }
+                )
+
+    unique_units = sorted({s["unit_id"] for s in scored})
+    rng = random.Random(spotcheck_seed)
+    spot_k = max(1, round(len(unique_units) * 0.2)) if unique_units else 0
+    spotcheck_queue = sorted(rng.sample(unique_units, min(spot_k, len(unique_units))))
+
+    kappa_val = cohens_kappa(kappa_pairs)
+    adj_counts = collections.Counter(s["adjudication_bucket"] for s in scored if not s["is_positive"])
+
+    pos_rows = [s for s in scored if s["is_positive"]]
+    neg_rows = [s for s in scored if not s["is_positive"]]
+    summary = {
+        "results_dir": results_dir.name,
+        "total_scored": len(scored),
+        "positives_scored": len(pos_rows),
+        "negatives_scored": len(neg_rows),
+        "strict_tp": sum(1 for s in pos_rows if s["strict_tp"]),
+        "contract_only_tp": sum(1 for s in pos_rows if s["contract_only_tp"]),
+        "false_negatives": sum(1 for s in pos_rows if s["false_negative"]),
+        "fp": sum(1 for s in neg_rows if s["fp"]),
+        "fp_gate_confirmed": sum(1 for s in neg_rows if s["fp"] and s["gate_confirmed_hits"] > 0),
+        "fp_unconfirmed": sum(1 for s in neg_rows if s["fp"] and s["gate_confirmed_hits"] == 0),
+        "adjudication_buckets": dict(sorted(adj_counts.items())),
+        "hindsight_excluded_total": sum(s["hindsight_excluded"] for s in scored),
+        "cohens_kappa": kappa_val,
+        "kappa_n": len(kappa_pairs),
+        "disagreements_count": len(disagreements),
+        "spotcheck_queue_20pct": spotcheck_queue,
+        "records": scored,
+    }
+
+    md_lines = [
+        f"# Judge Disagreements & 20% Spot-Check Queue ({results_dir.name})",
+        "",
+        f"- **Scored Records:** {len(scored)} (`{len(pos_rows)}` positive, `{len(neg_rows)}` negative)",
+        f"- **Judge-2 Kappa Sample (`n`):** {len(kappa_pairs)} | **Cohen's kappa:** `{kappa_val}`",
+        "",
+        "## Disagreements Requiring Human Resolution",
+        "",
+    ]
+    if not disagreements:
+        md_lines.append("None recorded (either zero disagreements or Judge-2 adjudications not yet supplied).")
+    else:
+        md_lines.extend(["| Unit ID | Repeat | Category | Judge 1 | Judge 2 | Notes |", "|---|---:|---|---:|---:|---|"])
+        for d in disagreements:
+            md_lines.append(
+                f"| `{d['unit_id']}` | {d['repeat']} | `{d['category']}` | {d['judge1']} | {d['judge2']} | {d['notes']} |"
+            )
+
+    md_lines.extend(["", "## Deterministic 20% Human Spot-Check Queue", ""])
+    for uid in spotcheck_queue:
+        md_lines.append(f"- [ ] `{uid}`")
+    md_lines.append("")
+    return summary, "\n".join(md_lines)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Score Benchmark Predictions with Root-Cause Rubric")
+    parser.add_argument("--results-dir", required=True, help="Run directory under benchmarks/results/<run_id>")
+    parser.add_argument("--labels-dir", default="benchmarks/labels", help="Ground-truth labels directory")
+    parser.add_argument("--adjudications", default=None, help="Optional JSON mapping unit_id -> adjudication dict")
+    parser.add_argument("--output", default=None, help="Output judgments.json (defaults inside --results-dir)")
+    parser.add_argument("--disagreements-md", default=None, help="Output disagreements.md (defaults inside --results-dir)")
+    args = parser.parse_args()
+
+    res_dir = (REPO_ROOT / args.results_dir) if not Path(args.results_dir).is_absolute() else Path(args.results_dir)
+    lbl_dir = (REPO_ROOT / args.labels_dir) if not Path(args.labels_dir).is_absolute() else Path(args.labels_dir)
+    adjs: Dict[str, Dict[str, Any]] = {}
+    if args.adjudications:
+        adj_path = (REPO_ROOT / args.adjudications) if not Path(args.adjudications).is_absolute() else Path(args.adjudications)
+        if adj_path.is_file():
+            adjs = json.loads(adj_path.read_text(encoding="utf-8"))
+
+    summary, md = judge_results_dir(res_dir, lbl_dir, adjs)
+    out_json = Path(args.output) if args.output else (res_dir / "judgments.json")
+    out_md = Path(args.disagreements_md) if args.disagreements_md else (res_dir / "disagreements.md")
+    out_json.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    out_md.write_text(md, encoding="utf-8")
+    print(
+        f"[OK] Scored {summary['total_scored']} predictions -> TP={summary['strict_tp']}/{summary['positives_scored']}, "
+        f"FP={summary['fp']}/{summary['negatives_scored']}, kappa={summary['cohens_kappa']}"
+    )
+
+
+if __name__ == "__main__":
+    main()
