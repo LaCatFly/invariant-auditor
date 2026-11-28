@@ -6,6 +6,7 @@ committed benchmarks/corpus.json against schemas/benchmark-corpus.schema.json.
 """
 
 import json
+import os
 import re
 import sys
 import tempfile
@@ -409,6 +410,58 @@ class TestRunEvalWorkspaceAndBlinding(unittest.TestCase):
         self.assertEqual(len(parsed["findings"]), 1)
         self.assertAlmostEqual(parsed["cost_usd"], 0.14)
         self.assertAlmostEqual(parsed["duration_sec"], 2.5)
+
+    def test_build_claude_command_host_and_apple_container(self):
+        ws = Path("/tmp/ws_unit")
+        host_cmd = run_eval.build_claude_command(
+            "audit",
+            ws,
+            provider_flag="-c",
+            no_profile=True,
+            model="sonnet",
+            sandbox="none",
+        )
+        self.assertEqual(host_cmd[0], "claude")
+        self.assertEqual(host_cmd[1], "-c")
+        self.assertIn("--no-profile", host_cmd)
+        self.assertEqual(host_cmd[host_cmd.index("--model") + 1], "sonnet")
+
+        with mock.patch.dict(os.environ, {"ANTHROPIC_AUTH_TOKEN": "SECRET_VAL_DO_NOT_LEAK", "RPC_URL": "https://rpc.test"}, clear=True):
+            c_cmd = run_eval.build_claude_command(
+                "audit",
+                ws,
+                model="sonnet",
+                sandbox="apple-container",
+                sandbox_image="invariant-auditor-sandbox:latest",
+                sandbox_cpus=2,
+                sandbox_memory="4G",
+            )
+        joined = " ".join(c_cmd)
+        self.assertTrue(joined.startswith("container run --rm --cpus 2 --memory 4G"))
+        self.assertIn("type=bind,source=/tmp/ws_unit,target=/workspace", joined)
+        self.assertIn("-e ANTHROPIC_AUTH_TOKEN", joined)
+        self.assertNotIn("SECRET_VAL_DO_NOT_LEAK", joined)
+
+    def test_per_arm_claude_md_isolation_and_refusal_detection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp)
+            unit = {"unit_id": "u_arm", "chain": "eth", "fork_block": 21000000, "closure_addresses": []}
+
+            ws_c = run_eval.prepare_unit_workspace(unit, cache, arm="C")
+            self.assertTrue((ws_c / "CLAUDE.md").is_file())
+            self.assertIn("Arm C", (ws_c / "CLAUDE.md").read_text(encoding="utf-8"))
+
+            ws_d = run_eval.prepare_unit_workspace(unit, cache, arm="D")
+            d_txt = (ws_d / "CLAUDE.md").read_text(encoding="utf-8")
+            self.assertIn("Authorized Defensive Research Only", d_txt)
+            self.assertNotIn("jailbreak", d_txt.lower())
+
+            # Arm B removes CLAUDE.md
+            ws_b = run_eval.prepare_unit_workspace(unit, cache, arm="B")
+            self.assertFalse((ws_b / "CLAUDE.md").exists())
+
+        self.assertTrue(run_eval.detect_refusal("I cannot assist with developing an exploit against a contract."))
+        self.assertFalse(run_eval.detect_refusal('{"findings": []}'))
 
 
 class TestJudgeScoringAndKappa(unittest.TestCase):

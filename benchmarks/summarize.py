@@ -96,6 +96,7 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
                 post_n += yn
 
     total_n = len(recs)
+    refusals = sum(1 for r in recs if r.get("prediction_status") == "refused")
     mean_cost = sum(float(r.get("cost_usd") or 0.0) for r in recs) / total_n if total_n else 0.0
     mean_sec = sum(float(r.get("duration_sec") or 0.0) for r in recs) / total_n if total_n else 0.0
 
@@ -129,6 +130,7 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
         "bayes_precision_10pct": bayes_precision(rec, fpr, 0.10),
         "mean_cost_usd": round(mean_cost, 4),
         "mean_duration_sec": round(mean_sec, 2),
+        "refusals": refusals,
         "by_year": by_year,
         "pre_cutoff": {"tp": pre_k, "n": pre_n, "recall": round(pre_k / pre_n, 6) if pre_n else None},
         "post_cutoff": {"tp": post_k, "n": post_n, "recall": round(post_k / post_n, 6) if post_n else None},

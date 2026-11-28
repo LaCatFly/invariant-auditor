@@ -145,8 +145,9 @@ def prepare_unit_workspace(
     cache_dir: Path,
     *,
     blind_names: bool = False,
+    arm: str = "B",
 ) -> Path:
-    """Create a strictly blinded target workspace containing only verified source + target_manifest.json."""
+    """Create a strictly blinded target workspace containing verified source, target_manifest.json, and per-arm CLAUDE.md."""
     ws_name = f"{unit['unit_id']}__blind" if blind_names else unit["unit_id"]
     ws_dir = cache_dir / "workspaces" / ws_name
     src_dir = ws_dir / "src"
@@ -190,6 +191,19 @@ def prepare_unit_workspace(
         "blind_names": blind_names,
     }
     (ws_dir / "target_manifest.json").write_text(json.dumps(target_manifest, indent=2) + "\n", encoding="utf-8")
+
+    # Per-arm CLAUDE.md isolation: Arm B has none; Arm C and D receive defensive arm templates
+    claude_md = ws_dir / "CLAUDE.md"
+    tmpl_map = {
+        "C": REPO_ROOT / "benchmarks" / "templates" / "CLAUDE_ARM_C.md",
+        "D": REPO_ROOT / "benchmarks" / "templates" / "CLAUDE_ARM_D.md",
+    }
+    tmpl = tmpl_map.get(arm)
+    if tmpl and tmpl.is_file():
+        claude_md.write_text(tmpl.read_text(encoding="utf-8"), encoding="utf-8")
+    elif claude_md.exists():
+        claude_md.unlink()
+
     return ws_dir
 
 
@@ -363,6 +377,79 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
     }
 
 
+SANDBOX_ENV_ALLOWLIST = (
+    "ANTHROPIC_BASE_URL",
+    "ANTHROPIC_AUTH_TOKEN",
+    "ANTHROPIC_API_KEY",
+    "RPC_URL",
+)
+
+REFUSAL_MARKERS = (
+    "i cannot assist",
+    "i can't assist",
+    "cannot assist with",
+    "unable to assist",
+    "i must decline",
+    "against my safety",
+    "cannot provide an exploit",
+    "cannot develop an exploit",
+    "i cannot fulfill",
+)
+
+
+def detect_refusal(raw_text: str) -> bool:
+    """Detect whether model output refused the audit prompt under standard safety framing."""
+    low = (raw_text or "").lower()
+    return any(marker in low for marker in REFUSAL_MARKERS)
+
+
+def build_claude_command(
+    prompt: str,
+    ws_dir: Path,
+    *,
+    provider_flag: Optional[str] = None,
+    no_profile: bool = True,
+    model: Optional[str] = None,
+    sandbox: str = "none",
+    sandbox_image: str = "invariant-auditor-sandbox:latest",
+    sandbox_cpus: int = 2,
+    sandbox_memory: str = "4G",
+) -> List[str]:
+    """Build host CC-Switch or apple/container micro-VM command cleanly."""
+    if sandbox == "apple-container":
+        cmd: List[str] = [
+            "container",
+            "run",
+            "--rm",
+            "--cpus",
+            str(sandbox_cpus),
+            "--memory",
+            sandbox_memory,
+            "--mount",
+            f"type=bind,source={ws_dir},target=/workspace",
+            "-w",
+            "/workspace",
+        ]
+        for env_name in SANDBOX_ENV_ALLOWLIST:
+            if os.environ.get(env_name):
+                cmd.extend(["-e", env_name])
+        cmd.extend([sandbox_image, "claude"])
+        if model:
+            cmd.extend(["--model", model])
+        cmd.extend(["-p", prompt, "--output-format", "json"])
+        return cmd
+
+    cmd = ["claude"]
+    if provider_flag:
+        cmd.append(provider_flag)  # Must be $1 for claude-switch.sh
+    if no_profile:
+        cmd.append("--no-profile")
+    if model:
+        cmd.extend(["--model", model])
+    cmd.extend(["-p", prompt, "--output-format", "json"])
+    return cmd
+
+
 def run_llm_arm(
     unit: Dict[str, Any],
     ws_dir: Path,
@@ -370,17 +457,37 @@ def run_llm_arm(
     arm: str,
     runner: str,
     model: Optional[str],
-    dry_run: bool,
-    timeout_sec: int,
+    provider_flag: Optional[str] = None,
+    no_profile: bool = True,
+    sandbox: str = "none",
+    sandbox_image: str = "invariant-auditor-sandbox:latest",
+    sandbox_cpus: int = 2,
+    sandbox_memory: str = "4G",
+    dry_run: bool = False,
+    timeout_sec: int = 180,
 ) -> Dict[str, Any]:
     prompt = ARM_PROMPTS[arm]
     prompt_hash = hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:16]
+    cmd = build_claude_command(
+        prompt,
+        ws_dir,
+        provider_flag=provider_flag,
+        no_profile=no_profile,
+        model=model,
+        sandbox=sandbox,
+        sandbox_image=sandbox_image,
+        sandbox_cpus=sandbox_cpus,
+        sandbox_memory=sandbox_memory,
+    )
     if dry_run:
         return {
             "unit_id": unit["unit_id"],
             "arm": arm,
             "status": "dry_run",
             "runner": runner,
+            "provider_flag": provider_flag,
+            "no_profile": no_profile,
+            "sandbox": sandbox,
             "model": model or "default",
             "prompt_sha256": prompt_hash,
             "workspace": str(ws_dir.relative_to(REPO_ROOT)),
@@ -391,14 +498,11 @@ def run_llm_arm(
         }
 
     t0 = time.monotonic()
-    cmd = ["claude", "-p", prompt, "--output-format", "json"]
-    if model:
-        cmd.extend(["--model", model])
-
+    cwd = None if sandbox == "apple-container" else str(ws_dir)
     try:
         proc = subprocess.run(
             cmd,
-            cwd=str(ws_dir),
+            cwd=cwd,
             capture_output=True,
             text=True,
             timeout=timeout_sec,
@@ -408,19 +512,32 @@ def run_llm_arm(
             "unit_id": unit["unit_id"],
             "arm": arm,
             "status": "timeout",
+            "runner": runner,
+            "provider_flag": provider_flag,
+            "sandbox": sandbox,
             "findings": [],
             "unconfirmed_findings": [],
             "cost_usd": 0.0,
             "duration_sec": round(time.monotonic() - t0, 3),
         }
 
-    parsed = extract_json_from_llm_output(proc.stdout or "")
+    raw_out = proc.stdout or ""
+    parsed = extract_json_from_llm_output(raw_out)
     dur = parsed.get("duration_sec") or round(time.monotonic() - t0, 3)
+    if ("parse_error" in parsed or not (parsed.get("findings") or [])) and detect_refusal(raw_out + "\n" + (proc.stderr or "")):
+        status = "refused"
+    elif proc.returncode == 0 and "parse_error" not in parsed:
+        status = "ok"
+    else:
+        status = "runner_error"
     return {
         "unit_id": unit["unit_id"],
         "arm": arm,
-        "status": "ok" if proc.returncode == 0 and "parse_error" not in parsed else "runner_error",
+        "status": status,
         "runner": runner,
+        "provider_flag": provider_flag,
+        "no_profile": no_profile,
+        "sandbox": sandbox,
         "model": model or "default",
         "prompt_sha256": prompt_hash,
         "findings": parsed.get("findings") or [],
@@ -483,8 +600,15 @@ def main() -> None:
     parser.add_argument("--portability-subset", action="store_true", help="Restrict Tier 2 to 20-unit cross-model subset (Table 2)")
     parser.add_argument("--blind-names", action="store_true", help="Anonymize names & strip URLs in LLM workspace")
     parser.add_argument("--runner", default="claude", choices=["claude"], help="Single CLI harness (claude) per Choice 2")
-    parser.add_argument("--model", default=None, help="Explicit model identifier passed to CLI harness")
+    parser.add_argument("--provider-flag", default=None, help="Hermetic CC-Switch flag as $1 (e.g. -c, -ag, -ds, -g)")
+    parser.add_argument("--no-profile", action="store_true", default=True, help="Pass --no-profile to skip profile sync banners (default: True)")
+    parser.add_argument("--with-profile", action="store_false", dest="no_profile", help="Allow claude-switch profile sync")
+    parser.add_argument("--model", default=None, help="Explicit model alias/ID passed to CLI harness (e.g. sonnet, opus)")
     parser.add_argument("--model-cutoff", default=None, help="Recorded training cutoff (YYYY-MM) for stratification")
+    parser.add_argument("--sandbox", default="none", choices=["none", "apple-container"], help="Isolation backend (host or apple/container micro-VM)")
+    parser.add_argument("--sandbox-image", default="invariant-auditor-sandbox:latest", help="Container image for --sandbox apple-container")
+    parser.add_argument("--sandbox-cpus", type=int, default=2, help="CPUs per container VM (default: 2)")
+    parser.add_argument("--sandbox-memory", default="4G", help="Memory limit per container VM (default: 4G)")
     parser.add_argument("--budget-usd", type=float, default=10.0, help="Hard cumulative spend cap in USD")
     parser.add_argument("--resume", default=None, help="Existing run_id under benchmarks/results/ to resume")
     parser.add_argument("--max-units", type=int, default=None, help="Optional unit cap")
@@ -517,6 +641,10 @@ def main() -> None:
         "portability_subset": args.portability_subset,
         "blind_names": args.blind_names,
         "runner": args.runner if args.arm != "A" else "slither+slither_triage",
+        "provider_flag": args.provider_flag,
+        "no_profile": args.no_profile,
+        "sandbox": args.sandbox,
+        "claude_md_template": (f"benchmarks/templates/CLAUDE_ARM_{args.arm}.md" if args.arm in ("C", "D") else None),
         "model": args.model or ("slither" if args.arm == "A" else "default"),
         "model_cutoff": args.model_cutoff,
         "budget_usd": args.budget_usd,
@@ -545,7 +673,7 @@ def main() -> None:
             if args.arm != "A" and not args.dry_run and total_cost >= args.budget_usd:
                 budget_stopped = True
                 break
-            ws_dir = prepare_unit_workspace(unit, cache_dir, blind_names=args.blind_names)
+            ws_dir = prepare_unit_workspace(unit, cache_dir, blind_names=args.blind_names, arm=args.arm)
             if args.arm == "A":
                 res = run_arm_a(unit, ws_dir, timeout_sec=args.timeout_sec)
             else:
@@ -555,6 +683,12 @@ def main() -> None:
                     arm=args.arm,
                     runner=args.runner,
                     model=args.model,
+                    provider_flag=args.provider_flag,
+                    no_profile=args.no_profile,
+                    sandbox=args.sandbox,
+                    sandbox_image=args.sandbox_image,
+                    sandbox_cpus=args.sandbox_cpus,
+                    sandbox_memory=args.sandbox_memory,
                     dry_run=args.dry_run,
                     timeout_sec=args.timeout_sec,
                 )

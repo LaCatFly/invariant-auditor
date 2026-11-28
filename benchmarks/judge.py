@@ -151,6 +151,7 @@ def score_prediction(
         return {
             "unit_id": pred["unit_id"],
             "repeat": pred.get("repeat", 1),
+            "prediction_status": pred.get("status", "ok"),
             "category": cat,
             "year_stratum": label.get("year_stratum") or pred.get("year_stratum"),
             "is_positive": True,
@@ -186,6 +187,7 @@ def score_prediction(
     return {
         "unit_id": pred["unit_id"],
         "repeat": pred.get("repeat", 1),
+        "prediction_status": pred.get("status", "ok"),
         "category": cat,
         "year_stratum": label.get("year_stratum") or pred.get("year_stratum"),
         "is_positive": False,
