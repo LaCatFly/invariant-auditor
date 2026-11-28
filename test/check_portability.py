@@ -34,7 +34,7 @@ def check_no_absolute_paths():
 
     for root, dirs, files in os.walk(ROOT_DIR):
         # Skip git, cache, local tool state, and output directories
-        if any(skip in root for skip in [".git", "__pycache__", ".pytest_cache", "output", ".impeccable", ".claude"]):
+        if any(skip in root for skip in [".git", "__pycache__", ".pytest_cache", ".cache", "output", ".impeccable", ".claude"]):
             continue
         for file in files:
             if file.endswith((".py", ".md", ".json", ".sh", ".toml", ".yml", ".yaml")):
