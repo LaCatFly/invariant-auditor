@@ -223,6 +223,32 @@ contract TestExp is Test {
         self.assertFalse(seen2)
         self.assertEqual(ev2, [])
 
+    def test_extract_adapter_chain_addresses(self):
+        sample_js = """
+        // bsc comment with ignored 0x1111111111111111111111111111111111111111
+        const blacklistTokens = [
+          '0x2222222222222222222222222222222222222222', // hacked
+        ];
+        const config = {
+          ethereum: {
+            vault: '0x3333333333333333333333333333333333333333',
+          },
+          bsc: {
+            usdt: '0x55d398326f99059ff775485246999027b3197955', // base asset excluded
+            vault: '0x4444444444444444444444444444444444444444',
+            pool: '0x5555555555555555555555555555555555555555',
+          }
+        };
+        """
+        bsc_addrs = build_corpus.extract_adapter_chain_addresses(sample_js, ["bsc"])
+        self.assertEqual(
+            [a.lower() for a in bsc_addrs],
+            [
+                "0x4444444444444444444444444444444444444444",
+                "0x5555555555555555555555555555555555555555",
+            ],
+        )
+
 
 class TestCommittedCorpusIntegrity(unittest.TestCase):
     def test_schema_and_corpus_json_valid(self):
@@ -240,6 +266,27 @@ class TestCommittedCorpusIntegrity(unittest.TestCase):
         errors = validate_corpus_against_schema(corpus, schema)
         self.assertEqual(errors, [], msg="\n".join(errors))
         self.assertGreater(len(corpus["units"]), 0)
+
+        units = corpus["units"]
+        neg_units = [u for u in units if u["category"] in ("NEG-TWIN", "NEG-MATCHED", "NEG-HARDENED")]
+        self.assertGreaterEqual(len(neg_units), 60, "Negative pool must be >= 60 for balanced Tier 2")
+
+        matched_chains = {u["chain"] for u in units if u["category"] == "NEG-MATCHED"}
+        self.assertTrue({"eth", "bsc", "base", "arbitrum"}.issubset(matched_chains))
+
+        pos_addrs = {
+            c["address"].lower()
+            for u in units
+            if u["category"] == "POS-EXPLOIT"
+            for c in (u.get("closure_addresses") or [])
+        }
+        neg_matched_addrs = {
+            c["address"].lower()
+            for u in units
+            if u["category"] == "NEG-MATCHED"
+            for c in (u.get("closure_addresses") or [])
+        }
+        self.assertEqual(pos_addrs & neg_matched_addrs, set())
 
 
 if __name__ == "__main__":

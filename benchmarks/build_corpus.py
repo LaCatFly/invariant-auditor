@@ -24,6 +24,7 @@ import sys
 import threading
 import time
 import urllib.parse
+import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -161,6 +162,11 @@ NEG_HARDENED_REPOS: List[Dict[str, str]] = [
     {"unit_id": "hardened-uniswap-v4-core", "repo": "Uniswap/v4-core", "license": "GPL-2.0-or-later"},
     {"unit_id": "hardened-aave-v3-origin", "repo": "aave-dao/aave-v3-origin", "license": "MIT"},
     {"unit_id": "hardened-euler-vault-kit", "repo": "euler-xyz/euler-vault-kit", "license": "GPL-2.0-or-later"},
+    {"unit_id": "hardened-safe-smart-account", "repo": "safe-global/safe-smart-account", "license": "LGPL-3.0"},
+    {"unit_id": "hardened-metamorpho", "repo": "morpho-org/metamorpho", "license": "GPL-2.0-or-later"},
+    {"unit_id": "hardened-lido-core", "repo": "lidofinance/core", "license": "GPL-3.0"},
+    {"unit_id": "hardened-erc4337-entrypoint", "repo": "eth-infinitism/account-abstraction", "license": "GPL-3.0"},
+    {"unit_id": "hardened-uniswap-universal-router", "repo": "Uniswap/universal-router", "license": "GPL-2.0-or-later"},
 ]
 
 NEG_MATCHED_PROTOCOLS: List[Dict[str, Any]] = [
@@ -1006,18 +1012,30 @@ def collect_neg_hardened(
     if skip_github:
         return []
     hard_cache = cache_dir / "github_hardened.json"
+    releases: Dict[str, Any] = {}
     if hard_cache.is_file():
-        releases = json.loads(hard_cache.read_text(encoding="utf-8"))
-    else:
-        releases = {}
-        for spec in NEG_HARDENED_REPOS:
-            rel = gh_api_json(f"repos/{spec['repo']}/releases/latest")
-            if isinstance(rel, dict) and rel.get("tag_name"):
-                releases[spec["unit_id"]] = {
-                    "tag": rel["tag_name"],
-                    "published_at": str(rel.get("published_at") or "")[:10],
-                    "html_url": rel.get("html_url") or f"https://github.com/{spec['repo']}",
-                }
+        try:
+            releases = json.loads(hard_cache.read_text(encoding="utf-8"))
+        except Exception:
+            releases = {}
+
+    updated = False
+    for spec in NEG_HARDENED_REPOS:
+        if spec["unit_id"] in releases:
+            continue
+        rel = gh_api_json(f"repos/{spec['repo']}/releases/latest")
+        if not (isinstance(rel, dict) and rel.get("tag_name")):
+            # Fallback to newest tag/release if latest is prerelease or empty
+            rel_list = gh_api_json(f"repos/{spec['repo']}/releases?per_page=1")
+            rel = rel_list[0] if isinstance(rel_list, list) and rel_list else None
+        if isinstance(rel, dict) and rel.get("tag_name"):
+            releases[spec["unit_id"]] = {
+                "tag": rel["tag_name"],
+                "published_at": str(rel.get("published_at") or "")[:10],
+                "html_url": rel.get("html_url") or f"https://github.com/{spec['repo']}",
+            }
+            updated = True
+    if updated or not hard_cache.is_file():
         cache_dir.mkdir(parents=True, exist_ok=True)
         hard_cache.write_text(json.dumps(releases, indent=2) + "\n", encoding="utf-8")
 
@@ -1070,35 +1088,293 @@ def collect_neg_hardened(
     return units
 
 
+SAFE_WALLET_NAMES = {"gnosissafeproxy", "safeproxy", "gnosissafe", "safe", "transparentupgradeableproxy"}
+
+DEFILLAMA_EXCLUDED_CATEGORIES = {"cex", "chain", "bridge aggregator", "payments"}
+
+DEFILLAMA_CHAIN_TARGETS: List[Tuple[str, str, List[str], int]] = [
+    ("arbitrum", "Arbitrum", ["arbitrum"], 60),
+    ("base", "Base", ["base"], 60),
+    ("bsc", "Binance", ["bsc"], 55),
+    ("eth", "Ethereum", ["ethereum", "eth"], 55),
+]
+
+NEG_MATCHED_CHAIN_QUOTAS: Dict[str, int] = {
+    "eth": 18,
+    "bsc": 15,
+    "arbitrum": 10,
+    "base": 10,
+}
+
+
+def _http_get_text(url: str, timeout: int = 20) -> Optional[str]:
+    req = urllib.request.Request(url, headers={"User-Agent": "InvariantAuditor/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.read().decode("utf-8", errors="replace")
+    except Exception:
+        return None
+
+
+def _extract_balanced_block(text: str, open_idx: int) -> str:
+    open_ch = text[open_idx]
+    close_ch = "}" if open_ch == "{" else "]"
+    depth = 0
+    for i in range(open_idx, len(text)):
+        ch = text[i]
+        if ch == open_ch:
+            depth += 1
+        elif ch == close_ch:
+            depth -= 1
+            if depth == 0:
+                return text[open_idx : i + 1]
+    return ""
+
+
+def extract_adapter_chain_addresses(js_text: str, llama_js_keys: List[str], limit: int = 2) -> List[str]:
+    """Extract candidate non-infra contract addresses for target chain keys from a DefiLlama adapter JS file."""
+    cleaned = re.sub(r"/\*.*?\*/", "", js_text, flags=re.S)
+    cleaned = re.sub(r"(?<!:)//[^\n]*", "", cleaned)
+    cleaned = re.sub(r"(?is)\b(?:blacklist\w*|excluded\w*|tokensAndOwners)\s*[:=]\s*\[[^\]]*\]", "", cleaned)
+    cleaned = re.sub(r"(?is)\b(?:blacklist\w*|excluded\w*)\s*[:=]\s*\{[^}]*\}", "", cleaned)
+
+    keys_pat = "|".join(re.escape(k) for k in llama_js_keys)
+    blocks: List[str] = []
+    for m in re.finditer(rf"(?m)(?:^|[\s,\{{])(?:{keys_pat})\s*:\s*([\{{\[])", cleaned):
+        open_idx = m.start(1)
+        blk = _extract_balanced_block(cleaned, open_idx)
+        if blk:
+            blocks.append(blk)
+
+    raw_addrs: List[str] = []
+    for blk in blocks:
+        raw_addrs.extend(re.findall(r"0x[0-9a-fA-F]{40}", blk))
+
+    # Fallback: single-chain adapter where contract addresses are declared as top-level consts
+    if not raw_addrs:
+        chain_mentions = re.findall(r"\b(ethereum|eth|bsc|base|arbitrum|polygon|optimism|avax|avalanche)\s*:", cleaned)
+        if chain_mentions and set(chain_mentions).issubset(set(llama_js_keys)):
+            raw_addrs.extend(re.findall(r"0x[0-9a-fA-F]{40}", cleaned))
+
+    out: List[str] = []
+    seen = set()
+    for addr in raw_addrs:
+        low = addr.lower()
+        if low in INFRA_AND_BASE_ASSETS or low in seen:
+            continue
+        seen.add(low)
+        out.append(addr)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def fetch_defillama_candidates(
+    cache_dir: Path,
+    *,
+    window_start: str,
+    freeze_date: str,
+    excluded_slugs: set,
+    skip_defillama: bool,
+) -> List[Dict[str, Any]]:
+    """Systematically collect 2024+ audited clean protocol candidates from DeFiLlama + DefiLlama-Adapters."""
+    if skip_defillama:
+        return []
+
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    protos_path = cache_dir / "defillama_protocols.json"
+    hacks_path = cache_dir / "defillama_hacks.json"
+    adapters_dir = cache_dir / "defillama_adapters"
+
+    if protos_path.is_file():
+        protos = json.loads(protos_path.read_text(encoding="utf-8"))
+    else:
+        raw = _http_get_text("https://api.llama.fi/protocols", timeout=30)
+        if not raw:
+            return []
+        protos = json.loads(raw)
+        protos_path.write_text(raw, encoding="utf-8")
+
+    if hacks_path.is_file():
+        hacks = json.loads(hacks_path.read_text(encoding="utf-8"))
+    else:
+        raw_h = _http_get_text("https://api.llama.fi/hacks", timeout=30)
+        if not raw_h:
+            return []
+        hacks = json.loads(raw_h)
+        hacks_path.write_text(raw_h, encoding="utf-8")
+
+    hacked_tokens = set()
+    for h in hacks:
+        nm = str(h.get("name") or "").strip().lower()
+        if nm:
+            hacked_tokens.add(nm)
+            hacked_tokens.add(slugify(nm))
+
+    start_ts = int(datetime.datetime.strptime(window_start, "%Y-%m-%d").replace(tzinfo=datetime.timezone.utc).timestamp())
+    freeze_ts = int(datetime.datetime.strptime(freeze_date, "%Y-%m-%d").replace(tzinfo=datetime.timezone.utc).timestamp())
+    max_listed_ts = freeze_ts - 180 * 86400  # At least 6 months live before freeze date
+
+    # Select top audited clean 2024+ protocols per chain, deduplicating by protocol slug across chains
+    used_slugs = set(excluded_slugs)
+    selected_meta: List[Tuple[str, List[str], Dict[str, Any]]] = []
+
+    for canon_chain, llama_chain, js_keys, fetch_limit in DEFILLAMA_CHAIN_TARGETS:
+        pool: List[Dict[str, Any]] = []
+        for p in protos:
+            slug = str(p.get("slug") or "").lower()
+            name = str(p.get("name") or "").lower()
+            if not slug or slug in used_slugs:
+                continue
+            if name in hacked_tokens or slug in hacked_tokens or slugify(name) in hacked_tokens:
+                continue
+            if canon_chain not in [CHAIN_ALIASES.get(c.lower(), c.lower()) for c in (p.get("chains") or [])] and llama_chain not in (p.get("chains") or []):
+                continue
+            listed_at = p.get("listedAt") or 0
+            if not (start_ts <= listed_at <= max_listed_ts):
+                continue
+            if str(p.get("audits") or "0") in ("0", "", "None", "null"):
+                continue
+            cat = str(p.get("category") or "").lower()
+            if cat in DEFILLAMA_EXCLUDED_CATEGORIES:
+                continue
+            tvl = float(p.get("tvl") or 0)
+            min_tvl = 5_000_000 if canon_chain == "eth" else 1_000_000
+            if tvl < min_tvl:
+                continue
+            mod = str(p.get("module") or "").strip()
+            if not mod or "dummy" in mod.lower():
+                continue
+            pool.append(p)
+
+        pool.sort(key=lambda x: -(float((x.get("chainTvls") or {}).get(llama_chain) or x.get("tvl") or 0)))
+        picked = 0
+        for p in pool:
+            slug = str(p.get("slug") or "").lower()
+            if slug in used_slugs:
+                continue
+            used_slugs.add(slug)
+            selected_meta.append((canon_chain, js_keys, p))
+            picked += 1
+            if picked >= fetch_limit:
+                break
+
+    # Concurrently fetch missing DefiLlama-Adapters JS files
+    adapters_dir.mkdir(parents=True, exist_ok=True)
+    missing_mods: List[Tuple[str, Path]] = []
+    seen_mods = set()
+    for _cc, _jk, p in selected_meta:
+        mod = str(p.get("module") or "").lstrip("/")
+        safe_name = mod.replace("/", "__")
+        target = adapters_dir / safe_name
+        if not target.is_file() and mod not in seen_mods:
+            seen_mods.add(mod)
+            missing_mods.append((mod, target))
+
+    if missing_mods:
+        print(f"[defillama] fetching {len(missing_mods)} protocol adapters...", file=sys.stderr, flush=True)
+
+        def _fetch_mod(item: Tuple[str, Path]) -> None:
+            mod, dest = item
+            txt = _http_get_text(f"https://raw.githubusercontent.com/DefiLlama/DefiLlama-Adapters/main/projects/{mod}", timeout=15)
+            if txt is not None:
+                dest.write_text(txt, encoding="utf-8")
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool_exec:
+            list(pool_exec.map(_fetch_mod, missing_mods))
+
+    candidates: List[Dict[str, Any]] = []
+    for canon_chain, js_keys, p in selected_meta:
+        mod = str(p.get("module") or "").lstrip("/")
+        dest = adapters_dir / mod.replace("/", "__")
+        if not dest.is_file():
+            continue
+        js_txt = dest.read_text(encoding="utf-8", errors="replace")
+        addrs = extract_adapter_chain_addresses(js_txt, js_keys, limit=2)
+        if not addrs:
+            continue
+        listed_date = datetime.datetime.fromtimestamp(int(p["listedAt"]), tz=datetime.timezone.utc).strftime("%Y-%m-%d")
+        slug = slugify(str(p.get("slug") or p.get("name") or "protocol"))
+        candidates.append(
+            {
+                "unit_id": f"matched-dl-{slug}-{canon_chain}",
+                "name": str(p.get("name") or slug),
+                "slug": slug,
+                "chain": canon_chain,
+                "addresses": addrs,
+                "date": listed_date,
+                "archetype": str(p.get("category") or "defi").lower(),
+                "url": str(p.get("url") or f"https://defillama.com/protocol/{slug}"),
+                "source_name": "defillama+etherscan_v2",
+            }
+        )
+    return candidates
+
+
 def collect_neg_matched(
     provider: EtherscanV2Provider,
     source_cache: SourceCache,
     *,
+    defillama_candidates: List[Dict[str, Any]],
+    pos_exploit_addrs: set,
     verify_sources: bool,
     author_texts: Dict[str, str],
     fetched_at: str,
 ) -> List[Dict[str, Any]]:
+    """Collect verified, clean 2024+ NEG-MATCHED units across curated + DeFiLlama candidates."""
     units: List[Dict[str, Any]] = []
-    for spec in NEG_MATCHED_PROTOCOLS:
-        chain = spec["chain"]
-        addr = spec["address"]
-        info = source_cache.get(provider, chain, addr, allow_network=verify_sources)
-        if not info or not info.get("verified"):
-            continue
-        closure = [
-            {
-                "address": addr,
-                "name": info.get("contract_name") or spec["name"],
-                "role": "primary_contract",
-                "verified": True,
-                "compiler": info.get("compiler") or "",
-                "proxy_implementation": info.get("implementation"),
-            }
-        ]
-        impl = info.get("implementation")
-        if impl:
-            impl_info = source_cache.get(provider, chain, impl, allow_network=verify_sources)
-            if impl_info:
+    chain_counts: collections.Counter = collections.Counter()
+    used_addrs = set(pos_exploit_addrs)
+
+    def _try_add(
+        unit_id: str,
+        name: str,
+        chain: str,
+        addrs: List[str],
+        date_str: str,
+        url: str,
+        source_name: str,
+        enforce_non_safe_and_len: bool,
+    ) -> None:
+        if chain_counts[chain] >= NEG_MATCHED_CHAIN_QUOTAS.get(chain, 12):
+            return
+        for addr in addrs:
+            low = addr.lower()
+            if low in used_addrs:
+                continue
+            info = source_cache.get(provider, chain, addr, allow_network=verify_sources)
+            if not info or not info.get("verified"):
+                continue
+
+            cname_low = str(info.get("contract_name") or "").lower()
+            impl_raw = info.get("implementation")
+            impl = impl_raw if impl_raw and impl_raw.lower() != low else None
+            impl_info = (
+                source_cache.get(provider, chain, impl, allow_network=verify_sources)
+                if impl
+                else None
+            )
+            eff_len = max(
+                int(info.get("source_len") or 0),
+                int((impl_info or {}).get("source_len") or 0),
+            )
+            if enforce_non_safe_and_len:
+                if cname_low in SAFE_WALLET_NAMES and not impl_info:
+                    continue
+                if eff_len < 1500:
+                    continue
+
+            closure = [
+                {
+                    "address": addr,
+                    "name": info.get("contract_name") or name,
+                    "role": "primary_contract",
+                    "verified": True,
+                    "compiler": info.get("compiler") or "",
+                    "proxy_implementation": impl,
+                }
+            ]
+            if impl and impl_info:
                 closure.append(
                     {
                         "address": impl,
@@ -1109,45 +1385,75 @@ def collect_neg_matched(
                         "proxy_implementation": impl_info.get("implementation"),
                     }
                 )
-        seen, ev = check_seen_by_authors(spec["name"], [c["address"] for c in closure], author_texts)
-        units.append(
-            {
-                "unit_id": spec["unit_id"],
-                "category": "NEG-MATCHED",
-                "tier": "tier1",
-                "chain": chain,
-                "date": spec["date"],
-                "year_stratum": spec["date"][:4],
-                "fork_block": None,
-                "closure_addresses": closure,
-                "contract_count": len(closure),
-                "source": {
-                    "kind": "onchain_verified",
-                    "repo": None,
-                    "commit": None,
-                    "tag": None,
-                    "verified": True,
-                    "poc_relpath": None,
-                },
-                "ground_truth": {
-                    "label_status": "no_known_crit_high_at_freeze",
-                    "root_contract": None,
-                    "root_function": None,
-                    "mechanism_class": None,
-                    "proof_class": None,
-                    "attack_tx": None,
-                    "paired_unit_id": None,
-                },
-                "seen_by_authors": seen,
-                "seen_evidence": ev,
-                "provenance": {
-                    "source_name": "etherscan_v2",
-                    "source_url": spec["url"],
-                    "fetched_at": fetched_at,
-                    "license": "onchain-verified-source",
-                },
-            }
+            for c in closure:
+                used_addrs.add(c["address"].lower())
+
+            seen, ev = check_seen_by_authors(name, [c["address"] for c in closure], author_texts)
+            chain_counts[chain] += 1
+            units.append(
+                {
+                    "unit_id": unit_id,
+                    "category": "NEG-MATCHED",
+                    "tier": "tier1",
+                    "chain": chain,
+                    "date": date_str,
+                    "year_stratum": date_str[:4],
+                    "fork_block": None,
+                    "closure_addresses": closure,
+                    "contract_count": len(closure),
+                    "source": {
+                        "kind": "onchain_verified",
+                        "repo": None,
+                        "commit": None,
+                        "tag": None,
+                        "verified": True,
+                        "poc_relpath": None,
+                    },
+                    "ground_truth": {
+                        "label_status": "no_known_crit_high_at_freeze",
+                        "root_contract": None,
+                        "root_function": None,
+                        "mechanism_class": None,
+                        "proof_class": None,
+                        "attack_tx": None,
+                        "paired_unit_id": None,
+                    },
+                    "seen_by_authors": seen,
+                    "seen_evidence": ev,
+                    "provenance": {
+                        "source_name": source_name,
+                        "source_url": url,
+                        "fetched_at": fetched_at,
+                        "license": "onchain-verified-source",
+                    },
+                }
+            )
+            return
+
+    for spec in NEG_MATCHED_PROTOCOLS:
+        _try_add(
+            spec["unit_id"],
+            spec["name"],
+            spec["chain"],
+            [spec["address"]],
+            spec["date"],
+            spec["url"],
+            "etherscan_v2",
+            enforce_non_safe_and_len=False,
         )
+
+    for cand in defillama_candidates:
+        _try_add(
+            cand["unit_id"],
+            cand["name"],
+            cand["chain"],
+            cand["addresses"],
+            cand["date"],
+            cand["url"],
+            cand["source_name"],
+            enforce_non_safe_and_len=True,
+        )
+
     return units
 
 
@@ -1230,6 +1536,22 @@ def render_funnel_md(corpus: Dict[str, Any]) -> str:
     for cat in ("POS-EXPLOIT", "POS-AUDIT", "NEG-TWIN", "NEG-MATCHED", "NEG-HARDENED", "CASE"):
         lines.append(f"| `{cat}` | {cat_counts.get(cat, 0)} |")
 
+    neg_total = sum(cat_counts.get(c, 0) for c in ("NEG-TWIN", "NEG-MATCHED", "NEG-HARDENED"))
+    lines.extend(
+        [
+            "",
+            f"- **Total Negative Pool (`NEG-TWIN + NEG-MATCHED + NEG-HARDENED`):** **{neg_total}**",
+        ]
+    )
+
+    neg_matched_chains = collections.Counter(
+        u["chain"] for u in corpus["units"] if u["category"] == "NEG-MATCHED"
+    )
+    if neg_matched_chains:
+        lines.extend(["", "### NEG-MATCHED by Chain", "", "| Chain | Units |", "|---|---:|"])
+        for ch, cnt in sorted(neg_matched_chains.items(), key=lambda kv: (-kv[1], kv[0])):
+            lines.append(f"| `{ch}` | {cnt} |")
+
     seen_pos = sum(1 for u in corpus["units"] if u["category"] == "POS-EXPLOIT" and u["seen_by_authors"])
     unseen_pos = sum(1 for u in corpus["units"] if u["category"] == "POS-EXPLOIT" and not u["seen_by_authors"])
     lines.extend(
@@ -1282,6 +1604,26 @@ def build_corpus(args: argparse.Namespace) -> Dict[str, Any]:
         parsed = parse_poc_file(sol_path, rel_from_test)
         parsed_rows.append((idx, sol_path, rel, parsed))
 
+    excluded_slugs = {
+        slugify(c["slug"]) for c in TIER3_CASES
+    } | {
+        slugify(spec["name"]) for spec in NEG_MATCHED_PROTOCOLS
+    } | {
+        "morpho-blue", "uniswap-v4", "euler-v2", "spark-liquidity-layer", "ethena-usde",
+        "ethena", "ether.fi", "etherfi", "pendle", "aerodrome", "infinifi", "gmx", "shift",
+    }
+    for _idx, sol_path, _rel, _parsed in parsed_rows:
+        stem = re.sub(r"(_exp\d*|_exploit\d*)$", "", sol_path.stem.lower())
+        excluded_slugs.add(slugify(stem))
+
+    defillama_candidates = fetch_defillama_candidates(
+        cache_dir,
+        window_start=args.window_start,
+        freeze_date=args.freeze_date,
+        excluded_slugs=excluded_slugs,
+        skip_defillama=getattr(args, "skip_defillama", False),
+    )
+
     if args.verify_sources and provider.configured:
         workers = getattr(args, "workers", 4)
         rps = getattr(args, "rps", 4.0)
@@ -1314,6 +1656,9 @@ def build_corpus(args: argparse.Namespace) -> Dict[str, Any]:
                     pass1_pairs.append((parsed["chain"], addr))
         for spec in NEG_MATCHED_PROTOCOLS:
             pass1_pairs.append((spec["chain"], spec["address"]))
+        for cand in defillama_candidates:
+            for addr in cand["addresses"]:
+                pass1_pairs.append((cand["chain"], addr))
         source_cache.prefetch_many(pass1_pairs, provider, workers=workers, rps=rps)
 
         pass2_pairs: List[Tuple[str, str]] = []
@@ -1465,9 +1810,16 @@ def build_corpus(args: argparse.Namespace) -> Dict[str, Any]:
         skip_github=args.skip_github,
         fetched_at=fetched_at,
     )
+    pos_exploit_addrs = {
+        c["address"].lower()
+        for u in pos_exploit_units
+        for c in u.get("closure_addresses") or []
+    }
     matched_units = collect_neg_matched(
         provider,
         source_cache,
+        defillama_candidates=defillama_candidates,
+        pos_exploit_addrs=pos_exploit_addrs,
         verify_sources=args.verify_sources,
         author_texts=author_texts,
         fetched_at=fetched_at,
@@ -1519,6 +1871,7 @@ def main() -> None:
     parser.add_argument("--funnel-md", default="benchmarks/FUNNEL.md", help="Output survival funnel Markdown path")
     parser.add_argument("--verify-sources", action="store_true", help="Query Etherscan V2 getsourcecode for verification")
     parser.add_argument("--skip-github", action="store_true", help="Skip GitHub API contest/hardened collection")
+    parser.add_argument("--skip-defillama", action="store_true", help="Skip DeFiLlama NEG-MATCHED expansion")
     parser.add_argument("--max-exploits", type=int, default=None, help="Optional cap on DeFiHackLabs PoCs for testing")
     parser.add_argument("--workers", type=int, default=4, help="Concurrent worker threads for Etherscan prefetch (default: 4)")
     parser.add_argument("--rps", type=float, default=4.0, help="Max Etherscan requests per second (default: 4.0)")

@@ -2,7 +2,7 @@
 
 - **Window:** `2024-01-01` → `2026-11-28`
 - **DeFiHackLabs Commit:** `a2c51fdbcaa7c684f01c13353b61f3501470b363`
-- **Generated At:** `2026-11-28T08:39:52Z`
+- **Generated At:** `2026-11-28T09:05:12Z`
 
 ## POS-EXPLOIT (DeFiHackLabs 2024+) Survival Funnel
 
@@ -29,9 +29,20 @@
 | `POS-EXPLOIT` | 456 |
 | `POS-AUDIT` | 197 |
 | `NEG-TWIN` | 10 |
-| `NEG-MATCHED` | 10 |
-| `NEG-HARDENED` | 5 |
+| `NEG-MATCHED` | 41 |
+| `NEG-HARDENED` | 10 |
 | `CASE` | 7 |
+
+- **Total Negative Pool (`NEG-TWIN + NEG-MATCHED + NEG-HARDENED`):** **61**
+
+### NEG-MATCHED by Chain
+
+| Chain | Units |
+|---|---:|
+| `eth` | 18 |
+| `arbitrum` | 10 |
+| `base` | 7 |
+| `bsc` | 6 |
 
 ## Eligible POS-EXPLOIT Breakdown
 
