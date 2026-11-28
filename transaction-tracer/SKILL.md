@@ -111,9 +111,9 @@ When evaluating a smart contract deployer or administrator address:
 [Step 5: Synthesize Risk Rating] ──► Output FORENSIC_REPORT.md with 0-100 AML Risk Score
 ```
 
-### The Pre-Audit Kill Switch Rule:
-> [!CAUTION]
-> If `FORENSIC_REPORT.md` assigns an **AML Risk Score $\ge 80$** (e.g. Genesis gas funded directly from Tornado Cash $< 72\text{ hours}$ before deployment, or deployer clustered with a known honeypot/rug address), the audit engine issues an immediate **CRITICAL COUNTERPARTY KILL-SWITCH ALERT** in `WORKSPACE.md`. Allocators and audit teams can halt work before incurring further costs.
+### Non-Blocking Counterparty Alert Rule:
+> [!WARNING]
+> If `FORENSIC_REPORT.md` assigns an **AML Risk Score $\ge 80$** (e.g., exploiter/sanction hit, genesis gas funded directly from Tornado Cash $< 72\text{ hours}$ before deployment, or deployer clustered with a known honeypot/rug address), record a prominent **HIGH COUNTERPARTY RISK WARNING (NON-BLOCKING)** in `WORKSPACE.md` and `00_IA_EXECUTIVE_CONVICTION.md`, then proceed with the technical audit.
 
 ---
 

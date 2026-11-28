@@ -1,0 +1,37 @@
+{
+  "_updated": "2026-11-28",
+  "advisories": [
+    {
+      "id": "SOLC-PRE-0.8.0",
+      "min": "0.0.0",
+      "max": "0.7.6",
+      "severity": "High",
+      "title": "Unchecked Arithmetic by Default (<0.8.0)",
+      "note": "Solidity <0.8.0 lacks built-in overflow/underflow checks; verify SafeMath usage on every state mutation."
+    },
+    {
+      "id": "SOLC-0.8.13-0.8.16",
+      "min": "0.8.13",
+      "max": "0.8.16",
+      "severity": "Medium",
+      "title": "abi.encodeCall & Inline Assembly Memory / Storage Tuple Dirty Bits",
+      "note": "Check for abi.encodeCall tuple issues (fixed in 0.8.15) and inline assembly memory-safe assumptions."
+    },
+    {
+      "id": "SOLC-0.8.19-VIA-IR",
+      "min": "0.8.0",
+      "max": "0.8.19",
+      "severity": "Medium",
+      "title": "Verbatim & FullInliner Storage/Memory Side-Effect Bugs",
+      "note": "Older 0.8.x optimizers / via-IR pipelines carry codegen advisories; verify compiled production bytecode and optimizer settings."
+    },
+    {
+      "id": "SOLC-PUSH0-L2",
+      "min": "0.8.20",
+      "max": "0.8.99",
+      "severity": "Info",
+      "title": "PUSH0 Opcode (Shanghai) Target EVM Compatibility",
+      "note": "Solidity >=0.8.20 defaults to Shanghai EVM (PUSH0); confirm evm_version matches target L2/alt-L1 chain rules."
+    }
+  ]
+}

@@ -130,17 +130,17 @@ graph LR
   ```
 - Resolves deployer EOA, executes 5-step genesis funding heuristic, traces first native gas inflows, identifies CEX vs. Privacy Pool vs. Bridge origin, runs 3-hop address clustering, and calculates AML Risk Score (0–100).
 - *Deliverable*: `03_TT_FORENSIC_REPORT.md` (AML Risk Score 0–100). Must also be embedded into `00_IA_AUDIT_REPORT.md` Section 1.3 and `00_IA_PRESENTATION.html`.
-- > [!CAUTION]
-  > **Pre-Audit Kill Switch**: If AML Risk $\ge 80$ (e.g. Privacy mixer genesis gas $<72\text{h}$ prior to deployment), inject an immediate Critical Malicious Team warning in `WORKSPACE.md`. Allocators can halt before expending further audit budget.
+- > [!WARNING]
+  > **Non-Blocking Counterparty Alert**: If AML Risk $\ge 80$ (e.g., exploiter attribution hit or privacy mixer genesis gas $<72\text{h}$ prior to deployment), record a prominent Critical Counterparty Warning in `WORKSPACE.md` and `00_IA_EXECUTIVE_CONVICTION.md`, then continue to Session 2 and Session 3 without halting the technical audit.
 
 ### Session 3: Automated Scanner 100% Triage & Assumptions Matrix
-- **Execution**: Run Slither / Aderyn / Move analyzer, parse JSON via `jq` (or companion sub-skill `recon-triage`):
+- **Execution**: Run bundled `scripts/slither_triage.py` (or companion sub-skill `recon-triage`) to extract 100% of High/Medium detectors and verify closure:
   ```bash
-  slither . --json slither.json
-  cat slither.json | jq '.results.detectors[] | select(.impact == "High" or .impact == "Medium")' > triage.json
+  python3 scripts/slither_triage.py --run . --source-dir src --output output/<PROTOCOL>/02_RT_SLITHER_TRIAGE.md
+  python3 scripts/slither_triage.py --verify output/<PROTOCOL>/02_RT_SLITHER_TRIAGE.md
   ```
 - Triage 100% of High and Medium findings.
-- Classify as `Confirmed` (with causal attack vector) or `False Positive` (citing exact lines satisfying Checks-Effects-Interactions, reentrancy guards, or balance checks).
+- Classify as `CONFIRMED` (with causal attack vector) or `FALSE_POSITIVE` (citing exact lines satisfying Checks-Effects-Interactions, reentrancy guards, or balance checks).
 - **Mandatory `02_RT_AUDIT_PLAN.md` Standard**:
   1. *Scope & In-Scope Inventory*: Partitioned into functional tracks with concrete `Slither Targets` (exact high-risk functions and critical entrypoints).
   2. *Trail of Bits Assumptions vs. Guarantees Matrix*: Standardized ASCII matrix contrasting what code assumes is true vs. live blockchain/bytecode reality, followed by numbered explanations of broken invariants.
@@ -174,36 +174,38 @@ graph LR
 - *Deliverables*: `05_IA_THREAT_MODEL.md`, `05_IA_DIAGRAMS.md`.
 
 ### Session 6: Fail-Closed Fork PoC Verification (IRON RULE)
-- **Execution**: Run bundled PoC scaffolder and test runner (or companion sub-skill `poc-engine`):
+- **Execution**: Run bundled PoC scaffolder and test runner (or companion sub-skill `poc-engine`), then validate via cold-context [`references/briefs/validator.md`](./references/briefs/validator.md):
   ```bash
-  python3 scripts/generate_poc_scaffold.py --protocol <PROTOCOL> --rpc $RPC_URL --target <ADDRESS>
+  python3 scripts/generate_poc_scaffold.py --protocol <PROTOCOL> --block <PINNED_BLOCK> --template profit --target <ADDRESS>
   forge test --match-contract PoC -vvv
   ```
-- **Rule**: Findings without executable balance extraction receipts CANNOT be classified as Critical or High.
-- Auto-generate test scaffold against pinned fork blocks into `output/<PROTOCOL>/test/`.
-- Run `forge test --match-contract PoC -vvv` asserting `assertGt(extractedProfit, 0)`.
+- **Rule**: Findings without an executable fork receipt CANNOT be classified as Critical or High. Enforce one of 4 typed proof classes:
+  1. `PROFIT_EXTRACTION`: `assertGt(netProfitAfterRepayment, 0)`
+  2. `SOLVENCY_OR_INVARIANT_BREAK`: executable backing < claims or claim-burn assertion
+  3. `LIVENESS_FREEZE`: `vm.expectRevert()` on normal user exit under unprivileged precondition
+  4. `PRIVILEGED_BLAST_RADIUS`: `vm.prank(resolvedOnChainController)` quantifying single-tx drain when `delayHours == 0`
 - *Deliverable*: `output/<PROTOCOL>/test/06_PE_PoC_<PROTOCOL>.t.sol` (or Move/Anchor test scenario).
 
 ### 🏁 Milestone 4.5: Adversarial Exploit Flow & Internal Trace Reconstruction
-- **Execution**: Run trace parser on verified execution logs from Session 6 (or companion sub-skill `transaction-tracer`):
+- **Execution**: Run trace parser on exploit tx or verified Session 6 execution logs:
   ```bash
-  python3 scripts/audit_tracer.py <TX_HASH_OR_ADDRESS> --chain <CHAIN> --output output/<PROTOCOL>/07_TT_EXPLOIT_TRACE.md
+  python3 scripts/audit_tracer.py --mode tx --tx <TX_HASH> --chain <CHAIN> --output output/<PROTOCOL>/07_TT_EXPLOIT_TRACE.md
   ```
-- Ingest verified execution logs and call traces from Session 6.
-- Decode transaction calldata, parse internal token `Transfer` event logs, map multi-hop DEX/bridge routes, and identify peel chain or mixer deposit patterns.
+- Decode transaction calldata, parse internal token `Transfer` event logs, exclude zero-net flash-loan principals, reconcile against pre/post `balanceOf` snapshots, and attribute addresses.
 - *Deliverable*: `07_TT_EXPLOIT_TRACE.md`.
 
 ### Session 7: Surgical Remediation Diff & Invariant Restoration
-- **Execution**: Write and verify minimal surgical unified diffs (5 to 15 lines) that restore the broken invariant (or companion sub-skill `poc-engine`):
+- **Execution**: Write minimal surgical unified diffs (5 to 15 lines), then verify independently via cold-context [`references/briefs/retester.md`](./references/briefs/retester.md):
   ```bash
   git apply 08_PE_patch.diff
-  forge test --match-contract PoC -vvv  # Must revert or fail exploit assertion
+  forge test --match-contract PoC -vvv  # Must revert for the right reason
   forge test                           # All base test suite must pass
   ```
 - *Deliverables*: `08_PE_patch.diff`, `08_PE_VERIFICATION_RECEIPT.md`.
 
-### Session 8: Tri-Perspective Institutional Delivery & HTML Visual Presentation
-- Avoid consulting fluff and deliver 4 specialized stakeholder documents into `output/<PROTOCOL>/`:
+### Session 8: Tri-Perspective Institutional Delivery & Accuracy Gate Closure
+- Run `python3 scripts/gate_check.py output/<PROTOCOL> --strict` (and `--public-check` when exporting `00_IA_PUBLIC_REPORT.md` + `00_IA_PROFILE.json` conforming to [`schemas/audit-profile.schema.json`](./schemas/audit-profile.schema.json)).
+- Deliver specialized stakeholder documents into `output/<PROTOCOL>/`:
   1. **Tools & Verification Engine Manifest** (`00_IA_MANIFEST.json`): Explicit machine-readable table of tools, scripts, RPC endpoints, git commits, and hashes.
   2. **Perspective A (Core Developer)**: `00_IA_AUDIT_REPORT.md` / `_ZH.md` (MUST preserve and elevate Section 1: In-Scope Inventory with Slither Targets, Section 2: Trail of Bits Assumptions vs. Guarantees Matrix, and Section 3: Prior Audit Cross-Reference & Lineage, followed by Standard Finding Cards, CVSS 3.1 Web3 vector, AST line citations, and surgical unified diffs).
   3. **Perspective B (Allocator / Risk Lead)**: `00_IA_EXECUTIVE_CONVICTION.md` (1-page verdict, AML score, physical cash ratio $\mu$, **Top 3 Critical Weaknesses & Operational Traps**, max capacity $C_0$).

@@ -120,7 +120,7 @@ def check_guidance_files():
     return True
 
 def check_bundled_scripts():
-    print("[4/5] Verifying bundled executable tools (Master & Satellites)...")
+    print("[4/6] Verifying bundled executable tools (Master & Satellites)...")
     expected_scripts = {
         "": [
             "audit_inspector.py",
@@ -128,8 +128,10 @@ def check_bundled_scripts():
             "liquidity_run_sim.py",
             "symbolic_sensitivity.py",
             "generate_poc_scaffold.py",
+            "slither_triage.py",
+            "gate_check.py",
         ],
-        "recon-triage": ["audit_inspector.py"],
+        "recon-triage": ["audit_inspector.py", "slither_triage.py"],
         "transaction-tracer": ["audit_tracer.py"],
         "boundary-sensitivity": ["liquidity_run_sim.py", "symbolic_sensitivity.py"],
         "poc-engine": ["generate_poc_scaffold.py"],
@@ -156,14 +158,17 @@ def check_bundled_scripts():
     return all_found
 
 def check_script_execution():
-    print("[5/5] Testing CLI tool execution (--help)...")
+    print("[5/6] Testing CLI tool execution (--help)...")
     tools = [
         ROOT_DIR / "scripts" / "audit_inspector.py",
         ROOT_DIR / "scripts" / "audit_tracer.py",
         ROOT_DIR / "scripts" / "liquidity_run_sim.py",
         ROOT_DIR / "scripts" / "symbolic_sensitivity.py",
         ROOT_DIR / "scripts" / "generate_poc_scaffold.py",
+        ROOT_DIR / "scripts" / "slither_triage.py",
+        ROOT_DIR / "scripts" / "gate_check.py",
         ROOT_DIR / "recon-triage" / "scripts" / "audit_inspector.py",
+        ROOT_DIR / "recon-triage" / "scripts" / "slither_triage.py",
         ROOT_DIR / "transaction-tracer" / "scripts" / "audit_tracer.py",
         ROOT_DIR / "boundary-sensitivity" / "scripts" / "liquidity_run_sim.py",
         ROOT_DIR / "boundary-sensitivity" / "scripts" / "symbolic_sensitivity.py",
@@ -185,11 +190,16 @@ def check_script_parity():
     print("[6/6] Verifying master <-> satellite script parity...")
     pairs = [
         ("scripts/audit_inspector.py", "recon-triage/scripts/audit_inspector.py"),
+        ("scripts/slither_triage.py", "recon-triage/scripts/slither_triage.py"),
+        ("config/compiler-cves.json", "recon-triage/config/compiler-cves.json"),
         ("scripts/audit_tracer.py", "transaction-tracer/scripts/audit_tracer.py"),
         ("scripts/liquidity_run_sim.py", "boundary-sensitivity/scripts/liquidity_run_sim.py"),
         ("scripts/symbolic_sensitivity.py", "boundary-sensitivity/scripts/symbolic_sensitivity.py"),
         ("scripts/generate_poc_scaffold.py", "poc-engine/scripts/generate_poc_scaffold.py"),
     ]
+    for intel_name in ("__init__.py", "env_loader.py", "providers.py", "known_exploiters.json"):
+        pairs.append((f"scripts/intel/{intel_name}", f"recon-triage/scripts/intel/{intel_name}"))
+        pairs.append((f"scripts/intel/{intel_name}", f"transaction-tracer/scripts/intel/{intel_name}"))
     all_match = True
     for master_rel, sat_rel in pairs:
         m_bytes = (ROOT_DIR / master_rel).read_bytes()
