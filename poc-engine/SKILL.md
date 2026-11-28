@@ -14,7 +14,11 @@ allowed-tools:
 # Fail-Closed PoC & Surgical Remediation Engine (`poc-engine`)
 
 **Standard**: Fail-Closed Proof Standard | Executable Fork Verification | Non-Destructive Invariant Restoration  
-**Iron Rule**: **Unproven Findings = Noise, Not Vulnerabilities.** An auditor or agent CANNOT classify a finding as Critical or High without an executable, passing test proving state corruption or balance extraction (`assertGt(extractedProfit, 0)`).
+**Iron Rule**: **Unproven Findings = Noise, Not Vulnerabilities.** An auditor or agent CANNOT classify a finding as Critical or High without a pinned-block, passing executable test proving one of the **4 Fail-Closed Proof Classes**:
+1. `PROFIT_EXTRACTION` (`assertGt(netProfitAfterRepayment, 0)`)
+2. `SOLVENCY_OR_INVARIANT_BREAK` (`assertLt(backing, claims)` or claim burn)
+3. `LIVENESS_FREEZE` (`vm.expectRevert()` on normal user exit under unprivileged precondition)
+4. `PRIVILEGED_BLAST_RADIUS` (`vm.prank(resolvedOnChainController)` quantifying single-tx drain when `delayHours == 0`)
 
 ---
 
@@ -52,9 +56,10 @@ Eliminate 90% of manual setup friction by running the automated scaffolding util
 ```bash
 python3 scripts/generate_poc_scaffold.py \
   --protocol <PROTOCOL_NAME> \
-  --rpc $RPC_URL \
+  --block <PINNED_BLOCK> \
+  --template profit \
   --target <TARGET_ADDRESS> \
-  --solc 0.8.24
+  --solc 0.8.26
 ```
 
 This generates:

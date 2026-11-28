@@ -1,0 +1,109 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Invariant Auditor Protocol Profile & Verification Manifest",
+  "description": "Merged schema combining pinned on-chain verification, AML/boundary metrics, KYP-style trust matrices, and fail-closed PoC receipts.",
+  "type": "object",
+  "required": ["protocol", "target_network", "verified_block", "engine"],
+  "properties": {
+    "protocol": { "type": "string" },
+    "protocolSlug": { "type": "string" },
+    "engine": { "type": "string" },
+    "review_date": { "type": "string" },
+    "target_network": { "type": "string" },
+    "chain_id": { "type": "integer" },
+    "verified_block": { "type": "integer", "minimum": 0 },
+    "verified_block_hash": { "type": "string" },
+    "primary_rpc": { "type": "string" },
+    "dealBreakerGate": {
+      "type": "string",
+      "enum": ["Pass", "Conditional", "Watchlist", "Fail", "Inconclusive"]
+    },
+    "dealBreakerSummary": {
+      "type": "object",
+      "properties": {
+        "pass": { "type": "integer", "minimum": 0 },
+        "fail": { "type": "integer", "minimum": 0 },
+        "na": { "type": "integer", "minimum": 0 },
+        "inconclusive": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "dealBreakerDetails": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["item", "status", "evidence"],
+        "properties": {
+          "item": { "type": "string" },
+          "category": { "type": "string" },
+          "status": { "type": "string", "enum": ["PASS", "FAIL", "N/A", "Inconclusive"] },
+          "evidence": { "type": "string" }
+        }
+      }
+    },
+    "contracts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "address"],
+        "properties": {
+          "name": { "type": "string" },
+          "address": { "type": "string", "pattern": "^0x[a-fA-F0-9]{40}$" },
+          "verified": { "type": "boolean" },
+          "type": { "type": "string" },
+          "compiler": { "type": "string" }
+        }
+      }
+    },
+    "adminControlMatrix": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["surface", "controller", "controllerType", "delayHours", "worstCase"],
+        "properties": {
+          "surface": { "type": "string" },
+          "controller": { "type": "string" },
+          "controllerType": {
+            "type": "string",
+            "enum": ["EOA", "Multisig", "Governance", "Timelock", "Contract", "Unknown"]
+          },
+          "multisigConfig": { "type": "string" },
+          "delayHours": { "type": "number", "minimum": 0 },
+          "worstCase": { "type": "string" },
+          "pocRef": { "type": "string" }
+        }
+      }
+    },
+    "openIssues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["issue", "severity", "impact", "recommendation"],
+        "properties": {
+          "id": { "type": "string" },
+          "issue": { "type": "string" },
+          "category": { "type": "string" },
+          "severity": { "type": "string", "enum": ["Critical", "High", "Medium", "Low", "Informational"] },
+          "impact": { "type": "string" },
+          "recommendation": { "type": "string" },
+          "pocRef": { "type": "string" },
+          "pocClass": {
+            "type": "string",
+            "enum": ["PROFIT_EXTRACTION", "SOLVENCY_OR_INVARIANT_BREAK", "LIVENESS_FREEZE", "PRIVILEGED_BLAST_RADIUS", "NONE"]
+          },
+          "pocVerifiedBlock": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "live_metrics": {
+      "type": "object",
+      "properties": {
+        "deployer_aml_score": { "type": "number", "minimum": 0, "maximum": 100 },
+        "instant_cash_ratio_mu_pct": { "type": "number", "minimum": 0 }
+      }
+    },
+    "deliverables": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}
