@@ -1504,21 +1504,31 @@ def main() -> None:
             route = data.get("route") or {}
             observed += 1
             served[str(route.get("served_model"))] = served.get(str(route.get("served_model")), 0) + 1
-            effort_flags[str(route.get("per_turn_effort_active"))] = (
-                effort_flags.get(str(route.get("per_turn_effort_active")), 0) + 1
-            )
+            # A proxy that never implements effort reports null, not false. Coerce to "unknown"
+            # so the tally does not invent a "None" bucket that reads like a measured value.
+            effort_key = route.get("per_turn_effort_active")
+            effort_key = "unknown" if effort_key is None else str(effort_key)
+            effort_flags[effort_key] = effort_flags.get(effort_key, 0) + 1
             cost_bases[str(route.get("cost_basis"))] = cost_bases.get(str(route.get("cost_basis")), 0) + 1
             if route.get("served_by_anthropic") is True:
                 anthropic_served += 1
+        honored_true = effort_flags.get("True", 0)
+        honored_false = effort_flags.get("False", 0)
+        if observed == 0 or honored_true + honored_false == 0:
+            effort_honored = "unverified"
+        elif honored_true == observed:
+            effort_honored = "all"
+        elif honored_true == 0:
+            effort_honored = "none"
+        else:
+            effort_honored = "partial"
         run_meta["route_observed"] = {
             "units_with_route": observed,
             "served_models": served,
             "per_turn_effort_active": effort_flags,
             "cost_basis": cost_bases,
             "served_by_anthropic_units": anthropic_served,
-            "effort_honored": ("unverified" if observed == 0 else
-                               ("all" if effort_flags.get("True", 0) == observed else
-                                ("none" if effort_flags.get("True", 0) == 0 else "partial"))),
+            "effort_honored": effort_honored,
             "cost_is_billed_not_estimated": bool(observed and anthropic_served == observed),
         }
         (results_dir / "run_meta.json").write_text(json.dumps(run_meta, indent=2) + "\n", encoding="utf-8")
