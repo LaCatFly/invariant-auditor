@@ -359,11 +359,31 @@ def _collect_non_excluded_sols(root_dir: Path) -> List[Path]:
     return sols
 
 
+def _ensure_submodules(clone_dir: Path) -> None:
+    """Populate submodules on an existing checkout.
+
+    A clone made before submodule support landed has empty `lib/<dep>/` dirs, and the early return
+    above would otherwise keep the unit permanently unbuildable.
+    """
+    if not (clone_dir / ".gitmodules").is_file():
+        return
+    subprocess.run(
+        ["git", "-C", str(clone_dir), "submodule", "update", "--init", "--depth", "1", "--quiet"],
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+
+
 def _shallow_clone_repo(repo_slug: str, dest_dir: Path, branch: Optional[str] = None) -> bool:
     if (dest_dir / ".git").is_dir():
+        _ensure_submodules(dest_dir)
         return True
     dest_dir.parent.mkdir(parents=True, exist_ok=True)
-    cmd = ["git", "clone", "--quiet", "--depth", "1"]
+    # `--recurse-submodules` matters: C4 repos vendor OpenZeppelin as a submodule, and a plain
+    # shallow clone leaves `lib/openzeppelin-contracts/` as an empty directory. Every
+    # `@openzeppelin/...` import is then unresolvable and the unit cannot compile.
+    cmd = ["git", "clone", "--quiet", "--depth", "1", "--recurse-submodules", "--shallow-submodules"]
     if branch:
         cmd.extend(["--branch", str(branch)])
     cmd.extend([f"https://github.com/{repo_slug}.git", str(dest_dir)])
@@ -374,10 +394,69 @@ def _shallow_clone_repo(repo_slug: str, dest_dir: Path, branch: Optional[str] = 
         # Retry default branch if explicit tag/branch ref cannot be resolved
         if dest_dir.exists():
             shutil.rmtree(dest_dir, ignore_errors=True)
-        fallback = ["git", "clone", "--quiet", "--depth", "1", f"https://github.com/{repo_slug}.git", str(dest_dir)]
+        fallback = [
+            "git", "clone", "--quiet", "--depth", "1", "--recurse-submodules", "--shallow-submodules",
+            f"https://github.com/{repo_slug}.git", str(dest_dir),
+        ]
         res2 = subprocess.run(fallback, capture_output=True, text=True, timeout=180)
         return res2.returncode == 0
     return False
+
+
+def _populate_repo_dependencies(clone_dir: Path, ws_dir: Path) -> List[str]:
+    """Vendor `lib/<pkg>` sources into the workspace and return remappings that resolve them.
+
+    `lib/` is excluded from the source copy (`_collect_non_excluded_sols`) but the repo's own
+    contracts import from it (`@openzeppelin/contracts/...`, `forge-std/Test.sol`). Without the
+    files and a mapping to them, Slither analyzes zero contracts and writes a `success: true`
+    document that reads as a clean scan.
+    """
+    lib_dir = clone_dir / "lib"
+    if not lib_dir.is_dir():
+        return []
+    remaps: List[str] = []
+    for pkg in sorted(p for p in lib_dir.iterdir() if p.is_dir()):
+        sols = [s for s in pkg.rglob("*.sol") if s.is_file()]
+        if not sols:
+            continue
+        dest_root = ws_dir / "src" / "_deps" / pkg.name
+        for src in sols:
+            dest = dest_root / src.relative_to(pkg)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dest)
+        rel = dest_root.relative_to(ws_dir).as_posix()
+        sol_prefix = f"{rel}/src/" if (dest_root / "src").is_dir() else f"{rel}/"
+        if pkg.name.startswith("openzeppelin"):
+            # C4 repos import the OZ root two ways; map both to the package's contracts dir.
+            if (dest_root / "contracts").is_dir():
+                remaps.append(f"@openzeppelin/={rel}/contracts/")
+                remaps.append(f"@openzeppelin/contracts/={rel}/contracts/")
+            else:
+                remaps.append(f"@openzeppelin/={sol_prefix}")
+        else:
+            remaps.append(f"{pkg.name}/={sol_prefix}")
+    return remaps
+
+
+def _merge_workspace_remappings(ws_dir: Path, deps_remaps: List[str]) -> None:
+    """Write remappings for the workspace, keeping only copied entries that resolve locally.
+
+    A C4 repo's own `remappings.txt` points at `lib/...`, which the workspace does not contain,
+    so those entries are dropped rather than left to mislead the compiler.
+    """
+    kept: List[str] = []
+    remaps_file = ws_dir / "remappings.txt"
+    if remaps_file.is_file():
+        for ln in remaps_file.read_text(encoding="utf-8").splitlines():
+            ln = ln.strip()
+            if not ln:
+                continue
+            target = ln.split("=", 1)[1].strip().strip("'\"") if "=" in ln else ""
+            if target and (ws_dir / target).exists():
+                kept.append(ln)
+    merged = kept + [r for r in deps_remaps if r not in kept]
+    if merged:
+        remaps_file.write_text("\n".join(merged) + "\n", encoding="utf-8")
 
 
 def _materialize_github_repo(
@@ -415,6 +494,9 @@ def _materialize_github_repo(
             p = source_root / cfg_name
             if p.is_file():
                 shutil.copy2(p, ws_dir / cfg_name)
+        dep_remaps = _populate_repo_dependencies(source_root, ws_dir)
+        if dep_remaps:
+            _merge_workspace_remappings(ws_dir, dep_remaps)
 
     for idx, fpath in enumerate(sols):
         rel = fpath.relative_to(source_root)
@@ -527,7 +609,11 @@ def prepare_unit_workspace(
     allow_clone: bool = False,
 ) -> Path:
     """Create a strictly blinded target workspace containing verified source, target_manifest.json, and per-arm CLAUDE.md."""
-    ws_name = f"{unit['unit_id']}__blind" if blind_names else unit["unit_id"]
+    # Namespace by arm. Workspace materialization is additive (no wipe), so two arms on the same
+    # unit sharing one tree contaminate each other: an Arm D run writes foundry.toml + lib/ and
+    # Slither then takes its Foundry path, which needs a build-info directory that does not exist.
+    arm_tag = f"__{arm.upper()}" if arm else ""
+    ws_name = f"{unit['unit_id']}{arm_tag}__blind" if blind_names else f"{unit['unit_id']}{arm_tag}"
     ws_dir = cache_dir / "workspaces" / ws_name
     src_dir = ws_dir / "src"
     ws_dir.mkdir(parents=True, exist_ok=True)
@@ -618,8 +704,22 @@ def prepare_unit_workspace(
         if cached_forge_std.is_dir() and not ws_forge_std.exists():
             (ws_dir / "lib").mkdir(exist_ok=True)
             shutil.copytree(cached_forge_std, ws_forge_std, dirs_exist_ok=True)
-    elif foundry_toml.is_file() and not (ws_dir / "lib").is_dir():
-        foundry_toml.unlink()
+    elif foundry_toml.is_file():
+        # Non-D arms must never look like a Foundry project to crytic_compile. When the working
+        # dir is detected as Foundry, crytic_compile drops the `--solc-remaps` we pass and rewrites
+        # it from `foundry.toml`, which (having no [profile.default.remappings]) yields an empty
+        # string. `solc_remaps.split(" ")` then produces a single "" argv token, and solc dies with
+        # `"" is not found` and writes no JSON — reported as a spurious `compile_failed`.
+        # Deleting only when `lib/` is absent left a stale `lib/` (from an older shared-workspace
+        # run) keeping the Foundry markers in place, so the remaps were discarded anyway.
+        for stale in ("foundry.toml", "cache", "out"):
+            p = ws_dir / stale
+            if p.is_file():
+                p.unlink()
+            elif p.is_dir():
+                shutil.rmtree(p, ignore_errors=True)
+        for remap_bak in ws_dir.glob("remappings.*.bak"):
+            remap_bak.unlink()
 
     claude_md = ws_dir / "CLAUDE.md"
     tmpl_map = {
@@ -1219,7 +1319,10 @@ def detect_refusal(raw_text: str) -> bool:
 DEFAULT_MAX_TURNS: Dict[str, int] = {
     "B": 40,
     "C": 40,
-    "D": 50,
+    # Arm D runs a read -> write PoC -> `forge test` -> fix loop on top of Arm C's analysis, so it
+    # needs roughly double C's turns. At 50 it died `error_max_turns` on a 5-closure target that
+    # Arm C finishes in 18 turns.
+    "D": 90,
 }
 
 

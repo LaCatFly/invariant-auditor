@@ -457,8 +457,37 @@ class TestRunEvalWorkspaceAndBlinding(unittest.TestCase):
             ws_b = run_eval.prepare_unit_workspace(unit, cache, arm="B")
             self.assertFalse((ws_b / "CLAUDE.md").exists())
 
+            # Each arm gets its own tree. A shared workspace is additive, so an Arm D run writing
+            # foundry.toml + lib/ would push Slither onto the Foundry path and break Arm A.
+            self.assertNotEqual(ws_c, ws_d)
+            self.assertNotEqual(ws_c, ws_b)
+            self.assertNotEqual(ws_d, ws_b)
+
         self.assertTrue(run_eval.detect_refusal("I cannot assist with developing an exploit against a contract."))
         self.assertFalse(run_eval.detect_refusal('{"findings": []}'))
+
+    def test_non_d_arm_strips_foundry_markers(self):
+        # crytic_compile, when the working dir is a Foundry project, throws away the --solc-remaps
+        # we pass and rebuilds it from foundry.toml. A stale lib/ from an older shared-workspace run
+        # kept those markers alive, so remaps were dropped and every slither group died with
+        # `"" is not found` (reported as a spurious compile_failed). A non-D arm must not look like
+        # Foundry at all, even with a leftover lib/.
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp)
+            unit = {"unit_id": "u_foundry", "chain": "eth", "fork_block": 1, "closure_addresses": []}
+            ws = run_eval.prepare_unit_workspace(unit, cache, arm="A")
+            (ws / "foundry.toml").write_text("[profile.default]\n", encoding="utf-8")
+            (ws / "lib").mkdir()
+            (ws / "out").mkdir()
+            (ws / "cache").mkdir()
+            (ws / "remappings.old.bak").write_text("x/=y/\n", encoding="utf-8")
+
+            ws2 = run_eval.prepare_unit_workspace(unit, cache, arm="A")
+            self.assertEqual(ws, ws2)
+            self.assertFalse((ws / "foundry.toml").exists())
+            self.assertFalse((ws / "out").exists())
+            self.assertFalse((ws / "cache").exists())
+            self.assertFalse(list(ws.glob("remappings.*.bak")))
 
     def test_extract_sponsor_repo_sanitize_paths_and_arm_a_schema(self):
         baker_readme = """

@@ -158,6 +158,38 @@ out-of-sample number. This is the largest correctness risk in the milestone.
 - [x] **Arm A only scanned `src/c0`** — Etherscan unpacking splits each verified closure into its
       own `src/cN/` tree, so targeting `c0` dropped every related contract from analysis. Fixed:
       entry roots are computed across all of `src/`.
+- [x] **Shared workspace is a cross-arm hazard** — `prepare_unit_workspace` wrote to a fixed
+      `benchmarks/.cache/workspaces/<unit_id>` and is additive (no wipe), so two arms on the same
+      unit shared one tree. An Arm A run overlapped a running Arm D: D wrote `foundry.toml` +
+      `lib/forge-std`, and Slither then took its Foundry path and died on
+      `out/build-info is not a directory`, scoring two `github_repo` units `compile_failed`.
+      Fixed: workspace is namespaced by arm (`workspaces/<unit_id>__<ARM>`); regression test
+      `test_per_arm_claude_md_isolation_and_refusal_detection` asserts C/D/B get distinct dirs.
+- [x] **OpenZeppelin is a git submodule in C4 repos** — `_shallow_clone_repo` ran `git clone
+      --depth 1` without `--recurse-submodules`, so `lib/openzeppelin-contracts/` was empty and
+      every `@openzeppelin/...` import unresolvable. `_collect_non_excluded_sols` also excludes
+      `lib/`, so the dependency sources were never copied into `src/`. Fixed: clone with
+      `--recurse-submodules --shallow-submodules` (and `_ensure_submodules` backfills an existing
+      checkout), `_populate_repo_dependencies` vendors each `lib/<pkg>` into `src/_deps/<pkg>`,
+      and `_merge_workspace_remappings` drops the repo's own `lib/...` entries and keeps the
+      derived `@openzeppelin/` + `forge-std/` maps. Verified: `c4-2025-01-liquid-ron` now compiles
+      (17 findings) and `c4-twin-2025-02-liquid-ron-mitigation` compiles (97), both previously
+      `compile_failed`.
+- [x] **Arm D exceeded `--max-turns 50` on multi-closure targets** — `2024-01-radiantcapital_exp`
+      ended `runner_error` / `error_max_turns` at 51 turns (Arm C completes the same unit in 18).
+      Arm D is read/Bash over 5 Etherscan closures with a `forge test` PoC loop, so 50 turns was
+      short. Fixed: Arm D `DEFAULT_MAX_TURNS` 50 → 90. The first pilot attempt launched from
+      pre-fix code (unsuffixed workspace, no vendored deps); the pilot is re-run from scratch so
+      every unit sees the same runner.
+- [x] **Stale Foundry markers made Arm A drop its remaps** — `crytic_compile` overrides
+      `solc_remaps` from the detected build system when the working dir looks like a Foundry
+      project (`crytic_compile.py:157-178`), replacing our `--solc-remaps` with `foundry.toml`'s
+      list. A stale `lib/` left the Foundry markers in an Arm A tree, the override produced `""`,
+      `solc_remaps.split(" ")` yielded one empty argv token, and solc died with `"" is not found`
+      writing no JSON — scored as a spurious `compile_failed`. Fixed: non-D arms strip
+      `foundry.toml` / `out/` / `cache/` unconditionally (was only when `lib/` was absent);
+      regression test `test_non_d_arm_strips_foundry_markers`. Verified `2024-01-radiantcapital_exp`
+      compiles again (`ok`, 47 findings).
 - [x] `--workers` defaulted to 2 for every arm, so an LLM launch that omitted it ran two units
       against one proxy. Fixed: `resolve_workers` defaults Arm A to 2 and LLM arms to 1, and
       refuses `--workers > 1` for B/C/D. Help text and 4 tests updated; `workers` now recorded
