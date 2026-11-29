@@ -829,5 +829,29 @@ class TestRecostSafety(unittest.TestCase):
         self.assertEqual(run_eval_recost.reprice(rec)["action"], "already_repriced")
 
 
+class TestTargetSummaryOrdering(unittest.TestCase):
+    """Real logic must lead and empty contracts must not consume the byte budget."""
+
+    def test_role_sorted_and_empty_contracts_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            (ws / "proxy.sol").write_text("contract Proxy { function fallback() external {} }\n", encoding="utf-8")
+            (ws / "pool.sol").write_text("contract Pool {\n  function seize() external {}\n}\n", encoding="utf-8")
+            contracts = [
+                {"name": "Proxy", "address": "0xabc", "role": "primary_target",
+                 "compiler": "v0.8.19", "total_files": 1, "core_files": ["proxy.sol"]},
+                {"name": "Empty", "address": "0xdef", "role": "related_contract",
+                 "total_files": 1, "core_files": ["missing.sol"]},
+                {"name": "Pool", "address": "0x999", "role": "proxy_implementation",
+                 "compiler": "v0.8.19", "total_files": 1, "core_files": ["pool.sol"]},
+            ]
+            run_eval.write_target_summary(ws, contracts)
+            text = (ws / "target_summary.md").read_text(encoding="utf-8")
+
+        self.assertIn("## Pool", text)
+        self.assertLess(text.index("## Pool"), text.index("## Proxy"))
+        self.assertNotIn("## Empty", text)
+
+
 if __name__ == "__main__":
     unittest.main()

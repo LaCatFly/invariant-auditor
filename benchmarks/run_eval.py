@@ -182,6 +182,15 @@ def summarize_solidity(path: Path, rel: str) -> List[str]:
     return lines
 
 
+_ROLE_PRIORITY = {
+    "primary_contract": 0,
+    "proxy_implementation": 1,
+    "primary_target": 2,
+    "related_contract": 3,
+    "repository_scope": 4,
+}
+
+
 def write_target_summary(ws_dir: Path, contracts: List[Dict[str, Any]]) -> None:
     """Write a compact signature index the LLM arms read instead of whole source files."""
     out: List[str] = [
@@ -192,20 +201,32 @@ def write_target_summary(ws_dir: Path, contracts: List[Dict[str, Any]]) -> None:
         "",
     ]
     shown = 0
-    for c in contracts:
+    # Real logic first: a thin proxy often leads the manifest, and an empty contract heading
+    # wastes the byte budget the model reads before anything else.
+    ordered = sorted(
+        contracts,
+        key=lambda c: _ROLE_PRIORITY.get(str(c.get("role")), len(_ROLE_PRIORITY)),
+    )
+    for c in ordered:
         if shown >= MAX_SUMMARY_FILES:
             break
-        out.append(f"## {c.get('name') or 'Contract'} ({c.get('address') or 'repository scope'})")
-        out.append(f"role: {c.get('role')}; compiler: {c.get('compiler')}; total_files: {c.get('total_files')}")
-        files = c.get("core_files") or c.get("files") or []
-        for rel in files[:MAX_SUMMARY_FILES]:
+        blocks: List[List[str]] = []
+        for rel in (c.get("core_files") or c.get("files") or [])[:MAX_SUMMARY_FILES]:
             p = ws_dir / rel
             if not p.is_file():
                 continue
             block = summarize_solidity(p, rel)
             if block:
-                out.extend(block)
-                shown += 1
+                blocks.append(block)
+        if not blocks:
+            continue
+        out.append(f"## {c.get('name') or 'Contract'} ({c.get('address') or 'repository scope'})")
+        out.append(f"role: {c.get('role')}; compiler: {c.get('compiler')}; total_files: {c.get('total_files')}")
+        for block in blocks:
+            if shown >= MAX_SUMMARY_FILES:
+                break
+            out.extend(block)
+            shown += 1
         out.append("")
     text = "\n".join(out) + "\n"
     if len(text) > MAX_SUMMARY_BYTES:
