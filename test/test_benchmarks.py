@@ -823,6 +823,9 @@ class TestSummarizeStatsAndTables(unittest.TestCase):
             self.assertIn("Table 1", md)
             self.assertIn("Table 2", md)
             self.assertIn("deepseek", tex)
+            # Both tables must publish root-cause and strict recall, never strict alone.
+            self.assertEqual(tex.count("Root-Cause Recall"), 2)
+            self.assertEqual(tex.count("Strict Recall"), 2)
 
 
 class _FakeProc:

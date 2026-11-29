@@ -277,18 +277,21 @@ def render_summary_tex(summary: Dict[str, Any]) -> str:
                 "\\begin{table}[t]",
                 "\\centering",
                 "\\caption{Cross-Model Portability on 20-Unit Subset (Table 2, Single Harness \\texttt{claude})}",
-                "\\begin{tabular}{llrrrr}",
+                "\\begin{tabular}{llrrrrr}",
                 "\\toprule",
-                "Arm & Model & Recall & FPR & 1:1 F1 & Cost/Unit \\\\",
+                "Arm & Model & Root-Cause Recall & Strict Recall & FPR & 1:1 F1 & Cost/Unit \\\\",
                 "\\midrule",
             ]
         )
         for r in summary["table2_model_portability"]:
-            rec_p = (100.0 * r["tp"] / r["n_pos"]) if r["n_pos"] else 0.0
+            # Same tiers as Table 1: headline root-cause recall, strict recall over the
+            # scorable subset only, so no row divides strict TP by units that lack a mechanism.
+            rc_p = (100.0 * r["root_cause_tp"] / r["n_pos"]) if r["n_pos"] else 0.0
+            rec_p = (100.0 * r["tp"] / r["strict_scorable"]) if r["strict_scorable"] else 0.0
             fpr_p = (100.0 * r["fp"] / r["n_neg"]) if r["n_neg"] else 0.0
             lines.append(
-                f"Arm {r['arm']} & \\texttt{{{r['model']}}} & {rec_p:.1f}\\% & {fpr_p:.1f}\\% & "
-                f"{r['f1_1to1'] * 100:.1f}\\% & \\${r['mean_cost_usd']:.2f} \\\\"
+                f"Arm {r['arm']} & \\texttt{{{r['model']}}} & {rc_p:.1f}\\% & {rec_p:.1f}\\% & "
+                f"{fpr_p:.1f}\\% & {r['f1_1to1'] * 100:.1f}\\% & \\${r['mean_cost_usd']:.2f} \\\\"
             )
         lines.extend(["\\bottomrule", "\\end{tabular}", "\\end{table}", ""])
     return "\n".join(lines)
