@@ -1,0 +1,35 @@
+{
+  "unit_id": "2025-05-bitallx_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/BitallxSC.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/BitallxSC.sol:[87, 88, 89, 90] \u2014 BitallxSC.BitallxPayOut(address,address[],uint256[],uint256) (src/BitallxSC.sol#87-107) ignores return value by IBEP20(tokencontract).transferFrom(msg.sender,address(this),totalSendAmount) (src/BitallxSC.sol#101)"
+    },
+    {
+      "contract": "src/BitallxSC.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/BitallxSC.sol:[110, 111, 112, 113] \u2014 BitallxSC.claimReward(address,uint256) (src/BitallxSC.sol#110-117) ignores return value by BSCUSDTTokenContract.transfer(wallet,amount) (src/BitallxSC.sol#116)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.159,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

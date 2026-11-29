@@ -1,0 +1,225 @@
+{
+  "unit_id": "2025-07-anyswapwethpermit_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/AnyswapV4Router.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20-permit",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20-permit",
+      "evidence": "src/c0/AnyswapV4Router.sol:[480, 481, 482, 483] \u2014 AnyswapV4Router.anySwapOutExactTokensForNativeUnderlyingWithPermit(address,uint256,uint256,address[],address,uint256,uint8,bytes32,bytes32,uint256) (src/c0/AnyswapV4Router.sol#480-507) uses arbitrary from in transferFrom in combination with"
+    },
+    {
+      "contract": "src/c0/AnyswapV4Router.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20-permit",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20-permit",
+      "evidence": "src/c0/AnyswapV4Router.sol:[386, 387, 388, 389] \u2014 AnyswapV4Router.anySwapOutExactTokensForTokensUnderlyingWithPermit(address,uint256,uint256,address[],address,uint256,uint8,bytes32,bytes32,uint256) (src/c0/AnyswapV4Router.sol#386-413) uses arbitrary from in transferFrom in combination with"
+    },
+    {
+      "contract": "src/c0/AnyswapV4Router.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20-permit",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20-permit",
+      "evidence": "src/c0/AnyswapV4Router.sol:[261, 262, 263, 264] \u2014 AnyswapV4Router.anySwapOutUnderlyingWithPermit(address,address,address,uint256,uint256,uint8,bytes32,bytes32,uint256) (src/c0/AnyswapV4Router.sol#261-277) uses arbitrary from in transferFrom in combination with permit: TransferHelper.safeTr"
+    },
+    {
+      "contract": "src/c0/AnyswapV4Router.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AnyswapV4Router.sol:[344, 345, 346, 347] \u2014 AnyswapV4Router._swap(uint256[],address[],address) (src/c0/AnyswapV4Router.sol#344-355) ignores return value by (token0,None) = SushiswapV2Library.sortTokens(input,output) (src/c0/AnyswapV4Router.sol#347)"
+    },
+    {
+      "contract": "src/c0/AnyswapV4Router.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AnyswapV4Router.sol:[416, 417, 418, 419] \u2014 AnyswapV4Router.anySwapOutExactTokensForTokensUnderlyingWithTransferPermit(address,uint256,uint256,address[],address,uint256,uint8,bytes32,bytes32,uint256) (src/c0/AnyswapV4Router.sol#416-432) ignores return value by AnyswapV1ERC20(path[0])"
+    },
+    {
+      "contract": "src/c0/AnyswapV4Router.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AnyswapV4Router.sol:[330, 331, 332, 333] \u2014 AnyswapV4Router.anySwapFeeTo(address,uint256) (src/c0/AnyswapV4Router.sol#330-334) ignores return value by AnyswapV1ERC20(token).mint(_mpc,amount) (src/c0/AnyswapV4Router.sol#332)"
+    },
+    {
+      "contract": "src/c0/AnyswapV4Router.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AnyswapV4Router.sol:[386, 387, 388, 389] \u2014 AnyswapV4Router.anySwapOutExactTokensForTokensUnderlyingWithPermit(address,uint256,uint256,address[],address,uint256,uint8,bytes32,bytes32,uint256) (src/c0/AnyswapV4Router.sol#386-413) ignores return value by AnyswapV1ERC20(path[0]).deposit"
+    },
+    {
+      "contract": "src/c0/AnyswapV4Router.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AnyswapV4Router.sol:[302, 303, 304, 305] \u2014 AnyswapV4Router._anySwapIn(bytes32,address,address,uint256,uint256) (src/c0/AnyswapV4Router.sol#302-305) ignores return value by AnyswapV1ERC20(token).mint(to,amount) (src/c0/AnyswapV4Router.sol#303)"
+    },
+    {
+      "contract": "src/c0/AnyswapV4Router.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AnyswapV4Router.sol:[279, 280, 281, 282] \u2014 AnyswapV4Router.anySwapOutUnderlyingWithTransferPermit(address,address,address,uint256,uint256,uint8,bytes32,bytes32,uint256) (src/c0/AnyswapV4Router.sol#279-293) ignores return value by IERC20(AnyswapV1ERC20(token).underlying()).transferWi"
+    },
+    {
+      "contract": "src/c0/AnyswapV4Router.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AnyswapV4Router.sol:[244, 245, 246, 247] \u2014 AnyswapV4Router._anySwapOut(address,address,address,uint256,uint256) (src/c0/AnyswapV4Router.sol#244-247) ignores return value by AnyswapV1ERC20(token).burn(from,amount) (src/c0/AnyswapV4Router.sol#245)"
+    },
+    {
+      "contract": "src/c0/AnyswapV4Router.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AnyswapV4Router.sol:[480, 481, 482, 483] \u2014 AnyswapV4Router.anySwapOutExactTokensForNativeUnderlyingWithPermit(address,uint256,uint256,address[],address,uint256,uint8,bytes32,bytes32,uint256) (src/c0/AnyswapV4Router.sol#480-507) ignores return value by AnyswapV1ERC20(path[0]).burn(fr"
+    },
+    {
+      "contract": "src/c0/AnyswapV4Router.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AnyswapV4Router.sol:[255, 256, 257, 258] \u2014 AnyswapV4Router.anySwapOutUnderlying(address,address,uint256,uint256) (src/c0/AnyswapV4Router.sol#255-259) ignores return value by AnyswapV1ERC20(token).depositVault(amount,msg.sender) (src/c0/AnyswapV4Router.sol#257)"
+    },
+    {
+      "contract": "src/c0/AnyswapV4Router.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AnyswapV4Router.sol:[452, 453, 454, 455] \u2014 AnyswapV4Router.anySwapOutExactTokensForNative(uint256,uint256,address[],address,uint256,uint256) (src/c0/AnyswapV4Router.sol#452-462) ignores return value by AnyswapV1ERC20(path[0]).burn(msg.sender,amountIn) (src/c0/AnyswapV4Router.sol#460"
+    },
+    {
+      "contract": "src/c0/AnyswapV4Router.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AnyswapV4Router.sol:[358, 359, 360, 361] \u2014 AnyswapV4Router.anySwapOutExactTokensForTokens(uint256,uint256,address[],address,uint256,uint256) (src/c0/AnyswapV4Router.sol#358-368) ignores return value by AnyswapV1ERC20(path[0]).burn(msg.sender,amountIn) (src/c0/AnyswapV4Router.sol#366"
+    },
+    {
+      "contract": "src/c0/AnyswapV4Router.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AnyswapV4Router.sol:[320, 321, 322, 323] \u2014 AnyswapV4Router.anySwapInAuto(bytes32,address,address,uint256,uint256) (src/c0/AnyswapV4Router.sol#320-327) ignores return value by _anyToken.withdrawVault(to,amount,to) (src/c0/AnyswapV4Router.sol#325)"
+    },
+    {
+      "contract": "src/c0/AnyswapV4Router.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AnyswapV4Router.sol:[510, 511, 512, 513] \u2014 AnyswapV4Router.anySwapOutExactTokensForNativeUnderlyingWithTransferPermit(address,uint256,uint256,address[],address,uint256,uint8,bytes32,bytes32,uint256) (src/c0/AnyswapV4Router.sol#510-526) ignores return value by AnyswapV1ERC20(path[0])"
+    },
+    {
+      "contract": "src/c0/AnyswapV4Router.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AnyswapV4Router.sol:[314, 315, 316, 317] \u2014 AnyswapV4Router.anySwapInUnderlying(bytes32,address,address,uint256,uint256) (src/c0/AnyswapV4Router.sol#314-317) ignores return value by AnyswapV1ERC20(token).withdrawVault(to,amount,to) (src/c0/AnyswapV4Router.sol#316)"
+    },
+    {
+      "contract": "src/c0/AnyswapV4Router.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AnyswapV4Router.sol:[371, 372, 373, 374] \u2014 AnyswapV4Router.anySwapOutExactTokensForTokensUnderlying(uint256,uint256,address[],address,uint256,uint256) (src/c0/AnyswapV4Router.sol#371-383) ignores return value by AnyswapV1ERC20(path[0]).depositVault(amountIn,msg.sender) (src/c0/Anysw"
+    },
+    {
+      "contract": "src/c0/AnyswapV4Router.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AnyswapV4Router.sol:[261, 262, 263, 264] \u2014 AnyswapV4Router.anySwapOutUnderlyingWithPermit(address,address,address,uint256,uint256,uint8,bytes32,bytes32,uint256) (src/c0/AnyswapV4Router.sol#261-277) ignores return value by AnyswapV1ERC20(token).depositVault(amount,from) (src/c0/Anysw"
+    },
+    {
+      "contract": "src/c0/AnyswapV4Router.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AnyswapV4Router.sol:[67, 68, 69, 70] \u2014 SushiswapV2Library.getReserves(address,address,address) (src/c0/AnyswapV4Router.sol#67-71) ignores return value by (reserve0,reserve1,None) = ISushiswapV2Pair(pairFor(factory,tokenA,tokenB)).getReserves() (src/c0/AnyswapV4Router.sol#69)"
+    },
+    {
+      "contract": "src/c0/AnyswapV4Router.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AnyswapV4Router.sol:[465, 466, 467, 468] \u2014 AnyswapV4Router.anySwapOutExactTokensForNativeUnderlying(uint256,uint256,address[],address,uint256,uint256) (src/c0/AnyswapV4Router.sol#465-477) ignores return value by AnyswapV1ERC20(path[0]).depositVault(amountIn,msg.sender) (src/c0/Anysw"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.693,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

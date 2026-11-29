@@ -1,0 +1,65 @@
+{
+  "unit_id": "2024-05-tch_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/tch.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/c0/tch.sol:[646, 647, 648, 649] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/c0/tch.sol#646-725) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (src/c0/tch.sol#707)"
+    },
+    {
+      "contract": "src/c0/tch.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/c0/tch.sol:[1448] \u2014 TCHtoken._allowances (src/c0/tch.sol#1448) shadows:\n\t- ERC20._allowances (src/c0/tch.sol#162)"
+    },
+    {
+      "contract": "src/c0/tch.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/tch.sol:[646, 647, 648, 649] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/c0/tch.sol#646-725) performs a multiplication on the result of a division:\n\t- prod0 = prod0 / twos (src/c0/tch.sol#695)\n\t- result = prod0 * inverse (src/c0/tch.sol#722)"
+    },
+    {
+      "contract": "src/c0/tch.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/tch.sol:[1587, 1588, 1589, 1590] \u2014 TCHtoken.isAddOrRemoveLpAdd(address,address) (src/c0/tch.sol#1587-1599) ignores return value by (reserve0,None,None) = IUniswapV2Pair(uniswapV2Pair).getReserves() (src/c0/tch.sol#1592)"
+    },
+    {
+      "contract": "src/c0/tch.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/tch.sol:[1575, 1576, 1577, 1578] \u2014 TCHtoken.isAddOrRemoveLp(address,address) (src/c0/tch.sol#1575-1586) ignores return value by (reserve0,None,None) = IUniswapV2Pair(uniswapV2Pair).getReserves() (src/c0/tch.sol#1580)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.959,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

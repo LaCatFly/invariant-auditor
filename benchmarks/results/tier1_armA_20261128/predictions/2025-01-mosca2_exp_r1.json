@@ -1,0 +1,145 @@
+{
+  "unit_id": "2025-01-mosca2_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/Mosca.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "weak-prng",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "weak-prng",
+      "evidence": "src/c0/Mosca.sol:[340, 341, 342, 343] \u2014 Mosca.join(uint256,uint256,uint8,bool) (src/c0/Mosca.sol#340-475) uses a weak PRNG: \"users[referrers[user.collectiveCode]].inviteCount % 3 == 0 (src/c0/Mosca.sol#456)\""
+    },
+    {
+      "contract": "src/c0/Mosca.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "weak-prng",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "weak-prng",
+      "evidence": "src/c0/Mosca.sol:[267, 268, 269] \u2014 Mosca.random(address) (src/c0/Mosca.sol#267-269) uses a weak PRNG: \"uint256(keccak256(bytes)(abi.encodePacked(block.difficulty,block.timestamp,i))) % 10000000000 (src/c0/Mosca.sol#268)\""
+    },
+    {
+      "contract": "src/c0/Mosca.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/Mosca.sol:[802, 803, 804, 805] \u2014 Mosca.withdrawFiat(uint256,bool,uint8) (src/c0/Mosca.sol#802-842) ignores return value by usdc.transfer(msg.sender,baseAmount) (src/c0/Mosca.sol#827)"
+    },
+    {
+      "contract": "src/c0/Mosca.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/Mosca.sol:[844, 845, 846, 847] \u2014 Mosca.admin_WithdrawFees_Mosca(uint256,uint8) (src/c0/Mosca.sol#844-858) ignores return value by usdc.transfer(msg.sender,amount) (src/c0/Mosca.sol#852)"
+    },
+    {
+      "contract": "src/c0/Mosca.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/Mosca.sol:[609, 610, 611, 612] \u2014 Mosca.distributeFeesFiat(address,uint256,uint256) (src/c0/Mosca.sol#609-631) performs a multiplication on the result of a division:\n\t- finalAmount = (amount * 1000) / 1015 (src/c0/Mosca.sol#612)\n\t- users[referrers[users[referrer].collective"
+    },
+    {
+      "contract": "src/c0/Mosca.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/Mosca.sol:[582, 583, 584, 585] \u2014 Mosca.distributeFees(address,uint256) (src/c0/Mosca.sol#582-608) performs a multiplication on the result of a division:\n\t- finalAmount = (amount * 1000) / 1015 (src/c0/Mosca.sol#585)\n\t- TransferFeeEarned(referrers[users[referrer].collective"
+    },
+    {
+      "contract": "src/c0/Mosca.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/Mosca.sol:[340, 341, 342, 343] \u2014 Mosca.join(uint256,uint256,uint8,bool) (src/c0/Mosca.sol#340-475) uses a dangerous strict equality:\n\t- users[referrers[user.collectiveCode]].inviteCount % 3 == 0 (src/c0/Mosca.sol#456)"
+    },
+    {
+      "contract": "src/c0/Mosca.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/Mosca.sol:[340, 341, 342, 343] \u2014 Reentrancy in Mosca.join(uint256,uint256,uint8,bool) (src/c0/Mosca.sol#340-475):\n\tExternal calls:\n\t- require(bool,string)(usdt.transferFrom(msg.sender,address(this),amount - (ENTERPRISE_TAX * 3)),Transfer failed) (src/c0/Mosca.sol#355)\n\t- r"
+    },
+    {
+      "contract": "src/c0/Mosca.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/Mosca.sol:[844, 845, 846, 847] \u2014 Reentrancy in Mosca.admin_WithdrawFees_Mosca(uint256,uint8) (src/c0/Mosca.sol#844-858):\n\tExternal calls:\n\t- usdt.transfer(msg.sender,amount) (src/c0/Mosca.sol#849)\n\t- usdc.transfer(msg.sender,amount) (src/c0/Mosca.sol#852)\n\tState variables "
+    },
+    {
+      "contract": "src/c0/Mosca.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/Mosca.sol:[476, 477, 478, 479] \u2014 Reentrancy in Mosca.buy(uint256,bool,uint8) (src/c0/Mosca.sol#476-512):\n\tExternal calls:\n\t- require(bool,string)(usdt.transferFrom(msg.sender,address(this),amount),Transfer failed) (src/c0/Mosca.sol#501)\n\t- require(bool,string)(usdc.transfe"
+    },
+    {
+      "contract": "src/c0/Mosca.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/Mosca.sol:[802, 803, 804, 805] \u2014 Reentrancy in Mosca.withdrawFiat(uint256,bool,uint8) (src/c0/Mosca.sol#802-842):\n\tExternal calls:\n\t- usdt.transfer(msg.sender,baseAmount) (src/c0/Mosca.sol#827)\n\t- usdc.transfer(msg.sender,baseAmount) (src/c0/Mosca.sol#827)\n\tState variables"
+    },
+    {
+      "contract": "src/c0/Mosca.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/Mosca.sol:[520] \u2014 Mosca.getCascadeAddressesByRefCode(uint256).referrerArray (src/c0/Mosca.sol#520) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/Mosca.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/Mosca.sol:[343] \u2014 Mosca.join(uint256,uint256,uint8,bool).tax_remainder (src/c0/Mosca.sol#343) is a local variable never initialized"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 2.476,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

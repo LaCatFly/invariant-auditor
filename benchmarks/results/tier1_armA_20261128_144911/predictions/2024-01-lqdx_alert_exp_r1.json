@@ -1,0 +1,75 @@
+{
+  "unit_id": "2024-01-lqdx_alert_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/contracts/LiquidXv2Zap.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/c0/contracts/LiquidXv2Zap.sol:[397, 398, 399, 400] \u2014 LiquidXv2Zap.deposit(address,address,address,LiquidXv2Zap.swapPath,address,address,uint256[3],uint256) (src/c0/contracts/LiquidXv2Zap.sol#397-440) uses arbitrary from in transferFrom: IERC20(token).safeTransferFrom(account,address(this),amo"
+    },
+    {
+      "contract": "src/c0/contracts/LiquidXv2Zap.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/c0/contracts/LiquidXv2Zap.sol:[442, 443, 444, 445] \u2014 LiquidXv2Zap.withdraw(address,address,address,uint256,address,uint256,address,LiquidXv2Zap.swapPath,uint256[3]) (src/c0/contracts/LiquidXv2Zap.sol#442-511) uses arbitrary from in transferFrom: IERC20(pair).safeTransferFrom(account,address(t"
+    },
+    {
+      "contract": "src/c0/contracts/LiquidXv2Zap.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/c0/contracts/LiquidXv2Zap.sol:[576, 577, 578, 579] \u2014 LiquidXv2Zap.withdrawToken(address,address,uint256) (src/c0/contracts/LiquidXv2Zap.sol#576-584) sends eth to arbitrary user\n\tDangerous calls:\n\t- (success,None) = address(target).call{value: amount}() (src/c0/contracts/LiquidXv2Zap.sol#578)"
+    },
+    {
+      "contract": "src/c0/contracts/LiquidXv2Zap.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/LiquidXv2Zap.sol:[442, 443, 444, 445] \u2014 LiquidXv2Zap.withdraw(address,address,address,uint256,address,uint256,address,LiquidXv2Zap.swapPath,uint256[3]) (src/c0/contracts/LiquidXv2Zap.sol#442-511) ignores return value by (None,vamount[2]) = ISwapPlusv1(swapPlus).swap(tokenOut,vamo"
+    },
+    {
+      "contract": "src/c0/contracts/LiquidXv2Zap.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/LiquidXv2Zap.sol:[513, 514, 515, 516] \u2014 LiquidXv2Zap._depositSwap(address,address,address,uint256) (src/c0/contracts/LiquidXv2Zap.sol#513-545) ignores return value by (None,reserve,None) = ILiquidXv2Pair(pair).getReserves() (src/c0/contracts/LiquidXv2Zap.sol#525)"
+    },
+    {
+      "contract": "src/c0/contracts/LiquidXv2Zap.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/LiquidXv2Zap.sol:[397, 398, 399, 400] \u2014 LiquidXv2Zap.deposit(address,address,address,LiquidXv2Zap.swapPath,address,address,uint256[3],uint256) (src/c0/contracts/LiquidXv2Zap.sol#397-440) ignores return value by (None,lvar[3]) = ISwapPlusv1(swapPlus).swap(inToken,lvar[3],tokenM,ad"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.846,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

@@ -1,0 +1,25 @@
+{
+  "unit_id": "2026-10-safeapprovalsquat_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/contracts/proxies/SafeProxy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/c0/contracts/proxies/SafeProxy.sol:[17, 18, 19, 20] \u2014 Contract locking ether found:\n\tContract SafeProxy (src/c0/contracts/proxies/SafeProxy.sol#17-50) has payable functions:\n\t - SafeProxy.fallback() (src/c0/contracts/proxies/SafeProxy.sol#32-49)\n\tBut does not have a function to withdraw the et"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.895,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

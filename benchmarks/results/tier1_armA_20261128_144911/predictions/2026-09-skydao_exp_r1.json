@@ -1,0 +1,65 @@
+{
+  "unit_id": "2026-09-skydao_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/SKYDAO.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/SKYDAO.sol:[342, 343, 344, 345] \u2014 SKYDAO.mintNft(uint256) (src/c0/SKYDAO.sol#342-346) ignores return value by IERC20(results[12]).transferFrom(msg.sender,results[4],amount) (src/c0/SKYDAO.sol#344)"
+    },
+    {
+      "contract": "src/c0/SKYDAO.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/SKYDAO.sol:[325, 326, 327, 328] \u2014 SKYDAO.register(uint256) (src/c0/SKYDAO.sol#325-329) ignores return value by IERC20(results[12]).transferFrom(msg.sender,results[8],amount) (src/c0/SKYDAO.sol#327)"
+    },
+    {
+      "contract": "src/c0/SKYDAO.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/SKYDAO.sol:[331, 332, 333, 334] \u2014 SKYDAO.staking(uint256) (src/c0/SKYDAO.sol#331-335) ignores return value by IERC20(results[23]).transferFrom(msg.sender,results[18],amount) (src/c0/SKYDAO.sol#333)"
+    },
+    {
+      "contract": "src/c0/SKYDAO.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/SKYDAO.sol:[217, 218, 219, 220] \u2014 Reentrancy in SKYDAO._transfer(address,address,uint256) (src/c0/SKYDAO.sol#217-272):\n\tExternal calls:\n\t- IPancakeFactory(results[8]).sellToken(amount,_swapLock) (src/c0/SKYDAO.sol#265)\n\tState variables written after the call(s):\n\t- _basicTr"
+    },
+    {
+      "contract": "src/c0/SKYDAO.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/SKYDAO.sol:[217, 218, 219, 220] \u2014 SKYDAO._transfer(address,address,uint256) (src/c0/SKYDAO.sol#217-272) ignores return value by IPancakeFactory(results[8]).sellToken(amount,_swapLock) (src/c0/SKYDAO.sol#265)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.385,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

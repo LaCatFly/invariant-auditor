@@ -1,0 +1,55 @@
+{
+  "unit_id": "2025-04-bitdog_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/BITDOG.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/c0/BITDOG.sol:[703, 704, 705, 706] \u2014 BITDOG.addLiquidity(uint256,uint256) (src/c0/BITDOG.sol#703-713) sends eth to arbitrary user\n\tDangerous calls:\n\t- uniswapV2Router.addLiquidityETH{value: ethAmount}(address(this),tokenAmount,0,0,owner(),block.timestamp) (src/c0/BITDOG.sol#70"
+    },
+    {
+      "contract": "src/c0/BITDOG.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/BITDOG.sol:[614, 615, 616, 617] \u2014 Reentrancy in BITDOG._transfer(address,address,uint256) (src/c0/BITDOG.sol#614-651):\n\tExternal calls:\n\t- swapAndLiquify(contractTokenBalance) (src/c0/BITDOG.sol#635)\n\t\t- uniswapV2Router.addLiquidityETH{value: ethAmount}(address(this),tokenA"
+    },
+    {
+      "contract": "src/c0/BITDOG.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/BITDOG.sol:[581, 582, 583, 584] \u2014 Reentrancy in BITDOG.changeRouterVersion(uint256,address) (src/c0/BITDOG.sol#581-600):\n\tExternal calls:\n\t- newPairAddress = IUniswapV2Factory(_uniswapV2Router.factory()).createPair(address(this),_uniswapV2Router.WETH()) (src/c0/BITDOG.sol#5"
+    },
+    {
+      "contract": "src/c0/BITDOG.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/BITDOG.sol:[703, 704, 705, 706] \u2014 BITDOG.addLiquidity(uint256,uint256) (src/c0/BITDOG.sol#703-713) ignores return value by uniswapV2Router.addLiquidityETH{value: ethAmount}(address(this),tokenAmount,0,0,owner(),block.timestamp) (src/c0/BITDOG.sol#705-712)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.746,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

@@ -1,0 +1,105 @@
+{
+  "unit_id": "2026-09-orb_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/ORBCore.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/c0/ORBCore.sol:[637, 638, 639, 640] \u2014 ORBCore._sellToken(address,uint256) (src/c0/ORBCore.sol#637-676) uses arbitrary from in transferFrom: TransferHelper.safeTransferFrom(Token_Address,account,address(this),sellTokenAmount) (src/c0/ORBCore.sol#639)"
+    },
+    {
+      "contract": "src/c0/ORBCore.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c0/ORBCore.sol:[527, 528, 529, 530] \u2014 Reentrancy in ORBCore._addPool(address,uint256) (src/c0/ORBCore.sol#527-570):\n\tExternal call allowing reentrancy:\n\t- IPancakeRouter02(Router_Address).swapExactETHForTokens{value: addBNBAmount}(0,path,address(this),block.timestamp) (src/c0/O"
+    },
+    {
+      "contract": "src/c0/ORBCore.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/ORBCore.sol:[501, 502, 503, 504] \u2014 ORBCore.addPoolAndSell(address) (src/c0/ORBCore.sol#501-524) performs a multiplication on the result of a division:\n\t- mulNumber = BNBValue / SELL_BNB_LOWEST (src/c0/ORBCore.sol#510)\n\t- sellTokenAmount = tokenBalance * mulNumber / 10 (src/c"
+    },
+    {
+      "contract": "src/c0/ORBCore.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/ORBCore.sol:[785, 786, 787, 788] \u2014 ORBCore.getDayReleaseAndOutMul(uint256,uint256) (src/c0/ORBCore.sol#785-818) uses a dangerous strict equality:\n\t- index == 3 (src/c0/ORBCore.sol#803)"
+    },
+    {
+      "contract": "src/c0/ORBCore.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/ORBCore.sol:[421] \u2014 ORBCore.setBonusRateArr(uint256[22]).totalRate_ (src/c0/ORBCore.sol#421) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/ORBCore.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/ORBCore.sol:[652] \u2014 ORBCore._sellToken(address,uint256).beyondBNBTax (src/c0/ORBCore.sol#652) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/ORBCore.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/ORBCore.sol:[446] \u2014 ORBCore.addFilterSpecialAddressArr(address).whetherExist (src/c0/ORBCore.sol#446) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/ORBCore.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/ORBCore.sol:[527, 528, 529, 530] \u2014 ORBCore._addPool(address,uint256) (src/c0/ORBCore.sol#527-570) ignores return value by IPancakeRouter02(Router_Address).addLiquidityETH{value: addBNBAmount}(Token_Address,tokenAmount,0,0,lpTo,block.timestamp) (src/c0/ORBCore.sol#550)"
+    },
+    {
+      "contract": "src/c0/ORBCore.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/ORBCore.sol:[637, 638, 639, 640] \u2014 ORBCore._sellToken(address,uint256) (src/c0/ORBCore.sol#637-676) ignores return value by IPancakeRouter02(Router_Address).swapExactTokensForETH(sellTokenAmount,0,path,address(this),block.timestamp) (src/c0/ORBCore.sol#644)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.121,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

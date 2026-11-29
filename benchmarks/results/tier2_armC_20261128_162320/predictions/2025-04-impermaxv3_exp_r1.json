@@ -1,0 +1,14 @@
+{
+  "unit_id": "2025-04-impermaxv3_exp",
+  "arm": "C",
+  "status": "timeout",
+  "runner": "claude",
+  "provider_flag": null,
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 300.03,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

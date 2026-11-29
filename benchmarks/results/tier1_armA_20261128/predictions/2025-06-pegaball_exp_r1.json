@@ -1,0 +1,125 @@
+{
+  "unit_id": "2025-06-pegaball_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/PegaBallV1Implementation.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/c0/PegaBallV1Implementation.sol:[4624, 4625, 4626, 4627] \u2014 PegaBallUpgradeable.claims(ClaimInfo[],DateType) (src/c0/PegaBallV1Implementation.sol#4624-4634) sends eth to arbitrary user\n\tDangerous calls:\n\t- (success,None) = address(claimer).call{value: amountTotal}() (src/c0/PegaBallV1Implementation."
+    },
+    {
+      "contract": "src/c0/PegaBallV1Implementation.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/c0/PegaBallV1Implementation.sol:[664, 665, 666, 667] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/c0/PegaBallV1Implementation.sol#664-743) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (src/c0/PegaBallV1Implementation.sol#725)"
+    },
+    {
+      "contract": "src/c0/PegaBallV1Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/PegaBallV1Implementation.sol:[664, 665, 666, 667] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/c0/PegaBallV1Implementation.sol#664-743) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/c0/PegaBallV1Implementation.sol#710)\n\t- inverse *= 2 - denomi"
+    },
+    {
+      "contract": "src/c0/PegaBallV1Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/PegaBallV1Implementation.sol:[3076, 3077, 3078, 3079] \u2014 BokkyPooBahsDateTimeLibrary._daysToDate(uint256) (src/c0/PegaBallV1Implementation.sol#3076-3093) performs a multiplication on the result of a division:\n\t- _year = 4000 * (L + 1) / 1461001 (src/c0/PegaBallV1Implementation.sol#3082)\n\t- L = L "
+    },
+    {
+      "contract": "src/c0/PegaBallV1Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/PegaBallV1Implementation.sol:[3043, 3044, 3045, 3046] \u2014 BokkyPooBahsDateTimeLibrary._daysFromDate(uint256,uint256,uint256) (src/c0/PegaBallV1Implementation.sol#3043-3057) performs a multiplication on the result of a division:\n\t- __days = _day - 32075 + 1461 * (_year + 4800 + (_month - 14) / 12) "
+    },
+    {
+      "contract": "src/c0/PegaBallV1Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/PegaBallV1Implementation.sol:[4581, 4582, 4583, 4584] \u2014 PegaBallUpgradeable._distributeBuyTax(uint256,uint256,uint256,uint256,VendorInfo) (src/c0/PegaBallV1Implementation.sol#4581-4603) uses a dangerous strict equality:\n\t- ticketType == 2 (src/c0/PegaBallV1Implementation.sol#4587)"
+    },
+    {
+      "contract": "src/c0/PegaBallV1Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/PegaBallV1Implementation.sol:[2093, 2094, 2095, 2096] \u2014 ERC1967Utils.upgradeToAndCall(address,bytes) (src/c0/PegaBallV1Implementation.sol#2093-2102) ignores return value by Address.functionDelegateCall(newImplementation,data) (src/c0/PegaBallV1Implementation.sol#2098)"
+    },
+    {
+      "contract": "src/c0/PegaBallV1Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/PegaBallV1Implementation.sol:[2183, 2184, 2185, 2186] \u2014 ERC1967Utils.upgradeBeaconToAndCall(address,bytes) (src/c0/PegaBallV1Implementation.sol#2183-2192) ignores return value by Address.functionDelegateCall(IBeacon(newBeacon).implementation(),data) (src/c0/PegaBallV1Implementation.sol#2188)"
+    },
+    {
+      "contract": "src/c0/PegaBallV1Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/PegaBallV1Implementation.sol:[4056, 4057, 4058, 4059] \u2014 PegaBallCoreUpgradeable.verifyTier(ClaimInfo,address) (src/c0/PegaBallV1Implementation.sol#4056-4065) ignores return value by (_signer,_error,None) = ECDSA.tryRecover(msgHash,_claimInfo.signature) (src/c0/PegaBallV1Implementation.sol#4060)"
+    },
+    {
+      "contract": "src/c0/PegaBallV1Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/c0/PegaBallV1Implementation.sol:[3231] \u2014 BokkyPooBahsDateTimeLibrary.subMonths(uint256,uint256).month (src/c0/PegaBallV1Implementation.sol#3231) is written in both\n\t(year,month,day) = _daysToDate(timestamp / SECONDS_PER_DAY) (src/c0/PegaBallV1Implementation.sol#3231)\n\tmonth = year"
+    },
+    {
+      "contract": "src/c0/PegaBallV1Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/c0/PegaBallV1Implementation.sol:[3079] \u2014 BokkyPooBahsDateTimeLibrary._daysToDate(uint256).L (src/c0/PegaBallV1Implementation.sol#3079) is written in both\n\tL = L - 1461 * _year / 4 + 31 (src/c0/PegaBallV1Implementation.sol#3083)\n\tL = _month / 11 (src/c0/PegaBallV1Implementation.sol"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 6.05,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

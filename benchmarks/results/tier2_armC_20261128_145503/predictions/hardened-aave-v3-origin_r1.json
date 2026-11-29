@@ -1,0 +1,29 @@
+{
+  "unit_id": "hardened-aave-v3-origin",
+  "arm": "C",
+  "status": "runner_error",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "75e1eb1db22700ca",
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.030336,
+  "duration_sec": 148.996,
+  "num_turns": 15,
+  "error_subtype": "error_max_turns",
+  "token_usage": {
+    "input_tokens": 36864,
+    "output_tokens": 10619,
+    "cache_read_input_tokens": 555520,
+    "canonical_model": "claude-sonnet-4-6"
+  },
+  "parse_error": "cli_error_max_turns",
+  "repeat": 1,
+  "unit_category": "NEG-HARDENED",
+  "year_stratum": "2026",
+  "cost_usd_as_recorded": 0.43653300000000006,
+  "cost_basis": "estimated_at_inferred_served_model_rates",
+  "cost_reprice_note": "repriced from deepseek/deepseek-v4-flash rates; superseded figure kept in cost_usd_as_recorded"
+}

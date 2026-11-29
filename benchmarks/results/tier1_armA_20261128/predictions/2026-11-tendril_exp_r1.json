@@ -1,0 +1,55 @@
+{
+  "unit_id": "2026-11-tendril_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/TENDRIL.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/TENDRIL.sol:[310, 311, 312, 313] \u2014 TENDRIL.register(uint256) (src/c0/TENDRIL.sol#310-313) ignores return value by IERC20(_tokenUSDT).transferFrom(msg.sender,_poolControl,amount) (src/c0/TENDRIL.sol#311)"
+    },
+    {
+      "contract": "src/c0/TENDRIL.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/TENDRIL.sol:[315, 316, 317, 318] \u2014 TENDRIL.staking(uint256,uint256) (src/c0/TENDRIL.sol#315-320) ignores return value by IERC20(_tokenUSDT).transferFrom(msg.sender,_stakeControl,amount) (src/c0/TENDRIL.sol#317)"
+    },
+    {
+      "contract": "src/c0/TENDRIL.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/TENDRIL.sol:[215, 216, 217, 218] \u2014 Reentrancy in TENDRIL._transfer(address,address,uint256) (src/c0/TENDRIL.sol#215-254):\n\tExternal calls:\n\t- IPancakeFactory(_referral).recordTransfer(from,to) (src/c0/TENDRIL.sol#232)\n\t- IPancakeFactory(_poolControl).sellToken(amount) (src/c"
+    },
+    {
+      "contract": "src/c0/TENDRIL.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/TENDRIL.sol:[215, 216, 217, 218] \u2014 TENDRIL._transfer(address,address,uint256) (src/c0/TENDRIL.sol#215-254) ignores return value by IPancakeFactory(_poolControl).sellToken(amount) (src/c0/TENDRIL.sol#249)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.353,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

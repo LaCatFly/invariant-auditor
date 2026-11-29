@@ -1,0 +1,45 @@
+{
+  "unit_id": "2025-02-scorch_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/Scorch.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/c0/Scorch.sol:[834, 835, 836, 837] \u2014 Scorch.transferToAddressETH(address,uint256) (src/c0/Scorch.sol#834-839) sends eth to arbitrary user\n\tDangerous calls:\n\t- recipient.transfer(amount) (src/c0/Scorch.sol#838)"
+    },
+    {
+      "contract": "src/c0/Scorch.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/Scorch.sol:[914, 915, 916, 917] \u2014 Reentrancy in Scorch._transfer(address,address,uint256) (src/c0/Scorch.sol#914-964):\n\tExternal calls:\n\t- swapAndLiquify(contractTokenBalance) (src/c0/Scorch.sol#937)\n\t\t- uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(tok"
+    },
+    {
+      "contract": "src/c0/Scorch.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/Scorch.sol:[1018, 1019, 1020, 1021] \u2014 Scorch.addLiquidity(uint256,uint256) (src/c0/Scorch.sol#1018-1031) ignores return value by uniswapV2Router.addLiquidityETH{value: ethAmount}(address(this),tokenAmount,0,0,owner(),block.timestamp) (src/c0/Scorch.sol#1023-1030)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.217,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

@@ -1,0 +1,65 @@
+{
+  "unit_id": "2025-01-sorrastaking",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/contracts/SorraV2.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/c0/contracts/SorraV2.sol:[539, 540, 541, 542] \u2014 SorraV2.swapBack() (src/c0/contracts/SorraV2.sol#539-562) sends eth to arbitrary user\n\tDangerous calls:\n\t- (success,None) = address(opAddress).call{value: devShare}() (src/c0/contracts/SorraV2.sol#560)"
+    },
+    {
+      "contract": "src/c0/contracts/SorraV2.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/contracts/SorraV2.sol:[416, 417, 418, 419] \u2014 Reentrancy in SorraV2._transfer(address,address,uint256) (src/c0/contracts/SorraV2.sol#416-484):\n\tExternal calls:\n\t- swapBack() (src/c0/contracts/SorraV2.sol#450)\n\t\t- uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(tokenA"
+    },
+    {
+      "contract": "src/c0/contracts/SorraV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/contracts/SorraV2.sol:[539, 540, 541, 542] \u2014 Reentrancy in SorraV2.swapBack() (src/c0/contracts/SorraV2.sol#539-562):\n\tExternal calls:\n\t- swapTokensForEth(contractBalance) (src/c0/contracts/SorraV2.sol#551)\n\t\t- uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(tokenAm"
+    },
+    {
+      "contract": "src/c0/contracts/SorraV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/SorraV2.sol:[518, 519, 520, 521] \u2014 SorraV2.addLiquidity(uint256,uint256) (src/c0/contracts/SorraV2.sol#518-531) ignores return value by uniswapV2Router.addLiquidityETH{value: ethAmount}(address(this),tokenAmount,0,0,address(owner()),block.timestamp) (src/c0/contracts/SorraV2"
+    },
+    {
+      "contract": "src/c0/contracts/SorraV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/c0/contracts/SorraV2.sol:[549] \u2014 SorraV2.swapBack().success (src/c0/contracts/SorraV2.sol#549) is written in both\n\t(success,None) = address(TreasuryAddress).call{value: treasuryShare}() (src/c0/contracts/SorraV2.sol#559)\n\t(success,None) = address(opAddress).call{value: dev"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.493,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

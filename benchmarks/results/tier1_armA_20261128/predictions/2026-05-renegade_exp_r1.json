@@ -1,0 +1,25 @@
+{
+  "unit_id": "2026-05-renegade_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/c1/DarkpoolFrozen.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/c1/DarkpoolFrozen.sol:[2, 3, 4, 5] \u2014 Contract locking ether found:\n\tContract DarkpoolFrozen (src/c1/DarkpoolFrozen.sol#2-13) has payable functions:\n\t - DarkpoolFrozen.fallback() (src/c1/DarkpoolFrozen.sol#5-7)\n\t - DarkpoolFrozen.receive() (src/c1/DarkpoolFrozen.sol#9-11)\n\tBut "
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.943,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

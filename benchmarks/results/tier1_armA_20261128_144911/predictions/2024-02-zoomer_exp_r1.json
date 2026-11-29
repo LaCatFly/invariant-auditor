@@ -1,0 +1,65 @@
+{
+  "unit_id": "2024-02-zoomer_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/ZoomerCoin.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/c0/ZoomerCoin.sol:[330, 331, 332] \u2014 ZoomerCoin.sendETHToFee(uint256) (src/c0/ZoomerCoin.sol#330-332) sends eth to arbitrary user\n\tDangerous calls:\n\t- _taxWallet.transfer(amount) (src/c0/ZoomerCoin.sol#331)"
+    },
+    {
+      "contract": "src/c0/ZoomerCoin.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/ZoomerCoin.sol:[255, 256, 257, 258] \u2014 Reentrancy in ZoomerCoin._transfer(address,address,uint256) (src/c0/ZoomerCoin.sol#255-303):\n\tExternal calls:\n\t- swapTokensForEth(min(amount,min(contractTokenBalance,_maxTaxSwap))) (src/c0/ZoomerCoin.sol#288)\n\t\t- uniswapV2Router.swapExactTo"
+    },
+    {
+      "contract": "src/c0/ZoomerCoin.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/ZoomerCoin.sol:[338, 339, 340, 341] \u2014 Reentrancy in ZoomerCoin.zoomzoom() (src/c0/ZoomerCoin.sol#338-349):\n\tExternal calls:\n\t- uniswapV2Pair = IUniswapV2Factory(uniswapV2Router.factory()).createPair(address(this),uniswapV2Router.WETH()) (src/c0/ZoomerCoin.sol#342)\n\t- uniswapV2R"
+    },
+    {
+      "contract": "src/c0/ZoomerCoin.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tx-origin",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tx-origin",
+      "evidence": "src/c0/ZoomerCoin.sol:[255, 256, 257, 258] \u2014 ZoomerCoin._transfer(address,address,uint256) (src/c0/ZoomerCoin.sol#255-303) uses tx.origin for authorization: require(bool,string)(_holderLastTransferTimestamp[tx.origin] < block.number,Only one transfer per block allowed.) (src/c0/Zoomer"
+    },
+    {
+      "contract": "src/c0/ZoomerCoin.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/ZoomerCoin.sol:[338, 339, 340, 341] \u2014 ZoomerCoin.zoomzoom() (src/c0/ZoomerCoin.sol#338-349) ignores return value by uniswapV2Router.addLiquidityETH{value: address(this).balance}(address(this),balanceOf(address(this)),0,0,owner(),block.timestamp) (src/c0/ZoomerCoin.sol#343-345)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.868,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

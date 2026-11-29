@@ -1,0 +1,115 @@
+{
+  "unit_id": "2024-01-mic_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/MICToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/MICToken.sol:[1341, 1342, 1343, 1344] \u2014 MICToken.swapAndSendAddr3Fee(uint256) (src/c0/MICToken.sol#1341-1347) ignores return value by IERC20(usdt).transfer(addr3,newBalance) (src/c0/MICToken.sol#1345)"
+    },
+    {
+      "contract": "src/c0/MICToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/MICToken.sol:[1357, 1358, 1359, 1360] \u2014 MICToken.swapAndSendAddr5Fee(uint256) (src/c0/MICToken.sol#1357-1363) ignores return value by IERC20(usdt).transfer(addr5,newBalance) (src/c0/MICToken.sol#1361)"
+    },
+    {
+      "contract": "src/c0/MICToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/MICToken.sol:[1333, 1334, 1335, 1336] \u2014 MICToken.swapAndSendAddr2Fee(uint256) (src/c0/MICToken.sol#1333-1339) ignores return value by IERC20(usdt).transfer(addr2,newBalance) (src/c0/MICToken.sol#1337)"
+    },
+    {
+      "contract": "src/c0/MICToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/MICToken.sol:[1349, 1350, 1351, 1352] \u2014 MICToken.swapAndSendAddr4Fee(uint256) (src/c0/MICToken.sol#1349-1355) ignores return value by IERC20(usdt).transfer(addr4,newBalance) (src/c0/MICToken.sol#1353)"
+    },
+    {
+      "contract": "src/c0/MICToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/MICToken.sol:[1325, 1326, 1327, 1328] \u2014 MICToken.swapAndSendAddr1Fee(uint256) (src/c0/MICToken.sol#1325-1331) ignores return value by IERC20(usdt).transfer(addr1,newBalance) (src/c0/MICToken.sol#1329)"
+    },
+    {
+      "contract": "src/c0/MICToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/MICToken.sol:[1365, 1366, 1367, 1368] \u2014 MICToken.swapAndSendAddr6Fee(uint256) (src/c0/MICToken.sol#1365-1371) ignores return value by IERC20(usdt).transfer(addr6,newBalance) (src/c0/MICToken.sol#1369)"
+    },
+    {
+      "contract": "src/c0/MICToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/MICToken.sol:[1373, 1374, 1375, 1376] \u2014 MICToken.swapAndSendLPFee(address) (src/c0/MICToken.sol#1373-1391) ignores return value by IERC20(usdt).transfer(_addr,newBalance) (src/c0/MICToken.sol#1385)"
+    },
+    {
+      "contract": "src/c0/MICToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/MICToken.sol:[1235, 1236, 1237, 1238] \u2014 Reentrancy in MICToken._transfer(address,address,uint256) (src/c0/MICToken.sol#1235-1315):\n\tExternal calls:\n\t- swapAndSendAddr1Fee(amountAddr1Fee) (src/c0/MICToken.sol#1259)\n\t\t- IERC20(usdt).transfer(addr1,newBalance) (src/c0/MICToken.sol#1"
+    },
+    {
+      "contract": "src/c0/MICToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/MICToken.sol:[1373, 1374, 1375, 1376] \u2014 Reentrancy in MICToken.swapAndSendLPFee(address) (src/c0/MICToken.sol#1373-1391):\n\tExternal calls:\n\t- swapTokensForCake(fee) (src/c0/MICToken.sol#1383)\n\t\t- uniswapV2Router.swapExactTokensForTokensSupportingFeeOnTransferTokens(tokenAmount,0,"
+    },
+    {
+      "contract": "src/c0/MICToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/MICToken.sol:[1280] \u2014 MICToken._transfer(address,address,uint256).fees (src/c0/MICToken.sol#1280) is a local variable never initialized"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 2.694,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

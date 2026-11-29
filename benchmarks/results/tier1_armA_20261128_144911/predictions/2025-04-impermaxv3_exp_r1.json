@@ -1,0 +1,105 @@
+{
+  "unit_id": "2025-04-impermaxv3_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/ImpermaxV3Borrowable.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "weak-prng",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "weak-prng",
+      "evidence": "src/c0/ImpermaxV3Borrowable.sol:[614, 615, 616] \u2014 BInterestRateModel.getBlockTimestamp() (src/c0/ImpermaxV3Borrowable.sol#614-616) uses a weak PRNG: \"uint32(block.timestamp % 2 ** 32) (src/c0/ImpermaxV3Borrowable.sol#615)\""
+    },
+    {
+      "contract": "src/c0/ImpermaxV3Borrowable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/ImpermaxV3Borrowable.sol:[540, 541, 542, 543] \u2014 BInterestRateModel._calculateBorrowRate() (src/c0/ImpermaxV3Borrowable.sol#540-591) performs a multiplication on the result of a division:\n\t- tmp = (_kinkBorrowRate - _borrowRate) * 1e18 / _kinkBorrowRate * _adjustSpeed * timeElapsed / 1e18"
+    },
+    {
+      "contract": "src/c0/ImpermaxV3Borrowable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/ImpermaxV3Borrowable.sol:[1032, 1033, 1034, 1035] \u2014 ImpermaxV3Borrowable._updateBorrow(uint256,uint256,uint256) (src/c0/ImpermaxV3Borrowable.sol#1032-1061) uses a dangerous strict equality:\n\t- borrowAmount == repayAmount (src/c0/ImpermaxV3Borrowable.sol#1034)"
+    },
+    {
+      "contract": "src/c0/ImpermaxV3Borrowable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/ImpermaxV3Borrowable.sol:[1023, 1024, 1025, 1026] \u2014 ImpermaxV3Borrowable.borrowBalance(uint256) (src/c0/ImpermaxV3Borrowable.sol#1023-1027) uses a dangerous strict equality:\n\t- borrowSnapshot.interestIndex == 0 (src/c0/ImpermaxV3Borrowable.sol#1025)"
+    },
+    {
+      "contract": "src/c0/ImpermaxV3Borrowable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/ImpermaxV3Borrowable.sol:[594, 595, 596, 597] \u2014 BInterestRateModel.accrueInterest() (src/c0/ImpermaxV3Borrowable.sol#594-612) uses a dangerous strict equality:\n\t- _accrualTimestamp == blockTimestamp (src/c0/ImpermaxV3Borrowable.sol#600)"
+    },
+    {
+      "contract": "src/c0/ImpermaxV3Borrowable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/ImpermaxV3Borrowable.sol:[431, 432, 433, 434] \u2014 PoolToken._safeTransfer(address,uint256) (src/c0/ImpermaxV3Borrowable.sol#431-435) uses a dangerous strict equality:\n\t- require(bool,string)(success && (data.length == 0 || abi.decode(data,(bool))),PoolToken: TRANSFER_FAILED) (src/c0/Imperm"
+    },
+    {
+      "contract": "src/c0/ImpermaxV3Borrowable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/ImpermaxV3Borrowable.sol:[1103, 1104, 1105, 1106] \u2014 ImpermaxV3Borrowable.restructureDebt(uint256,uint256) (src/c0/ImpermaxV3Borrowable.sol#1103-1113) uses a dangerous strict equality:\n\t- _borrowBalance == 0 (src/c0/ImpermaxV3Borrowable.sol#1108)"
+    },
+    {
+      "contract": "src/c0/ImpermaxV3Borrowable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/ImpermaxV3Borrowable.sol:[1064, 1065, 1066, 1067] \u2014 Reentrancy in ImpermaxV3Borrowable.borrow(uint256,address,uint256,bytes) (src/c0/ImpermaxV3Borrowable.sol#1064-1087):\n\tExternal calls:\n\t- _safeTransfer(receiver,borrowAmount) (src/c0/ImpermaxV3Borrowable.sol#1074)\n\t\t- (success,data) = under"
+    },
+    {
+      "contract": "src/c0/ImpermaxV3Borrowable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/ImpermaxV3Borrowable.sol:[1090, 1091, 1092, 1093] \u2014 Reentrancy in ImpermaxV3Borrowable.liquidate(uint256,uint256,address,bytes) (src/c0/ImpermaxV3Borrowable.sol#1090-1100):\n\tExternal calls:\n\t- seizeTokenId = ICollateral(collateral).seize(tokenId,repayAmount,liquidator,data) (src/c0/ImpermaxV"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 2.996,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

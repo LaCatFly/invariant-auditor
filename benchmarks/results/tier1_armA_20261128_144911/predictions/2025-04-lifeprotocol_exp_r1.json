@@ -1,0 +1,165 @@
+{
+  "unit_id": "2025-04-lifeprotocol_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/LifeProtocolContract.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/c0/LifeProtocolContract.sol:[1233, 1234, 1235, 1236] \u2014 LifeProtocolContract.resolveBuyback() (src/c0/LifeProtocolContract.sol#1233-1248) uses arbitrary from in transferFrom: lifeToken.transferFrom(order.seller,address(this),amount) (src/c0/LifeProtocolContract.sol#1240)"
+    },
+    {
+      "contract": "src/c0/LifeProtocolContract.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/LifeProtocolContract.sol:[1260, 1261, 1262, 1263] \u2014 LifeProtocolContract.buyFromSellOrders(address,uint256) (src/c0/LifeProtocolContract.sol#1260-1308) ignores return value by lifeToken.transfer(user,orderAmount) (src/c0/LifeProtocolContract.sol#1283)"
+    },
+    {
+      "contract": "src/c0/LifeProtocolContract.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/LifeProtocolContract.sol:[1233, 1234, 1235, 1236] \u2014 LifeProtocolContract.resolveBuyback() (src/c0/LifeProtocolContract.sol#1233-1248) ignores return value by lifeToken.transferFrom(order.seller,address(this),amount) (src/c0/LifeProtocolContract.sol#1240)"
+    },
+    {
+      "contract": "src/c0/LifeProtocolContract.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/LifeProtocolContract.sol:[1171, 1172, 1173, 1174] \u2014 LifeProtocolContract.sell(uint256) (src/c0/LifeProtocolContract.sol#1171-1225) ignores return value by lifeToken.transferFrom(msg.sender,address(this),amount) (src/c0/LifeProtocolContract.sol#1194)"
+    },
+    {
+      "contract": "src/c0/LifeProtocolContract.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/LifeProtocolContract.sol:[1326, 1327, 1328, 1329] \u2014 LifeProtocolContract.cancelSellOrder(bytes32) (src/c0/LifeProtocolContract.sol#1326-1347) ignores return value by lifeToken.transfer(msg.sender,order.amount) (src/c0/LifeProtocolContract.sol#1342)"
+    },
+    {
+      "contract": "src/c0/LifeProtocolContract.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/LifeProtocolContract.sol:[1250, 1251, 1252, 1253] \u2014 LifeProtocolContract.buyFromSupply(address,uint256) (src/c0/LifeProtocolContract.sol#1250-1258) ignores return value by lifeToken.transfer(user,amount) (src/c0/LifeProtocolContract.sol#1254)"
+    },
+    {
+      "contract": "src/c0/LifeProtocolContract.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/LifeProtocolContract.sol:[1171, 1172, 1173, 1174] \u2014 LifeProtocolContract.sell(uint256) (src/c0/LifeProtocolContract.sol#1171-1225) performs a multiplication on the result of a division:\n\t- sellPrice = currentPrice.mul(90).div(100) (src/c0/LifeProtocolContract.sol#1177)\n\t- requiredUSDT = sell"
+    },
+    {
+      "contract": "src/c0/LifeProtocolContract.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/LifeProtocolContract.sol:[1171, 1172, 1173, 1174] \u2014 LifeProtocolContract.sell(uint256) (src/c0/LifeProtocolContract.sol#1171-1225) uses a dangerous strict equality:\n\t- sellOrders[previousOrderId].next == sellOrderId (src/c0/LifeProtocolContract.sol#1199)"
+    },
+    {
+      "contract": "src/c0/LifeProtocolContract.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/LifeProtocolContract.sol:[1260, 1261, 1262, 1263] \u2014 LifeProtocolContract.buyFromSellOrders(address,uint256) (src/c0/LifeProtocolContract.sol#1260-1308) uses a dangerous strict equality:\n\t- require(bool,string)(remainingAmount == 0,Not enough tokens in sell orders to fulfill the purchase) (sr"
+    },
+    {
+      "contract": "src/c0/LifeProtocolContract.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/LifeProtocolContract.sol:[1121, 1122, 1123, 1124] \u2014 Reentrancy in LifeProtocolContract.buy(uint256) (src/c0/LifeProtocolContract.sol#1121-1144):\n\tExternal calls:\n\t- require(bool,string)(UsdtToken.transferFrom(msg.sender,address(this),totalUsdtCost),usdt transfer failed!) (src/c0/LifeProtocol"
+    },
+    {
+      "contract": "src/c0/LifeProtocolContract.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/LifeProtocolContract.sol:[1233, 1234, 1235, 1236] \u2014 Reentrancy in LifeProtocolContract.resolveBuyback() (src/c0/LifeProtocolContract.sol#1233-1248):\n\tExternal calls:\n\t- lifeToken.transferFrom(order.seller,address(this),amount) (src/c0/LifeProtocolContract.sol#1240)\n\t- UsdtToken.transfer(orde"
+    },
+    {
+      "contract": "src/c0/LifeProtocolContract.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/LifeProtocolContract.sol:[1260, 1261, 1262, 1263] \u2014 Reentrancy in LifeProtocolContract.buyFromSellOrders(address,uint256) (src/c0/LifeProtocolContract.sol#1260-1308):\n\tExternal calls:\n\t- UsdtToken.transfer(order.seller,USDTToTransfer) (src/c0/LifeProtocolContract.sol#1280)\n\t- lifeToken.trans"
+    },
+    {
+      "contract": "src/c0/LifeProtocolContract.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/LifeProtocolContract.sol:[1171, 1172, 1173, 1174] \u2014 Reentrancy in LifeProtocolContract.sell(uint256) (src/c0/LifeProtocolContract.sol#1171-1225):\n\tExternal calls:\n\t- lifeToken.transferFrom(msg.sender,address(this),amount) (src/c0/LifeProtocolContract.sol#1194)\n\t- require(bool,string)(UsdtTok"
+    },
+    {
+      "contract": "src/c0/LifeProtocolContract.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/LifeProtocolContract.sol:[1326, 1327, 1328, 1329] \u2014 Reentrancy in LifeProtocolContract.cancelSellOrder(bytes32) (src/c0/LifeProtocolContract.sol#1326-1347):\n\tExternal calls:\n\t- lifeToken.transfer(msg.sender,order.amount) (src/c0/LifeProtocolContract.sol#1342)\n\tState variables written after t"
+    },
+    {
+      "contract": "src/c0/LifeProtocolContract.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/LifeProtocolContract.sol:[1146, 1147, 1148, 1149] \u2014 Reentrancy in LifeProtocolContract.referredBuy(address,uint256,uint256) (src/c0/LifeProtocolContract.sol#1146-1169):\n\tExternal calls:\n\t- buyFromSupply(_user,availableSupply) (src/c0/LifeProtocolContract.sol#1163)\n\t\t- lifeToken.transfer(user"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.742,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

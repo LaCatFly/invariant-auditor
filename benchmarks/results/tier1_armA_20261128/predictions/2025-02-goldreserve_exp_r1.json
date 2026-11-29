@@ -1,0 +1,65 @@
+{
+  "unit_id": "2025-02-goldreserve_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/GoldReserve.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "encode-packed-collision",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "encode-packed-collision",
+      "evidence": "src/c0/GoldReserve.sol:[3888, 3889, 3890, 3891] \u2014 GoldReserve.uri(uint256) (src/c0/GoldReserve.sol#3888-3891) calls abi.encodePacked() with multiple dynamic arguments:\n\t- string(abi.encodePacked(baseURI,uint2str(id),.json)) (src/c0/GoldReserve.sol#3890)"
+    },
+    {
+      "contract": "src/c0/GoldReserve.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/c0/GoldReserve.sol:[2349, 2350, 2351, 2352] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/c0/GoldReserve.sol#2349-2428) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (src/c0/GoldReserve.sol#2410)"
+    },
+    {
+      "contract": "src/c0/GoldReserve.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/GoldReserve.sol:[2349, 2350, 2351, 2352] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/c0/GoldReserve.sol#2349-2428) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/c0/GoldReserve.sol#2395)\n\t- inverse = (3 * denominator) ^ 2 (src/c0/Gold"
+    },
+    {
+      "contract": "src/c0/GoldReserve.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/GoldReserve.sol:[3956, 3957, 3958, 3959] \u2014 GoldReserve.uint2str(uint256) (src/c0/GoldReserve.sol#3956-3976) performs a multiplication on the result of a division:\n\t- temp = (48 + uint8(_i - (_i / 10) * 10)) (src/c0/GoldReserve.sol#3970)"
+    },
+    {
+      "contract": "src/c0/GoldReserve.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/GoldReserve.sol:[2448, 2449, 2450, 2451] \u2014 Math.invMod(uint256,uint256) (src/c0/GoldReserve.sol#2448-2494) performs a multiplication on the result of a division:\n\t- quotient = gcd / remainder (src/c0/GoldReserve.sol#2470)\n\t- (gcd,remainder) = (remainder,gcd - remainder * quotient) ("
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.606,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

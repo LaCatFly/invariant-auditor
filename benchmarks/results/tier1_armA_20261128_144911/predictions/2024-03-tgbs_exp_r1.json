@@ -1,0 +1,105 @@
+{
+  "unit_id": "2024-03-tgbs_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/contracts/tgbs.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/contracts/tgbs.sol:[874, 875, 876, 877] \u2014 Reentrancy in TGBS._transfer(address,address,uint256) (src/c0/contracts/tgbs.sol#874-907):\n\tExternal calls:\n\t- _burnPool() (src/c0/contracts/tgbs.sol#897)\n\t\t- ISwapPair(_swapPair).sync() (src/c0/contracts/tgbs.sol#960)\n\t- _swapAndLiquify() "
+    },
+    {
+      "contract": "src/c0/contracts/tgbs.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/contracts/tgbs.sol:[851, 852, 853] \u2014 TGBS.withdrawToken(IERC20,uint256) (src/c0/contracts/tgbs.sol#851-853) ignores return value by token.transfer(msg.sender,amount) (src/c0/contracts/tgbs.sol#852)"
+    },
+    {
+      "contract": "src/c0/contracts/tgbs.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/contracts/tgbs.sol:[874, 875, 876, 877] \u2014 TGBS._transfer(address,address,uint256) (src/c0/contracts/tgbs.sol#874-907) performs a multiplication on the result of a division:\n\t- every_scope_0 = amount.div(100) (src/c0/contracts/tgbs.sol#899)\n\t- super._transfer(from,address(this),ever"
+    },
+    {
+      "contract": "src/c0/contracts/tgbs.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/contracts/tgbs.sol:[970, 971, 972, 973] \u2014 TGBS._swapAndLiquify() (src/c0/contracts/tgbs.sol#970-991) performs a multiplication on the result of a division:\n\t- every = balanceOf(address(this)) / 10 (src/c0/contracts/tgbs.sol#971)\n\t- _addLiquidityEth(every * 2,bc / 3) (src/c0/contrac"
+    },
+    {
+      "contract": "src/c0/contracts/tgbs.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/contracts/tgbs.sol:[874, 875, 876, 877] \u2014 TGBS._transfer(address,address,uint256) (src/c0/contracts/tgbs.sol#874-907) uses a dangerous strict equality:\n\t- ! isOpenSwap || _openTime == 0 || _openTime > block.timestamp (src/c0/contracts/tgbs.sol#894)"
+    },
+    {
+      "contract": "src/c0/contracts/tgbs.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/tgbs.sol:[993, 994, 995, 996] \u2014 TGBS._swapTokensForETH(uint256) (src/c0/contracts/tgbs.sol#993-1006) ignores return value by IERC20(address(this)).approve(address(_ROUTER),tokenAmount) (src/c0/contracts/tgbs.sol#997)"
+    },
+    {
+      "contract": "src/c0/contracts/tgbs.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/tgbs.sol:[970, 971, 972, 973] \u2014 TGBS._swapAndLiquify() (src/c0/contracts/tgbs.sol#970-991) ignores return value by (reserve0,reserve1,None) = ISwapPair(_swapPair).getReserves() (src/c0/contracts/tgbs.sol#976-977)"
+    },
+    {
+      "contract": "src/c0/contracts/tgbs.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/tgbs.sol:[1010, 1011, 1012, 1013] \u2014 TGBS._addLiquidityEth(uint256,uint256) (src/c0/contracts/tgbs.sol#1010-1021) ignores return value by IERC20(address(this)).approve(address(_ROUTER),tokenAmount) (src/c0/contracts/tgbs.sol#1011)"
+    },
+    {
+      "contract": "src/c0/contracts/tgbs.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/tgbs.sol:[929, 930, 931, 932] \u2014 TGBS.getAddLiquidityToken(uint256) (src/c0/contracts/tgbs.sol#929-947) ignores return value by (reserve1,reserve2,None) = ISwapPair(pair).getReserves() (src/c0/contracts/tgbs.sol#938)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.782,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

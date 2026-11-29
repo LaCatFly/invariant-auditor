@@ -1,0 +1,105 @@
+{
+  "unit_id": "2026-10-bifi_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/UsdtHandlerProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "controlled-delegatecall",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "controlled-delegatecall",
+      "evidence": "src/c0/UsdtHandlerProxy.sol:[362, 363, 364, 365] \u2014 proxy.borrow(uint256,bool) (src/c0/UsdtHandlerProxy.sol#362-370) uses delegatecall to a input-controlled function id\n\t- (result,returnData) = handler.delegatecall(data) (src/c0/UsdtHandlerProxy.sol#367)"
+    },
+    {
+      "contract": "src/c0/UsdtHandlerProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "controlled-delegatecall",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "controlled-delegatecall",
+      "evidence": "src/c0/UsdtHandlerProxy.sol:[409, 410, 411, 412] \u2014 proxy.siViewProxy(bytes) (src/c0/UsdtHandlerProxy.sol#409-416) uses delegatecall to a input-controlled function id\n\t- (result,returnData) = SI.delegatecall(data) (src/c0/UsdtHandlerProxy.sol#413)"
+    },
+    {
+      "contract": "src/c0/UsdtHandlerProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "controlled-delegatecall",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "controlled-delegatecall",
+      "evidence": "src/c0/UsdtHandlerProxy.sol:[372, 373, 374, 375] \u2014 proxy.repay(uint256,bool) (src/c0/UsdtHandlerProxy.sol#372-380) uses delegatecall to a input-controlled function id\n\t- (result,returnData) = handler.delegatecall(data) (src/c0/UsdtHandlerProxy.sol#377)"
+    },
+    {
+      "contract": "src/c0/UsdtHandlerProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "controlled-delegatecall",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "controlled-delegatecall",
+      "evidence": "src/c0/UsdtHandlerProxy.sol:[391, 392, 393, 394] \u2014 proxy.handlerViewProxy(bytes) (src/c0/UsdtHandlerProxy.sol#391-398) uses delegatecall to a input-controlled function id\n\t- (result,returnData) = handler.delegatecall(data) (src/c0/UsdtHandlerProxy.sol#395)"
+    },
+    {
+      "contract": "src/c0/UsdtHandlerProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "controlled-delegatecall",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "controlled-delegatecall",
+      "evidence": "src/c0/UsdtHandlerProxy.sol:[352, 353, 354, 355] \u2014 proxy.withdraw(uint256,bool) (src/c0/UsdtHandlerProxy.sol#352-360) uses delegatecall to a input-controlled function id\n\t- (result,returnData) = handler.delegatecall(data) (src/c0/UsdtHandlerProxy.sol#357)"
+    },
+    {
+      "contract": "src/c0/UsdtHandlerProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "controlled-delegatecall",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "controlled-delegatecall",
+      "evidence": "src/c0/UsdtHandlerProxy.sol:[382, 383, 384, 385] \u2014 proxy.handlerProxy(bytes) (src/c0/UsdtHandlerProxy.sol#382-389) uses delegatecall to a input-controlled function id\n\t- (result,returnData) = handler.delegatecall(data) (src/c0/UsdtHandlerProxy.sol#386)"
+    },
+    {
+      "contract": "src/c0/UsdtHandlerProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "controlled-delegatecall",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "controlled-delegatecall",
+      "evidence": "src/c0/UsdtHandlerProxy.sol:[342, 343, 344, 345] \u2014 proxy.deposit(uint256,bool) (src/c0/UsdtHandlerProxy.sol#342-350) uses delegatecall to a input-controlled function id\n\t- (result,returnData) = handler.delegatecall(data) (src/c0/UsdtHandlerProxy.sol#347)"
+    },
+    {
+      "contract": "src/c0/UsdtHandlerProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "controlled-delegatecall",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "controlled-delegatecall",
+      "evidence": "src/c0/UsdtHandlerProxy.sol:[400, 401, 402, 403] \u2014 proxy.siProxy(bytes) (src/c0/UsdtHandlerProxy.sol#400-407) uses delegatecall to a input-controlled function id\n\t- (result,returnData) = SI.delegatecall(data) (src/c0/UsdtHandlerProxy.sol#404)"
+    },
+    {
+      "contract": "src/c0/UsdtHandlerProxy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "erc20-interface",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "erc20-interface",
+      "evidence": "src/c0/UsdtHandlerProxy.sol:[199, 200, 201, 202] \u2014 IERC20 (src/c0/UsdtHandlerProxy.sol#199-211) has incorrect ERC20 function interface:IERC20.transfer(address,uint256) (src/c0/UsdtHandlerProxy.sol#204)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.687,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

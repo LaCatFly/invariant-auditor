@@ -1,0 +1,95 @@
+{
+  "unit_id": "2025-07-ranttoken_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/contracts/TEST/RANT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/contracts/TEST/RANT.sol:[2072, 2073, 2074, 2075] \u2014 RANTToken._autoBurnLiquidityPairTokens() (src/c0/contracts/TEST/RANT.sol#2072-2102) uses a dangerous strict equality:\n\t- burnTimes == getTimes() || addLpTime == 0 || liquidityPairBalance <= minBurnAmounts (src/c0/contracts/TEST/RANT.sol#207"
+    },
+    {
+      "contract": "src/c0/contracts/TEST/RANT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/contracts/TEST/RANT.sol:[1866, 1867, 1868, 1869] \u2014 Reentrancy in RANTToken._transfer(address,address,uint256) (src/c0/contracts/TEST/RANT.sol#1866-1941):\n\tExternal calls:\n\t- buyEarnSender = rant_center.takeToken(sender) (src/c0/contracts/TEST/RANT.sol#1871)\n\t- buyEarnRecipient = rant_center"
+    },
+    {
+      "contract": "src/c0/contracts/TEST/RANT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/TEST/RANT.sol:[1990, 1991, 1992] \u2014 RANTToken.delWhiteList(address) (src/c0/contracts/TEST/RANT.sol#1990-1992) ignores return value by _whiteList.remove(_user) (src/c0/contracts/TEST/RANT.sol#1991)"
+    },
+    {
+      "contract": "src/c0/contracts/TEST/RANT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/TEST/RANT.sol:[1957, 1958, 1959, 1960] \u2014 RANTToken._isAddLiquidity(uint256) (src/c0/contracts/TEST/RANT.sol#1957-1980) ignores return value by (r0,r1,None) = mainPair.getReserves() (src/c0/contracts/TEST/RANT.sol#1961)"
+    },
+    {
+      "contract": "src/c0/contracts/TEST/RANT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/TEST/RANT.sol:[1994, 1995, 1996, 1997] \u2014 RANTToken._isRemoveLiquidity() (src/c0/contracts/TEST/RANT.sol#1994-2008) ignores return value by (r0,r1,None) = mainPair.getReserves() (src/c0/contracts/TEST/RANT.sol#1996)"
+    },
+    {
+      "contract": "src/c0/contracts/TEST/RANT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/TEST/RANT.sol:[1986, 1987, 1988] \u2014 RANTToken.addWhiteList(address) (src/c0/contracts/TEST/RANT.sol#1986-1988) ignores return value by _whiteList.add(_user) (src/c0/contracts/TEST/RANT.sol#1987)"
+    },
+    {
+      "contract": "src/c0/contracts/TEST/RANT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/TEST/RANT.sol:[2015, 2016, 2017, 2018] \u2014 RANTToken.changeRant_node(address) (src/c0/contracts/TEST/RANT.sol#2015-2018) ignores return value by _whiteList.add(_rant_node) (src/c0/contracts/TEST/RANT.sol#2016)"
+    },
+    {
+      "contract": "src/c0/contracts/TEST/RANT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/TEST/RANT.sol:[2010, 2011, 2012, 2013] \u2014 RANTToken.changeBuyCenter(address) (src/c0/contracts/TEST/RANT.sol#2010-2013) ignores return value by _whiteList.add(_buyCenter) (src/c0/contracts/TEST/RANT.sol#2011)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.166,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

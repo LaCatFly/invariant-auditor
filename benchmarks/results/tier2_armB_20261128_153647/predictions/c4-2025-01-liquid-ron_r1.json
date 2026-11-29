@@ -1,0 +1,50 @@
+{
+  "unit_id": "c4-2025-01-liquid-ron",
+  "arm": "B",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "6ea6bcbe022411fd",
+  "findings": [
+    {
+      "contract": "LiquidRon",
+      "function": "onlyOperator (modifier used by harvest/delegateAmount/undelegateAmount/finaliseRonRewardsForEpoch)",
+      "severity": "High",
+      "mechanism_class": "broken-access-control-inverted-boolean",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Inverted onlyOperator check bricks the operator role and can permanently freeze withdrawals",
+      "evidence": "LiquidRon.sol:91: `if (msg.sender != owner() || operator[msg.sender]) revert ErrInvalidOperator();` The guard is negated with `||` instead of `&&`, so a call passes ONLY when msg.sender == owner() AND operator[msg.sender] == false. Consequences: (a) any address granted rights via updateOperator(LiquidRon.sol:104) can NEVER call any onlyOperator function (true||true reverts), so the entire operator role is non-functional; (b) if the owner is ever registered as an operator (updateOperator(owner,true)), the owner is also bricked out of every onlyOperator call, including finaliseRonRewardsForEpoch (LiquidRon.sol:245). Because finaliseRonRewardsForEpoch is the sole function that advances withdrawalEpoch and moves assets to the escrow, and redeem(uint256) (LiquidRon.sol:362) requires statusPerEpoch==FINALISED, a locked-out sole principal permanently freezes every queued withdrawal request."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "deposit / totalAssets",
+      "severity": "High",
+      "mechanism_class": "erc4626-first-depositor-donation-inflation",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Share-price donation/inflation attack because _decimalsOffset is not overridden and totalAssets is donation-manipulable",
+      "evidence": "LiquidRon inherits plain OZ ERC4626 and does NOT override _decimalsOffset(), so virtual shares/assets = 1 (10**0). totalAssets() (LiquidRon.sol:293) adds super.totalAssets(), and super.totalAssets() is simply IERC20(asset()).balanceOf(address(this)) (getAssetsInVault, LiquidRon.sol:288), so any address can inflate the share price by transferring WRON directly to the vault, bypassing receive()'s share-minting path. Attack on an empty/newly-drained vault: attacker calls deposit(1, attacker) to mint the sole share (previewDeposit(1) = 1*(0+1)/(0+1) = 1), then donates a large amount of WRON via IERC20(WRON).transfer(vault, D) so totalAssets >> totalSupply. A subsequent victim deposit of V computes shares = V*(totalSupply+1)/(totalAssets+1) \u2248 0 and receives zero shares while their WRON is pulled by _deposit, which the attacker then redeems their single inflated share to capture. The vault-backed rounding also leaks through the custom _convertToAssets (LiquidRon.sol:419-425) which uses the same +1 / +10**offset virtual terms."
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.019175,
+  "duration_sec": 239.094,
+  "num_turns": 8,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 13848,
+    "output_tokens": 22803,
+    "cache_read_input_tokens": 204288,
+    "canonical_model": "claude-sonnet-4-6"
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2025",
+  "cost_usd_as_recorded": 0.44487540000000003,
+  "cost_basis": "estimated_at_inferred_served_model_rates",
+  "cost_reprice_note": "repriced from deepseek/deepseek-v4-flash rates; superseded figure kept in cost_usd_as_recorded"
+}

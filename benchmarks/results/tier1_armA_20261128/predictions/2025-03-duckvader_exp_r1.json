@@ -1,0 +1,45 @@
+{
+  "unit_id": "2025-03-duckvader_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/Contract.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "weak-prng",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "weak-prng",
+      "evidence": "src/c0/Contract.sol:[721, 722, 723, 724] \u2014 DUCKVADER.Airdrop(uint256,uint256) (src/c0/Contract.sol#721-735) uses a weak PRNG: \"randAmount = random(i + j + timestamp) % 9000000 + 1000000 (src/c0/Contract.sol#731)\""
+    },
+    {
+      "contract": "src/c0/Contract.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/c0/Contract.sol:[649] \u2014 DUCKVADER._balances (src/c0/Contract.sol#649) shadows:\n\t- ERC20._balances (src/c0/Contract.sol#273)"
+    },
+    {
+      "contract": "src/c0/Contract.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/c0/Contract.sol:[644, 645, 646, 647] \u2014 Contract locking ether found:\n\tContract DUCKVADER (src/c0/Contract.sol#644-795) has payable functions:\n\t - DUCKVADER.buyTokens(uint256) (src/c0/Contract.sol#700-712)\n\tBut does not have a function to withdraw the ether"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 4.269,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

@@ -1,0 +1,145 @@
+{
+  "unit_id": "2024-11-mft_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/MFT.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/c0/MFT.sol:[688, 689, 690, 691] \u2014 MFT.swapTokenForFund(uint256,uint256,address) (src/c0/MFT.sol#688-735) uses arbitrary from in transferFrom: token.transferFrom(address(_tokenDistributor),_target,blance) (src/c0/MFT.sol#728-732)"
+    },
+    {
+      "contract": "src/c0/MFT.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/MFT.sol:[688, 689, 690, 691] \u2014 MFT.swapTokenForFund(uint256,uint256,address) (src/c0/MFT.sol#688-735) ignores return value by token.transferFrom(address(_tokenDistributor),_target,blance) (src/c0/MFT.sol#728-732)"
+    },
+    {
+      "contract": "src/c0/MFT.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/MFT.sol:[601] \u2014 MFT.transferFee (src/c0/MFT.sol#601) is never initialized. It is used in:\n\t- MFT._tokenTransfer(address,address,uint256,bool,bool,bool) (src/c0/MFT.sol#603-646)"
+    },
+    {
+      "contract": "src/c0/MFT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/c0/MFT.sol:[468, 469, 470, 471] \u2014 Contract locking ether found:\n\tContract MFT (src/c0/MFT.sol#468-779) has payable functions:\n\t - MFT.receive() (src/c0/MFT.sol#777)\n\tBut does not have a function to withdraw the ether"
+    },
+    {
+      "contract": "src/c0/MFT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/MFT.sol:[550, 551, 552, 553] \u2014 Reentrancy in MFT._transfer(address,address,uint256) (src/c0/MFT.sol#550-599):\n\tExternal calls:\n\t- swapTokenForFund(numTokensSellToFund / 2,swapFee,deadAddress) (src/c0/MFT.sol#581)\n\t\t- _swapRouter.swapExactTokensForETHSupportingFeeOnTransf"
+    },
+    {
+      "contract": "src/c0/MFT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/MFT.sol:[603, 604, 605, 606] \u2014 Reentrancy in MFT._tokenTransfer(address,address,uint256,bool,bool,bool) (src/c0/MFT.sol#603-646):\n\tExternal calls:\n\t- burnLiquidityPairTokens(tAmount) (src/c0/MFT.sol#619)\n\t\t- pair.sync() (src/c0/MFT.sol#656)\n\tState variables written after"
+    },
+    {
+      "contract": "src/c0/MFT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/MFT.sol:[593] \u2014 MFT._transfer(address,address,uint256).isTransfer (src/c0/MFT.sol#593) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/MFT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/MFT.sol:[562] \u2014 MFT._transfer(address,address,uint256).takeFee (src/c0/MFT.sol#562) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/MFT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/MFT.sol:[563] \u2014 MFT._transfer(address,address,uint256).isSell (src/c0/MFT.sol#563) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/MFT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/MFT.sol:[612] \u2014 MFT._tokenTransfer(address,address,uint256,bool,bool,bool).feeAmount (src/c0/MFT.sol#612) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/MFT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/MFT.sol:[737, 738, 739, 740] \u2014 MFT.checkIsRemoveLiquidity() (src/c0/MFT.sol#737-755) ignores return value by (r0,r1,None) = IUniswapV2Pair(address(uniswapV2Pair)).getReserves() (src/c0/MFT.sol#740)"
+    },
+    {
+      "contract": "src/c0/MFT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/MFT.sol:[463, 464, 465] \u2014 TokenDistributor.constructor(address) (src/c0/MFT.sol#463-465) ignores return value by IERC20(token).approve(msg.sender,uint256(~ uint256(0))) (src/c0/MFT.sol#464)"
+    },
+    {
+      "contract": "src/c0/MFT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/MFT.sol:[488, 489, 490, 491] \u2014 MFT.constructor() (src/c0/MFT.sol#488-515) ignores return value by IERC20(currency).approve(address(swapRouter),MAX) (src/c0/MFT.sol#492)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.56,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

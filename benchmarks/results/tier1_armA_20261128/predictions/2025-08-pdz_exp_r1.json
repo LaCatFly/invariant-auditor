@@ -1,0 +1,75 @@
+{
+  "unit_id": "2025-08-pdz_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/TOKENbnb.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/TOKENbnb.sol:[1259, 1260, 1261] \u2014 TOKENbnb.errorToken(address) (src/c0/TOKENbnb.sol#1259-1261) ignores return value by IERC20(_token).transfer(owner(),IERC20(_token).balanceOf(address(this))) (src/c0/TOKENbnb.sol#1260)"
+    },
+    {
+      "contract": "src/c0/TOKENbnb.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/TOKENbnb.sol:[1366, 1367, 1368, 1369] \u2014 TOKENbnb._BurnTokenToDead(address,uint256) (src/c0/TOKENbnb.sol#1366-1390) ignores return value by token.transfer(dead,amountIn) (src/c0/TOKENbnb.sol#1389)"
+    },
+    {
+      "contract": "src/c0/TOKENbnb.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/TOKENbnb.sol:[1366, 1367, 1368, 1369] \u2014 Reentrancy in TOKENbnb._BurnTokenToDead(address,uint256) (src/c0/TOKENbnb.sol#1366-1390):\n\tExternal calls:\n\t- token.transfer(_invAddr,_balance) (src/c0/TOKENbnb.sol#1376)\n\tState variables written after the call(s):\n\t- ShareTokens[_invAddr] "
+    },
+    {
+      "contract": "src/c0/TOKENbnb.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tautology",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tautology",
+      "evidence": "src/c0/TOKENbnb.sol:[1331, 1332, 1333, 1334] \u2014 TOKENbnb.burnToHolder(uint256,address) (src/c0/TOKENbnb.sol#1331-1350) contains a tautology or contradiction:\n\t- require(bool,string)(amount >= 0,TeaFactory: insufficient funds) (src/c0/TOKENbnb.sol#1332)"
+    },
+    {
+      "contract": "src/c0/TOKENbnb.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/TOKENbnb.sol:[1331, 1332, 1333, 1334] \u2014 TOKENbnb.burnToHolder(uint256,address) (src/c0/TOKENbnb.sol#1331-1350) ignores return value by InvitationList[_invitation].add(sender) (src/c0/TOKENbnb.sol#1337)"
+    },
+    {
+      "contract": "src/c0/TOKENbnb.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/TOKENbnb.sol:[1323, 1324, 1325, 1326] \u2014 TOKENbnb.setInvitation(address) (src/c0/TOKENbnb.sol#1323-1329) ignores return value by InvitationList[from].add(sender) (src/c0/TOKENbnb.sol#1327)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 2.446,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

@@ -1,0 +1,19 @@
+{
+  "unit_id": "2024-01-radiantcapital_exp",
+  "arm": "B",
+  "status": "dry_run",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "default",
+  "effort": "max",
+  "prompt_sha256": "23de139d9c2bbaf9",
+  "workspace": "benchmarks/.cache/workspaces/2024-01-radiantcapital_exp",
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.0,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

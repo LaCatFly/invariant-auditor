@@ -1,0 +1,125 @@
+{
+  "unit_id": "2025-03-ptm_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/PTM.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/PTM.sol:[954, 955, 956] \u2014 DividendDistributor.transferUSDT(address,uint256) (src/c0/PTM.sol#954-956) ignores return value by IERC20(USDT).transfer(to,amount) (src/c0/PTM.sol#955)"
+    },
+    {
+      "contract": "src/c0/PTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/PTM.sol:[552, 553, 554, 555] \u2014 Reentrancy in DividendPayingToken._withdrawDividendOfUser(address) (src/c0/PTM.sol#552-571):\n\tExternal calls:\n\t- success = IERC20(dToken).transfer(user,_withdrawableDividend) (src/c0/PTM.sol#558)\n\tState variables written after the call(s):\n"
+    },
+    {
+      "contract": "src/c0/PTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/PTM.sol:[1349, 1350, 1351, 1352] \u2014 Reentrancy in PTM._transfer(address,address,uint256) (src/c0/PTM.sol#1349-1409):\n\tExternal calls:\n\t- swapAndToDividend() (src/c0/PTM.sol#1381)\n\t\t- uniswapV2Router.swapExactTokensForTokensSupportingFeeOnTransferTokens(numTokenToDividend,0,pa"
+    },
+    {
+      "contract": "src/c0/PTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/PTM.sol:[843, 844, 845, 846] \u2014 Reentrancy in DividendDistributor.process(uint256) (src/c0/PTM.sol#843-888):\n\tExternal calls:\n\t- processAccount(account,true) (src/c0/PTM.sol#869)\n\t\t- success = IERC20(dToken).transfer(user,_withdrawableDividend) (src/c0/PTM.sol#558)\n\tState"
+    },
+    {
+      "contract": "src/c0/PTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/PTM.sol:[1236, 1237, 1238, 1239] \u2014 LiquidityFeeUSDT.addLiquidity(uint256,uint256) (src/c0/PTM.sol#1236-1249) ignores return value by uniswapV2Router.addLiquidity(address(this),address(USDT),tokenAmount,usdtAmount,0,0,lpRec,block.timestamp) (src/c0/PTM.sol#1239-1248)"
+    },
+    {
+      "contract": "src/c0/PTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/PTM.sol:[1095, 1096, 1097, 1098] \u2014 DividendFee.getAccountDividendsInfo(address) (src/c0/PTM.sol#1095-1112) ignores return value by distributor.getAccount(account) (src/c0/PTM.sol#1111)"
+    },
+    {
+      "contract": "src/c0/PTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/PTM.sol:[1137, 1138, 1139] \u2014 DividendFee.claim() (src/c0/PTM.sol#1137-1139) ignores return value by distributor.processAccount(msg.sender,false) (src/c0/PTM.sol#1138)"
+    },
+    {
+      "contract": "src/c0/PTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/PTM.sol:[1163, 1164, 1165, 1166] \u2014 LiquidityFeeUSDT.constructor(uint256,bool) (src/c0/PTM.sol#1163-1170) ignores return value by IERC20(USDT).approve(address(uniswapV2Router),type()(uint256).max) (src/c0/PTM.sol#1169)"
+    },
+    {
+      "contract": "src/c0/PTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/PTM.sol:[1114, 1115, 1116, 1117] \u2014 DividendFee.getAccountDividendsInfoAtIndex(uint256) (src/c0/PTM.sol#1114-1131) ignores return value by distributor.getAccountAtIndex(index) (src/c0/PTM.sol#1130)"
+    },
+    {
+      "contract": "src/c0/PTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/PTM.sol:[1133, 1134, 1135] \u2014 DividendFee.processDividendTracker(uint256) (src/c0/PTM.sol#1133-1135) ignores return value by distributor.process(gas) (src/c0/PTM.sol#1134)"
+    },
+    {
+      "contract": "src/c0/PTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/PTM.sol:[1051, 1052, 1053, 1054] \u2014 DividendFee.dividendToUsers(address,address) (src/c0/PTM.sol#1051-1055) ignores return value by distributor.process(distributorGas) (src/c0/PTM.sol#1054)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 2.188,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

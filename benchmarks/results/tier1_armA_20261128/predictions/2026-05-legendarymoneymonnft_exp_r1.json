@@ -1,0 +1,125 @@
+{
+  "unit_id": "2026-05-legendarymoneymonnft_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/LegendaryMoneyMonNft.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "weak-prng",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "weak-prng",
+      "evidence": "src/c0/LegendaryMoneyMonNft.sol:[632, 633, 634, 635] \u2014 LegendaryMoneyMonNft.generate10Digit(address) (src/c0/LegendaryMoneyMonNft.sol#632-659) uses a weak PRNG: \"random_scope_2 = uint8(uint256(keccak256(bytes)(abi.encodePacked(block.timestamp,block.difficulty,msg.sender))) % 2) (src/c0/Legendar"
+    },
+    {
+      "contract": "src/c0/LegendaryMoneyMonNft.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "weak-prng",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "weak-prng",
+      "evidence": "src/c0/LegendaryMoneyMonNft.sol:[661, 662, 663, 664] \u2014 LegendaryMoneyMonNft.getLastDayStart() (src/c0/LegendaryMoneyMonNft.sol#661-673) uses a weak PRNG: \"currentDayStart = currentTimestamp - (currentTimestamp % 86400) (src/c0/LegendaryMoneyMonNft.sol#666)\""
+    },
+    {
+      "contract": "src/c0/LegendaryMoneyMonNft.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/LegendaryMoneyMonNft.sol:[976, 977, 978, 979] \u2014 LegendaryMoneyMonNft.xd5fa2b00(address,address,uint256) (src/c0/LegendaryMoneyMonNft.sol#976-979) ignores return value by IERC20(_contract).transfer(user,_v) (src/c0/LegendaryMoneyMonNft.sol#977)"
+    },
+    {
+      "contract": "src/c0/LegendaryMoneyMonNft.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/LegendaryMoneyMonNft.sol:[885, 886, 887, 888] \u2014 LegendaryMoneyMonNft.cliamRewred(address,uint256,uint256,uint256,string,bytes) (src/c0/LegendaryMoneyMonNft.sol#885-895) ignores return value by IERC20(_paymentaddress).transfer(msg.sender,_amount) (src/c0/LegendaryMoneyMonNft.sol#891)"
+    },
+    {
+      "contract": "src/c0/LegendaryMoneyMonNft.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/LegendaryMoneyMonNft.sol:[739, 740, 741, 742] \u2014 LegendaryMoneyMonNft.royalryClaim() (src/c0/LegendaryMoneyMonNft.sol#739-746) ignores return value by IERC20(men).transfer(msg.sender,_amt) (src/c0/LegendaryMoneyMonNft.sol#744)"
+    },
+    {
+      "contract": "src/c0/LegendaryMoneyMonNft.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/LegendaryMoneyMonNft.sol:[767, 768, 769, 770] \u2014 LegendaryMoneyMonNft.swap(address,uint256) (src/c0/LegendaryMoneyMonNft.sol#767-805) ignores return value by IERC20(men).transfer(mainnft,(amountReceived2_scope_0 * mainnftper) / 10000) (src/c0/LegendaryMoneyMonNft.sol#802)"
+    },
+    {
+      "contract": "src/c0/LegendaryMoneyMonNft.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/LegendaryMoneyMonNft.sol:[899, 900, 901, 902] \u2014 LegendaryMoneyMonNft.distribution(address,string,string,address[],uint256[]) (src/c0/LegendaryMoneyMonNft.sol#899-914) ignores return value by IERC20(sendtoeknaddress).transfer(_address[i],_amount[i]) (src/c0/LegendaryMoneyMonNft.sol#904)"
+    },
+    {
+      "contract": "src/c0/LegendaryMoneyMonNft.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/LegendaryMoneyMonNft.sol:[885, 886, 887, 888] \u2014 Reentrancy in LegendaryMoneyMonNft.cliamRewred(address,uint256,uint256,uint256,string,bytes) (src/c0/LegendaryMoneyMonNft.sol#885-895):\n\tExternal calls:\n\t- IERC20(_paymentaddress).transfer(msg.sender,_amount) (src/c0/LegendaryMoneyMonNft.so"
+    },
+    {
+      "contract": "src/c0/LegendaryMoneyMonNft.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/LegendaryMoneyMonNft.sol:[836, 837, 838, 839] \u2014 Reentrancy in LegendaryMoneyMonNft.ReMint(address,uint256) (src/c0/LegendaryMoneyMonNft.sol#836-853):\n\tExternal calls:\n\t- swap(payment,_USDT_Amt) (src/c0/LegendaryMoneyMonNft.sol#845)\n\t\t- Bordmember(bordmember).updateMemberRewred(_amt) (src"
+    },
+    {
+      "contract": "src/c0/LegendaryMoneyMonNft.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/LegendaryMoneyMonNft.sol:[855, 856, 857, 858] \u2014 Reentrancy in LegendaryMoneyMonNft.upgrade(address,uint256,uint256) (src/c0/LegendaryMoneyMonNft.sol#855-868):\n\tExternal calls:\n\t- swap(payment,_USDT_Amt) (src/c0/LegendaryMoneyMonNft.sol#862)\n\t\t- Bordmember(bordmember).updateMemberRewred(_"
+    },
+    {
+      "contract": "src/c0/LegendaryMoneyMonNft.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/LegendaryMoneyMonNft.sol:[767, 768, 769, 770] \u2014 LegendaryMoneyMonNft.swap(address,uint256) (src/c0/LegendaryMoneyMonNft.sol#767-805) ignores return value by IERC20(payment).approve(address(RouterAddress),_USDT_Amt) (src/c0/LegendaryMoneyMonNft.sol#771)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.747,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

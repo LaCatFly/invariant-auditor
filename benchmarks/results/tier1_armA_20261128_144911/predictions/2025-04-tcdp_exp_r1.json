@@ -1,0 +1,195 @@
+{
+  "unit_id": "2025-04-tcdp_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/tCDP.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c0/tCDP.sol:[484, 485, 486, 487] \u2014 Reentrancy in tCDP.deleverage() (src/c0/tCDP.sol#484-505):\n\tExternal call allowing reentrancy:\n\t- income = kyberNetwork.trade.value(amount)(etherAddr,amount,address(Dai),address(this),1e28,1,ref) (src/c0/tCDP.sol#491)\n\tBalance read before t"
+    },
+    {
+      "contract": "src/c0/tCDP.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c0/tCDP.sol:[414, 415, 416, 417] \u2014 Reentrancy in tCDP.burn(uint256) (src/c0/tCDP.sol#414-438):\n\tExternal call allowing reentrancy:\n\t- require(bool,string)(cEth.redeemUnderlying(tokenToDraw) == 0,redeem failed) (src/c0/tCDP.sol#423)\n\tBalance read before the call:\n\t- tokenToDr"
+    },
+    {
+      "contract": "src/c0/tCDP.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c0/tCDP.sol:[527, 528, 529, 530] \u2014 Reentrancy in tCDP.migrate() (src/c0/tCDP.sol#527-562):\n\tExternal call allowing reentrancy:\n\t- require(bool,string)(cDai.repayBorrow(_debt) == 0,borrow failed) (src/c0/tCDP.sol#535)\n\tBalance read before the call:\n\t- _collateral = collateral"
+    },
+    {
+      "contract": "src/c0/tCDP.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c0/tCDP.sol:[388, 389, 390, 391] \u2014 Reentrancy in tCDP.mint() (src/c0/tCDP.sol#388-412):\n\tExternal call allowing reentrancy:\n\t- cEth.mint.value(amount)() (src/c0/tCDP.sol#397)\n\tBalance read before the call:\n\t- tokenToBorrow = debt().mul(amount).div(collateral()) (src/c0/tCDP."
+    },
+    {
+      "contract": "src/c0/tCDP.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/tCDP.sol:[345, 346, 347, 348] \u2014 Reentrancy in tCDP.initiate(uint256) (src/c0/tCDP.sol#345-364):\n\tExternal calls:\n\t- lendingPool.deposit.value(msg.value)(etherAddr,msg.value,REFERRAL) (src/c0/tCDP.sol#357)\n\tState variables written after the call(s):\n\t- _mint(msg.sender,msg"
+    },
+    {
+      "contract": "src/c0/tCDP.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/tCDP.sol:[527, 528, 529, 530] \u2014 Reentrancy in tCDP.migrate() (src/c0/tCDP.sol#527-562):\n\tExternal calls:\n\t- _debt = debt() (src/c0/tCDP.sol#529)\n\t\t- cDai.borrowBalanceCurrent(address(this)) (src/c0/tCDP.sol#379)\n\t- _collateral = collateral() (src/c0/tCDP.sol#530)\n\t\t- cEth"
+    },
+    {
+      "contract": "src/c0/tCDP.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/tCDP.sol:[527, 528, 529, 530] \u2014 tCDP.migrate() (src/c0/tCDP.sol#527-562) ignores return value by Dai.transfer(msg.sender,newBorrow) (src/c0/tCDP.sol#559)"
+    },
+    {
+      "contract": "src/c0/tCDP.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/tCDP.sol:[414, 415, 416, 417] \u2014 tCDP.burn(uint256) (src/c0/tCDP.sol#414-438) ignores return value by Dai.transferFrom(msg.sender,address(this),tokenToRepay) (src/c0/tCDP.sol#419)"
+    },
+    {
+      "contract": "src/c0/tCDP.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/tCDP.sol:[388, 389, 390, 391] \u2014 tCDP.mint() (src/c0/tCDP.sol#388-412) ignores return value by Dai.transfer(msg.sender,tokenToBorrow) (src/c0/tCDP.sol#408)"
+    },
+    {
+      "contract": "src/c0/tCDP.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/tCDP.sol:[345, 346, 347, 348] \u2014 tCDP.initiate(uint256) (src/c0/tCDP.sol#345-364) ignores return value by Dai.transfer(msg.sender,amount) (src/c0/tCDP.sol#353)"
+    },
+    {
+      "contract": "src/c0/tCDP.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/tCDP.sol:[484, 485, 486, 487] \u2014 tCDP.deleverage() (src/c0/tCDP.sol#484-505) uses a dangerous strict equality:\n\t- require(bool,string)(cEth.redeemUnderlying(amount) == 0,redeem failed) (src/c0/tCDP.sol#490)"
+    },
+    {
+      "contract": "src/c0/tCDP.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/tCDP.sol:[527, 528, 529, 530] \u2014 tCDP.migrate() (src/c0/tCDP.sol#527-562) uses a dangerous strict equality:\n\t- require(bool,string)(cEth.redeemUnderlying(_collateral) == 0,redeem failed) (src/c0/tCDP.sol#536)"
+    },
+    {
+      "contract": "src/c0/tCDP.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/tCDP.sol:[414, 415, 416, 417] \u2014 tCDP.burn(uint256) (src/c0/tCDP.sol#414-438) uses a dangerous strict equality:\n\t- require(bool,string)(cEth.redeemUnderlying(tokenToDraw) == 0,redeem failed) (src/c0/tCDP.sol#423)"
+    },
+    {
+      "contract": "src/c0/tCDP.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/tCDP.sol:[388, 389, 390, 391] \u2014 tCDP.mint() (src/c0/tCDP.sol#388-412) uses a dangerous strict equality:\n\t- require(bool,string)(cDai.borrow(tokenToBorrow) == 0,borrow failed) (src/c0/tCDP.sol#398)"
+    },
+    {
+      "contract": "src/c0/tCDP.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/tCDP.sol:[388, 389, 390, 391] \u2014 Reentrancy in tCDP.mint() (src/c0/tCDP.sol#388-412):\n\tExternal calls:\n\t- tokenToMint = _totalSupply.mul(amount).div(collateral()) (src/c0/tCDP.sol#392)\n\t\t- cEth.balanceOfUnderlying(address(this)) (src/c0/tCDP.sol#368)\n\t- tokenToBorrow = deb"
+    },
+    {
+      "contract": "src/c0/tCDP.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/tCDP.sol:[414, 415, 416, 417] \u2014 Reentrancy in tCDP.burn(uint256) (src/c0/tCDP.sol#414-438):\n\tExternal calls:\n\t- tokenToRepay = amount.mul(debt()).div(_totalSupply) (src/c0/tCDP.sol#416)\n\t\t- cDai.borrowBalanceCurrent(address(this)) (src/c0/tCDP.sol#379)\n\t- tokenToDraw = am"
+    },
+    {
+      "contract": "src/c0/tCDP.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/tCDP.sol:[327, 328, 329, 330] \u2014 tCDP.constructor() (src/c0/tCDP.sol#327-343) ignores return value by Dai.approve(lendingPoolCoreAddress,uint256(- 1)) (src/c0/tCDP.sol#333)"
+    },
+    {
+      "contract": "src/c0/tCDP.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/tCDP.sol:[377, 378, 379, 380] \u2014 tCDP.debt() (src/c0/tCDP.sol#377-386) ignores return value by (None,borrowBalance,None,None,None,None,None,None,None,None) = lendingPool.getUserReserveData(address(Dai),address(this)) (src/c0/tCDP.sol#383)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.992,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

@@ -1,0 +1,155 @@
+{
+  "unit_id": "2024-04-satx_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/SATX.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/SATX.sol:[967, 968, 969, 970] \u2014 Reentrancy in SATX._transfer(address,address,uint256) (src/c0/SATX.sol#967-1025):\n\tExternal calls:\n\t- swapAndLiquify() (src/c0/SATX.sol#1003)\n\t\t- uniswapV2Router.addLiquidityETH{value: ethAmount}(address(this),tokenAmount,0,0,user,block.tim"
+    },
+    {
+      "contract": "src/c0/SATX.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/SATX.sol:[903, 904, 905, 906] \u2014 Reentrancy in SATX.receive() (src/c0/SATX.sol#903-920):\n\tExternal calls:\n\t- addLiquidity2user(_deadAddress,tokenAmount,bnbAmount) (src/c0/SATX.sol#907)\n\t\t- uniswapV2Router.addLiquidityETH{value: ethAmount}(address(this),tokenAmount,0,0,user"
+    },
+    {
+      "contract": "src/c0/SATX.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/SATX.sol:[856] \u2014 SATX.swapping (src/c0/SATX.sol#856) is never initialized. It is used in:\n\t- SATX._transfer(address,address,uint256) (src/c0/SATX.sol#967-1025)"
+    },
+    {
+      "contract": "src/c0/SATX.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/SATX.sol:[1056, 1057, 1058, 1059] \u2014 SATX.getLpBalanceByUsdt(uint256) (src/c0/SATX.sol#1056-1062) performs a multiplication on the result of a division:\n\t- probablyLpAmount = pairTotalAmount.mul(usdtAmount).div(pairUSDTAmount).div(1000).mul(1020) (src/c0/SATX.sol#1059)"
+    },
+    {
+      "contract": "src/c0/SATX.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/SATX.sol:[967, 968, 969, 970] \u2014 SATX._transfer(address,address,uint256) (src/c0/SATX.sol#967-1025) performs a multiplication on the result of a division:\n\t- super._transfer(from,address(this),amount.div(10000).mul(299)) (src/c0/SATX.sol#1019)"
+    },
+    {
+      "contract": "src/c0/SATX.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/SATX.sol:[922, 923, 924, 925] \u2014 SATX.getLdxTokenAmount(address,uint256) (src/c0/SATX.sol#922-928) performs a multiplication on the result of a division:\n\t- num = amount.div(oneBnb) (src/c0/SATX.sol#923)\n\t- (oneBnb.mul(num),oneShit.mul(num),num) (src/c0/SATX.sol#927)"
+    },
+    {
+      "contract": "src/c0/SATX.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/SATX.sol:[1028, 1029, 1030, 1031] \u2014 SATX._transferFrom(address,address,address,uint256) (src/c0/SATX.sol#1028-1054) performs a multiplication on the result of a division:\n\t- _haveLpAmount[from] = _haveLpAmount[from].add(lpAddAmount.div(100).mul(101)) (src/c0/SATX.sol#1047)"
+    },
+    {
+      "contract": "src/c0/SATX.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/SATX.sol:[949, 950, 951, 952] \u2014 SATX.destroyPoolToken() (src/c0/SATX.sol#949-957) performs a multiplication on the result of a division:\n\t- super._transfer(uniswapV2Pair,_deadAddress,haveAmount.div(100).mul(2)) (src/c0/SATX.sol#954)"
+    },
+    {
+      "contract": "src/c0/SATX.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/SATX.sol:[1106, 1107, 1108, 1109] \u2014 SATX._isDelLiquidityV2() (src/c0/SATX.sol#1106-1119) uses a dangerous strict equality:\n\t- bot = reserves0 == amount (src/c0/SATX.sol#1116)"
+    },
+    {
+      "contract": "src/c0/SATX.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/SATX.sol:[873, 874, 875, 876] \u2014 SATX.constructor(address) (src/c0/SATX.sol#873-897) ignores return value by WBNB.approve(address(_cakeRouter),10 ** 64) (src/c0/SATX.sol#882)"
+    },
+    {
+      "contract": "src/c0/SATX.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/SATX.sol:[1093, 1094, 1095, 1096] \u2014 SATX._isAddLiquidityV2(address) (src/c0/SATX.sol#1093-1104) ignores return value by (r0,None,None) = IUniswapV2Pair(address(uniswapV2Pair)).getReserves() (src/c0/SATX.sol#1096)"
+    },
+    {
+      "contract": "src/c0/SATX.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/SATX.sol:[1135, 1136, 1137, 1138] \u2014 SATX.addLiquidity2user(address,uint256,uint256) (src/c0/SATX.sol#1135-1144) ignores return value by uniswapV2Router.addLiquidityETH{value: ethAmount}(address(this),tokenAmount,0,0,user,block.timestamp) (src/c0/SATX.sol#1136-1143)"
+    },
+    {
+      "contract": "src/c0/SATX.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/SATX.sol:[1106, 1107, 1108, 1109] \u2014 SATX._isDelLiquidityV2() (src/c0/SATX.sol#1106-1119) ignores return value by (reserves0,None,None) = IUniswapV2Pair(address(uniswapV2Pair)).getReserves() (src/c0/SATX.sol#1109)"
+    },
+    {
+      "contract": "src/c0/SATX.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/SATX.sol:[1056, 1057, 1058, 1059] \u2014 SATX.getLpBalanceByUsdt(uint256) (src/c0/SATX.sol#1056-1062) ignores return value by (pairUSDTAmount,pairTokenAmount,None) = IUniswapV2Pair(uniswapV2Pair).getReserves() (src/c0/SATX.sol#1058)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.148,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

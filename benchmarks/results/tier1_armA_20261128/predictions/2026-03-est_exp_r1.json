@@ -1,0 +1,85 @@
+{
+  "unit_id": "2026-03-est_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/ESTToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/ESTToken.sol:[526, 527, 528, 529] \u2014 ESTToken.autoBurnLiquidityPairTokens() (src/c0/ESTToken.sol#526-558) performs a multiplication on the result of a division:\n\t- halfBurn = amountToBurn / 2 (src/c0/ESTToken.sol#540)\n\t- amountToBurn = halfBurn * 2 (src/c0/ESTToken.sol#544)"
+    },
+    {
+      "contract": "src/c0/ESTToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/ESTToken.sol:[526, 527, 528, 529] \u2014 ESTToken.autoBurnLiquidityPairTokens() (src/c0/ESTToken.sol#526-558) uses a dangerous strict equality:\n\t- lastLpBurnTime == 0 (src/c0/ESTToken.sol#527)"
+    },
+    {
+      "contract": "src/c0/ESTToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/ESTToken.sol:[412, 413, 414, 415] \u2014 Reentrancy in ESTToken._transfer(address,address,uint256) (src/c0/ESTToken.sol#412-522):\n\tExternal calls:\n\t- IUniswapV2Pair(uniswapV2Pair).sync() (src/c0/ESTToken.sol#435)\n\t- autoBurnLiquidityPairTokens() (src/c0/ESTToken.sol#446)\n\t\t- IUnis"
+    },
+    {
+      "contract": "src/c0/ESTToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/ESTToken.sol:[439] \u2014 ESTToken._transfer(address,address,uint256).isAddLdx (src/c0/ESTToken.sol#439) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/ESTToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/ESTToken.sol:[449] \u2014 ESTToken._transfer(address,address,uint256).isRemoveLP (src/c0/ESTToken.sol#449) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/ESTToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/ESTToken.sol:[581, 582, 583, 584] \u2014 ESTToken._isRemoveLiquidity(address,uint256) (src/c0/ESTToken.sol#581-604) ignores return value by (r0,r1,None) = mainPair.getReserves() (src/c0/ESTToken.sol#583)"
+    },
+    {
+      "contract": "src/c0/ESTToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/ESTToken.sol:[562, 563, 564, 565] \u2014 ESTToken._isAddLiquidityV1() (src/c0/ESTToken.sol#562-579) ignores return value by (r0,r1,None) = IUniswapV2Pair(uniswapV2Pair).getReserves() (src/c0/ESTToken.sol#565)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.092,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

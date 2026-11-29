@@ -1,0 +1,75 @@
+{
+  "unit_id": "2025-01-odos_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/OdosLimitOrderRouter.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/OdosLimitOrderRouter.sol:[3405, 3406, 3407, 3408] \u2014 OdosLimitOrderRouter._universalTransfer(address,address,uint256) (src/OdosLimitOrderRouter.sol#3405-3414) sends eth to arbitrary user\n\tDangerous calls:\n\t- (success,None) = address(to).call{value: amount}() (src/OdosLimitOrderRouter.sol#3407"
+    },
+    {
+      "contract": "src/OdosLimitOrderRouter.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/OdosLimitOrderRouter.sol:[653, 654, 655, 656] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/OdosLimitOrderRouter.sol#653-732) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (src/OdosLimitOrderRouter.sol#714)"
+    },
+    {
+      "contract": "src/OdosLimitOrderRouter.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/OdosLimitOrderRouter.sol:[3136, 3137, 3138, 3139] \u2014 Reentrancy in OdosLimitOrderRouter._limitOrderFill(OdosLimitOrderRouter.LimitOrder,OdosLimitOrderRouter.LimitOrderContext,bytes32,address,uint256) (src/OdosLimitOrderRouter.sol#3136-3209):\n\tExternal call allowing reentrancy:\n\t- helper.amoun"
+    },
+    {
+      "contract": "src/OdosLimitOrderRouter.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/OdosLimitOrderRouter.sol:[2821, 2822, 2823, 2824] \u2014 Reentrancy in OdosLimitOrderRouter.swapRouterFunds(OdosLimitOrderRouter.TokenInfo[],address[],OdosLimitOrderRouter.TokenInfo,address,bytes,address) (src/OdosLimitOrderRouter.sol#2821-2874):\n\tExternal call allowing reentrancy:\n\t- IOdosExecut"
+    },
+    {
+      "contract": "src/OdosLimitOrderRouter.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/OdosLimitOrderRouter.sol:[653, 654, 655, 656] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/OdosLimitOrderRouter.sol#653-732) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/OdosLimitOrderRouter.sol#699)\n\t- inverse *= 2 - denominator * invers"
+    },
+    {
+      "contract": "src/OdosLimitOrderRouter.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/OdosLimitOrderRouter.sol:[3149] \u2014 OdosLimitOrderRouter._limitOrderFill(OdosLimitOrderRouter.LimitOrder,OdosLimitOrderRouter.LimitOrderContext,bytes32,address,uint256).helper (src/OdosLimitOrderRouter.sol#3149) is a local variable never initialized"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 2.599,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

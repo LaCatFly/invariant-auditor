@@ -1,0 +1,22 @@
+{
+  "run_id": "tier2_armD_20261128_151019",
+  "created_at": "2026-11-28T15:10:19Z",
+  "tier": "2",
+  "arm": "D",
+  "repeats": 1,
+  "pilot": true,
+  "portability_subset": false,
+  "blind_names": false,
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "claude_md_template": "benchmarks/templates/CLAUDE_ARM_D.md",
+  "model": "sonnet",
+  "effort": "low",
+  "model_cutoff": null,
+  "max_turns": 45,
+  "budget_usd": 10.0,
+  "dry_run": false,
+  "prompt_sha256": "4245ea4f64f89061",
+  "unit_count": 10
+}

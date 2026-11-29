@@ -1,0 +1,145 @@
+{
+  "unit_id": "2026-06-aidc_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/contracts/AIDCToken.flatten.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/contracts/AIDCToken.flatten.sol:[689, 690, 691, 692] \u2014 AIDCToken.rescueToken(address,uint256) (src/c0/contracts/AIDCToken.flatten.sol#689-692) ignores return value by IERC20(token).transfer(msg.sender,amount) (src/c0/contracts/AIDCToken.flatten.sol#691)"
+    },
+    {
+      "contract": "src/c0/contracts/AIDCToken.flatten.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/contracts/AIDCToken.flatten.sol:[585, 586, 587, 588] \u2014 AIDCToken._autoDeflation() (src/c0/contracts/AIDCToken.flatten.sol#585-639) performs a multiplication on the result of a division:\n\t- deflationAmount = pairAidcBalance * (DEFLATION_RATE) / (DEFLATION_DENOMINATOR) (src/c0/contracts/AIDCToken"
+    },
+    {
+      "contract": "src/c0/contracts/AIDCToken.flatten.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/contracts/AIDCToken.flatten.sol:[527, 528, 529, 530] \u2014 AIDCToken._todayMidnight() (src/c0/contracts/AIDCToken.flatten.sol#527-530) performs a multiplication on the result of a division:\n\t- dayLength = 86400 / scaleFactor (src/c0/contracts/AIDCToken.flatten.sol#528)\n\t- (block.timestamp / dayLeng"
+    },
+    {
+      "contract": "src/c0/contracts/AIDCToken.flatten.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/contracts/AIDCToken.flatten.sol:[585, 586, 587, 588] \u2014 AIDCToken._autoDeflation() (src/c0/contracts/AIDCToken.flatten.sol#585-639) uses a dangerous strict equality:\n\t- addLiquidityTime == 0 (src/c0/contracts/AIDCToken.flatten.sol#588)"
+    },
+    {
+      "contract": "src/c0/contracts/AIDCToken.flatten.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/contracts/AIDCToken.flatten.sol:[485, 486, 487, 488] \u2014 AIDCToken._updateBaseFeeRate() (src/c0/contracts/AIDCToken.flatten.sol#485-526) uses a dangerous strict equality:\n\t- addLiquidityTime == 0 (src/c0/contracts/AIDCToken.flatten.sol#486)"
+    },
+    {
+      "contract": "src/c0/contracts/AIDCToken.flatten.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/contracts/AIDCToken.flatten.sol:[412, 413, 414, 415] \u2014 Reentrancy in AIDCToken._update(address,address,uint256) (src/c0/contracts/AIDCToken.flatten.sol#412-463):\n\tExternal calls:\n\t- IAIDCBusiness(businessContract).bindReferrer(from,to) (src/c0/contracts/AIDCToken.flatten.sol#454)\n\t- _executeAcc"
+    },
+    {
+      "contract": "src/c0/contracts/AIDCToken.flatten.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/contracts/AIDCToken.flatten.sol:[585, 586, 587, 588] \u2014 Reentrancy in AIDCToken._autoDeflation() (src/c0/contracts/AIDCToken.flatten.sol#585-639):\n\tExternal calls:\n\t- IUniswapV2Pair(uniswapPair).sync() (src/c0/contracts/AIDCToken.flatten.sol#618)\n\t- (success,None) = address(businessContract).cal"
+    },
+    {
+      "contract": "src/c0/contracts/AIDCToken.flatten.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/contracts/AIDCToken.flatten.sol:[619] \u2014 AIDCToken._autoDeflation().rewardFromForward (src/c0/contracts/AIDCToken.flatten.sol#619) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/contracts/AIDCToken.flatten.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/contracts/AIDCToken.flatten.sol:[364] \u2014 AIDCToken.batchSetNodeWallets(address[],uint256).count (src/c0/contracts/AIDCToken.flatten.sol#364) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/contracts/AIDCToken.flatten.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/contracts/AIDCToken.flatten.sol:[465] \u2014 AIDCToken._sellTransfer(address,address,uint256).communityFee (src/c0/contracts/AIDCToken.flatten.sol#465) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/contracts/AIDCToken.flatten.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/AIDCToken.flatten.sol:[531, 532, 533, 534] \u2014 AIDCToken._getCurrentPrice() (src/c0/contracts/AIDCToken.flatten.sol#531-546) ignores return value by (reserve0,reserve1,None) = pair.getReserves() (src/c0/contracts/AIDCToken.flatten.sol#533)"
+    },
+    {
+      "contract": "src/c0/contracts/AIDCToken.flatten.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/AIDCToken.flatten.sol:[568, 569, 570, 571] \u2014 AIDCToken._isRemoveLiquidity() (src/c0/contracts/AIDCToken.flatten.sol#568-581) ignores return value by (reserve0,reserve1,None) = mainPair.getReserves() (src/c0/contracts/AIDCToken.flatten.sol#570)"
+    },
+    {
+      "contract": "src/c0/contracts/AIDCToken.flatten.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/AIDCToken.flatten.sol:[547, 548, 549, 550] \u2014 AIDCToken._isAddLiquidity(uint256) (src/c0/contracts/AIDCToken.flatten.sol#547-567) ignores return value by (reserve0,reserve1,None) = mainPair.getReserves() (src/c0/contracts/AIDCToken.flatten.sol#549)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.826,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

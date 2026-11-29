@@ -1,0 +1,95 @@
+{
+  "unit_id": "2024-09-penpiexyzio_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/TransparentUpgradeableProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-return",
+      "evidence": "src/c0/TransparentUpgradeableProxy.sol:[821, 822, 823] \u2014 TransparentUpgradeableProxy.upgradeToAndCall(address,bytes) (src/c0/TransparentUpgradeableProxy.sol#821-823) calls TransparentUpgradeableProxy.ifAdmin() (src/c0/TransparentUpgradeableProxy.sol#756-762) which halt the execution return(uint25"
+    },
+    {
+      "contract": "src/c0/TransparentUpgradeableProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-return",
+      "evidence": "src/c0/TransparentUpgradeableProxy.sol:[787, 788, 789, 790] \u2014 TransparentUpgradeableProxy.implementation() (src/c0/TransparentUpgradeableProxy.sol#787-790) calls TransparentUpgradeableProxy.ifAdmin() (src/c0/TransparentUpgradeableProxy.sol#756-762) which halt the execution return(uint256,uint256)(0,re"
+    },
+    {
+      "contract": "src/c0/TransparentUpgradeableProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-return",
+      "evidence": "src/c0/TransparentUpgradeableProxy.sol:[773, 774, 775, 776] \u2014 TransparentUpgradeableProxy.admin() (src/c0/TransparentUpgradeableProxy.sol#773-776) calls TransparentUpgradeableProxy.ifAdmin() (src/c0/TransparentUpgradeableProxy.sol#756-762) which halt the execution return(uint256,uint256)(0,returndatas"
+    },
+    {
+      "contract": "src/c0/TransparentUpgradeableProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-return",
+      "evidence": "src/c0/TransparentUpgradeableProxy.sol:[809, 810, 811, 812] \u2014 TransparentUpgradeableProxy.upgradeTo(address) (src/c0/TransparentUpgradeableProxy.sol#809-812) calls TransparentUpgradeableProxy.ifAdmin() (src/c0/TransparentUpgradeableProxy.sol#756-762) which halt the execution return(uint256,uint256)(0,"
+    },
+    {
+      "contract": "src/c0/TransparentUpgradeableProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-return",
+      "evidence": "src/c0/TransparentUpgradeableProxy.sol:[756, 757, 758, 759] \u2014 TransparentUpgradeableProxy.ifAdmin() (src/c0/TransparentUpgradeableProxy.sol#756-762) calls Proxy._fallback() (src/c0/TransparentUpgradeableProxy.sol#76-79) which halt the execution return(uint256,uint256)(0,returndatasize()()) (src/c0/Tra"
+    },
+    {
+      "contract": "src/c0/TransparentUpgradeableProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-return",
+      "evidence": "src/c0/TransparentUpgradeableProxy.sol:[799, 800, 801, 802] \u2014 TransparentUpgradeableProxy.changeAdmin(address) (src/c0/TransparentUpgradeableProxy.sol#799-802) calls TransparentUpgradeableProxy.ifAdmin() (src/c0/TransparentUpgradeableProxy.sol#756-762) which halt the execution return(uint256,uint256)("
+    },
+    {
+      "contract": "src/c0/TransparentUpgradeableProxy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/TransparentUpgradeableProxy.sol:[687, 688, 689, 690] \u2014 ERC1967Upgrade._upgradeBeaconToAndCall(address,bytes,bool) (src/c0/TransparentUpgradeableProxy.sol#687-693) ignores return value by Address.functionDelegateCall(IBeacon(newBeacon).implementation(),data) (src/c0/TransparentUpgradeableProxy.s"
+    },
+    {
+      "contract": "src/c0/TransparentUpgradeableProxy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/TransparentUpgradeableProxy.sol:[586, 587, 588, 589] \u2014 ERC1967Upgrade._upgradeToAndCall(address,bytes,bool) (src/c0/TransparentUpgradeableProxy.sol#586-591) ignores return value by Address.functionDelegateCall(newImplementation,data) (src/c0/TransparentUpgradeableProxy.sol#589)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.0,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

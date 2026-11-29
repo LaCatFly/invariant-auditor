@@ -1,0 +1,40 @@
+{
+  "unit_id": "2024-01-radiantcapital_exp",
+  "arm": "B",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "23de139d9c2bbaf9",
+  "findings": [
+    {
+      "contract": "AToken (0x88ef6befef28dc493990be2a108ad7dc8a5124df, rUSDCn market)",
+      "function": "mint / burn / balanceOf / totalSupply (scaled-balance rounding)",
+      "severity": "Critical",
+      "mechanism_class": "rounding-error",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Half-up aToken scaling makes deposit/withdraw round-trips net-profitable and drains reserve on a fresh low-index market",
+      "evidence": "WadRayMath.rayDiv rounds HALF-UP (src/c5/.../math/WadRayMath.sol:103-109) and rayMul also half-ups (:87-95). AToken uses rayDiv for both mint (AToken.sol:153 `amountScaled = amount.rayDiv(index)` -> _mint) and burn (:132 `amountScaled = amount.rayDiv(index)` -> _burn), while balanceOf (:206-208) and totalSupply (:236-244) redeem scaled balances via rayMul, also rounded up. So a deposit->withdraw cycle is value-non-decreasing for the caller (mint rounds the credited scaled balance up, and the redeeming rayMul rounds the withdrawable underlying up again), and the loss is paid by the reserve. On the newly listed rUSDCn market the reserve liquidity index is not yet 1e27, so the round-half-up error per cycle is large relative to the amount moved; the PoC (test/PoC.t.sol:101-113, 150-171) first nudges the index with 151 self-flash-loans then runs an unbounded deposit/withdraw while-loop against rUSDCn, siphoning the market's USDC for WETH profit. Aave upstream rounds mint DOWN and withdraw sizing DOWN precisely to make this round-trip non-profitable; these lines use a single symmetric half-up rounding on both sides, so repeated cycles extract the reserve without any price/oracle edge."
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.040534,
+  "duration_sec": 355.117,
+  "num_turns": 19,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 30553,
+    "output_tokens": 31563,
+    "cache_read_input_tokens": 668672,
+    "canonical_model": "claude-sonnet-4-6"
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024",
+  "cost_usd_as_recorded": 0.7657056000000001,
+  "cost_basis": "estimated_at_inferred_served_model_rates",
+  "cost_reprice_note": "repriced from deepseek/deepseek-v4-flash rates; superseded figure kept in cost_usd_as_recorded"
+}

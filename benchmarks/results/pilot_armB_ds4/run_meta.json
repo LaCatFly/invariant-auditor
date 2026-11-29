@@ -1,0 +1,22 @@
+{
+  "run_id": "pilot_armB_ds4",
+  "created_at": "2026-11-28T14:24:30Z",
+  "tier": "2",
+  "arm": "B",
+  "repeats": 1,
+  "pilot": true,
+  "portability_subset": false,
+  "blind_names": false,
+  "runner": "claude",
+  "provider_flag": "c",
+  "no_profile": true,
+  "claude_md_template": null,
+  "model": "sonnet",
+  "effort": "low",
+  "model_cutoff": "2025-12",
+  "max_turns": 12,
+  "budget_usd": 15.0,
+  "dry_run": false,
+  "prompt_sha256": "6ea6bcbe022411fd",
+  "unit_count": 2
+}

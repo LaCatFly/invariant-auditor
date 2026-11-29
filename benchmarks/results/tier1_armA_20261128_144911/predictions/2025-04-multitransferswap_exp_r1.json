@@ -1,0 +1,45 @@
+{
+  "unit_id": "2025-04-multitransferswap_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/MultiTransferSwap.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "msg-value-loop",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "msg-value-loop",
+      "evidence": "src/c0/MultiTransferSwap.sol:[298, 299, 300, 301] \u2014 MultiTransferSwap.multiSwapETHForExactTokens(uint256,uint256,address[],address) (src/c0/MultiTransferSwap.sol#298-314) use msg.value in a loop: require(bool,string)(amounts[0] <= msg.value.div(times),UniswapV2Router: EXCESSIVE_INPUT_AMOUNT)"
+    },
+    {
+      "contract": "src/c0/MultiTransferSwap.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/MultiTransferSwap.sol:[284, 285, 286, 287] \u2014 MultiTransferSwap._swap(uint256[],address[],address) (src/c0/MultiTransferSwap.sol#284-296) ignores return value by (token0,None) = UniswapV2Library.sortTokens(input,output) (src/c0/MultiTransferSwap.sol#287)"
+    },
+    {
+      "contract": "src/c0/MultiTransferSwap.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/MultiTransferSwap.sol:[152, 153, 154, 155] \u2014 UniswapV2Library.getReserves(address,address,address) (src/c0/MultiTransferSwap.sol#152-156) ignores return value by (reserve0,reserve1,None) = IUniswapV2Pair(pairFor(factory,tokenA,tokenB)).getReserves() (src/c0/MultiTransferSwap.sol#154)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.309,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

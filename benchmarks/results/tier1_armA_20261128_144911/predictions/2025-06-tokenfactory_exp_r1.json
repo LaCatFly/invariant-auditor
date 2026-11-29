@@ -1,0 +1,55 @@
+{
+  "unit_id": "2025-06-tokenfactory_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/TokenFactory.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/TokenFactory.sol:[493, 494, 495, 496] \u2014 Reentrancy in TokenFactory.createTokenAndAddLiquidity(TokenFactory.TokenInfo,uint256,address,address,address) (src/c0/TokenFactory.sol#493-546):\n\tExternal calls:\n\t- ERC20Token(tokenAddress).initialize(tokenInfo.name,tokenInfo.symbol,tokenIn"
+    },
+    {
+      "contract": "src/c0/TokenFactory.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/TokenFactory.sol:[558, 559, 560, 561] \u2014 TokenFactory.transferPair(address,address) (src/c0/TokenFactory.sol#558-565) ignores return value by IERC20(pairAddress).transfer(to,pairBalance) (src/c0/TokenFactory.sol#564)"
+    },
+    {
+      "contract": "src/c0/TokenFactory.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/TokenFactory.sol:[568, 569, 570, 571] \u2014 TokenFactory.dropPair(address) (src/c0/TokenFactory.sol#568-575) ignores return value by IERC20(pairAddress).transfer(address(0xdead),pairBalance) (src/c0/TokenFactory.sol#574)"
+    },
+    {
+      "contract": "src/c0/TokenFactory.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/TokenFactory.sol:[493, 494, 495, 496] \u2014 TokenFactory.createTokenAndAddLiquidity(TokenFactory.TokenInfo,uint256,address,address,address) (src/c0/TokenFactory.sol#493-546) ignores return value by IERC20(tokenAddress).approve(swapRouter,type()(uint256).max) (src/c0/TokenFactory.sol#"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.938,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

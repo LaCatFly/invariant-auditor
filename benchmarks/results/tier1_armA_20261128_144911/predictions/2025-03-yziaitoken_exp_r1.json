@@ -1,0 +1,15 @@
+{
+  "unit_id": "2025-03-yziaitoken_exp",
+  "arm": "A",
+  "status": "compile_failed",
+  "compile_status": "compile_failed",
+  "root_contract_hit": false,
+  "stderr_tail": "odules/@uniswap/v2-core/contracts/interfaces/IUniswapV2Factory.sol\" not found: File not found. Searched the following locations: \"\".\n --> src/c0/token (5).sol:9:1:\n  |\n9 | import {IUniswapV2Factory} from \"../node_modules/@uniswap/v2-core/contracts/interfaces/IUniswapV2Factory.sol\";\n  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n\n",
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.574,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

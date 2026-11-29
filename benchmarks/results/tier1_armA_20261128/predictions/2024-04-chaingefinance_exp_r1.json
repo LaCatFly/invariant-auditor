@@ -1,0 +1,155 @@
+{
+  "unit_id": "2024-04-chaingefinance_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/contracts/MinterProxyV2.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/c0/contracts/MinterProxyV2.sol:[805, 806, 807, 808] \u2014 MinterProxyV2.vaultInAndCall(uint256,address,address,bool,uint256,address,address,uint256[],bytes) (src/c0/contracts/MinterProxyV2.sol#805-901) uses arbitrary from in transferFrom: IERC20(tokenAddr).safeTransferFrom(_liquidpool,address(this"
+    },
+    {
+      "contract": "src/c0/contracts/MinterProxyV2.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c0/contracts/MinterProxyV2.sol:[636, 637, 638, 639] \u2014 Reentrancy in MinterProxyV2.vaultOut(address,uint256,bool,bytes) (src/c0/contracts/MinterProxyV2.sol#636-681):\n\tExternal call allowing reentrancy:\n\t- IWrapToken(wNATIVE).deposit{value: msg.value}() (src/c0/contracts/MinterProxyV2.sol#648)\n\t"
+    },
+    {
+      "contract": "src/c0/contracts/MinterProxyV2.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c0/contracts/MinterProxyV2.sol:[683, 684, 685, 686] \u2014 Reentrancy in MinterProxyV2.swap(address,uint256,address,address,address,uint256,bytes,bytes) (src/c0/contracts/MinterProxyV2.sol#683-748):\n\tExternal call allowing reentrancy:\n\t- target.functionCall(callData,MP: FunctionCall failed) (src/c0"
+    },
+    {
+      "contract": "src/c0/contracts/MinterProxyV2.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c0/contracts/MinterProxyV2.sol:[989, 990, 991, 992] \u2014 Reentrancy in MinterProxyV2.mintTo(address,address,uint256) (src/c0/contracts/MinterProxyV2.sol#989-998):\n\tExternal call allowing reentrancy:\n\t- IMintBurnToken(tokenAddr).mint(receiver,amount) (src/c0/contracts/MinterProxyV2.sol#995)\n\tBalan"
+    },
+    {
+      "contract": "src/c0/contracts/MinterProxyV2.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c0/contracts/MinterProxyV2.sol:[908, 909, 910, 911] \u2014 Reentrancy in MinterProxyV2._callAndTransfer(address,uint256,address,address,uint256[],bytes) (src/c0/contracts/MinterProxyV2.sol#908-961):\n\tExternal call allowing reentrancy:\n\t- contractAddr.functionCall(data,MP: FunctionCall failed) (src/"
+    },
+    {
+      "contract": "src/c0/contracts/MinterProxyV2.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c0/contracts/MinterProxyV2.sol:[750, 751, 752, 753] \u2014 Reentrancy in MinterProxyV2.vaultIn(uint256,address,address,bool,uint256) (src/c0/contracts/MinterProxyV2.sol#750-798):\n\tExternal call allowing reentrancy:\n\t- IMintBurnToken(receiveToken).mint(receiver,amount) (src/c0/contracts/MinterProxyV"
+    },
+    {
+      "contract": "src/c0/contracts/MinterProxyV2.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c0/contracts/MinterProxyV2.sol:[805, 806, 807, 808] \u2014 Reentrancy in MinterProxyV2.vaultInAndCall(uint256,address,address,bool,uint256,address,address,uint256[],bytes) (src/c0/contracts/MinterProxyV2.sol#805-901):\n\tExternal call allowing reentrancy:\n\t- IMintBurnToken(tokenAddr).mint(address(thi"
+    },
+    {
+      "contract": "src/c0/contracts/MinterProxyV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/contracts/MinterProxyV2.sol:[908, 909, 910, 911] \u2014 MinterProxyV2._callAndTransfer(address,uint256,address,address,uint256[],bytes) (src/c0/contracts/MinterProxyV2.sol#908-961) performs a multiplication on the result of a division:\n\t- fee = (amountOut / 10000) * feeRate (src/c0/contracts/Min"
+    },
+    {
+      "contract": "src/c0/contracts/MinterProxyV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/contracts/MinterProxyV2.sol:[805, 806, 807, 808] \u2014 MinterProxyV2.vaultInAndCall(uint256,address,address,bool,uint256,address,address,uint256[],bytes) (src/c0/contracts/MinterProxyV2.sol#805-901) uses a dangerous strict equality:\n\t- require(bool,string)(val - old == amount,MP: native token a"
+    },
+    {
+      "contract": "src/c0/contracts/MinterProxyV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/contracts/MinterProxyV2.sol:[636, 637, 638, 639] \u2014 MinterProxyV2.vaultOut(address,uint256,bool,bytes) (src/c0/contracts/MinterProxyV2.sol#636-681) uses a dangerous strict equality:\n\t- require(bool,string)(val - old == amount,MP: warp token dismatch) (src/c0/contracts/MinterProxyV2.sol#650)"
+    },
+    {
+      "contract": "src/c0/contracts/MinterProxyV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/contracts/MinterProxyV2.sol:[989, 990, 991, 992] \u2014 MinterProxyV2.mintTo(address,address,uint256) (src/c0/contracts/MinterProxyV2.sol#989-998) uses a dangerous strict equality:\n\t- require(bool,string)(val == old + amount,MP: mint failed) (src/c0/contracts/MinterProxyV2.sol#997)"
+    },
+    {
+      "contract": "src/c0/contracts/MinterProxyV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/contracts/MinterProxyV2.sol:[750, 751, 752, 753] \u2014 MinterProxyV2.vaultIn(uint256,address,address,bool,uint256) (src/c0/contracts/MinterProxyV2.sol#750-798) uses a dangerous strict equality:\n\t- require(bool,string)(val == old + amount,MP: mint failed) (src/c0/contracts/MinterProxyV2.sol#785)"
+    },
+    {
+      "contract": "src/c0/contracts/MinterProxyV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/MinterProxyV2.sol:[908, 909, 910, 911] \u2014 MinterProxyV2._callAndTransfer(address,uint256,address,address,uint256[],bytes) (src/c0/contracts/MinterProxyV2.sol#908-961) ignores return value by contractAddr.functionCallWithValue(data,fromNativeAmount,MP: CallWithValue failed) (src/c0/"
+    },
+    {
+      "contract": "src/c0/contracts/MinterProxyV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/MinterProxyV2.sol:[683, 684, 685, 686] \u2014 MinterProxyV2.swap(address,uint256,address,address,address,uint256,bytes,bytes) (src/c0/contracts/MinterProxyV2.sol#683-748) ignores return value by target.functionCall(callData,MP: FunctionCall failed) (src/c0/contracts/MinterProxyV2.sol#7"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.38,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

@@ -1,0 +1,65 @@
+{
+  "unit_id": "2025-01-mcai_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/contracts/Token.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/c0/contracts/Token.sol:[391, 392, 393, 394] \u2014 MCAI.setTaxWallet(address) (src/c0/contracts/Token.sol#391-395) sends eth to arbitrary user\n\tDangerous calls:\n\t- address(_msgSender()).transfer(address(this).balance) (src/c0/contracts/Token.sol#393)"
+    },
+    {
+      "contract": "src/c0/contracts/Token.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/contracts/Token.sol:[284, 285, 286, 287] \u2014 Reentrancy in MCAI._transfer(address,address,uint256) (src/c0/contracts/Token.sol#284-348):\n\tExternal calls:\n\t- _swapTokensForEth(_min(amount,_min(contractTokenBalance,_maxTaxSwapTokens))) (src/c0/contracts/Token.sol#328-333)\n\t\t- uniswapV2R"
+    },
+    {
+      "contract": "src/c0/contracts/Token.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/contracts/Token.sol:[354, 355, 356, 357] \u2014 Reentrancy in MCAI.launchMCAI() (src/c0/contracts/Token.sol#354-375):\n\tExternal calls:\n\t- _uniswapPair = IUniswapV2Factory(uniswapV2Router.factory()).createPair(address(this),uniswapV2Router.WETH()) (src/c0/contracts/Token.sol#360-363)\n\t- u"
+    },
+    {
+      "contract": "src/c0/contracts/Token.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tautology",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tautology",
+      "evidence": "src/c0/contracts/Token.sol:[284, 285, 286, 287] \u2014 MCAI._transfer(address,address,uint256) (src/c0/contracts/Token.sol#284-348) contains a tautology or contradiction:\n\t- contractETHBalance >= 0 (src/c0/contracts/Token.sol#335)"
+    },
+    {
+      "contract": "src/c0/contracts/Token.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/Token.sol:[354, 355, 356, 357] \u2014 MCAI.launchMCAI() (src/c0/contracts/Token.sol#354-375) ignores return value by uniswapV2Router.addLiquidityETH{value: address(this).balance}(address(this),balanceOf(address(this)),0,0,owner(),block.timestamp) (src/c0/contracts/Token.sol#364"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.987,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

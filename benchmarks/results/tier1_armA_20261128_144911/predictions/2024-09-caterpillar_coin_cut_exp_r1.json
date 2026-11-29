@@ -1,0 +1,65 @@
+{
+  "unit_id": "2024-09-caterpillar_coin_cut_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/Main.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/Main.sol:[217, 218, 219, 220] \u2014 Reentrancy in BEP20USDT.dealTransferFun(address,address,uint256) (src/c0/Main.sol#217-285):\n\tExternal calls:\n\t- activateAddressReward(activateAddr) (src/c0/Main.sol#225)\n\t\t- senderReward = ILPFutureYieldContract(_lpFutureYieldContractAddres"
+    },
+    {
+      "contract": "src/c0/Main.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/Main.sol:[142, 143, 144, 145] \u2014 Reentrancy in BEP20USDT.moreUserInsertAddLP(address[],uint256,uint256) (src/c0/Main.sol#142-153):\n\tExternal calls:\n\t- (orderlist,userlist) = IActCheckContract(_transferFunDealTypeContractAddress).moreUserInsertAddLP(users,lpAmount,usdtValue"
+    },
+    {
+      "contract": "src/c0/Main.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/Main.sol:[304, 305, 306, 307] \u2014 Reentrancy in BEP20USDT._transfer(address,address,uint256) (src/c0/Main.sol#304-313):\n\tExternal calls:\n\t- updateLeaderByTransfer(sender,recipient,amount) (src/c0/Main.sol#311)\n\t\t- ILPFutureYieldContract(_lpFutureYieldContractAddress).update"
+    },
+    {
+      "contract": "src/c0/Main.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/Main.sol:[325] \u2014 BEP20USDT.updateLeaderByTransfer(address,address,uint256).isChangeFlag (src/c0/Main.sol#325) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/Main.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/Main.sol:[187, 188, 189, 190] \u2014 BEP20USDT.actDealLPRemoveBehavior(address,address,uint256) (src/c0/Main.sol#187-215) ignores return value by IActCheckContract(_transferFunDealTypeContractAddress).actDealLPRemoveBehaviorTrue(sender,recipient,amount) (src/c0/Main.sol#188)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 3.677,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

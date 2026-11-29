@@ -1,0 +1,68 @@
+{
+  "unit_id": "2025-04-impermaxv3_exp",
+  "arm": "B",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "23de139d9c2bbaf9",
+  "findings": [
+    {
+      "contract": "ImpermaxV3Borrowable (0x5d93f216f17c225a8b5ffa34e74b7133436281ee)",
+      "function": "restructureDebt",
+      "severity": "High",
+      "mechanism_class": "permissionless-bad-debt-forgiveness",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Permissionless restructureBadDebt writes off debt on any underwater position",
+      "evidence": "ImpermaxV3Collateral.restructureBadDebt (L97-107) is external with no access control, gated only by postLiquidationCollateralRatio<1e18 derived from the live oracle price. It calls ImpermaxV3Borrowable.restructureDebt (L122-132), which reduces both borrowSnapshot.principal and totalBorrows by repayAmount. Any caller can therefore permanently forgive debt on a position that is momentarily underwater; the borrower can trigger that condition at will, keeping the collateral while borrowers' loss is socialized to lenders."
+    },
+    {
+      "contract": "ImpermaxV3Collateral (0xc1D49fa32d150B31C4a5bf1Cbf23Cf7Ac99eaF7d)",
+      "function": "seize",
+      "severity": "High",
+      "mechanism_class": "health-check-bypass-same-block-sentinel",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Same-block sentinel skips liquidity and underwater guards in seize",
+      "evidence": "seize (L110-121) skips isLiquidatable() and !isUnderwater() when blockOfLastRestructureOrLiquidation[tokenId]==block.number. restructureBadDebt (L97-107) is permissionless and sets that sentinel while pushing the ratio to 1e18. A liquidator in the same block can call liquidate->seize with health checks disabled and capture repayToCollateralRatio*liquidationIncentive of collateral (L132) from a position that is not liquidatable."
+    },
+    {
+      "contract": "TokenizedUniswapV3Position (0xa68F6075ae62eBD514d1600cb5035fa0E2210ef8)",
+      "function": "reinvest",
+      "severity": "High",
+      "mechanism_class": "missing-access-control",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "reinvest() has no owner/authorization check; anyone can harvest another position's fees",
+      "evidence": "reinvest (L254-299) never calls _checkAuthorized/_requireOwned on msg.sender: it reads positions[tokenId], takes feeCollected0/1, sends collect0/collect1 to acModule via pool.collect (L280), and pays bounty0/bounty1 to caller-supplied bountyTo (L286). Any external caller can thus trigger reinvest on any tokenId and steer the auto-compound bounty to themselves, while also forcing the position's liquidity/fee-growth bookkeeping (L290-294)."
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.043524,
+  "cost_reported_usd": 0.9992094,
+  "cost_basis": "estimated_at_route_served_model_rates",
+  "duration_sec": 472.075,
+  "num_turns": 12,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 44678,
+    "output_tokens": 50751,
+    "cache_read_input_tokens": 346368,
+    "canonical_model": "claude-sonnet-4-6"
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025",
+  "cost_usd_as_recorded": 0.205776,
+  "cost_reprice_note": "repriced from deepseek/deepseek-v4-flash rates; superseded figure kept in cost_usd_as_recorded"
+}

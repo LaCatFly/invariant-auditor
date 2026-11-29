@@ -1,0 +1,125 @@
+{
+  "unit_id": "2024-02-gain_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/GAIN.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "weak-prng",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "weak-prng",
+      "evidence": "src/c0/GAIN.sol:[687, 688, 689, 690] \u2014 GAIN._rand() (src/c0/GAIN.sol#687-690) uses a weak PRNG: \"uint256(keccak256(bytes)(abi.encodePacked(block.difficulty,tx.origin,block.timestamp))) % 2 (src/c0/GAIN.sol#689)\""
+    },
+    {
+      "contract": "src/c0/GAIN.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/GAIN.sol:[852, 853, 854, 855] \u2014 Reentrancy in GAIN._transferFrom(address,address,uint256) (src/c0/GAIN.sol#852-912):\n\tExternal calls:\n\t- _snap() (src/c0/GAIN.sol#880)\n\t\t- pairContract.sync() (src/c0/GAIN.sol#724)\n\t- addLiquidity() (src/c0/GAIN.sol#884)\n\t\t- router.swapExac"
+    },
+    {
+      "contract": "src/c0/GAIN.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/c0/GAIN.sol:[554] \u2014 GAIN._decimals (src/c0/GAIN.sol#554) shadows:\n\t- ERC20Detailed._decimals (src/c0/GAIN.sol#522)"
+    },
+    {
+      "contract": "src/c0/GAIN.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/c0/GAIN.sol:[553] \u2014 GAIN._symbol (src/c0/GAIN.sol#553) shadows:\n\t- ERC20Detailed._symbol (src/c0/GAIN.sol#521)"
+    },
+    {
+      "contract": "src/c0/GAIN.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/c0/GAIN.sol:[552] \u2014 GAIN._name (src/c0/GAIN.sol#552) shadows:\n\t- ERC20Detailed._name (src/c0/GAIN.sol#520)"
+    },
+    {
+      "contract": "src/c0/GAIN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/GAIN.sol:[692, 693, 694, 695] \u2014 GAIN.snap(uint256,int256) (src/c0/GAIN.sol#692-729) performs a multiplication on the result of a division:\n\t- r_CirculatingSupply = (TOTAL_GONS.sub(_gonBalances[DEAD]).sub(_gonBalances[ZERO])).div(TOTAL_GONS.div(_sideA)) (src/c0/GAIN.sol#71"
+    },
+    {
+      "contract": "src/c0/GAIN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/GAIN.sol:[1092, 1093, 1094, 1095] \u2014 GAIN.getLiquidityBacking(uint256) (src/c0/GAIN.sol#1092-1096) performs a multiplication on the result of a division:\n\t- liquidityBalance = _gonBalances[pair].div(_gonsPerFragment) (src/c0/GAIN.sol#1094)\n\t- accuracy.mul(liquidityBalance.mul("
+    },
+    {
+      "contract": "src/c0/GAIN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/GAIN.sol:[919, 920, 921, 922] \u2014 GAIN.takeFee(address,address,uint256) (src/c0/GAIN.sol#919-936) performs a multiplication on the result of a division:\n\t- feeAmount = gonAmount.div(feeDenominator).mul(_totalFee) (src/c0/GAIN.sol#928)"
+    },
+    {
+      "contract": "src/c0/GAIN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/GAIN.sol:[692, 693, 694, 695] \u2014 GAIN.snap(uint256,int256) (src/c0/GAIN.sol#692-729) uses a dangerous strict equality:\n\t- chosenNumber == 1 (src/c0/GAIN.sol#711)"
+    },
+    {
+      "contract": "src/c0/GAIN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/GAIN.sol:[938, 939, 940, 941] \u2014 GAIN.addLiquidity() (src/c0/GAIN.sol#938-975) ignores return value by router.addLiquidityETH{value: amountETHLiquidity}(address(this),amountToLiquify,0,0,autoLiquidityReceiver,block.timestamp) (src/c0/GAIN.sol#965-972)"
+    },
+    {
+      "contract": "src/c0/GAIN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/c0/GAIN.sol:[999] \u2014 GAIN.swapBack().success (src/c0/GAIN.sol#999) is written in both\n\t(success,None) = address(treasuryReceiver).call{gas: 30000,value: amountETHToTreasuryAndGIF.mul(treasuryFee).div(treasuryFee.add(gainosInsuranceFund))}() (src/c0/GAIN.sol#999"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.071,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

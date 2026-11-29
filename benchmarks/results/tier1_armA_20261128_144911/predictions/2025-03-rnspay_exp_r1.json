@@ -1,0 +1,35 @@
+{
+  "unit_id": "2025-03-rnspay_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/Rnspay.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/c0/Rnspay.sol:[963, 964, 965, 966] \u2014 RnsPay._payFee(IRnsPay.Payment) (src/c0/Rnspay.sol#963-973) sends eth to arbitrary user\n\tDangerous calls:\n\t- (success,None) = payment.feeReceiverAddress.call{value: payment.feeAmount}(new bytes(0)) (src/c0/Rnspay.sol#965)"
+    },
+    {
+      "contract": "src/c0/Rnspay.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/c0/Rnspay.sol:[946, 947, 948, 949] \u2014 RnsPay._payReceiver(IRnsPay.Payment) (src/c0/Rnspay.sol#946-959) sends eth to arbitrary user\n\tDangerous calls:\n\t- (success,None) = payment.receiverWalletAddress.call{value: payment.receiptTokenAmountOut}(new bytes(0)) (src/c0/Rnspay.sol#951"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.68,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

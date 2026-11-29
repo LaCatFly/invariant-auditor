@@ -1,0 +1,215 @@
+{
+  "unit_id": "2024-06-incufi_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/INcufi.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/INcufi.sol:[388, 389, 390, 391] \u2014 INcufi.swapCommision(uint256) (src/c0/INcufi.sol#388-395) ignores return value by CommissionContractToken.transferFrom(msg.sender,address(this),amount) (src/c0/INcufi.sol#390)"
+    },
+    {
+      "contract": "src/c0/INcufi.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/INcufi.sol:[224, 225, 226, 227] \u2014 INcufi.Ownerwithdrwal(uint256) (src/c0/INcufi.sol#224-228) ignores return value by contractToken.transfer(owner,amount) (src/c0/INcufi.sol#226)"
+    },
+    {
+      "contract": "src/c0/INcufi.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/INcufi.sol:[201, 202, 203, 204] \u2014 INcufi.STAKE(uint256,uint256,uint256) (src/c0/INcufi.sol#201-222) ignores return value by CommissionContractToken.transfer(head,he) (src/c0/INcufi.sol#214)"
+    },
+    {
+      "contract": "src/c0/INcufi.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/INcufi.sol:[406, 407, 408, 409] \u2014 INcufi.OwnerSTAKE(uint256,uint256,uint256,address,uint256) (src/c0/INcufi.sol#406-428) ignores return value by CommissionContractToken.transfer(head,he) (src/c0/INcufi.sol#420)"
+    },
+    {
+      "contract": "src/c0/INcufi.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/INcufi.sol:[321, 322, 323, 324] \u2014 INcufi.withdrawearning(uint256) (src/c0/INcufi.sol#321-332) ignores return value by NativeContractToken.transfer(msg.sender,earninginakita) (src/c0/INcufi.sol#326)"
+    },
+    {
+      "contract": "src/c0/INcufi.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/INcufi.sol:[374, 375, 376, 377] \u2014 INcufi.swap(uint256) (src/c0/INcufi.sol#374-387) ignores return value by NativeContractToken.transferFrom(msg.sender,address(this),amount) (src/c0/INcufi.sol#380)"
+    },
+    {
+      "contract": "src/c0/INcufi.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/INcufi.sol:[229, 230, 231, 232] \u2014 INcufi.withdral(uint256) (src/c0/INcufi.sol#229-240) ignores return value by contractToken.transfer(msg.sender,OrdereMap[id].amount) (src/c0/INcufi.sol#233)"
+    },
+    {
+      "contract": "src/c0/INcufi.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/INcufi.sol:[374, 375, 376, 377] \u2014 INcufi.swap(uint256) (src/c0/INcufi.sol#374-387) performs a multiplication on the result of a division:\n\t- eligibleusd = (Limit * myamount) / (100) (src/c0/INcufi.sol#377)\n\t- maxswap = eligibleusd * setdecimal / Price (src/c0/INcufi.sol#378"
+    },
+    {
+      "contract": "src/c0/INcufi.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/INcufi.sol:[296, 297, 298, 299] \u2014 INcufi.earning(uint256) (src/c0/INcufi.sol#296-320) performs a multiplication on the result of a division:\n\t- earningusd = (amt * (block.timestamp - starttime) * APY) / 3153600000 (src/c0/INcufi.sol#309)\n\t- earninginakita = ((earningusd * d"
+    },
+    {
+      "contract": "src/c0/INcufi.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/INcufi.sol:[192, 193, 194, 195] \u2014 INcufi.register(address) (src/c0/INcufi.sol#192-200) uses a dangerous strict equality:\n\t- require(bool,string)(isRegistered(referrer) == true,Reffral not registred) (src/c0/INcufi.sol#194)"
+    },
+    {
+      "contract": "src/c0/INcufi.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/INcufi.sol:[229, 230, 231, 232] \u2014 INcufi.withdral(uint256) (src/c0/INcufi.sol#229-240) uses a dangerous strict equality:\n\t- require(bool,string)(OrdereMap[id].complet == false,already complet) (src/c0/INcufi.sol#230)"
+    },
+    {
+      "contract": "src/c0/INcufi.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/INcufi.sol:[388, 389, 390, 391] \u2014 INcufi.swapCommision(uint256) (src/c0/INcufi.sol#388-395) uses a dangerous strict equality:\n\t- require(bool,string)(isRegistered(msg.sender) == true,not registred) (src/c0/INcufi.sol#389)"
+    },
+    {
+      "contract": "src/c0/INcufi.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/INcufi.sol:[201, 202, 203, 204] \u2014 INcufi.STAKE(uint256,uint256,uint256) (src/c0/INcufi.sol#201-222) uses a dangerous strict equality:\n\t- require(bool)(isRegistered(msg.sender) == true) (src/c0/INcufi.sol#202)"
+    },
+    {
+      "contract": "src/c0/INcufi.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/INcufi.sol:[406, 407, 408, 409] \u2014 INcufi.OwnerSTAKE(uint256,uint256,uint256,address,uint256) (src/c0/INcufi.sol#406-428) uses a dangerous strict equality:\n\t- require(bool,string)(isRegistered(_user) == true,User not registred) (src/c0/INcufi.sol#408)"
+    },
+    {
+      "contract": "src/c0/INcufi.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/INcufi.sol:[396, 397, 398, 399] \u2014 INcufi.Ownerregister(address,address,uint256) (src/c0/INcufi.sol#396-405) uses a dangerous strict equality:\n\t- require(bool,string)(isRegistered(referrer) == true,Reffral not registred) (src/c0/INcufi.sol#399)"
+    },
+    {
+      "contract": "src/c0/INcufi.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/INcufi.sol:[296, 297, 298, 299] \u2014 INcufi.earning(uint256) (src/c0/INcufi.sol#296-320) uses a dangerous strict equality:\n\t- with1 == 0 (src/c0/INcufi.sol#308)"
+    },
+    {
+      "contract": "src/c0/INcufi.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/INcufi.sol:[374, 375, 376, 377] \u2014 INcufi.swap(uint256) (src/c0/INcufi.sol#374-387) uses a dangerous strict equality:\n\t- require(bool,string)(isRegistered(msg.sender) == true,not registred) (src/c0/INcufi.sol#375)"
+    },
+    {
+      "contract": "src/c0/INcufi.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/INcufi.sol:[229, 230, 231, 232] \u2014 Reentrancy in INcufi.withdral(uint256) (src/c0/INcufi.sol#229-240):\n\tExternal calls:\n\t- contractToken.transfer(msg.sender,OrdereMap[id].amount) (src/c0/INcufi.sol#233)\n\tState variables written after the call(s):\n\t- OrdereMap[id].complet = t"
+    },
+    {
+      "contract": "src/c0/INcufi.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/INcufi.sol:[374, 375, 376, 377] \u2014 Reentrancy in INcufi.swap(uint256) (src/c0/INcufi.sol#374-387):\n\tExternal calls:\n\t- NativeContractToken.transferFrom(msg.sender,address(this),amount) (src/c0/INcufi.sol#380)\n\t- contractToken.transfer(msg.sender,swapamount) (src/c0/INcufi.so"
+    },
+    {
+      "contract": "src/c0/INcufi.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/INcufi.sol:[321, 322, 323, 324] \u2014 Reentrancy in INcufi.withdrawearning(uint256) (src/c0/INcufi.sol#321-332):\n\tExternal calls:\n\t- NativeContractToken.transfer(msg.sender,earninginakita) (src/c0/INcufi.sol#326)\n\tState variables written after the call(s):\n\t- OrdereMap[id].earn"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.829,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

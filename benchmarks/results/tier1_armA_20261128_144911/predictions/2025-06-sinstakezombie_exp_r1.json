@@ -1,0 +1,85 @@
+{
+  "unit_id": "2025-06-sinstakezombie_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/SinstakeNetworkZombie.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/SinstakeNetworkZombie.sol:[399, 400, 401, 402] \u2014 SinstakeNetworkZombie.withdraw() (src/c0/SinstakeNetworkZombie.sol#399-429) ignores return value by token.transfer(_customerAddress,_dividends) (src/c0/SinstakeNetworkZombie.sol#409)"
+    },
+    {
+      "contract": "src/c0/SinstakeNetworkZombie.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/SinstakeNetworkZombie.sol:[619, 620, 621, 622] \u2014 SinstakeNetworkZombie.dailyEstimate(address) (src/c0/SinstakeNetworkZombie.sol#619-623) performs a multiplication on the result of a division:\n\t- share = dividendBalance_.mul(payoutRate_).div(100) (src/c0/SinstakeNetworkZombie.sol#620)\n\t- s"
+    },
+    {
+      "contract": "src/c0/SinstakeNetworkZombie.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/SinstakeNetworkZombie.sol:[626, 627, 628, 629] \u2014 SinstakeNetworkZombie.allocateFees(uint256) (src/c0/SinstakeNetworkZombie.sol#626-639) performs a multiplication on the result of a division:\n\t- instant = fee.div(5) (src/c0/SinstakeNetworkZombie.sol#630)\n\t- profitPerShare_ = SafeMath.add(p"
+    },
+    {
+      "contract": "src/c0/SinstakeNetworkZombie.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/SinstakeNetworkZombie.sol:[641, 642, 643, 644] \u2014 SinstakeNetworkZombie.distribute() (src/c0/SinstakeNetworkZombie.sol#641-664) performs a multiplication on the result of a division:\n\t- share = dividendBalance_.mul(payoutRate_).div(100).div(86400) (src/c0/SinstakeNetworkZombie.sol#652)\n\t- "
+    },
+    {
+      "contract": "src/c0/SinstakeNetworkZombie.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/c0/SinstakeNetworkZombie.sol:[168, 169, 170, 171] \u2014 Contract locking ether found:\n\tContract SinstakeNetworkZombie (src/c0/SinstakeNetworkZombie.sol#168-730) has payable functions:\n\t - SinstakeNetworkZombie.receive() (src/c0/SinstakeNetworkZombie.sol#363-365)\n\tBut does not have a function to "
+    },
+    {
+      "contract": "src/c0/SinstakeNetworkZombie.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/SinstakeNetworkZombie.sol:[467, 468, 469, 470] \u2014 Reentrancy in SinstakeNetworkZombie.transfer(address,uint256) (src/c0/SinstakeNetworkZombie.sol#467-523):\n\tExternal calls:\n\t- withdraw() (src/c0/SinstakeNetworkZombie.sol#476)\n\t\t- token.transfer(_customerAddress,_dividends) (src/c0/Sinstake"
+    },
+    {
+      "contract": "src/c0/SinstakeNetworkZombie.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/SinstakeNetworkZombie.sol:[399, 400, 401, 402] \u2014 Reentrancy in SinstakeNetworkZombie.withdraw() (src/c0/SinstakeNetworkZombie.sol#399-429):\n\tExternal calls:\n\t- token.transfer(_customerAddress,_dividends) (src/c0/SinstakeNetworkZombie.sol#409)\n\tState variables written after the call(s):\n\t-"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.003,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

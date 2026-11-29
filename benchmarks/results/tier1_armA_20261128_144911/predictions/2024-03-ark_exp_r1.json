@@ -1,0 +1,175 @@
+{
+  "unit_id": "2024-03-ark_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/AbsToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/c0/AbsToken.sol:[593, 594, 595, 596] \u2014 AbsToken.swapTokenForFund(uint256,uint256) (src/c0/AbsToken.sol#593-640) uses arbitrary from in transferFrom: WETH.transferFrom(address(_tokenDistributor),address(this),wethBalance) (src/c0/AbsToken.sol#619-623)"
+    },
+    {
+      "contract": "src/c0/AbsToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/AbsToken.sol:[825, 826, 827, 828] \u2014 AbsToken.processReward(uint256) (src/c0/AbsToken.sol#825-874) ignores return value by WETH.transfer(shareHolder,amount) (src/c0/AbsToken.sol#862)"
+    },
+    {
+      "contract": "src/c0/AbsToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/AbsToken.sol:[593, 594, 595, 596] \u2014 AbsToken.swapTokenForFund(uint256,uint256) (src/c0/AbsToken.sol#593-640) ignores return value by WETH.transferFrom(address(_tokenDistributor),address(this),wethBalance) (src/c0/AbsToken.sol#619-623)"
+    },
+    {
+      "contract": "src/c0/AbsToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/AbsToken.sol:[270, 271, 272, 273] \u2014 TokenDistributor.claimToken(address,address,uint256) (src/c0/AbsToken.sol#270-277) ignores return value by IERC20(token).transfer(to,amount) (src/c0/AbsToken.sol#276)"
+    },
+    {
+      "contract": "src/c0/AbsToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/AbsToken.sol:[738, 739, 740, 741] \u2014 AbsToken.claimToken(address,uint256,address) (src/c0/AbsToken.sol#738-745) ignores return value by IERC20(token).transfer(to,amount) (src/c0/AbsToken.sol#744)"
+    },
+    {
+      "contract": "src/c0/AbsToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/AbsToken.sol:[444, 445, 446, 447] \u2014 Reentrancy in AbsToken._transfer(address,address,uint256) (src/c0/AbsToken.sol#444-520):\n\tExternal calls:\n\t- autoBurnLiquidityPairTokens() (src/c0/AbsToken.sol#494)\n\t\t- ISwapPair(_mainPair).sync() (src/c0/AbsToken.sol#784)\n\t- swapTokenForFu"
+    },
+    {
+      "contract": "src/c0/AbsToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/AbsToken.sol:[825, 826, 827, 828] \u2014 Reentrancy in AbsToken.processReward(uint256) (src/c0/AbsToken.sol#825-874):\n\tExternal calls:\n\t- WETH.transfer(receiveAddress,amount) (src/c0/AbsToken.sol#860)\n\t- WETH.transfer(shareHolder,amount) (src/c0/AbsToken.sol#862)\n\tState variables "
+    },
+    {
+      "contract": "src/c0/AbsToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/AbsToken.sol:[564] \u2014 AbsToken._tokenTransfer(address,address,uint256,bool,bool,bool).feeAmount (src/c0/AbsToken.sol#564) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/AbsToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/AbsToken.sol:[454] \u2014 AbsToken._transfer(address,address,uint256).isSell (src/c0/AbsToken.sol#454) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/AbsToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/AbsToken.sol:[465] \u2014 AbsToken._transfer(address,address,uint256).isAdd (src/c0/AbsToken.sol#465) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/AbsToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/AbsToken.sol:[453] \u2014 AbsToken._transfer(address,address,uint256).takeFee (src/c0/AbsToken.sol#453) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/AbsToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/AbsToken.sol:[456] \u2014 AbsToken._transfer(address,address,uint256).isTransfer (src/c0/AbsToken.sol#456) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/AbsToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AbsToken.sol:[265, 266, 267, 268] \u2014 TokenDistributor.constructor(address) (src/c0/AbsToken.sol#265-268) ignores return value by IERC20(token).approve(msg.sender,uint256(~ uint256(0))) (src/c0/AbsToken.sol#267)"
+    },
+    {
+      "contract": "src/c0/AbsToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AbsToken.sol:[593, 594, 595, 596] \u2014 AbsToken.swapTokenForFund(uint256,uint256) (src/c0/AbsToken.sol#593-640) ignores return value by _swapRouter.addLiquidity(address(this),_weth,lpAmount,lpWeth,0,0,receiveAddress,block.timestamp) (src/c0/AbsToken.sol#628-637)"
+    },
+    {
+      "contract": "src/c0/AbsToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AbsToken.sol:[331, 332, 333, 334] \u2014 AbsToken.constructor() (src/c0/AbsToken.sol#331-361) ignores return value by IERC20(WETHAddress).approve(address(swapRouter),MAX) (src/c0/AbsToken.sol#333)"
+    },
+    {
+      "contract": "src/c0/AbsToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AbsToken.sol:[522, 523, 524, 525] \u2014 AbsToken._isAddLiquidity() (src/c0/AbsToken.sol#522-536) ignores return value by (r0,r1,None) = mainPair.getReserves() (src/c0/AbsToken.sol#524)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.812,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

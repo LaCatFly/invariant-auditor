@@ -1,0 +1,55 @@
+{
+  "unit_id": "2024-01-nblgame_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/NblNftStake.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/NblNftStake.sol:[1807, 1808, 1809, 1810] \u2014 NblNftStake.getSlotPower(address,uint256) (src/c0/NblNftStake.sol#1807-1827) performs a multiplication on the result of a division:\n\t- power = SafeMath.mul(power,getNblPower(amount)) / 100 (src/c0/NblNftStake.sol#1815)\n\t- power = SafeMath.m"
+    },
+    {
+      "contract": "src/c0/NblNftStake.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/NblNftStake.sol:[1829, 1830, 1831, 1832] \u2014 Reentrancy in NblNftStake.unlockSlot() (src/c0/NblNftStake.sol#1829-1843):\n\tExternal calls:\n\t- usdToken.safeTransferFrom(msg.sender,0x000000000000000000000000000000000000dEaD,price) (src/c0/NblNftStake.sol#1839)\n\tState variables written aft"
+    },
+    {
+      "contract": "src/c0/NblNftStake.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/NblNftStake.sol:[1897, 1898, 1899, 1900] \u2014 Reentrancy in NblNftStake.harvest() (src/c0/NblNftStake.sol#1897-1901):\n\tExternal calls:\n\t- stakebook.harvest(msg.sender) (src/c0/NblNftStake.sol#1899)\n\tState variables written after the call(s):\n\t- userLastHarvestTime[msg.sender] = block.n"
+    },
+    {
+      "contract": "src/c0/NblNftStake.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tautology",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tautology",
+      "evidence": "src/c0/NblNftStake.sol:[1947, 1948, 1949, 1950] \u2014 NblNftStake.depositNbl(uint256,uint256) (src/c0/NblNftStake.sol#1947-1968) contains a tautology or contradiction:\n\t- require(bool,string)(_index >= 0 && _index <= 7,invalid slot) (src/c0/NblNftStake.sol#1948)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.082,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

@@ -1,0 +1,285 @@
+{
+  "unit_id": "2024-06-steamswap_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/MineSTM.sol:[601, 602, 603, 604] \u2014 MineSTM._payoutToken(address,uint256) (src/c0/MineSTM.sol#601-608) ignores return value by eve_token_erc20.transfer(addr,tokenAmount * 9 / 10) (src/c0/MineSTM.sol#604)"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/MineSTM.sol:[619, 620, 621, 622] \u2014 MineSTM._payoutUSDT(address,uint256) (src/c0/MineSTM.sol#619-623) ignores return value by usdt_token_erc20.transfer(address(market_fund_addr),amount / 10) (src/c0/MineSTM.sol#621)"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/MineSTM.sol:[287, 288, 289, 290] \u2014 MineSTM.nodeUserLpMint(address,address,uint256) (src/c0/MineSTM.sol#287-320) ignores return value by usdt_token_erc20.transfer(address(node_fund_addr),_uintAmount.mul(2)) (src/c0/MineSTM.sol#299)"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/MineSTM.sol:[633, 634, 635, 636] \u2014 MineSTM.sell(uint256) (src/c0/MineSTM.sol#633-638) ignores return value by eve_token_erc20.transferFrom(msg.sender,address(this),amount) (src/c0/MineSTM.sol#634)"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/MineSTM.sol:[240, 241, 242, 243] \u2014 MineSTM.lpMint(address,uint256) (src/c0/MineSTM.sol#240-283) ignores return value by usdt_token_erc20.transfer(address(technology_fund_addr),_uintAmount.mul(3)) (src/c0/MineSTM.sol#260)"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/MineSTM.sol:[625, 626, 627] \u2014 MineSTM.withOutToken(address,address,uint256) (src/c0/MineSTM.sol#625-627) ignores return value by IERC20(account).transfer(account2,amount) (src/c0/MineSTM.sol#626)"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/MineSTM.sol:[287, 288, 289, 290] \u2014 MineSTM.nodeUserLpMint(address,address,uint256) (src/c0/MineSTM.sol#287-320) performs a multiplication on the result of a division:\n\t- _uintAmount = amount / 100 (src/c0/MineSTM.sol#296)\n\t- usdt_token_erc20.transfer(address(node_fund_addr),"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/MineSTM.sol:[240, 241, 242, 243] \u2014 MineSTM.lpMint(address,uint256) (src/c0/MineSTM.sol#240-283) performs a multiplication on the result of a division:\n\t- _uintAmount = amount / 100 (src/c0/MineSTM.sol#258)\n\t- usdt_token_erc20.transfer(address(technology_fund_addr),_uintAmoun"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/MineSTM.sol:[601, 602, 603, 604] \u2014 MineSTM._payoutToken(address,uint256) (src/c0/MineSTM.sol#601-608) performs a multiplication on the result of a division:\n\t- tokenAmount = amount * 10 ** 18 / price (src/c0/MineSTM.sol#603)\n\t- eve_token_erc20.transfer(addr,tokenAmount * 9 /"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/MineSTM.sol:[503, 504, 505, 506] \u2014 MineSTM._rfp(address,uint256) (src/c0/MineSTM.sol#503-533) uses a dangerous strict equality:\n\t- uLevel == curLevel && uLevel > 0 (src/c0/MineSTM.sol#525)"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/MineSTM.sol:[535, 536, 537, 538] \u2014 MineSTM.clr(uint256,uint256,uint256) (src/c0/MineSTM.sol#535-555) uses a dangerous strict equality:\n\t- i == 0 (src/c0/MineSTM.sol#537)"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/MineSTM.sol:[558, 559, 560, 561] \u2014 MineSTM._cl(address,address) (src/c0/MineSTM.sol#558-580) uses a dangerous strict equality:\n\t- oldLevel == 7 (src/c0/MineSTM.sol#572)"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/MineSTM.sol:[583, 584, 585, 586] \u2014 MineSTM.refreshLevel(address) (src/c0/MineSTM.sol#583-598) uses a dangerous strict equality:\n\t- oldLevel == 7 (src/c0/MineSTM.sol#590)"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/MineSTM.sol:[472, 473, 474, 475] \u2014 Reentrancy in MineSTM.getReward(uint256) (src/c0/MineSTM.sol#472-501):\n\tExternal calls:\n\t- _payoutToken(msg.sender,reward - fee) (src/c0/MineSTM.sol#483)\n\t\t- eve_token_erc20.transfer(addr,tokenAmount * 9 / 10) (src/c0/MineSTM.sol#604)\n\t\t- e"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/MineSTM.sol:[287, 288, 289, 290] \u2014 Reentrancy in MineSTM.nodeUserLpMint(address,address,uint256) (src/c0/MineSTM.sol#287-320):\n\tExternal calls:\n\t- usdt_token_erc20.transferFrom(msg.sender,address(this),amount) (src/c0/MineSTM.sol#294)\n\t- usdt_token_erc20.transfer(address(mar"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/MineSTM.sol:[240, 241, 242, 243] \u2014 Reentrancy in MineSTM.lpMint(address,uint256) (src/c0/MineSTM.sol#240-283):\n\tExternal calls:\n\t- usdt_token_erc20.transferFrom(msg.sender,address(this),amount) (src/c0/MineSTM.sol#256)\n\t- usdt_token_erc20.transfer(address(market_fund_addr),_"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/MineSTM.sol:[505] \u2014 MineSTM._rfp(address,uint256).curLevel (src/c0/MineSTM.sol#505) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/MineSTM.sol:[506] \u2014 MineSTM._rfp(address,uint256).curLevelReward (src/c0/MineSTM.sol#506) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/MineSTM.sol:[507] \u2014 MineSTM._rfp(address,uint256).totalLevelReward (src/c0/MineSTM.sol#507) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/MineSTM.sol:[435, 436, 437] \u2014 MineSTM.updateTokenAllowance(address,address) (src/c0/MineSTM.sol#435-437) ignores return value by IPancakePair(_addr).approve(address(_appAddr),type()(uint256).max) (src/c0/MineSTM.sol#436)"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/MineSTM.sol:[359, 360, 361, 362] \u2014 MineSTM.addLiquidity(uint256,uint256) (src/c0/MineSTM.sol#359-370) ignores return value by uniswapV2Router.addLiquidity(address(usdt_token_erc20),address(eve_token_erc20),token0Amount,token1Amount,0,0,address(this),block.timestamp) (src/c0/"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/MineSTM.sol:[382, 383, 384, 385] \u2014 MineSTM.updateUSDTAndTokenAllowance() (src/c0/MineSTM.sol#382-386) ignores return value by eve_token_erc20.approve(address(uniswapV2Router),type()(uint256).max) (src/c0/MineSTM.sol#384)"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/MineSTM.sol:[389, 390, 391, 392] \u2014 MineSTM.updateAllowance() (src/c0/MineSTM.sol#389-393) ignores return value by inner_pair.approve(address(uniswapV2Router),type()(uint256).max) (src/c0/MineSTM.sol#392)"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/MineSTM.sol:[633, 634, 635, 636] \u2014 MineSTM.sell(uint256) (src/c0/MineSTM.sol#633-638) ignores return value by (None,r1,None) = inner_pair.getReserves() (src/c0/MineSTM.sol#635)"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/MineSTM.sol:[372, 373, 374, 375] \u2014 MineSTM.calOther(uint256) (src/c0/MineSTM.sol#372-375) ignores return value by (r0,r1,None) = inner_pair.getReserves() (src/c0/MineSTM.sol#373)"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/MineSTM.sol:[347, 348, 349, 350] \u2014 MineSTM.swapUSDTForTokens(uint256) (src/c0/MineSTM.sol#347-358) ignores return value by uniswapV2Router.swapExactTokensForTokens(usdtAmount,0,path,address(this),block.timestamp) (src/c0/MineSTM.sol#351-357)"
+    },
+    {
+      "contract": "src/c0/MineSTM.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/MineSTM.sol:[640, 641, 642, 643] \u2014 MineSTM.stu(uint256,address) (src/c0/MineSTM.sol#640-651) ignores return value by uniswapV2Router.swapExactTokensForTokens(tokenAmount,0,path,addr,block.timestamp) (src/c0/MineSTM.sol#644-650)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 2.224,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}
