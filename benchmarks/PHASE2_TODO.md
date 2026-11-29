@@ -134,3 +134,25 @@ python3 benchmarks/summarize.py --results-dirs <completed> --verify
 
 Merge criteria for the milestone: README results section reflects committed numbers, at least
 one arm completes the full Tier 2 set, and the summary regenerates with zero drift.
+
+---
+
+## Live pilot notes (2026-11-29)
+
+Arm B at `medium`, unit-by-unit as they land:
+
+| Unit | Status | Turns | Duration | Deepseek cost |
+|---|---|---|---|---|
+| `2024-01-radiantcapital_exp` | ok | 21 | 626.7s | $0.0722 |
+| `2025-04-impermaxv3_exp` | ok | 12 | 660.8s | $0.0492 |
+| `c4-2024-05-bakerfi` | ok | 12 | 289.8s | $0.0328 |
+
+**Cost accounting confirmed on real data.** `2024-01-radiantcapital_exp` stored
+`cost_reported_usd = $1.4567` (the proxy's sonnet-list figure) against
+`cost_usd = $0.0722` at deepseek rates — a 20× overstatement removed, `cost_usage_source`
+= `result_envelope`, `cache_read_input_tokens` = 913,408 (caching live). This is the
+end-to-end proof of the double-count fix that the unit test only simulated.
+
+**Duration expectation.** ~290–660s per unit at `medium` through the proxy. A 10-unit arm
+takes ~60–90 min wall-clock; three arms serialized ~3–4.5 h. Not a harness defect — the
+per-unit ceiling is 900s and nothing has approached it.
