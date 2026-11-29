@@ -47,6 +47,7 @@
       "cost_usd": 0.0,
       "cost_reported_usd": null,
       "cost_basis": null,
+      "cost_usage_source": null,
       "duration_sec": 0.579
     },
     {
@@ -72,6 +73,7 @@
       "cost_usd": 0.0,
       "cost_reported_usd": null,
       "cost_basis": null,
+      "cost_usage_source": null,
       "duration_sec": 2.098
     },
     {
@@ -97,6 +99,7 @@
       "cost_usd": 0.0,
       "cost_reported_usd": null,
       "cost_basis": null,
+      "cost_usage_source": null,
       "duration_sec": 1.285
     },
     {
@@ -122,6 +125,7 @@
       "cost_usd": 0.0,
       "cost_reported_usd": null,
       "cost_basis": null,
+      "cost_usage_source": null,
       "duration_sec": 0.576
     },
     {
@@ -147,6 +151,7 @@
       "cost_usd": 0.0,
       "cost_reported_usd": null,
       "cost_basis": null,
+      "cost_usage_source": null,
       "duration_sec": 0.61
     },
     {
@@ -172,6 +177,7 @@
       "cost_usd": 0.0,
       "cost_reported_usd": null,
       "cost_basis": null,
+      "cost_usage_source": null,
       "duration_sec": 0.406
     },
     {
@@ -197,6 +203,7 @@
       "cost_usd": 0.0,
       "cost_reported_usd": null,
       "cost_basis": null,
+      "cost_usage_source": null,
       "duration_sec": 0.213
     },
     {
@@ -222,6 +229,7 @@
       "cost_usd": 0.0,
       "cost_reported_usd": null,
       "cost_basis": null,
+      "cost_usage_source": null,
       "duration_sec": 0.235
     },
     {
@@ -247,6 +255,7 @@
       "cost_usd": 0.0,
       "cost_reported_usd": null,
       "cost_basis": null,
+      "cost_usage_source": null,
       "duration_sec": 0.221
     },
     {
@@ -272,6 +281,7 @@
       "cost_usd": 0.0,
       "cost_reported_usd": null,
       "cost_basis": null,
+      "cost_usage_source": null,
       "duration_sec": 0.216
     }
   ]

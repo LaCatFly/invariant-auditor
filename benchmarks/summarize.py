@@ -106,6 +106,18 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
     refusals = sum(1 for r in recs if r.get("prediction_status") == "refused")
     mean_cost = sum(float(r.get("cost_usd") or 0.0) for r in recs) / total_n if total_n else 0.0
     mean_sec = sum(float(r.get("duration_sec") or 0.0) for r in recs) / total_n if total_n else 0.0
+    # A timeout has no result envelope, so its cost is the stream sum, which double-counts
+    # cumulative per-turn usage. Report the envelope-only mean alongside so a headline cost
+    # is not carried by a few ceiling estimates.
+    env_recs = [r for r in recs if r.get("cost_usage_source") == "result_envelope"]
+    ceiling_recs = [r for r in recs if r.get("cost_usage_source") == "stream_sum"]
+    # Neither the deterministic arms (which report no usage at all, so cost is an exact $0)
+    # nor records written before `cost_usage_source` existed carry a source. Bucket them as
+    # unrecorded rather than assuming either; only `stream_sum` is a ceiling.
+    unrecorded_recs = [r for r in recs if r.get("cost_usage_source") is None]
+    mean_cost_env = (
+        sum(float(r.get("cost_usd") or 0.0) for r in env_recs) / len(env_recs) if env_recs else None
+    )
 
     unit_outcomes = {
         f"{r['unit_id']}__r{r.get('repeat', 1)}": (bool(r["root_cause_tp"]) if r["is_positive"] else not bool(r["fp"]))
@@ -142,6 +154,10 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
         "bayes_precision_5pct": bayes_precision(rc_rec, fpr, 0.05),
         "bayes_precision_10pct": bayes_precision(rc_rec, fpr, 0.10),
         "mean_cost_usd": round(mean_cost, 4),
+        "mean_cost_usd_envelope_only": round(mean_cost_env, 4) if mean_cost_env is not None else None,
+        "cost_envelope_units": len(env_recs),
+        "cost_ceiling_units": len(ceiling_recs),
+        "cost_unrecorded_units": len(unrecorded_recs),
         "cost_bases": dict(collections.Counter(
             str(r.get("cost_basis") or "unrecorded") for r in recs
         )),
@@ -281,6 +297,13 @@ def render_summary_md(summary: Dict[str, Any]) -> str:
             "mechanism (`strict_defined`) — `mechanism_class: needs_review` units have no defined "
             "mechanism, so strict TP is undefined for them, not zero. Denominator shown is that scorable "
             "subset; do not report strict recall over all positives._"
+        )
+        lines.append("")
+        lines.append(
+            "_Mean Cost is over all units and includes timeout units, whose cost is a stream-sum "
+            "ceiling rather than a measured figure (no result envelope arrives). "
+            "`mean_cost_usd_envelope_only` in `summary.json` is the measured-only mean; "
+            "`cost_ceiling_units` counts how many units contribute a ceiling._"
         )
         lines.append("")
 

@@ -47,17 +47,16 @@ Items 1–2 are code (PR #4). Items 3–4 are the remaining work.
 The pilot is only complete for Arm A (9/10 ok) and partially B. C and D carry deadline
 timeouts from the pre-fix runner.
 
-- [ ] **Arm B pilot at `medium`** — running (`pilot2_armB_medium`, 10 units, 900s ceiling,
-      `--budget-usd 5`). Target ≥ 9/10 `status=ok`. Liveness verified: both live children hold
-      established sockets to the proxy and their session transcripts advance, so a long run is
-      latency-bound on deepseek, not stuck. Note: this launch inherited the default
-      `--workers 2`, so two units share the one proxy — acceptable for a pilot, but the full
-      run must pass `--workers 1` (Step 6 isolation).
-- [ ] **Arm C pilot at `medium`** — `pilot2_armC_medium`, chained to start when B exits so the
-      arms never contend for the proxy. Same settings, `--workers 1`.
+- [x] **Arm B pilot at `medium`** — **complete, 9/10 `status=ok`** (only `2026-11-gdc_exp`
+      hit the 900s ceiling), $0.6381 total (`pilot2_armB_medium`, `--budget-usd 5`). Judged:
+      `strict TP=0/1 scorable (5 positives), root-cause TP=0/5,
+      function-any-contract=1/5, FP=2/5`. Two units ran concurrently under the default
+      `--workers 2`; C and D run with `--workers 1`.
+- [ ] **Arm C pilot at `medium`** — running (`pilot2_armC_medium`, PID 48493), chained off
+      B's exit so the arms never contend for the proxy. Same settings, `--workers 1`.
 - [ ] **Arm D pilot at `medium`** — `pilot2_armD_medium`, chained after C. Slowest arm; record
       the surviving N explicitly rather than assuming parity.
-- [ ] **Judge each completed run** (`judge.py --results-dir ...`) and record TP/FP/kappa.
+- [x] **Judge the completed arm B run** — `benchmarks/results/pilot2_armB_medium/judgments.json`.
 - [ ] **Decide final N** from observed ok-rate and cost per unit. If the pilot sustains ≥ 90%,
       scale to the full 45-positive/60-negative Tier 2 set; otherwise fix and re-pilot rather
       than pre-commit to N.
@@ -72,6 +71,10 @@ timeouts from the pre-fix runner.
 - [ ] Verify zero drift: `summarize.py --verify`.
 - [ ] Confirm no summary row mixes `cost_basis` values (`cost_bases` in each aggregate must be
       a single key).
+- [x] One row per arm — `summarize.py` previously let every pilot/resume directory of the same
+      arm become its own Table 1 row (three Arm B rows from three directories). `_pick_one_per_key`
+      now keeps the most complete then most recent run per arm and lists the rest in
+      `superseded_runs`; regression test `test_one_row_per_arm_prefers_complete_run`.
 
 ### C. Rewrite the README results section (Do NOT merge without this)
 
@@ -137,8 +140,8 @@ out-of-sample number. This is the largest correctness risk in the milestone.
 
 ```bash
 python3 test/check_portability.py          # 100% portable
-python3 -m unittest discover -s test       # 47 tests, 1 skipped
-python3 test/test_benchmarks.py            # 30 tests
+python3 -m unittest discover -s test       # 50 tests, 1 skipped
+python3 test/test_benchmarks.py            # 33 tests
 python3 benchmarks/recost.py               # idempotent: 0 repriced
 python3 benchmarks/summarize.py --results-dirs <completed> --verify
 ```
@@ -150,25 +153,48 @@ one arm completes the full Tier 2 set, and the summary regenerates with zero dri
 
 ## Live pilot notes (2026-11-29)
 
-Arm B at `medium`, unit-by-unit as they land:
+Arm B at `medium` — **complete**, 9/10 `status=ok`, $0.6381:
 
-| Unit | Status | Turns | Duration | Deepseek cost |
-|---|---|---|---|---|
-| `2024-01-radiantcapital_exp` | ok | 21 | 626.7s | $0.0722 |
-| `2025-04-impermaxv3_exp` | ok | 12 | 660.8s | $0.0492 |
-| `c4-2024-05-bakerfi` | ok | 12 | 289.8s | $0.0328 |
-| `c4-2025-01-liquid-ron` | ok | 12 | 494.2s | $0.0379 |
-| `2026-11-gdc_exp` | **timeout** | — | 900.0s | $0.2591 |
-| `c4-twin-2025-01-bakerfi-mitigation` | ok | 14 | 223.2s | $0.0351 |
+| Unit | Status | Duration | Deepseek cost |
+|---|---|---|---|
+| `2026-11-gdc_exp` | **timeout** | 900.0s | $0.2591 |
+| `c4-twin-2025-02-liquid-ron-mitigation` | ok | 856.9s | $0.0553 |
+| `2025-04-impermaxv3_exp` | ok | 660.8s | $0.0492 |
+| `2024-01-radiantcapital_exp` | ok | 626.7s | $0.0722 |
+| `c4-2025-01-liquid-ron` | ok | 494.2s | $0.0379 |
+| `matched-dl-zircuit-staking-eth` | ok | 485.3s | $0.0303 |
+| `c4-2024-05-bakerfi` | ok | 289.8s | $0.0328 |
+| `c4-twin-2025-01-bakerfi-mitigation` | ok | 223.2s | $0.0351 |
+| `matched-dl-aave-v4-base` | ok | 215.3s | $0.0356 |
+| `hardened-aave-v3-origin` | ok | 113.3s | $0.0304 |
 
-`2026-11-gdc_exp` is the 6th unit of 10 and the first to hit the 900s ceiling; it did not
-finish. Everything else is `ok`. Current judge read (7 scored): strict TP 0/5, root-cause TP
-0/5, `function_matched_any_contract` 1/5, FP 1/1.
+`2026-11-gdc_exp` is the only timeout, and it is **not** a harness or label defect. The
+prediction record shows the known zero-cache large-context pathology from
+`RUN_SMOOTHNESS_PLAN.md` §1: 925,459 input tokens, `cache_read_input_tokens = 0`, 26 output
+tokens — the model re-read a full context every turn without caching. Arm A also fails this
+unit, as `compile_failed` (single 873-line `GDCToken.sol`), so no arm currently scores it.
 
-The single FP is the NEG-TWIN `c4-twin-2025-01-bakerfi-mitigation`, where the model reported
-two Highs with line-level evidence. Verified against
-`benchmarks/.cache/repos/c4-twin-2025-01-bakerfi-mitigation__sponsor`: both lines are present
-and unchanged from the original `c4-2024-05-bakerfi` tree.
+Two things follow for the full run:
+
+- Its $0.2591 is a **stream-sum upper bound, not a measured cost**. The result envelope never
+  arrived, so `cost_usage_source = stream_sum`, and per `RUN_SMOOTHNESS_PLAN.md` each turn
+  reports cumulative usage — the sum overstates. Envelope-derived costs elsewhere are exact;
+  timeout costs are ceilings.
+- Decide whether to keep it in the Tier 2 set. It is a legitimate POS-EXPLOIT label, so
+  dropping it for being hard is the wrong reason; but if no arm can complete it, it carries
+  no discriminating signal and belongs in a separately-reported "no arm completed" bucket
+  rather than inside an arm's recall denominator.
+
+**Two FPs on negatives, both verified.** `c4-twin-2025-01-bakerfi-mitigation` and
+`c4-twin-2025-02-liquid-ron-mitigation`, each raising two Highs with line-level evidence.
+Both are real statements about the mitigated tree and neither was closed by the mitigation;
+full evidence is in `benchmarks/adjudications/verification-2026-11-29-liquid-ron-twin.md`
+and the bakerfi notes below.
+
+### `c4-twin-2025-01-bakerfi-mitigation`
+
+Verified against `benchmarks/.cache/repos/c4-twin-2025-01-bakerfi-mitigation__sponsor`: both
+lines are present and unchanged from the original `c4-2024-05-bakerfi` tree.
 
 - `StrategyLeverage.totalAssets()` (L219) hardcodes `PriceOptions({maxAge: 0, maxConf: 0})`, and
   `PythOracle._getPriceInternal` (L56-58) therefore calls `getPriceUnsafe`. Unchanged by the
@@ -176,9 +202,22 @@ and unchanged from the original `c4-2024-05-bakerfi` tree.
 - `_convertToCollateral()` (L668) and `_convertToDebt()` (L703) initialise `amountOutMinimum = 0`
   and only compute a bound inside `if (getMaxSlippage() > 0)`. Unchanged by the mitigation.
 
-Neither is a disclosed 2024-05 finding, and the mitigation did not target them. Fail-closed
-keeps the unit `unadjudicated-FP`; promoting either to `plausible-new-bug` or `out-of-scope`
-(un-FP) is a measurement decision that requires a recorded adjudication, not a rubric change.
+### `c4-twin-2025-02-liquid-ron-mitigation`
+
+Full write-up: `benchmarks/adjudications/verification-2026-11-29-liquid-ron-twin.md`. In short:
+
+- The cached `_getTotalStaked` that feeds `totalAssets()` is **introduced by the mitigation**.
+  The original `c4-2025-01-liquid-ron` reads staked balances live via `_getTotalStakedInProxy()`
+  on every `getTotalStaked()` call. So the staleness observation is new relative to the
+  2025-01 contest, not a missed disclosed finding.
+- Neither tree has any cancel/refund path for withdrawal requests
+  (`rg -ni "cancel|refund|rescind|abort"` finds nothing), and `finaliseRonRewardsForEpoch()` is
+  `onlyOperator whenNotPaused`. That claim is unchanged by the mitigation but is a liveness
+  property, not an asset-extraction path.
+
+Neither is a disclosed finding, and the mitigation did not target them. Fail-closed keeps both
+units `unadjudicated-FP`; promoting to `plausible-new-bug` or `out-of-scope` (un-FP) is a
+measurement decision that requires a recorded adjudication, not a rubric change.
 
 **Cost accounting confirmed on real data.** `2024-01-radiantcapital_exp` stored
 `cost_reported_usd = $1.4567` (the proxy's sonnet-list figure) against

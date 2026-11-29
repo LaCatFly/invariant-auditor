@@ -827,6 +827,42 @@ class TestSummarizeStatsAndTables(unittest.TestCase):
             self.assertEqual(tex.count("Root-Cause Recall"), 2)
             self.assertEqual(tex.count("Strict Recall"), 2)
 
+    def test_cost_split_separates_measured_from_ceiling(self):
+        """A timeout's stream-sum cost must not carry a table's headline mean cost."""
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            rd = t / "armB_run"
+            rd.mkdir()
+            (rd / "run_meta.json").write_text(
+                json.dumps({"run_id": "armB_run", "arm": "B", "runner": "claude",
+                            "model": "sonnet", "created_at": "2026-11-29T00:00:00Z",
+                            "blind_names": False, "portability_subset": False, "pilot": True}),
+                encoding="utf-8",
+            )
+            (rd / "judgments.json").write_text(
+                json.dumps({"cohens_kappa": None, "records": [
+                    {"unit_id": "ok1", "repeat": 1, "is_positive": True, "strict_tp": False,
+                     "strict_defined": True, "root_cause_tp": False, "contract_only_tp": False,
+                     "year_stratum": "2025", "cost_usd": 0.10, "duration_sec": 10.0,
+                     "cost_usage_source": "result_envelope"},
+                    {"unit_id": "ok2", "repeat": 1, "is_positive": True, "strict_tp": False,
+                     "strict_defined": True, "root_cause_tp": False, "contract_only_tp": False,
+                     "year_stratum": "2025", "cost_usd": 0.20, "duration_sec": 20.0,
+                     "cost_usage_source": "result_envelope"},
+                    {"unit_id": "to1", "repeat": 1, "is_positive": False, "fp": False,
+                     "gate_confirmed_hits": 0, "year_stratum": "2025", "cost_usd": 0.90,
+                     "duration_sec": 900.0, "cost_usage_source": "stream_sum"},
+                ]}),
+                encoding="utf-8",
+            )
+            agg = summarize.build_summary([rd])["table1_core_ablation"][0]
+
+        self.assertAlmostEqual(agg["mean_cost_usd"], (0.10 + 0.20 + 0.90) / 3, places=4)
+        self.assertAlmostEqual(agg["mean_cost_usd_envelope_only"], 0.15, places=4)
+        self.assertEqual(agg["cost_envelope_units"], 2)
+        self.assertEqual(agg["cost_ceiling_units"], 1)
+        self.assertEqual(agg["cost_unrecorded_units"], 0)
+
     def test_one_row_per_arm_prefers_complete_run(self):
         """Two directories for the same arm must not become two Table 1 rows."""
         with tempfile.TemporaryDirectory() as tmp:

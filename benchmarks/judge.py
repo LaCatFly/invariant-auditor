@@ -222,6 +222,7 @@ def score_prediction(
             "cost_usd": float(pred.get("cost_usd") or 0.0),
             "cost_reported_usd": pred.get("cost_reported_usd"),
             "cost_basis": pred.get("cost_basis"),
+            "cost_usage_source": pred.get("cost_usage_source"),
             "duration_sec": float(pred.get("duration_sec") or 0.0),
         }
 
@@ -263,6 +264,7 @@ def score_prediction(
         "cost_usd": float(pred.get("cost_usd") or 0.0),
         "cost_reported_usd": pred.get("cost_reported_usd"),
         "cost_basis": pred.get("cost_basis"),
+        "cost_usage_source": pred.get("cost_usage_source"),
         "duration_sec": float(pred.get("duration_sec") or 0.0),
     }
 

@@ -44,6 +44,7 @@
       "cost_usd": 0.040534,
       "cost_reported_usd": null,
       "cost_basis": "estimated_at_inferred_served_model_rates",
+      "cost_usage_source": null,
       "duration_sec": 355.117
     },
     {
@@ -69,6 +70,7 @@
       "cost_usd": 0.041015,
       "cost_reported_usd": null,
       "cost_basis": "estimated_at_inferred_served_model_rates",
+      "cost_usage_source": null,
       "duration_sec": 572.914
     }
   ]
