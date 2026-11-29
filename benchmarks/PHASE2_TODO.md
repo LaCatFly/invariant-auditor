@@ -84,6 +84,17 @@ out-of-sample number. This is the largest correctness risk in the milestone.
       the existing table explicitly as a historical aggregate with its provenance and date.
 - [ ] Every headline number must name the run directory that produced it.
 - [ ] Do not present Tier 3 descriptive cases inside pooled precision/recall.
+- [ ] **Report root-cause recall, not strict recall.** Strict TP requires a mechanism match,
+      but 26 of 45 POS-EXPLOIT labels are `mechanism_class: needs_review`, so strict recall is
+      structurally 0 for most units. Table 1 leads with root-cause recall (contract +
+      function); strict recall is reported alongside with the footnote already in
+      `SUMMARY.md`. Do not publish strict recall alone.
+- [ ] **State the residual label gap.** Piloting arm B on the two POS-EXPLOIT pilot units that
+      miss root-cause TP: both scored `function_matched_any_contract=1` — radiantcapital's
+      label names the proxy while the model found the AToken logic, and impermax's label names
+      `ImpermaxV3Borrowable.restructureBadDebt` while the model found the same function on
+      `ImpermaxV3Collateral`. Root-cause recall is therefore a lower bound on detection skill
+      until the labels bind to the contract the finding must name. Say so in the report.
 
 ---
 
@@ -126,8 +137,8 @@ out-of-sample number. This is the largest correctness risk in the milestone.
 
 ```bash
 python3 test/check_portability.py          # 100% portable
-python3 -m unittest discover -s test       # 42 tests, 1 skipped
-python3 test/test_benchmarks.py            # 25 tests
+python3 -m unittest discover -s test       # 47 tests, 1 skipped
+python3 test/test_benchmarks.py            # 30 tests
 python3 benchmarks/recost.py               # idempotent: 0 repriced
 python3 benchmarks/summarize.py --results-dirs <completed> --verify
 ```
@@ -146,6 +157,19 @@ Arm B at `medium`, unit-by-unit as they land:
 | `2024-01-radiantcapital_exp` | ok | 21 | 626.7s | $0.0722 |
 | `2025-04-impermaxv3_exp` | ok | 12 | 660.8s | $0.0492 |
 | `c4-2024-05-bakerfi` | ok | 12 | 289.8s | $0.0328 |
+| `c4-2025-01-liquid-ron` | ok | 12 | 494.2s | $0.0379 |
+| `2026-11-gdc_exp` | **timeout** | — | 900.0s | $0.2591 |
+| `c4-twin-2025-01-bakerfi-mitigation` | ok | 14 | 223.2s | $0.0351 |
+
+`2026-11-gdc_exp` is the 6th unit of 10 and the first to hit the 900s ceiling; it did not
+finish. Everything else is `ok`. Current judge read (7 scored): strict TP 0/5, root-cause TP
+0/5, `function_matched_any_contract` 1/5, FP 1/1.
+
+The single FP is the NEG-TWIN `c4-twin-2025-01-bakerfi-mitigation`, where the model reported
+two Highs (unbounded Pyth `getPriceUnsafe` pricing `totalAssets`, and `amountOutMinimum=0`
+when `maxSlippage` is unset) with line-level evidence. It is bucketed `unadjudicated-FP`
+because fail-closed requires that until a plausible-new-bug adjudication exists — check
+whether the mitigation actually closed those paths before recording it as a false positive.
 
 **Cost accounting confirmed on real data.** `2024-01-radiantcapital_exp` stored
 `cost_reported_usd = $1.4567` (the proxy's sonnet-list figure) against
