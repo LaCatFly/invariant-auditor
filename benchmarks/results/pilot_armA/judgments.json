@@ -4,6 +4,8 @@
   "positives_scored": 5,
   "negatives_scored": 5,
   "strict_tp": 0,
+  "root_cause_tp": 0,
+  "function_matched_any_contract": 0,
   "contract_only_tp": 1,
   "false_negatives": 5,
   "fp": 0,
@@ -29,6 +31,8 @@
       "year_stratum": "2024",
       "is_positive": true,
       "strict_tp": false,
+      "root_cause_tp": false,
+      "function_matched_any_contract": false,
       "contract_only_tp": false,
       "false_negative": true,
       "fp": false,
@@ -39,6 +43,8 @@
       "hindsight_excluded": 0,
       "function_unlabeled": false,
       "cost_usd": 0.0,
+      "cost_reported_usd": null,
+      "cost_basis": null,
       "duration_sec": 0.579
     },
     {
@@ -49,6 +55,8 @@
       "year_stratum": "2025",
       "is_positive": true,
       "strict_tp": false,
+      "root_cause_tp": false,
+      "function_matched_any_contract": false,
       "contract_only_tp": true,
       "false_negative": true,
       "fp": false,
@@ -59,6 +67,8 @@
       "hindsight_excluded": 0,
       "function_unlabeled": false,
       "cost_usd": 0.0,
+      "cost_reported_usd": null,
+      "cost_basis": null,
       "duration_sec": 2.098
     },
     {
@@ -69,6 +79,8 @@
       "year_stratum": "2026",
       "is_positive": true,
       "strict_tp": false,
+      "root_cause_tp": false,
+      "function_matched_any_contract": false,
       "contract_only_tp": false,
       "false_negative": true,
       "fp": false,
@@ -79,6 +91,8 @@
       "hindsight_excluded": 0,
       "function_unlabeled": false,
       "cost_usd": 0.0,
+      "cost_reported_usd": null,
+      "cost_basis": null,
       "duration_sec": 1.285
     },
     {
@@ -89,6 +103,8 @@
       "year_stratum": "2024",
       "is_positive": true,
       "strict_tp": false,
+      "root_cause_tp": false,
+      "function_matched_any_contract": false,
       "contract_only_tp": false,
       "false_negative": true,
       "fp": false,
@@ -99,6 +115,8 @@
       "hindsight_excluded": 0,
       "function_unlabeled": true,
       "cost_usd": 0.0,
+      "cost_reported_usd": null,
+      "cost_basis": null,
       "duration_sec": 0.576
     },
     {
@@ -109,6 +127,8 @@
       "year_stratum": "2025",
       "is_positive": true,
       "strict_tp": false,
+      "root_cause_tp": false,
+      "function_matched_any_contract": false,
       "contract_only_tp": false,
       "false_negative": true,
       "fp": false,
@@ -119,6 +139,8 @@
       "hindsight_excluded": 0,
       "function_unlabeled": true,
       "cost_usd": 0.0,
+      "cost_reported_usd": null,
+      "cost_basis": null,
       "duration_sec": 0.61
     },
     {
@@ -129,6 +151,8 @@
       "year_stratum": "2025",
       "is_positive": false,
       "strict_tp": false,
+      "root_cause_tp": false,
+      "function_matched_any_contract": false,
       "contract_only_tp": false,
       "false_negative": false,
       "fp": false,
@@ -139,6 +163,8 @@
       "hindsight_excluded": 0,
       "function_unlabeled": false,
       "cost_usd": 0.0,
+      "cost_reported_usd": null,
+      "cost_basis": null,
       "duration_sec": 0.406
     },
     {
@@ -149,6 +175,8 @@
       "year_stratum": "2025",
       "is_positive": false,
       "strict_tp": false,
+      "root_cause_tp": false,
+      "function_matched_any_contract": false,
       "contract_only_tp": false,
       "false_negative": false,
       "fp": false,
@@ -159,6 +187,8 @@
       "hindsight_excluded": 0,
       "function_unlabeled": false,
       "cost_usd": 0.0,
+      "cost_reported_usd": null,
+      "cost_basis": null,
       "duration_sec": 0.213
     },
     {
@@ -169,6 +199,8 @@
       "year_stratum": "2026",
       "is_positive": false,
       "strict_tp": false,
+      "root_cause_tp": false,
+      "function_matched_any_contract": false,
       "contract_only_tp": false,
       "false_negative": false,
       "fp": false,
@@ -179,6 +211,8 @@
       "hindsight_excluded": 0,
       "function_unlabeled": false,
       "cost_usd": 0.0,
+      "cost_reported_usd": null,
+      "cost_basis": null,
       "duration_sec": 0.235
     },
     {
@@ -189,6 +223,8 @@
       "year_stratum": "2026",
       "is_positive": false,
       "strict_tp": false,
+      "root_cause_tp": false,
+      "function_matched_any_contract": false,
       "contract_only_tp": false,
       "false_negative": false,
       "fp": false,
@@ -199,6 +235,8 @@
       "hindsight_excluded": 0,
       "function_unlabeled": false,
       "cost_usd": 0.0,
+      "cost_reported_usd": null,
+      "cost_basis": null,
       "duration_sec": 0.221
     },
     {
@@ -209,6 +247,8 @@
       "year_stratum": "2024",
       "is_positive": false,
       "strict_tp": false,
+      "root_cause_tp": false,
+      "function_matched_any_contract": false,
       "contract_only_tp": false,
       "false_negative": false,
       "fp": false,
@@ -219,6 +259,8 @@
       "hindsight_excluded": 0,
       "function_unlabeled": false,
       "cost_usd": 0.0,
+      "cost_reported_usd": null,
+      "cost_basis": null,
       "duration_sec": 0.216
     }
   ]

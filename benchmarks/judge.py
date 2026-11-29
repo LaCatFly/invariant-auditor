@@ -5,7 +5,14 @@ Step 2A.5: Root-Cause Rubric Judge & Two-Judge Agreement (Cohen's kappa).
 Implements strict §2.4 scoring:
 - Strict TP on positives: Critical/High finding matches root_contract, root_function
   (when labeled), and canonicalized mechanism_class.
-- Contract-only partial matches tracked separately (never inflated into strict TP).
+- Root-cause TP on exploit units: matches root_contract and root_function (when labeled),
+  without requiring the mechanism. This is the highest bar the labels substantiate on their
+  own — 58% of POS-EXPLOIT labels are `mechanism_class: needs_review` — and is the recall
+  Table 1 leads with. Strict recall is reported alongside and is 0 for those units until a
+  Judge-2 adjudication table exists.
+- Contract-only partial matches tracked separately (never inflated into strict TP or root-cause
+  TP). POS-AUDIT units have no labeled root contract, so any Crit/High stays contract-only
+  unless an adjudication promotes it.
 - Negative Critical/High alerts split into gate-confirmed vs unconfirmed and bucketed
   via adjudication (confirmed-FP, plausible-new-bug, out-of-scope).
 - Hindsight exclusion guard drops findings citing post-incident exploiter tags.
@@ -118,15 +125,30 @@ def score_prediction(
         clean_crit_high.append(f)
 
     if is_positive:
+        # "root_cause_recall": a Crit/High finding lands on the labeled root contract and
+        # (when labeled) root function. This is the highest bar the labels support on their
+        # own — mechanism_class is `needs_review` for 58% of POS-EXPLOIT units, so strict TP
+        # is unusable without a Judge-2 table. Never relax this to "any finding on any
+        # contract": the root contract is what the label actually knows.
+        root_cause_tp = False
+        # Diagnostic only: a Crit/High named the labeled root function but was bound to a
+        # neighboring contract, so it is not a root-cause TP. Recorded instead of silently
+        # reading as a plain miss; never folded into any TP tier.
+        function_any = False
         if cat == "POS-AUDIT":
             # Contest repo positives require either human/Judge-2 root-cause adjudication or explicit contract match
             if adjudication and "strict_tp" in adjudication:
                 strict_tp = bool(adjudication["strict_tp"])
                 contract_only = bool(adjudication.get("contract_only_tp", False))
+                root_cause_tp = bool(adjudication.get("root_cause_tp", strict_tp or contract_only))
                 fn_unlabeled = False
             else:
                 strict_tp = False
                 contract_only = bool(clean_crit_high)
+                # A contest label carries no root contract, so "any Crit/High" is not evidence
+                # of a root-cause hit. Count it as contract-only and leave root_cause_tp False;
+                # only an adjudication can promote it.
+                root_cause_tp = False
                 fn_unlabeled = True
         else:
             lbl_mech = normalize_mechanism(label.get("mechanism_class"))
@@ -134,11 +156,17 @@ def score_prediction(
             contract_only = False
             fn_unlabeled = False
             for f in clean_crit_high:
+                fn_hit, is_unlbl = _match_function(f, label)
+                if fn_hit:
+                    # Diagnostic only: named the labeled root function, even if bound to a
+                    # neighboring contract. Not a TP tier — never fold into root_cause_tp.
+                    function_any = True
                 c_hit = _match_contract(f, label)
                 if not c_hit:
                     continue
                 contract_only = True
-                fn_hit, is_unlbl = _match_function(f, label)
+                if fn_hit:
+                    root_cause_tp = True
                 f_mech = normalize_mechanism(f.get("mechanism_class") or f.get("title"))
                 mech_hit = (lbl_mech != "needs_review" and f_mech == lbl_mech) or (
                     adjudication is not None and bool(adjudication.get("mechanism_confirmed"))
@@ -156,6 +184,8 @@ def score_prediction(
             "year_stratum": label.get("year_stratum") or pred.get("year_stratum"),
             "is_positive": True,
             "strict_tp": strict_tp,
+            "root_cause_tp": root_cause_tp,
+            "function_matched_any_contract": function_any,
             "contract_only_tp": contract_only and not strict_tp,
             "false_negative": not strict_tp,
             "fp": False,
@@ -194,6 +224,8 @@ def score_prediction(
         "year_stratum": label.get("year_stratum") or pred.get("year_stratum"),
         "is_positive": False,
         "strict_tp": False,
+        "root_cause_tp": False,
+        "function_matched_any_contract": False,
         "contract_only_tp": False,
         "false_negative": False,
         "fp": is_fp,
@@ -281,6 +313,8 @@ def judge_results_dir(
         "positives_scored": len(pos_rows),
         "negatives_scored": len(neg_rows),
         "strict_tp": sum(1 for s in pos_rows if s["strict_tp"]),
+        "root_cause_tp": sum(1 for s in pos_rows if s["root_cause_tp"]),
+        "function_matched_any_contract": sum(1 for s in pos_rows if s["function_matched_any_contract"]),
         "contract_only_tp": sum(1 for s in pos_rows if s["contract_only_tp"]),
         "false_negatives": sum(1 for s in pos_rows if s["false_negative"]),
         "fp": sum(1 for s in neg_rows if s["fp"]),
@@ -343,7 +377,10 @@ def main() -> None:
     out_json.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     out_md.write_text(md, encoding="utf-8")
     print(
-        f"[OK] Scored {summary['total_scored']} predictions -> TP={summary['strict_tp']}/{summary['positives_scored']}, "
+        f"[OK] Scored {summary['total_scored']} predictions -> "
+        f"strict TP={summary['strict_tp']}/{summary['positives_scored']}, "
+        f"root-cause TP={summary['root_cause_tp']}/{summary['positives_scored']}, "
+        f"function-any-contract={summary['function_matched_any_contract']}/{summary['positives_scored']}, "
         f"FP={summary['fp']}/{summary['negatives_scored']}, kappa={summary['cohens_kappa']}"
     )
 

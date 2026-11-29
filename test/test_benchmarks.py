@@ -657,6 +657,7 @@ class TestJudgeScoringAndKappa(unittest.TestCase):
         }
         s1 = judge.score_prediction(pred_strict, lbl)
         self.assertTrue(s1["strict_tp"])
+        self.assertTrue(s1["root_cause_tp"])
         self.assertFalse(s1["contract_only_tp"])
 
         # Wrong mechanism + hindsight finding excluded
@@ -670,6 +671,8 @@ class TestJudgeScoringAndKappa(unittest.TestCase):
         }
         s2 = judge.score_prediction(pred_partial, lbl)
         self.assertFalse(s2["strict_tp"])
+        # Right contract + right function, unproven mechanism: root-cause hit, still not strict.
+        self.assertTrue(s2["root_cause_tp"])
         self.assertTrue(s2["contract_only_tp"])
         self.assertEqual(s2["hindsight_excluded"], 1)
 
@@ -686,6 +689,49 @@ class TestJudgeScoringAndKappa(unittest.TestCase):
             judge.cohens_kappa([(True, True), (True, True), (True, False), (False, False)]),
             0.5,
         )
+
+    def test_root_cause_not_inflated_by_wrong_contract_or_contest_label(self):
+        lbl = {
+            "unit_id": "u1",
+            "category": "POS-EXPLOIT",
+            "root_contract": "0x1111111111111111111111111111111111111111",
+            "root_contract_name": "Vault",
+            "root_function": "withdraw",
+            "mechanism_class": "needs_review",
+        }
+        # Right function name, entirely different contract: must not be a root-cause hit.
+        off_target = {
+            "unit_id": "u1",
+            "repeat": 1,
+            "findings": [{"contract": "Router", "function": "withdraw", "severity": "Critical"}],
+        }
+        s = judge.score_prediction(off_target, lbl)
+        self.assertFalse(s["root_cause_tp"])
+        self.assertFalse(s["contract_only_tp"])
+        self.assertTrue(s["false_negative"])
+        # Right function on the wrong contract is recorded as a diagnostic, never a TP tier.
+        self.assertTrue(s["function_matched_any_contract"])
+
+        # needs_review labels can be root-cause TP but never strict TP without adjudication.
+        on_target = {
+            "unit_id": "u1",
+            "repeat": 1,
+            "findings": [{"contract": "Vault", "function": "withdraw", "severity": "Critical"}],
+        }
+        s2 = judge.score_prediction(on_target, lbl)
+        self.assertTrue(s2["root_cause_tp"])
+        self.assertFalse(s2["strict_tp"])
+
+        # A contest (POS-AUDIT) label has no root contract: any Crit/High stays contract-only.
+        contest_lbl = {"unit_id": "c1", "category": "POS-AUDIT", "mechanism_class": "contest_judged_finding"}
+        contest_pred = {
+            "unit_id": "c1",
+            "repeat": 1,
+            "findings": [{"contract": "Vault", "function": "withdraw", "severity": "High"}],
+        }
+        s3 = judge.score_prediction(contest_pred, contest_lbl)
+        self.assertFalse(s3["root_cause_tp"])
+        self.assertTrue(s3["contract_only_tp"])
 
 
 class TestSummarizeStatsAndTables(unittest.TestCase):
@@ -724,7 +770,7 @@ class TestSummarizeStatsAndTables(unittest.TestCase):
                         {
                             "cohens_kappa": 0.9,
                             "records": [
-                                {"unit_id": "p1", "repeat": 1, "is_positive": True, "strict_tp": bool(tp), "contract_only_tp": False, "year_stratum": "2026", "cost_usd": 0.5, "duration_sec": 12.0},
+                                {"unit_id": "p1", "repeat": 1, "is_positive": True, "strict_tp": bool(tp), "root_cause_tp": bool(tp), "contract_only_tp": False, "year_stratum": "2026", "cost_usd": 0.5, "duration_sec": 12.0},
                                 {"unit_id": "n1", "repeat": 1, "is_positive": False, "fp": bool(fp), "gate_confirmed_hits": 0, "year_stratum": "2026", "cost_usd": 0.4, "duration_sec": 10.0},
                             ],
                         }

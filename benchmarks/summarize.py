@@ -68,14 +68,17 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
     neg = [r for r in recs if not r.get("is_positive")]
     n_pos, n_neg = len(pos), len(neg)
     tp = sum(1 for r in pos if r.get("strict_tp"))
+    rc_tp = sum(1 for r in pos if r.get("root_cause_tp"))
     c_tp = sum(1 for r in pos if r.get("contract_only_tp"))
     fp = sum(1 for r in neg if r.get("fp"))
     fp_gate = sum(1 for r in neg if r.get("fp") and r.get("gate_confirmed_hits", 0) > 0)
 
     rec = tp / n_pos if n_pos else 0.0
+    rc_rec = rc_tp / n_pos if n_pos else 0.0
     fpr = fp / n_neg if n_neg else 0.0
-    prec_bal = (tp / (tp + fp)) if (tp + fp) > 0 else 0.0
-    f1_bal = (2.0 * prec_bal * rec / (prec_bal + rec)) if (prec_bal + rec) > 0 else 0.0
+    # Precision/F1/Bayes all pair with the headline root-cause tier so a row never mixes tiers.
+    prec_bal = (rc_tp / (rc_tp + fp)) if (rc_tp + fp) > 0 else 0.0
+    f1_bal = (2.0 * prec_bal * rc_rec / (prec_bal + rc_rec)) if (prec_bal + rc_rec) > 0 else 0.0
 
     # Year & cutoff strata on positives
     cutoff_raw = str(meta.get("model_cutoff") or "")
@@ -84,7 +87,7 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
     pre_k = pre_n = post_k = post_n = 0
     for yr in ("2024", "2025", "2026"):
         yr_pos = [r for r in pos if str(r.get("year_stratum")) == yr]
-        yk = sum(1 for r in yr_pos if r.get("strict_tp"))
+        yk = sum(1 for r in yr_pos if r.get("root_cause_tp"))
         yn = len(yr_pos)
         by_year[yr] = {"tp": yk, "n": yn, "recall": round(yk / yn, 6) if yn else None}
         if cutoff_yr is not None and yn:
@@ -101,7 +104,7 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
     mean_sec = sum(float(r.get("duration_sec") or 0.0) for r in recs) / total_n if total_n else 0.0
 
     unit_outcomes = {
-        f"{r['unit_id']}__r{r.get('repeat', 1)}": (bool(r["strict_tp"]) if r["is_positive"] else not bool(r["fp"]))
+        f"{r['unit_id']}__r{r.get('repeat', 1)}": (bool(r["root_cause_tp"]) if r["is_positive"] else not bool(r["fp"]))
         for r in recs
     }
 
@@ -119,6 +122,9 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
         "contract_only_tp": c_tp,
         "recall": round(rec, 6),
         "recall_ci95": list(wilson_ci(tp, n_pos)),
+        "root_cause_tp": rc_tp,
+        "root_cause_recall": round(rc_rec, 6),
+        "root_cause_recall_ci95": list(wilson_ci(rc_tp, n_pos)),
         "n_neg": n_neg,
         "fp": fp,
         "fp_gate_confirmed": fp_gate,
@@ -126,8 +132,8 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
         "fpr_ci95": list(wilson_ci(fp, n_neg)),
         "precision_1to1": round(prec_bal, 6),
         "f1_1to1": round(f1_bal, 6),
-        "bayes_precision_5pct": bayes_precision(rec, fpr, 0.05),
-        "bayes_precision_10pct": bayes_precision(rec, fpr, 0.10),
+        "bayes_precision_5pct": bayes_precision(rc_rec, fpr, 0.05),
+        "bayes_precision_10pct": bayes_precision(rc_rec, fpr, 0.10),
         "mean_cost_usd": round(mean_cost, 4),
         "cost_bases": dict(collections.Counter(
             str(r.get("cost_basis") or "unrecorded") for r in recs
@@ -205,16 +211,24 @@ def render_summary_md(summary: Dict[str, Any]) -> str:
             return
         lines.extend(
             [
-                "| Arm | Model | Recall (95% CI) | FPR (95% CI) | 1:1 F1 | Bayes Prec @5% | Mean Cost | Mean Time |",
-                "|---|---|---:|---:|---:|---:|---:|---:|",
+                "| Arm | Model | Root-Cause Recall (95% CI) | Strict Recall (95% CI) | FPR (95% CI) | 1:1 F1 | Bayes Prec @5% | Mean Cost | Mean Time |",
+                "|---|---|---:|---:|---:|---:|---:|---:|---:|",
             ]
         )
         for r in rows:
             lines.append(
-                f"| Arm {r['arm']} | `{r['model']}` | {_fmt_pct_ci(r['tp'], r['n_pos'])} | "
-                f"{_fmt_pct_ci(r['fp'], r['n_neg'])} | {r['f1_1to1'] * 100:.1f}% | "
+                f"| Arm {r['arm']} | `{r['model']}` | {_fmt_pct_ci(r['root_cause_tp'], r['n_pos'])} | "
+                f"{_fmt_pct_ci(r['tp'], r['n_pos'])} | {_fmt_pct_ci(r['fp'], r['n_neg'])} | "
+                f"{r['f1_1to1'] * 100:.1f}% | "
                 f"{r['bayes_precision_5pct'] * 100:.1f}% | ${r['mean_cost_usd']:.2f} | {r['mean_duration_sec']:.1f}s |"
             )
+        lines.append("")
+        lines.append(
+            "_Root-cause recall = Crit/High on the labeled root contract and function; the highest bar the "
+            "labels substantiate (58% of POS-EXPLOIT labels have `mechanism_class: needs_review`). "
+            "Strict recall additionally requires a mechanism match and is 0 for those units until a "
+            "Judge-2 adjudication table exists; do not report strict recall alone._"
+        )
         lines.append("")
 
     _emit_table("Table 1 — Core 4-Arm Ablation (Single Harness: `claude`)", summary["table1_core_ablation"])
@@ -236,16 +250,17 @@ def render_summary_tex(summary: Dict[str, Any]) -> str:
         "\\begin{table}[t]",
         "\\centering",
         "\\caption{Core 4-Arm Ablation (Table 1, Single Harness \\texttt{claude})}",
-        "\\begin{tabular}{llrrrr}",
+        "\\begin{tabular}{llrrrrr}",
         "\\toprule",
-        "Arm & Model & Recall & FPR & 1:1 F1 & Cost/Unit \\\\",
+        "Arm & Model & Root-Cause Recall & Strict Recall & FPR & 1:1 F1 & Cost/Unit \\\\",
         "\\midrule",
     ]
     for r in summary["table1_core_ablation"]:
+        rc_p = (100.0 * r["root_cause_tp"] / r["n_pos"]) if r["n_pos"] else 0.0
         rec_p = (100.0 * r["tp"] / r["n_pos"]) if r["n_pos"] else 0.0
         fpr_p = (100.0 * r["fp"] / r["n_neg"]) if r["n_neg"] else 0.0
         lines.append(
-            f"Arm {r['arm']} & \\texttt{{{r['model']}}} & {rec_p:.1f}\\% & {fpr_p:.1f}\\% & "
+            f"Arm {r['arm']} & \\texttt{{{r['model']}}} & {rc_p:.1f}\\% & {rec_p:.1f}\\% & {fpr_p:.1f}\\% & "
             f"{r['f1_1to1'] * 100:.1f}\\% & \\${r['mean_cost_usd']:.2f} \\\\"
         )
     lines.extend(["\\bottomrule", "\\end{tabular}", "\\end{table}", ""])
