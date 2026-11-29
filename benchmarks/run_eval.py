@@ -780,6 +780,12 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
     slither_json = ws_dir / "slither_raw.json"
     triage_md = ws_dir / "slither_triage.md"
     cands_json = ws_dir / "slither_candidates.json"
+    # Delete prior artifacts before running. Slither writes no JSON at all when compilation
+    # throws, so checking only for the file's existence would read a previous run's output and
+    # report `status=ok, compile_status=compiled, 0 findings` for a unit that never compiled.
+    for stale in (slither_json, triage_md, cands_json):
+        if stale.exists():
+            stale.unlink()
 
     # Prefer isolated primary contract subtree if multiple contracts exist in closure
     c0_dir = src_dir / "c0"
@@ -835,7 +841,7 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
             "duration_sec": round(time.monotonic() - t0, 3),
         }
 
-    if not slither_json.is_file() or slither_json.stat().st_size == 0:
+    if proc.returncode != 0 or not slither_json.is_file() or slither_json.stat().st_size == 0:
         return {
             "unit_id": unit["unit_id"],
             "arm": "A",

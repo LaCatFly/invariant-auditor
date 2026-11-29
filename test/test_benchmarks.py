@@ -491,32 +491,63 @@ class TestRunEvalWorkspaceAndBlinding(unittest.TestCase):
             ws = Path(tmp)
             (ws / "src").mkdir()
             (ws / "src" / "Vault.sol").write_text("pragma solidity ^0.8.20; contract Vault {}", encoding="utf-8")
-            (ws / "slither_raw.json").write_text(json.dumps({"results": {"detectors": []}}), encoding="utf-8")
-            (ws / "slither_candidates.json").write_text(
-                json.dumps(
-                    [
-                        {
-                            "id": "SL-001",
-                            "check": "reentrancy-eth",
-                            "impact": "High",
-                            "file": "src/Vault.sol",
-                            "lines": [10, 11],
-                            "description": "Reentrancy in Vault.withdraw",
-                        }
-                    ]
-                ),
-                encoding="utf-8",
-            )
             unit = {
                 "unit_id": "2026-01-vault_exp",
                 "closure_addresses": [{"address": "0x1111111111111111111111111111111111111111", "name": "Vault"}],
             }
-            with mock.patch.object(run_eval.subprocess, "run", return_value=mock.Mock(returncode=0, stderr="")):
+            candidates = [
+                {
+                    "id": "SL-001",
+                    "check": "reentrancy-eth",
+                    "impact": "High",
+                    "file": "src/Vault.sol",
+                    "lines": [10, 11],
+                    "description": "Reentrancy in Vault.withdraw",
+                }
+            ]
+
+            # Slither writes slither_raw.json only when it compiles; the mock must do the same,
+            # or the run has no output to read. The triage subprocess is a separate call.
+            def _slither_writes(cmd, **kwargs):
+                if cmd[0] == "slither":
+                    Path(cmd[cmd.index("--json") + 1]).write_text(
+                        json.dumps({"success": True, "results": {"detectors": []}}), encoding="utf-8"
+                    )
+                elif "--candidates-json" in cmd:
+                    Path(cmd[cmd.index("--candidates-json") + 1]).write_text(
+                        json.dumps(candidates), encoding="utf-8"
+                    )
+                return mock.Mock(returncode=0, stderr="")
+
+            with mock.patch.object(run_eval.subprocess, "run", side_effect=_slither_writes):
                 res = run_eval.run_arm_a(unit, ws)
             self.assertEqual(res["status"], "ok")
             self.assertTrue(res["root_contract_hit"])
             self.assertEqual(res["findings"][0]["contract"], "src/Vault.sol")
             self.assertIn("Reentrancy in Vault.withdraw", res["findings"][0]["evidence"])
+
+    def test_arm_a_does_not_reuse_stale_slither_output(self):
+        """A crashed Slither must not be read as success off a previous run's artifact."""
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            (ws / "src").mkdir()
+            (ws / "src" / "Vault.sol").write_text("pragma solidity ^0.8.20; contract Vault {}", encoding="utf-8")
+            # Artifact left behind by an earlier successful run.
+            (ws / "slither_raw.json").write_text(
+                json.dumps({"success": True, "results": {"detectors": []}}), encoding="utf-8"
+            )
+            (ws / "slither_candidates.json").write_text(json.dumps([]), encoding="utf-8")
+            unit = {"unit_id": "2026-01-vault_exp", "closure_addresses": []}
+
+            # This run crashes and writes nothing.
+            with mock.patch.object(
+                run_eval.subprocess, "run", return_value=mock.Mock(returncode=1, stderr="InvalidCompilation")
+            ):
+                res = run_eval.run_arm_a(unit, ws)
+            self.assertEqual(res["status"], "compile_failed")
+            self.assertEqual(res["findings"], [])
+            # The stale artifact must be gone, not silently reused next time.
+            self.assertFalse((ws / "slither_raw.json").exists())
 
     def test_extract_cli_error_max_turns_and_provider_flag_normalization(self):
         err_env = json.dumps(
