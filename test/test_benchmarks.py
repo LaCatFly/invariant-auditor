@@ -827,6 +827,41 @@ class TestSummarizeStatsAndTables(unittest.TestCase):
             self.assertEqual(tex.count("Root-Cause Recall"), 2)
             self.assertEqual(tex.count("Strict Recall"), 2)
 
+    def test_one_row_per_arm_prefers_complete_run(self):
+        """Two directories for the same arm must not become two Table 1 rows."""
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            for run_id, n_recs, created in [
+                ("armB_pilot_early", 2, "2026-11-28T00:00:00Z"),
+                ("armB_full", 10, "2026-11-29T00:00:00Z"),
+            ]:
+                rd = t / run_id
+                rd.mkdir()
+                (rd / "run_meta.json").write_text(
+                    json.dumps({
+                        "run_id": run_id, "arm": "B", "runner": "claude", "model": "sonnet",
+                        "created_at": created, "blind_names": False, "portability_subset": False,
+                        "pilot": True,
+                    }),
+                    encoding="utf-8",
+                )
+                recs = [
+                    {"unit_id": f"p{i}", "repeat": 1, "is_positive": True, "strict_tp": False,
+                     "strict_defined": True, "root_cause_tp": False, "contract_only_tp": False,
+                     "year_stratum": "2025", "cost_usd": 0.1, "duration_sec": 1.0}
+                    for i in range(n_recs)
+                ]
+                (rd / "judgments.json").write_text(
+                    json.dumps({"cohens_kappa": None, "records": recs}), encoding="utf-8"
+                )
+
+            summary = summarize.build_summary([t / "armB_pilot_early", t / "armB_full"])
+
+        self.assertEqual(len(summary["table1_core_ablation"]), 1)
+        self.assertEqual(summary["table1_core_ablation"][0]["run_id"], "armB_full")
+        self.assertEqual(len(summary["superseded_runs"]), 1)
+        self.assertEqual(summary["superseded_runs"][0]["run_id"], "armB_pilot_early")
+
 
 class _FakeProc:
     def __init__(self, returncode=0):

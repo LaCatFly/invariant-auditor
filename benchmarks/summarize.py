@@ -117,10 +117,12 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
         "arm": meta.get("arm"),
         "runner": meta.get("runner"),
         "model": meta.get("model"),
+        "created_at": meta.get("created_at"),
         "model_cutoff": meta.get("model_cutoff"),
         "blind_names": bool(meta.get("blind_names", False)),
         "portability_subset": bool(meta.get("portability_subset", False)),
         "pilot": bool(meta.get("pilot", False)),
+        "total_scored": total_n,
         "n_pos": n_pos,
         "tp": tp,
         "contract_only_tp": c_tp,
@@ -167,6 +169,48 @@ def _paired_mcnemar(run_a: Dict[str, Any], run_b: Dict[str, Any]) -> Dict[str, A
     }
 
 
+def _pick_one_per_key(
+    runs: List[Dict[str, Any]], key_fn
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """Keep one run per key, preferring the most complete and then the most recent.
+
+    A table row must correspond to exactly one run. Several directories can share an arm
+    (pilots, abandoned launches, resumed runs), and stacking them would let one arm occupy
+    three rows of Table 1. Preference order: non-pilot before pilot, more scored records
+    before fewer, later `created_at` before earlier, then `run_id` for a total order so the
+    choice is reproducible from the committed directories alone.
+    """
+    groups: Dict[Any, List[Dict[str, Any]]] = collections.defaultdict(list)
+    for r in runs:
+        groups[key_fn(r)].append(r)
+
+    def _rank(r: Dict[str, Any]) -> Tuple[int, int, str, str]:
+        return (
+            0 if r.get("pilot") else 1,
+            int(r.get("total_scored") or 0),
+            str(r.get("created_at") or ""),
+            str(r.get("run_id") or ""),
+        )
+
+    kept: List[Dict[str, Any]] = []
+    dropped: List[Dict[str, Any]] = []
+    for _, group in groups.items():
+        ordered = sorted(group, key=_rank, reverse=True)
+        kept.append(ordered[0])
+        for r in ordered[1:]:
+            dropped.append(
+                {
+                    "run_id": r.get("run_id"),
+                    "arm": r.get("arm"),
+                    "model": r.get("model"),
+                    "total_scored": r.get("total_scored"),
+                    "pilot": r.get("pilot"),
+                    "reason": f"superseded by {ordered[0].get('run_id')} for the same key",
+                }
+            )
+    return kept, dropped
+
+
 def build_summary(results_dirs: List[Path]) -> Dict[str, Any]:
     runs: List[Dict[str, Any]] = []
     for d in results_dirs:
@@ -178,14 +222,16 @@ def build_summary(results_dirs: List[Path]) -> Dict[str, Any]:
         judg = json.loads(judg_p.read_text(encoding="utf-8"))
         runs.append(_aggregate_run(meta, judg))
 
-    table1_runs = sorted(
+    table1_runs, t1_dropped = _pick_one_per_key(
         [r for r in runs if not r["portability_subset"] and not r["blind_names"]],
-        key=lambda x: str(x.get("arm")),
+        key_fn=lambda r: str(r.get("arm")),
     )
-    table2_runs = sorted(
+    table1_runs = sorted(table1_runs, key=lambda x: str(x.get("arm")))
+    table2_runs, t2_dropped = _pick_one_per_key(
         [r for r in runs if r["portability_subset"]],
-        key=lambda x: (str(x.get("model")), str(x.get("arm"))),
+        key_fn=lambda r: (str(r.get("model")), str(r.get("arm"))),
     )
+    table2_runs = sorted(table2_runs, key=lambda x: (str(x.get("model")), str(x.get("arm"))))
     blind_runs = [r for r in runs if r["blind_names"]]
 
     # Strip internal unit_outcomes from emitted JSON summary but compute paired McNemar first
@@ -202,6 +248,7 @@ def build_summary(results_dirs: List[Path]) -> Dict[str, Any]:
         "table2_model_portability": [{k: v for k, v in r.items() if k != "unit_outcomes"} for r in table2_runs],
         "name_blinded_runs": [{k: v for k, v in r.items() if k != "unit_outcomes"} for r in blind_runs],
         "paired_mcnemar": mcnemar_pairs,
+        "superseded_runs": t1_dropped + t2_dropped,
         "all_runs": clean_runs,
     }
 
@@ -319,7 +366,8 @@ def main() -> None:
         existing = json.loads(out_json.read_text(encoding="utf-8"))
         if existing != summary:
             raise SystemExit(f"[FAIL] Drift detected between {out_json} and regenerated summary!")
-        print(f"[PASS] Zero drift verified for {out_json.relative_to(REPO_ROOT)}")
+        label = out_json.relative_to(REPO_ROOT) if out_json.is_relative_to(REPO_ROOT) else out_json
+        print(f"[PASS] Zero drift verified for {label}")
         return
 
     out_json.parent.mkdir(parents=True, exist_ok=True)
