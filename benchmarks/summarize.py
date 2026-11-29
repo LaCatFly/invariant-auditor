@@ -104,6 +104,10 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
 
     total_n = len(recs)
     refusals = sum(1 for r in recs if r.get("prediction_status") == "refused")
+    # Units whose run produced no scan at all still score as zero findings. Keep the count on
+    # the row so a reader can tell a clean arm from one whose coverage rests on unrun units.
+    status_counts = dict(collections.Counter(str(r.get("prediction_status") or "ok") for r in recs))
+    unscanned = sum(v for k, v in status_counts.items() if k not in ("ok", "refused"))
     mean_cost = sum(float(r.get("cost_usd") or 0.0) for r in recs) / total_n if total_n else 0.0
     mean_sec = sum(float(r.get("duration_sec") or 0.0) for r in recs) / total_n if total_n else 0.0
     # A timeout has no result envelope, so its cost is the stream sum, which double-counts
@@ -135,6 +139,8 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
         "portability_subset": bool(meta.get("portability_subset", False)),
         "pilot": bool(meta.get("pilot", False)),
         "total_scored": total_n,
+        "status_counts": status_counts,
+        "unscanned_units": unscanned,
         "n_pos": n_pos,
         "tp": tp,
         "contract_only_tp": c_tp,
@@ -289,8 +295,11 @@ def render_summary_md(summary: Dict[str, Any]) -> str:
             cost_cell = f"${r['mean_cost_usd']:.2f}"
             if r.get("cost_ceiling_units"):
                 cost_cell += f"†({r['cost_ceiling_units']})"
+            rc_cell = _fmt_pct_ci(r['root_cause_tp'], r['n_pos'])
+            if r.get("unscanned_units"):
+                rc_cell += f"‡({r['unscanned_units']})"
             lines.append(
-                f"| Arm {r['arm']} | `{r['model']}` | {_fmt_pct_ci(r['root_cause_tp'], r['n_pos'])} | "
+                f"| Arm {r['arm']} | `{r['model']}` | {rc_cell} | "
                 f"{_fmt_pct_ci(r['tp'], r['strict_scorable'])} | {_fmt_pct_ci(r['fp'], r['n_neg'])} | "
                 f"{r['f1_1to1'] * 100:.1f}% | "
                 f"{r['bayes_precision_5pct'] * 100:.1f}% | {cost_cell} | {r['mean_duration_sec']:.1f}s |"
@@ -309,6 +318,14 @@ def render_summary_md(summary: Dict[str, Any]) -> str:
             "ceiling rather than a measured figure (no result envelope arrives). A cost marked "
             "`†(n)` includes `n` such ceiling units; the unmarked mean is fully measured. "
             "`mean_cost_usd_envelope_only` in `summary.json` is the measured-only mean._"
+        )
+        lines.append("")
+        lines.append(
+            "_A recall cell marked `‡(n)` includes `n` units whose run produced no scan "
+            "(`compile_failed`, `no_contracts_analyzed`, `skipped_no_local_source`). Those "
+            "units score zero findings, so they lower the recall denominator's numerator "
+            "without being a claim that the arm looked and found nothing. `status_counts` in "
+            "each aggregate names every status present._"
         )
         lines.append("")
 
@@ -340,11 +357,14 @@ def render_summary_tex(summary: Dict[str, Any]) -> str:
         rc_p = (100.0 * r["root_cause_tp"] / r["n_pos"]) if r["n_pos"] else 0.0
         rec_p = (100.0 * r["tp"] / r["strict_scorable"]) if r["strict_scorable"] else 0.0
         fpr_p = (100.0 * r["fp"] / r["n_neg"]) if r["n_neg"] else 0.0
+        rc_cell = f"{rc_p:.1f}\\%"
+        if r.get("unscanned_units"):
+            rc_cell += "^{\\ddagger}"
         cost_cell = f"\\${r['mean_cost_usd']:.2f}"
         if r.get("cost_ceiling_units"):
             cost_cell += "^{\\dagger}"
         lines.append(
-            f"Arm {r['arm']} & \\texttt{{{r['model']}}} & {rc_p:.1f}\\% & {rec_p:.1f}\\% & {fpr_p:.1f}\\% & "
+            f"Arm {r['arm']} & \\texttt{{{r['model']}}} & {rc_cell} & {rec_p:.1f}\\% & {fpr_p:.1f}\\% & "
             f"{r['f1_1to1'] * 100:.1f}\\% & {cost_cell} \\\\"
         )
     lines.extend(["\\bottomrule", "\\end{tabular}", "\\end{table}", ""])
@@ -353,6 +373,15 @@ def render_summary_tex(summary: Dict[str, Any]) -> str:
             [
                 "% \\dagger: mean cost includes at least one unit whose cost is a stream-sum",
                 "% ceiling (timeout, no result envelope), not a measured figure.",
+                "",
+            ]
+        )
+    if any(r.get("unscanned_units") for r in summary["table1_core_ablation"]):
+        lines.extend(
+            [
+                "% \\ddagger: recall denominator includes at least one unit whose run produced no",
+                "% scan (compile_failed / no_contracts_analyzed / skipped_no_local_source). It scores",
+                "% zero findings, which is not the same as an arm that looked and found nothing.",
                 "",
             ]
         )
@@ -375,11 +404,14 @@ def render_summary_tex(summary: Dict[str, Any]) -> str:
             rc_p = (100.0 * r["root_cause_tp"] / r["n_pos"]) if r["n_pos"] else 0.0
             rec_p = (100.0 * r["tp"] / r["strict_scorable"]) if r["strict_scorable"] else 0.0
             fpr_p = (100.0 * r["fp"] / r["n_neg"]) if r["n_neg"] else 0.0
+            rc_cell = f"{rc_p:.1f}\\%"
+            if r.get("unscanned_units"):
+                rc_cell += "^{\\ddagger}"
             cost_cell = f"\\${r['mean_cost_usd']:.2f}"
             if r.get("cost_ceiling_units"):
                 cost_cell += "^{\\dagger}"
             lines.append(
-                f"Arm {r['arm']} & \\texttt{{{r['model']}}} & {rc_p:.1f}\\% & {rec_p:.1f}\\% & "
+                f"Arm {r['arm']} & \\texttt{{{r['model']}}} & {rc_cell} & {rec_p:.1f}\\% & "
                 f"{fpr_p:.1f}\\% & {r['f1_1to1'] * 100:.1f}\\% & {cost_cell} \\\\"
             )
         lines.extend(["\\bottomrule", "\\end{tabular}", "\\end{table}", ""])

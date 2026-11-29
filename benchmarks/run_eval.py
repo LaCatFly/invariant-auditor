@@ -26,7 +26,7 @@ import sys
 import threading
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
@@ -750,6 +750,132 @@ def _find_sol_files(src_dir: Path) -> List[Path]:
     return sorted(p for p in src_dir.rglob("*.sol") if p.is_file())
 
 
+_IMPORT_RE = re.compile(r'import\s+(?:[^;]*?\s+from\s+)?["\']([^"\']+)["\']')
+
+
+def _tree_has_imports(target_dir: Path) -> bool:
+    for sol in _find_sol_files(target_dir):
+        try:
+            if "import" in sol.read_text(encoding="utf-8", errors="replace"):
+                return True
+        except OSError:
+            continue
+    return False
+
+
+def _merged_flat_sources(unit: Dict[str, Any]) -> List[Tuple[str, str]]:
+    """Rebuild each flattened Etherscan blob as one compilable file, in its original order.
+
+    Some verified contracts are published as a single flattened listing: every contract in one
+    file, in dependency order, with `import` lines stripped. Unpacking splits that listing on its
+    `// File:` markers, which loses the order (files are written sorted), and no individual file
+    then compiles because its bases live elsewhere. Concatenating them back in marker order
+    restores the listing the submitter actually verified. Each closure is kept separate: closures
+    from different addresses redeclare the same symbols, so a single combined file does not compile.
+    """
+    raw_dir = REPO_ROOT / "benchmarks" / ".cache" / "etherscan_raw"
+    chain = str(unit.get("chain") or "eth").lower()
+    out: List[Tuple[str, str]] = []
+    for idx, c in enumerate(unit.get("closure_addresses") or []):
+        raw = raw_dir / f"{chain}_{str(c.get('address') or '').lower()}.txt"
+        if not raw.is_file():
+            continue
+        split = split_concatenated_blob(raw.read_text(encoding="utf-8", errors="replace"))
+        if not split:
+            continue
+        out.append((f"c{idx}", "\n".join(split.values())))
+    return out
+
+
+def _import_closure_roots(target_dir: Path) -> List[Path]:
+    """Pick the files Slither must be pointed at individually.
+
+    crytic_compile's raw-solc platform accepts only a `.sol` file — given a directory it
+    reports `0 contracts` and Slither writes `{"success": true, "results": {}}`, which is
+    indistinguishable from a clean scan. For an unpacked Etherscan tree there is no
+    `foundry.toml` to route through, so the entry points have to be chosen here: a root is a
+    file inside `target_dir` that no sibling imports. Interface/library-only files are skipped
+    as entry points because they contain nothing to analyze on their own.
+    """
+    sols = _find_sol_files(target_dir)
+    if not sols:
+        return []
+    sol_set = {p.resolve() for p in sols}
+    imported: Set[Path] = set()
+    for sol in sols:
+        try:
+            text = sol.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for m in _IMPORT_RE.finditer(text):
+            imp = m.group(1).strip()
+            if not imp.startswith("."):
+                continue
+            cand = (sol.parent / imp).resolve()
+            if cand in sol_set:
+                imported.add(cand)
+    roots = [p for p in sols if p.resolve() not in imported]
+    if not roots:
+        # Every file imports another (a cycle): fall back to the most interesting file.
+        roots = sorted(sols, key=_solidity_interest_score, reverse=True)[:1]
+    # A root that declares only interfaces or a library has no runtime logic of its own. Test the
+    # full relative path, not the basename: auxiliary markers live in directories (`@openzeppelin/`).
+    analysed = [
+        p for p in roots
+        if not _is_auxiliary_sol_path(p.relative_to(target_dir).as_posix())
+        and _solidity_interest_score(p) > -6
+    ]
+    return sorted(analysed or roots, key=_solidity_interest_score, reverse=True)
+
+
+def _derive_vendored_remappings(src_dir: Path, target_dir: Path, ws_dir: Path) -> List[str]:
+    """Build solc remappings for dependency trees vendored under the workspace.
+
+    Etherscan Standard JSON only carries `settings.remappings` when the submitter declared
+    them; many verified contracts vendor node_modules and rely on the build tool's implicit
+    lookup instead. Slither then analyzes zero contracts and still writes a `success: true`
+    document with an empty `results`, so an unremapped unit reads as a clean scan rather than
+    an unrun one. Derive mappings from the imports actually present: for each non-relative
+    import, find the longest leading path that exists as a vendored directory and map it.
+    """
+    imports: Set[str] = set()
+    for base in (target_dir, src_dir):
+        if not base.is_dir():
+            continue
+        for sol in _find_sol_files(base):
+            try:
+                text = sol.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            for m in _IMPORT_RE.finditer(text):
+                imp = m.group(1).strip()
+                if imp and not imp.startswith(".") and not imp.startswith("/"):
+                    imports.add(imp)
+    if not imports:
+        return []
+
+    # Index every directory under the workspace so a prefix can be matched to where it landed.
+    ws_dirs = [p for p in src_dir.rglob("*") if p.is_dir()]
+
+    mapping: Dict[str, str] = {}
+    for imp in sorted(imports):
+        segs = imp.split("/")
+        # Longest prefix first so a versioned scope (@openzeppelin/contracts@5.0.2) wins over
+        # its shorter parent, which may not exist as a directory at all.
+        for k in range(len(segs) - 1, 0, -1):
+            prefix = "/".join(segs[:k])
+            want = segs[:k]
+            hit = next(
+                (d for d in ws_dirs if d.parts[-k:] == tuple(want)),
+                None,
+            )
+            if hit:
+                rel = hit.relative_to(ws_dir).as_posix()
+                mapping.setdefault(prefix, rel)
+                break
+    return [f"{prefix}/={rel}/" for prefix, rel in sorted(mapping.items())]
+
+
 def _installed_solc_version(raw_compiler: str) -> Optional[str]:
     m = re.search(r"(\d+\.\d+\.\d+)", str(raw_compiler or ""))
     if not m:
@@ -757,6 +883,62 @@ def _installed_solc_version(raw_compiler: str) -> Optional[str]:
     ver = m.group(1)
     art = Path.home() / ".solc-select" / "artifacts" / f"solc-{ver}"
     return ver if art.exists() else None
+
+
+def _solc_for_source(path: Path) -> Optional[str]:
+    """Return an installed solc that satisfies `path`'s pragma, if one is available.
+
+    A closure can mix compilers (an unpacked uniswap fork often ships 0.6.x libraries next to
+    0.8.x token code). Slither's raw-solc platform has no version auto-select, so it compiles
+    with whatever `solc` is on PATH and fails on any mismatch. Picking the compiler from the
+    file's own pragma is what makes each entry root compilable.
+    """
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")[:4000]
+    except OSError:
+        return None
+    m = re.search(r"pragma\s+solidity\s+([^;]+);", text)
+    if not m:
+        return None
+    spec = m.group(1)
+    installed = sorted(
+        (p.name[len("solc-"):] for p in (Path.home() / ".solc-select" / "artifacts").glob("solc-*")),
+        key=lambda v: tuple(int(x) for x in v.split(".") if x.isdigit()),
+    )
+    for ver in reversed(installed):
+        if _version_satisfies(ver, spec):
+            return ver
+    return None
+
+
+def _version_satisfies(version: str, spec: str) -> bool:
+    """Evaluate a solc pragma (caret, tilde, range, or exact) against a version."""
+    ver = tuple(int(x) for x in version.split(".")[:3])
+    spec = spec.strip()
+    for clause in (c.strip() for c in spec.split("||")):
+        if not clause:
+            continue
+        ok = True
+        # Require every predicate in the clause to hold.
+        for op, raw in re.findall(r"(\^|~|>=|<=|>|<|=)?\s*(\d+\.\d+\.\d+)", clause):
+            want = tuple(int(x) for x in raw.split("."))
+            if op == "^":
+                ok &= ver >= want and ver[0] == want[0]
+            elif op == "~":
+                ok &= ver >= want and ver[:2] == want[:2]
+            elif op == ">=":
+                ok &= ver >= want
+            elif op == "<=":
+                ok &= ver <= want
+            elif op == ">":
+                ok &= ver > want
+            elif op == "<":
+                ok &= ver < want
+            else:  # "=" or bare exact version
+                ok &= ver == want
+        if ok:
+            return True
+    return False
 
 
 def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dict[str, Any]:
@@ -783,77 +965,178 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
     # Delete prior artifacts before running. Slither writes no JSON at all when compilation
     # throws, so checking only for the file's existence would read a previous run's output and
     # report `status=ok, compile_status=compiled, 0 findings` for a unit that never compiled.
-    for stale in (slither_json, triage_md, cands_json):
+    for stale in (slither_json, triage_md, cands_json, *ws_dir.glob("slither_raw_*.json")):
         if stale.exists():
             stale.unlink()
 
-    # Prefer isolated primary contract subtree if multiple contracts exist in closure
-    c0_dir = src_dir / "c0"
-    target_dir = c0_dir if c0_dir.is_dir() and _find_sol_files(c0_dir) else src_dir
-    sub_sols = _find_sol_files(target_dir)
-    target_arg = str(sub_sols[0]) if len(sub_sols) == 1 else str(target_dir)
+    # Targets span every verified closure. Etherscan unpacking splits each closure into its own
+    # `src/cN/` tree, so restricting to `c0` would analyse only the primary contract and silently
+    # drop the related contracts the finding may name. Relative imports stay inside their own
+    # `cN/`, so one root set over `src/` covers them all.
+    target_dir = src_dir
 
-    cmd = ["slither", target_arg, "--json", str(slither_json)]
+    # Slither's raw-solc platform compiles only files, never a directory, so the entry points
+    # have to be named. Pointing at the tree silently yields 0 contracts and a `success: true`
+    # document that reads as a clean scan.
+    roots = _import_closure_roots(target_dir)
+    if not roots:
+        return {
+            "unit_id": unit["unit_id"],
+            "arm": "A",
+            "status": "no_contracts_analyzed",
+            "compile_status": "no_contracts_analyzed",
+            "root_contract_hit": False,
+            "slither_exit": None,
+            "stderr_tail": f"no compilable entry point under {target_dir.name}",
+            "findings": [],
+            "unconfirmed_findings": [],
+            "cost_usd": 0.0,
+            "duration_sec": round(time.monotonic() - t0, 3),
+        }
+
     remaps_file = ws_dir / "remappings.txt"
+    remaps: List[str] = []
     if remaps_file.is_file():
         remaps = [ln.strip() for ln in remaps_file.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    if not remaps:
+        # Etherscan Standard JSON unpacking vendors dependency sources under src/cN/ but only
+        # writes remappings.txt when the input declared them. Without a remapping, Slither's
+        # Foundry path fails `out/build-info is not a directory` and reports 0 findings for a
+        # unit whose dependencies are all present. Derive the mapping from where they were
+        # vendored so arm A measures the code instead of silently scoring it as clean.
+        remaps = _derive_vendored_remappings(src_dir, target_dir, ws_dir)
         if remaps:
-            cmd.extend(["--solc-remaps", " ".join(remaps)])
+            (ws_dir / "remappings.txt").write_text("\n".join(remaps) + "\n", encoding="utf-8")
 
     env = dict(os.environ)
     closure = unit.get("closure_addresses") or []
-    if closure:
-        solc_ver = _installed_solc_version(str(closure[0].get("compiler") or ""))
+    closure_solc = _installed_solc_version(str(closure[0].get("compiler") or "")) if closure else None
+
+    # Slither takes exactly one positional target, so each entry root is its own invocation.
+    # A tree with no imports at all is an Etherscan flattened listing: its files are fragments of
+    # one original file and none compiles alone, so rebuild those listings instead.
+    work: List[Tuple[Optional[str], Path]] = []
+    if not _tree_has_imports(target_dir) and len(roots) > 1:
+        flat_dir = ws_dir / "flat"
+        flat_dir.mkdir(exist_ok=True)
+        for key, text in _merged_flat_sources(unit):
+            flat_path = flat_dir / f"Flattened_{key}.sol"
+            flat_path.write_text(text, encoding="utf-8")
+            work.append((_solc_for_source(flat_path) or closure_solc, flat_path))
+    if not work:
+        work = [(_solc_for_source(r) or closure_solc, r) for r in roots]
+
+    deadline = t0 + timeout_sec
+    docs: List[Dict[str, Any]] = []
+    group_results: List[Dict[str, Any]] = []
+    for idx, (solc_ver, target) in enumerate(work):
+        group_json = ws_dir / f"slither_raw_{idx}.json"
+        cmd = ["slither", "--json", str(group_json), str(target)]
+        if remaps:
+            cmd.extend(["--solc-remaps", " ".join(remaps)])
+        group_env = dict(env)
         if solc_ver:
-            env["SOLC_VERSION"] = solc_ver
+            group_env["SOLC_VERSION"] = solc_ver
+        remaining = max(10.0, deadline - time.monotonic())
+        try:
+            proc = subprocess.run(
+                cmd,
+                cwd=str(ws_dir),
+                env=group_env,
+                capture_output=True,
+                text=True,
+                timeout=remaining,
+            )
+        except FileNotFoundError:
+            return {
+                "unit_id": unit["unit_id"],
+                "arm": "A",
+                "status": "tool_missing",
+                "compile_status": "slither_not_found",
+                "root_contract_hit": False,
+                "findings": [],
+                "unconfirmed_findings": [],
+                "cost_usd": 0.0,
+                "duration_sec": round(time.monotonic() - t0, 3),
+            }
+        except subprocess.TimeoutExpired:
+            return {
+                "unit_id": unit["unit_id"],
+                "arm": "A",
+                "status": "timeout",
+                "compile_status": "timeout",
+                "root_contract_hit": False,
+                "stderr_tail": _sanitize_paths(f"solc {solc_ver}: {target.name}"),
+                "findings": [],
+                "unconfirmed_findings": [],
+                "cost_usd": 0.0,
+                "duration_sec": round(time.monotonic() - t0, 3),
+            }
 
-    try:
-        proc = subprocess.run(
-            cmd,
-            cwd=str(ws_dir),
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=timeout_sec,
+        # Slither's exit code is not a compile signal: it exits 255 when compilation succeeds
+        # and detectors fire, and 1 (with no JSON written) when compilation fails. Presence of
+        # a parseable JSON document is the only reliable success test.
+        doc: Optional[Dict[str, Any]] = None
+        if group_json.is_file() and group_json.stat().st_size > 0:
+            try:
+                loaded = json.loads(group_json.read_text(encoding="utf-8"))
+                doc = loaded if isinstance(loaded, dict) else None
+            except Exception:
+                doc = None
+        group_results.append(
+            {
+                "solc": solc_ver,
+                "target": str(target.relative_to(ws_dir)),
+                "exit": proc.returncode,
+                "doc": doc is not None,
+                "detectors": len(((doc or {}).get("results") or {}).get("detectors") or []),
+            },
         )
-    except FileNotFoundError:
-        return {
-            "unit_id": unit["unit_id"],
-            "arm": "A",
-            "status": "tool_missing",
-            "compile_status": "slither_not_found",
-            "root_contract_hit": False,
-            "findings": [],
-            "unconfirmed_findings": [],
-            "cost_usd": 0.0,
-            "duration_sec": round(time.monotonic() - t0, 3),
-        }
-    except subprocess.TimeoutExpired:
-        return {
-            "unit_id": unit["unit_id"],
-            "arm": "A",
-            "status": "timeout",
-            "compile_status": "timeout",
-            "root_contract_hit": False,
-            "findings": [],
-            "unconfirmed_findings": [],
-            "cost_usd": 0.0,
-            "duration_sec": round(time.monotonic() - t0, 3),
-        }
+        if doc is not None:
+            docs.append(doc)
 
-    if proc.returncode != 0 or not slither_json.is_file() or slither_json.stat().st_size == 0:
+    if not docs:
+        last = group_results[-1] if group_results else {}
         return {
             "unit_id": unit["unit_id"],
             "arm": "A",
             "status": "compile_failed",
             "compile_status": "compile_failed",
             "root_contract_hit": False,
-            "stderr_tail": _sanitize_paths((proc.stderr or "")[-400:]),
+            "slither_exit": last.get("exit"),
+            "slither_groups": group_results,
             "findings": [],
             "unconfirmed_findings": [],
             "cost_usd": 0.0,
             "duration_sec": round(time.monotonic() - t0, 3),
         }
+
+    # A `success: true` document whose `results` holds no `detectors` list means Slither
+    # parsed nothing — usually an unresolved import. Slither still exits 0 and prints
+    # "No contract was analyzed", so without this check the unit would score as a clean scan.
+    docs_with_detectors = [d for d in docs if "detectors" in (d.get("results") or {})]
+    if not docs_with_detectors:
+        last = group_results[-1] if group_results else {}
+        return {
+            "unit_id": unit["unit_id"],
+            "arm": "A",
+            "status": "no_contracts_analyzed",
+            "compile_status": "no_contracts_analyzed",
+            "root_contract_hit": False,
+            "slither_exit": last.get("exit"),
+            "slither_groups": group_results,
+            "findings": [],
+            "unconfirmed_findings": [],
+            "cost_usd": 0.0,
+            "duration_sec": round(time.monotonic() - t0, 3),
+        }
+
+    # Merge every group's detectors into the single document the triage step reads.
+    merged_detectors: List[Any] = []
+    for d in docs_with_detectors:
+        merged_detectors.extend((d.get("results") or {}).get("detectors") or [])
+    slither_doc = {"success": True, "results": {"detectors": merged_detectors}}
+    slither_json.write_text(json.dumps(slither_doc), encoding="utf-8")
 
     subprocess.run(
         [

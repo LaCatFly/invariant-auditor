@@ -549,6 +549,127 @@ class TestRunEvalWorkspaceAndBlinding(unittest.TestCase):
             # The stale artifact must be gone, not silently reused next time.
             self.assertFalse((ws / "slither_raw.json").exists())
 
+    def test_arm_a_treats_nonzero_exit_with_json_as_success(self):
+        """Slither exits 255 when it compiles and fires detectors; that is success, not a
+        compile failure. A run whose JSON parses must be scored, not discarded."""
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            (ws / "src").mkdir()
+            (ws / "src" / "Vault.sol").write_text("pragma solidity ^0.8.20; contract Vault {}", encoding="utf-8")
+            candidates = [
+                {
+                    "check": "reentrancy-eth",
+                    "impact": "High",
+                    "file": "src/Vault.sol",
+                    "files": ["src/Vault.sol"],
+                    "lines": [12],
+                    "description": "Reentrancy in Vault.withdraw",
+                }
+            ]
+            unit = {
+                "unit_id": "2026-01-vault_exp",
+                "closure_addresses": [{"address": "0x1111111111111111111111111111111111111111", "name": "Vault"}],
+            }
+
+            def _slither_writes(cmd, **kwargs):
+                if cmd[0] == "slither":
+                    Path(cmd[cmd.index("--json") + 1]).write_text(
+                        json.dumps({"success": True, "results": {"detectors": []}}), encoding="utf-8"
+                    )
+                elif "--candidates-json" in cmd:
+                    Path(cmd[cmd.index("--candidates-json") + 1]).write_text(
+                        json.dumps(candidates), encoding="utf-8"
+                    )
+                # Detector hits make Slither return 255 despite a successful compile.
+                return mock.Mock(returncode=255, stderr="")
+
+            with mock.patch.object(run_eval.subprocess, "run", side_effect=_slither_writes):
+                res = run_eval.run_arm_a(unit, ws)
+            self.assertEqual(res["status"], "ok")
+            self.assertEqual(len(res["findings"]), 1)
+            self.assertTrue(res["root_contract_hit"])
+
+    def test_arm_a_marks_zero_contract_scan_distinct_from_clean(self):
+        """When Slither resolves no contracts it still writes `success: true` with an empty
+        `results`. That is an unrun scan, not a clean one, and must not score as zero findings."""
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            (ws / "src").mkdir()
+            (ws / "src" / "Vault.sol").write_text("pragma solidity ^0.8.20; contract Vault {}", encoding="utf-8")
+            unit = {
+                "unit_id": "2026-01-vault_exp",
+                "closure_addresses": [{"address": "0x1111111111111111111111111111111111111111", "name": "Vault"}],
+            }
+
+            def _slither_writes(cmd, **kwargs):
+                if cmd[0] == "slither":
+                    # Exactly the document Slither emits after "No contract was analyzed".
+                    Path(cmd[cmd.index("--json") + 1]).write_text(
+                        json.dumps({"success": True, "error": None, "results": {}}), encoding="utf-8"
+                    )
+                return mock.Mock(returncode=0, stderr="No contract was analyzed (0 contracts)")
+
+            with mock.patch.object(run_eval.subprocess, "run", side_effect=_slither_writes):
+                res = run_eval.run_arm_a(unit, ws)
+            self.assertEqual(res["status"], "no_contracts_analyzed")
+            self.assertEqual(res["compile_status"], "no_contracts_analyzed")
+            self.assertEqual(res["findings"], [])
+
+    def test_arm_a_rebuilds_flattened_listing_when_tree_has_no_imports(self):
+        """An Etherscan flattened listing unpacks into order-losing fragments that no one of
+        which compiles alone. Arm A must rebuild each closure's listing instead of scoring the
+        unit as a compile failure."""
+        blob = (
+            "// File: contracts/Base.sol\n"
+            "pragma solidity =0.8.20;\n"
+            "contract Base { uint x; }\n"
+            "\n"
+            "// File: contracts/Child.sol\n"
+            "pragma solidity =0.8.20;\n"
+            "contract Child is Base { uint y; }\n"
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            ws = tmp
+            (ws / "src").mkdir()
+            # Unpacked order is alphabetical, so Base lands after Child and neither compiles.
+            (ws / "src" / "Base.sol").write_text(
+                "pragma solidity =0.8.20;\ncontract Base { uint x; }\n", encoding="utf-8"
+            )
+            (ws / "src" / "Child.sol").write_text(
+                "pragma solidity =0.8.20;\ncontract Child is Base { uint y; }\n", encoding="utf-8"
+            )
+            raw = tmp / "benchmarks" / ".cache" / "etherscan_raw"
+            raw.mkdir(parents=True)
+            (raw / "eth_0xabc.txt").write_text(blob, encoding="utf-8")
+            unit = {
+                "unit_id": "2026-01-flat_exp",
+                "chain": "eth",
+                "closure_addresses": [{"address": "0xABC", "name": "Child", "compiler": "v0.8.20"}],
+            }
+
+            seen = {}
+
+            def _slither(cmd, **kwargs):
+                if cmd[0] != "slither":
+                    return mock.Mock(returncode=0, stderr="")
+                target = Path(cmd[3])
+                seen["target"] = target.name
+                seen["text"] = target.read_text(encoding="utf-8")
+                Path(cmd[cmd.index("--json") + 1]).write_text(
+                    json.dumps({"success": True, "results": {"detectors": []}}), encoding="utf-8"
+                )
+                return mock.Mock(returncode=0, stderr="")
+
+            with mock.patch.object(run_eval, "REPO_ROOT", tmp), mock.patch.object(
+                run_eval.subprocess, "run", side_effect=_slither
+            ):
+                res = run_eval.run_arm_a(unit, ws)
+            self.assertEqual(res["status"], "ok")
+            self.assertEqual(seen["target"], "Flattened_c0.sol")
+            # Original marker order preserved: Base precedes Child.
+            self.assertLess(seen["text"].index("contract Base"), seen["text"].index("contract Child"))
+
     def test_extract_cli_error_max_turns_and_provider_flag_normalization(self):
         err_env = json.dumps(
             {

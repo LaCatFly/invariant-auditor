@@ -335,9 +335,14 @@ def judge_results_dir(
     pos_rows = [s for s in scored if s["is_positive"]]
     neg_rows = [s for s in scored if not s["is_positive"]]
     strict_rows = [s for s in pos_rows if s["strict_defined"]]
+    # A unit whose run never produced a scan (compile_failed, no_contracts_analyzed) is scored
+    # as zero findings. That is the honest reading of its evidence, but it is not a clean result
+    # either, so the status rollup keeps the gap visible instead of hiding it inside recall.
+    status_counts = dict(sorted(collections.Counter(str(s["prediction_status"]) for s in scored).items()))
     summary = {
         "results_dir": results_dir.name,
         "total_scored": len(scored),
+        "status_counts": status_counts,
         "positives_scored": len(pos_rows),
         "negatives_scored": len(neg_rows),
         "strict_tp": sum(1 for s in pos_rows if s["strict_tp"]),

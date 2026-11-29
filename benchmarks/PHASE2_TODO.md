@@ -116,6 +116,48 @@ out-of-sample number. This is the largest correctness risk in the milestone.
 
 ## Defects found and left open
 
+- [x] **Arm A stale-artifact reads** — Arm A treated the presence of `slither_raw.json`
+      as success, so a unit whose Slither crashed read a *previous* run's document and
+      reported `status=ok, 0 findings`. Blast radius verified: `pilot_armA` and
+      `tier2_armA_20261128_145256` both claim `ok, 0 findings` on 8/10 units while their
+      workspaces hold a 55-byte `{"success": true, "error": null, "results": {}}` stub dated
+      ~5 h before the consuming run. **Every previously committed Arm A `ok, 0 findings` row
+      is not a measurement of its run.** Fixed: stale artifacts are unlinked before the run.
+- [x] **Arm A exit code is not a compile signal** — Slither exits **255** on
+      success-with-findings and **1 with no JSON** on compile failure. The first fix checked
+      `returncode == 0` and marked all 10 pilot units `compile_failed`. Fixed: the test is now
+      "a parseable JSON document exists". Regression test
+      `test_arm_a_treats_nonzero_exit_with_json_as_success`.
+- [x] **Arm A silent no-op on unresolved imports** — Slither still writes
+      `{"success": true, "error": null, "results": {}}` after "No contract was analyzed
+      (0 contracts)", indistinguishable from a clean scan. Etherscan Standard JSON only carries
+      `settings.remappings` when the submitter declared them; vendored dependency trees (e.g.
+      versioned scopes such as `@openzeppelin/contracts@5.0.2/`) had no mapping, so Slither
+      analyzed zero contracts. Fixed: `_derive_vendored_remappings` derives `--solc-remaps`
+      from the imports actually present (longest-prefix match), and a document with no
+      `detectors` key now returns `status=no_contracts_analyzed`, never `ok`. Regression test
+      `test_arm_a_marks_zero_contract_scan_distinct_from_clean`.
+- [x] **Arm A targeted a directory, which crytic_compile cannot compile** — the bulk of the
+      85-unit `onchain_verified` sweep (66 units) came back `no_contracts_analyzed` because
+      `slither <dir>` always reports 0 contracts: `Solc.is_supported()` requires a `.sol` file.
+      Fixed: `_import_closure_roots` selects entry files (a file no sibling imports), and
+      `run_arm_a` invokes Slither once per entry — Slither accepts exactly one positional target,
+      so multi-root batching produced `unrecognized arguments`.
+- [x] **Arm A pinned one solc per closure, which a mixed-version tree cannot satisfy** —
+      `2024-03-mo_exp` ships `=0.6.6` (UniswapV2Router) next to `^0.8.20` (Token) and `0.7.6`
+      (USDT). Fixed: `_solc_for_source` reads each entry file's own pragma and `_version_satisfies`
+      evaluates caret/tilde/range/exact against the installed set, so each entry compiles with a
+      matching compiler. `solc-select install` was run for the 22 manifest versions not present
+      locally; exact pins (`=0.6.6`) need the exact compiler, not a newer one.
+- [x] **Arm A could not compile flattened Etherscan listings** — a listing published as one
+      `// File:`-marked blob unpacks into alphabetical fragments that lose dependency order, and
+      none compiles alone (`ImpermaxV3Borrowable` needs `PoolToken` first). Fixed:
+      `_merged_flat_sources` rebuilds each closure's listing in original marker order and runs it
+      as one file. Regression test
+      `test_arm_a_rebuilds_flattened_listing_when_tree_has_no_imports`.
+- [x] **Arm A only scanned `src/c0`** — Etherscan unpacking splits each verified closure into its
+      own `src/cN/` tree, so targeting `c0` dropped every related contract from analysis. Fixed:
+      entry roots are computed across all of `src/`.
 - [x] `--workers` defaulted to 2 for every arm, so an LLM launch that omitted it ran two units
       against one proxy. Fixed: `resolve_workers` defaults Arm A to 2 and LLM arms to 1, and
       refuses `--workers > 1` for B/C/D. Help text and 4 tests updated; `workers` now recorded
@@ -140,8 +182,8 @@ out-of-sample number. This is the largest correctness risk in the milestone.
 
 ```bash
 python3 test/check_portability.py          # 100% portable
-python3 -m unittest discover -s test       # 51 tests, 1 skipped
-python3 test/test_benchmarks.py            # 34 tests
+python3 -m unittest discover -s test       # 54 tests, 1 skipped
+python3 test/test_benchmarks.py            # 37 tests
 python3 benchmarks/recost.py               # idempotent: 0 repriced
 python3 benchmarks/summarize.py --results-dirs <completed> --verify
 ```
