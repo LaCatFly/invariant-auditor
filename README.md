@@ -18,7 +18,7 @@ Built for security auditors, risk officers, protocol engineers, and autonomous A
 ## 📑 Table of Contents
 1. [Overview & Philosophy](#-overview--philosophy)
 2. [Skill Discovery Matrix](#-skill-discovery-matrix)
-3. [Empirical Benchmark & Detection Results](#-empirical-benchmark--detection-results)
+3. [Empirical Benchmark Corpus](#-empirical-benchmark-corpus)
 4. [Installation Guide](#-installation-guide)
 5. [Agent Execution & Delegation Guide](#-agent-execution--delegation-guide)
 6. [Satellite Standalone Repositories](#-satellite-standalone-repositories)
@@ -52,40 +52,42 @@ Use this matrix to immediately identify the exact skill for your operational tas
 
 ---
 
-## 📊 Empirical Benchmark & Detection Results
+## 📊 Empirical Benchmark Corpus
 
-- **Total Exploit Incidents Analyzed**: `1,260`
-- **Local Executable PoC Suite**: `879` Foundry fork test files (`.sol`)
-- **Gate 1 (On-Chain Storage & Privilege Radar)**: `28.7%` baseline detection
-- **Gate 2 (Automated Static Analysis / Slither alone)**: `30.4%` detection
-- **Gate 3 (Threat Modeling & 4-Track Decomposition)**: `91.2%` detection
-- **PoC Invariant (Invariant Auditor)**: `100.0%` detection
-- **Combined Multi-Tier Defense**: `94.5%` Net Coverage
+Detection figures are produced by the benchmark harness in `benchmarks/` and are regenerated
+from committed run artifacts. This section reports **corpus construction** only; measured
+precision/recall tables land here once the Tier 2 runs complete.
 
-```mermaid
-pie title Detection Rate by Audit Gate Across 1,260 Incidents
-    "Slither / AST Alone (Gate 2)" : 30
-    "Gate 1 On-Chain Radar Catch" : 15
-    "Gate 3 Threat Model Catch (Gap Closed)" : 60
-    "PoC Invariant Proof (Invariant Auditor)" : 10
-```
+- **Corpus window**: `2024-01-01` → `2026-11-28`
+- **DeFiHackLabs 2024+ Solidity PoCs parsed**: `526`
+- **Verified victim source confirmed (POS-EXPLOIT eligible)**: `468`
+- **POS-AUDIT (contest repo) units**: `197`
+- **Negative pool (twin + matched + hardened)**: `61`
+- **Tier 2 benchmark manifest**: `120` units (`45` POS-EXPLOIT, `15` POS-AUDIT, `60` NEG)
+- **Year strata**: `2024: 174`, `2025: 145`, `2026: 149`
+
+Survival funnel (raw PoC → eligible unit) and per-chain breakdown:
+[`benchmarks/FUNNEL.md`](benchmarks/FUNNEL.md). Source of truth: `benchmarks/corpus.json`.
+
+> Earlier revisions of this section listed a 1,260-incident aggregate with a per-class
+> detection matrix and a 100% "PoC Invariant" figure. Those numbers were hand-entered, are not
+> reproducible from this repository, and have been removed. Any detection number published
+> here will name the run directory under `benchmarks/results/` that produced it.
 
 ---
 
-### 🔬 Comprehensive Vulnerability Class Detection Matrix
+### 🔬 Evaluation arms
 
-| Vulnerability Class | Incident Count | Share | Gate 1 (On-Chain) | Gate 2 (Slither) | Gate 3 (Threat Model) | PoC Invariant |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **Access Control & Missing Authentication** | 152 | 12.1% | 75% | 85% | 98% | 100% |
-| **Unvalidated Callbacks & Caller-Supplied Targets** | 10 | 0.8% | 30% | 25% | 95% | 100% |
-| **Reentrancy (Classic, Cross-Contract & Read-Only)** | 100 | 7.9% | 15% | 65% | 92% | 100% |
-| **Oracle & Spot Price Manipulation** | 195 | 15.5% | 40% | 20% | 95% | 100% |
-| **Math Precision, Rounding Bias & Share Inflation** | 55 | 4.4% | 20% | 35% | 92% | 100% |
-| **Calldata Injection & Arbitrary Delegatecall** | 13 | 1.0% | 25% | 40% | 94% | 100% |
-| **Token Quirks (Rebasing, Fee-on-Transfer, Burn Mismatch)** | 41 | 3.3% | 80% | 45% | 96% | 100% |
-| **Transient Storage (EIP-1153) Lifecycle Leaks** | 0 | 0.0% | 30% | 10% | 90% | 100% |
-| **Governance & Key Management Centralization** | 1 | 0.1% | 95% | 15% | 95% | 90% |
-| **Complex Business Logic & State Machine Flaws** | 693 | 55.0% | 15% | 15% | 88% | 100% |
+| Arm | Description | Reproducible artifact |
+|:---|:---|:---|
+| A | Deterministic static analysis (Slither) | `benchmarks/results/tier2_armA_*/` |
+| B | Monolithic single-prompt LLM | `benchmarks/results/tier2_armB_*/` |
+| C | PAI decomposition, no PoC gate | `benchmarks/results/tier2_armC_*/` |
+| D | Full Invariant Auditor, fail-closed Foundry PoC | `benchmarks/results/tier2_armD_*/` |
+
+Scoring, confidence intervals, and paired tests are computed by `benchmarks/judge.py` and
+`benchmarks/summarize.py`; see [`benchmarks/PHASE2_TODO.md`](benchmarks/PHASE2_TODO.md) for
+run status.
 
 ---
 
