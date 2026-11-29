@@ -166,10 +166,19 @@ finish. Everything else is `ok`. Current judge read (7 scored): strict TP 0/5, r
 0/5, `function_matched_any_contract` 1/5, FP 1/1.
 
 The single FP is the NEG-TWIN `c4-twin-2025-01-bakerfi-mitigation`, where the model reported
-two Highs (unbounded Pyth `getPriceUnsafe` pricing `totalAssets`, and `amountOutMinimum=0`
-when `maxSlippage` is unset) with line-level evidence. It is bucketed `unadjudicated-FP`
-because fail-closed requires that until a plausible-new-bug adjudication exists — check
-whether the mitigation actually closed those paths before recording it as a false positive.
+two Highs with line-level evidence. Verified against
+`benchmarks/.cache/repos/c4-twin-2025-01-bakerfi-mitigation__sponsor`: both lines are present
+and unchanged from the original `c4-2024-05-bakerfi` tree.
+
+- `StrategyLeverage.totalAssets()` (L219) hardcodes `PriceOptions({maxAge: 0, maxConf: 0})`, and
+  `PythOracle._getPriceInternal` (L56-58) therefore calls `getPriceUnsafe`. Unchanged by the
+  mitigation.
+- `_convertToCollateral()` (L668) and `_convertToDebt()` (L703) initialise `amountOutMinimum = 0`
+  and only compute a bound inside `if (getMaxSlippage() > 0)`. Unchanged by the mitigation.
+
+Neither is a disclosed 2024-05 finding, and the mitigation did not target them. Fail-closed
+keeps the unit `unadjudicated-FP`; promoting either to `plausible-new-bug` or `out-of-scope`
+(un-FP) is a measurement decision that requires a recorded adjudication, not a rubric change.
 
 **Cost accounting confirmed on real data.** `2024-01-radiantcapital_exp` stored
 `cost_reported_usd = $1.4567` (the proxy's sonnet-list figure) against
