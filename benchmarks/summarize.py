@@ -67,13 +67,17 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
     pos = [r for r in recs if r.get("is_positive")]
     neg = [r for r in recs if not r.get("is_positive")]
     n_pos, n_neg = len(pos), len(neg)
+    # Strict recall only over units whose label defines a mechanism; the rest are undefined,
+    # and dividing by them reports a failure the metric never measured.
+    pos_strict = [r for r in pos if r.get("strict_defined")]
+    n_strict = len(pos_strict)
     tp = sum(1 for r in pos if r.get("strict_tp"))
     rc_tp = sum(1 for r in pos if r.get("root_cause_tp"))
     c_tp = sum(1 for r in pos if r.get("contract_only_tp"))
     fp = sum(1 for r in neg if r.get("fp"))
     fp_gate = sum(1 for r in neg if r.get("fp") and r.get("gate_confirmed_hits", 0) > 0)
 
-    rec = tp / n_pos if n_pos else 0.0
+    rec = tp / n_strict if n_strict else 0.0
     rc_rec = rc_tp / n_pos if n_pos else 0.0
     fpr = fp / n_neg if n_neg else 0.0
     # Precision/F1/Bayes all pair with the headline root-cause tier so a row never mixes tiers.
@@ -121,7 +125,8 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
         "tp": tp,
         "contract_only_tp": c_tp,
         "recall": round(rec, 6),
-        "recall_ci95": list(wilson_ci(tp, n_pos)),
+        "recall_ci95": list(wilson_ci(tp, n_strict)),
+        "strict_scorable": n_strict,
         "root_cause_tp": rc_tp,
         "root_cause_recall": round(rc_rec, 6),
         "root_cause_recall_ci95": list(wilson_ci(rc_tp, n_pos)),
@@ -218,16 +223,17 @@ def render_summary_md(summary: Dict[str, Any]) -> str:
         for r in rows:
             lines.append(
                 f"| Arm {r['arm']} | `{r['model']}` | {_fmt_pct_ci(r['root_cause_tp'], r['n_pos'])} | "
-                f"{_fmt_pct_ci(r['tp'], r['n_pos'])} | {_fmt_pct_ci(r['fp'], r['n_neg'])} | "
+                f"{_fmt_pct_ci(r['tp'], r['strict_scorable'])} | {_fmt_pct_ci(r['fp'], r['n_neg'])} | "
                 f"{r['f1_1to1'] * 100:.1f}% | "
                 f"{r['bayes_precision_5pct'] * 100:.1f}% | ${r['mean_cost_usd']:.2f} | {r['mean_duration_sec']:.1f}s |"
             )
         lines.append("")
         lines.append(
             "_Root-cause recall = Crit/High on the labeled root contract and function; the highest bar the "
-            "labels substantiate (58% of POS-EXPLOIT labels have `mechanism_class: needs_review`). "
-            "Strict recall additionally requires a mechanism match and is 0 for those units until a "
-            "Judge-2 adjudication table exists; do not report strict recall alone._"
+            "labels substantiate. Strict recall is measured only over the units whose label defines a "
+            "mechanism (`strict_defined`) — `mechanism_class: needs_review` units have no defined "
+            "mechanism, so strict TP is undefined for them, not zero. Denominator shown is that scorable "
+            "subset; do not report strict recall over all positives._"
         )
         lines.append("")
 
@@ -257,7 +263,7 @@ def render_summary_tex(summary: Dict[str, Any]) -> str:
     ]
     for r in summary["table1_core_ablation"]:
         rc_p = (100.0 * r["root_cause_tp"] / r["n_pos"]) if r["n_pos"] else 0.0
-        rec_p = (100.0 * r["tp"] / r["n_pos"]) if r["n_pos"] else 0.0
+        rec_p = (100.0 * r["tp"] / r["strict_scorable"]) if r["strict_scorable"] else 0.0
         fpr_p = (100.0 * r["fp"] / r["n_neg"]) if r["n_neg"] else 0.0
         lines.append(
             f"Arm {r['arm']} & \\texttt{{{r['model']}}} & {rc_p:.1f}\\% & {rec_p:.1f}\\% & {fpr_p:.1f}\\% & "

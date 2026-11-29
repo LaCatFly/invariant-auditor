@@ -101,6 +101,21 @@ def _match_function(finding: Dict[str, Any], label: Dict[str, Any]) -> Tuple[boo
     return (rf in f_fn or rf in f_ev), False
 
 
+def _match_named_contract(finding: Dict[str, Any], target_name: str) -> bool:
+    """True when the finding names `target_name` as a standalone identifier.
+
+    Used only to confirm a contract alias a human declared in an adjudication; never
+    applied on its own, so a loose substring cannot manufacture a root-cause TP.
+    """
+    if not target_name:
+        return False
+    hay = " ".join(
+        str(finding.get(k) or "") for k in ("contract", "title", "evidence")
+    ).lower()
+    pat = r"(?<![a-z0-9_])" + re.escape(target_name.lower()) + r"(?![a-z0-9_])"
+    return re.search(pat, hay) is not None
+
+
 def score_prediction(
     pred: Dict[str, Any],
     label: Dict[str, Any],
@@ -150,8 +165,14 @@ def score_prediction(
                 # only an adjudication can promote it.
                 root_cause_tp = False
                 fn_unlabeled = True
+            strict_defined = "strict_tp" in (adjudication or {})
         else:
             lbl_mech = normalize_mechanism(label.get("mechanism_class"))
+            # A label with mechanism_class `needs_review` has no defined mechanism, so strict
+            # TP cannot be evaluated for it — it is undefined, not failed. Tracked so a
+            # ratio never divides by units the metric says nothing about.
+            strict_defined = lbl_mech != "needs_review"
+            aliases = [a for a in ((adjudication or {}).get("alias_contract_names") or []) if a]
             strict_tp = False
             contract_only = False
             fn_unlabeled = False
@@ -161,14 +182,16 @@ def score_prediction(
                     # Diagnostic only: named the labeled root function, even if bound to a
                     # neighboring contract. Not a TP tier — never fold into root_cause_tp.
                     function_any = True
-                c_hit = _match_contract(f, label)
+                c_hit = _match_contract(f, label) or any(
+                    _match_named_contract(f, a) for a in aliases
+                )
                 if not c_hit:
                     continue
                 contract_only = True
                 if fn_hit:
                     root_cause_tp = True
                 f_mech = normalize_mechanism(f.get("mechanism_class") or f.get("title"))
-                mech_hit = (lbl_mech != "needs_review" and f_mech == lbl_mech) or (
+                mech_hit = (strict_defined and f_mech == lbl_mech) or (
                     adjudication is not None and bool(adjudication.get("mechanism_confirmed"))
                 )
                 if fn_hit and mech_hit:
@@ -184,6 +207,7 @@ def score_prediction(
             "year_stratum": label.get("year_stratum") or pred.get("year_stratum"),
             "is_positive": True,
             "strict_tp": strict_tp,
+            "strict_defined": strict_defined,
             "root_cause_tp": root_cause_tp,
             "function_matched_any_contract": function_any,
             "contract_only_tp": contract_only and not strict_tp,
@@ -224,6 +248,7 @@ def score_prediction(
         "year_stratum": label.get("year_stratum") or pred.get("year_stratum"),
         "is_positive": False,
         "strict_tp": False,
+        "strict_defined": False,
         "root_cause_tp": False,
         "function_matched_any_contract": False,
         "contract_only_tp": False,
@@ -307,12 +332,14 @@ def judge_results_dir(
 
     pos_rows = [s for s in scored if s["is_positive"]]
     neg_rows = [s for s in scored if not s["is_positive"]]
+    strict_rows = [s for s in pos_rows if s["strict_defined"]]
     summary = {
         "results_dir": results_dir.name,
         "total_scored": len(scored),
         "positives_scored": len(pos_rows),
         "negatives_scored": len(neg_rows),
         "strict_tp": sum(1 for s in pos_rows if s["strict_tp"]),
+        "strict_scorable": len(strict_rows),
         "root_cause_tp": sum(1 for s in pos_rows if s["root_cause_tp"]),
         "function_matched_any_contract": sum(1 for s in pos_rows if s["function_matched_any_contract"]),
         "contract_only_tp": sum(1 for s in pos_rows if s["contract_only_tp"]),
@@ -378,7 +405,8 @@ def main() -> None:
     out_md.write_text(md, encoding="utf-8")
     print(
         f"[OK] Scored {summary['total_scored']} predictions -> "
-        f"strict TP={summary['strict_tp']}/{summary['positives_scored']}, "
+        f"strict TP={summary['strict_tp']}/{summary['strict_scorable']} scorable "
+        f"({summary['positives_scored']} positives), "
         f"root-cause TP={summary['root_cause_tp']}/{summary['positives_scored']}, "
         f"function-any-contract={summary['function_matched_any_contract']}/{summary['positives_scored']}, "
         f"FP={summary['fp']}/{summary['negatives_scored']}, kappa={summary['cohens_kappa']}"

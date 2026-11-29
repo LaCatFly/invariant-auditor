@@ -733,6 +733,43 @@ class TestJudgeScoringAndKappa(unittest.TestCase):
         self.assertFalse(s3["root_cause_tp"])
         self.assertTrue(s3["contract_only_tp"])
 
+    def test_strict_defined_gates_strict_recall_denominator(self):
+        # `needs_review` has no defined mechanism: strict TP is undefined, not a miss.
+        needs_review = judge.score_prediction(
+            {"unit_id": "a", "repeat": 1,
+             "findings": [{"contract": "Vault", "function": "withdraw", "severity": "High"}]},
+            {"unit_id": "a", "category": "POS-EXPLOIT", "root_contract_name": "Vault",
+             "root_function": "withdraw", "mechanism_class": "needs_review"},
+        )
+        self.assertFalse(needs_review["strict_defined"])
+
+        defined = judge.score_prediction(
+            {"unit_id": "b", "repeat": 1,
+             "findings": [{"contract": "Vault", "function": "withdraw", "severity": "High",
+                           "mechanism_class": "access_control"}]},
+            {"unit_id": "b", "category": "POS-EXPLOIT", "root_contract_name": "Vault",
+             "root_function": "withdraw", "mechanism_class": "access_control"},
+        )
+        self.assertTrue(defined["strict_defined"])
+        self.assertTrue(defined["strict_tp"])
+
+    def test_adjudicated_contract_alias_promotes_root_cause_but_not_strict(self):
+        lbl = {"unit_id": "u1", "category": "POS-EXPLOIT",
+               "root_contract": "0x1111111111111111111111111111111111111111",
+               "root_contract_name": "ImpermaxV3Borrowable",
+               "root_function": "restructureBadDebt",
+               "mechanism_class": "needs_review"}
+        pred = {"unit_id": "u1", "repeat": 1,
+                "findings": [{"contract": "ImpermaxV3Collateral", "function": "restructureBadDebt",
+                              "severity": "High"}]}
+        # Without an adjudication the neighbor contract is not the labeled root.
+        self.assertFalse(judge.score_prediction(pred, lbl)["root_cause_tp"])
+        # A human-declared alias is the only thing that can bind it, and it cannot reach strict.
+        adj = {"alias_contract_names": ["ImpermaxV3Collateral"]}
+        s = judge.score_prediction(pred, lbl, adj)
+        self.assertTrue(s["root_cause_tp"])
+        self.assertFalse(s["strict_tp"])
+
 
 class TestSummarizeStatsAndTables(unittest.TestCase):
     def test_wilson_mcnemar_bayes_and_table_generation(self):
@@ -770,7 +807,7 @@ class TestSummarizeStatsAndTables(unittest.TestCase):
                         {
                             "cohens_kappa": 0.9,
                             "records": [
-                                {"unit_id": "p1", "repeat": 1, "is_positive": True, "strict_tp": bool(tp), "root_cause_tp": bool(tp), "contract_only_tp": False, "year_stratum": "2026", "cost_usd": 0.5, "duration_sec": 12.0},
+                                {"unit_id": "p1", "repeat": 1, "is_positive": True, "strict_tp": bool(tp), "strict_defined": True, "root_cause_tp": bool(tp), "contract_only_tp": False, "year_stratum": "2026", "cost_usd": 0.5, "duration_sec": 12.0},
                                 {"unit_id": "n1", "repeat": 1, "is_positive": False, "fp": bool(fp), "gate_confirmed_hits": 0, "year_stratum": "2026", "cost_usd": 0.4, "duration_sec": 10.0},
                             ],
                         }
