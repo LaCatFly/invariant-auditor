@@ -793,6 +793,24 @@ class TestEnvelopeUsageWins(unittest.TestCase):
         self.assertAlmostEqual(rec["cost_reported_usd"], 0.9992094, places=6)
 
 
+class TestWorkerIsolation(unittest.TestCase):
+    """LLM arms share one proxy, so they must never run two units at once."""
+
+    def test_llm_arms_default_to_one_worker(self):
+        for arm in ("B", "C", "D"):
+            self.assertEqual(run_eval.resolve_workers(arm, None), 1)
+
+    def test_arm_a_defaults_to_two_workers(self):
+        self.assertEqual(run_eval.resolve_workers("A", None), 2)
+
+    def test_llm_arm_rejects_parallel_workers(self):
+        with self.assertRaises(SystemExit):
+            run_eval.resolve_workers("B", 2)
+
+    def test_arm_a_allows_parallel_workers(self):
+        self.assertEqual(run_eval.resolve_workers("A", 4), 4)
+
+
 class TestRecostSafety(unittest.TestCase):
     """Repricing must be provably safe: only list-rate records, never billed ones."""
 

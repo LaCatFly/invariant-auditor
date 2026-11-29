@@ -47,11 +47,16 @@ Items 1–2 are code (PR #4). Items 3–4 are the remaining work.
 The pilot is only complete for Arm A (9/10 ok) and partially B. C and D carry deadline
 timeouts from the pre-fix runner.
 
-- [ ] **Arm B pilot at `medium`** — running now (`pilot2_armB_medium`, 10 units, 900s ceiling,
-      `--budget-usd 5`). Target ≥ 9/10 `status=ok`.
-- [ ] **Arm C pilot at `medium`** — same settings. Expect the same 10/10 or explain any gap.
-- [ ] **Arm D pilot at `medium`** — the slow arm (it runs the full skill). Expect the lowest
-      ok-rate; record the surviving N explicitly.
+- [ ] **Arm B pilot at `medium`** — running (`pilot2_armB_medium`, 10 units, 900s ceiling,
+      `--budget-usd 5`). Target ≥ 9/10 `status=ok`. Liveness verified: both live children hold
+      established sockets to the proxy and their session transcripts advance, so a long run is
+      latency-bound on deepseek, not stuck. Note: this launch inherited the default
+      `--workers 2`, so two units share the one proxy — acceptable for a pilot, but the full
+      run must pass `--workers 1` (Step 6 isolation).
+- [ ] **Arm C pilot at `medium`** — `pilot2_armC_medium`, chained to start when B exits so the
+      arms never contend for the proxy. Same settings, `--workers 1`.
+- [ ] **Arm D pilot at `medium`** — `pilot2_armD_medium`, chained after C. Slowest arm; record
+      the surviving N explicitly rather than assuming parity.
 - [ ] **Judge each completed run** (`judge.py --results-dir ...`) and record TP/FP/kappa.
 - [ ] **Decide final N** from observed ok-rate and cost per unit. If the pilot sustains ≥ 90%,
       scale to the full 45-positive/60-negative Tier 2 set; otherwise fix and re-pilot rather
@@ -84,14 +89,23 @@ out-of-sample number. This is the largest correctness risk in the milestone.
 
 ## Known defects to close (small, quality-only)
 
-- [ ] `write_target_summary` emits contracts in manifest order rather than by role and
-      doesn't skip empty headings. On radiantcapital the thin proxy leads and the real logic
-      sits fourth. Role-sort + skip-empty. (~$0.002–0.013/unit, not a cost fix.)
-- [ ] `route_observed.effort_honored` tallies a `"None"` bucket because the proxy returns
-      `null` for `per_turn_effort_active`. Rename the key or coerce null → `unknown` so the
-      tally reads honestly.
-- [ ] `macportal/` (a stray pasted PNG) is untracked in the repo root — confirm it is not
-      yours and either gitignore or remove it outside this PR.
+- [x] `write_target_summary` emits contracts in manifest order rather than by role and
+      doesn't skip empty headings. Fixed: role-sorted, empty headings skipped, regression test
+      added (`TestTargetSummaryOrdering`), commit `98174b8`.
+- [x] `route_observed.effort_honored` tallies a `"None"` bucket because the proxy returns
+      `null` for `per_turn_effort_active`. Fixed: null coerces to `unknown` and yields
+      `unverified`; commit `438bdaf`.
+- [x] `macportal/` (a stray pasted PNG) — removed to Trash; not part of this PR.
+- [x] README results section claimed non-reproducible numbers — replaced with corpus facts
+      and an arms table; commit `b1c6c4e`. Remaining README work is the detection tables,
+      which land only once Tier 2 runs complete.
+
+## Defects found and left open
+
+- [x] `--workers` defaulted to 2 for every arm, so an LLM launch that omitted it ran two units
+      against one proxy. Fixed: `resolve_workers` defaults Arm A to 2 and LLM arms to 1, and
+      refuses `--workers > 1` for B/C/D. Help text and 4 tests updated; `workers` now recorded
+      in `run_meta.json`.
 
 ---
 
@@ -112,8 +126,8 @@ out-of-sample number. This is the largest correctness risk in the milestone.
 
 ```bash
 python3 test/check_portability.py          # 100% portable
-python3 -m unittest discover -s test       # 41 tests
-python3 test/test_benchmarks.py            # 24 tests
+python3 -m unittest discover -s test       # 42 tests, 1 skipped
+python3 test/test_benchmarks.py            # 25 tests
 python3 benchmarks/recost.py               # idempotent: 0 repriced
 python3 benchmarks/summarize.py --results-dirs <completed> --verify
 ```

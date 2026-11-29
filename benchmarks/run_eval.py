@@ -1307,6 +1307,18 @@ def aggregate_tier3_cases(out_dir: Path) -> Dict[str, Any]:
     return {"tier": "tier3", "pool_into_pr": False, "cases": cases}
 
 
+def resolve_workers(arm: str, workers: Optional[int]) -> int:
+    """Arm A may compile in parallel; LLM arms share one proxy and must serialize (Step 6)."""
+    if workers is None:
+        return 2 if arm == "A" else 1
+    if workers > 1 and arm != "A":
+        raise SystemExit(
+            f"--workers {workers} would run {workers} LLM units against one proxy; "
+            "LLM arms are serialized (Step 6 isolation). Pass --workers 1."
+        )
+    return workers
+
+
 def select_units(args: argparse.Namespace) -> List[Dict[str, Any]]:
     if args.tier == "2":
         manifest = json.loads((REPO_ROOT / "benchmarks" / "tier2_manifest.json").read_text(encoding="utf-8"))
@@ -1355,12 +1367,14 @@ def main() -> None:
     parser.add_argument("--unit-id", action="append", default=None, metavar="UNIT_ID",
                         help="Restrict to this unit_id (repeatable); applied after tier/pilot selection")
     parser.add_argument("--dry-run", action="store_true", help="Materialize workspaces without executing paid LLM calls")
-    parser.add_argument("--workers", type=int, default=2, help="Concurrent workers for Arm A static analysis (default: 2)")
+    parser.add_argument("--workers", type=int, default=None, help="Concurrent workers; default 2 for Arm A, 1 for LLM arms so they never contend for one proxy")
     parser.add_argument("--timeout-sec", type=int, default=300, help="Hard per-unit ceiling in seconds")
     parser.add_argument(
         "--idle-timeout-sec", type=int, default=120, help="Kill a unit after this long with no streamed event"
     )
     args = parser.parse_args()
+
+    args.workers = resolve_workers(args.arm, args.workers)
 
     ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d_%H%M%S")
     run_id = args.resume or f"tier{args.tier}_arm{args.arm}_{ts}"
@@ -1403,6 +1417,7 @@ def main() -> None:
         ),
         "core_files_cap": MAX_CORE_FILES,
         "budget_usd": args.budget_usd,
+        "workers": args.workers,
         "dry_run": args.dry_run,
         "prompt_sha256": hashlib.sha256(ARM_PROMPTS.get(args.arm, "armA").encode()).hexdigest()[:16],
         "unit_count": len(units),
