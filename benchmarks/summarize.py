@@ -284,11 +284,16 @@ def render_summary_md(summary: Dict[str, Any]) -> str:
             ]
         )
         for r in rows:
+            # A dagger marks an arm whose mean cost includes at least one stream-sum ceiling,
+            # so a table cell never reads as a fully measured figure when it is not.
+            cost_cell = f"${r['mean_cost_usd']:.2f}"
+            if r.get("cost_ceiling_units"):
+                cost_cell += f"†({r['cost_ceiling_units']})"
             lines.append(
                 f"| Arm {r['arm']} | `{r['model']}` | {_fmt_pct_ci(r['root_cause_tp'], r['n_pos'])} | "
                 f"{_fmt_pct_ci(r['tp'], r['strict_scorable'])} | {_fmt_pct_ci(r['fp'], r['n_neg'])} | "
                 f"{r['f1_1to1'] * 100:.1f}% | "
-                f"{r['bayes_precision_5pct'] * 100:.1f}% | ${r['mean_cost_usd']:.2f} | {r['mean_duration_sec']:.1f}s |"
+                f"{r['bayes_precision_5pct'] * 100:.1f}% | {cost_cell} | {r['mean_duration_sec']:.1f}s |"
             )
         lines.append("")
         lines.append(
@@ -301,9 +306,9 @@ def render_summary_md(summary: Dict[str, Any]) -> str:
         lines.append("")
         lines.append(
             "_Mean Cost is over all units and includes timeout units, whose cost is a stream-sum "
-            "ceiling rather than a measured figure (no result envelope arrives). "
-            "`mean_cost_usd_envelope_only` in `summary.json` is the measured-only mean; "
-            "`cost_ceiling_units` counts how many units contribute a ceiling._"
+            "ceiling rather than a measured figure (no result envelope arrives). A cost marked "
+            "`†(n)` includes `n` such ceiling units; the unmarked mean is fully measured. "
+            "`mean_cost_usd_envelope_only` in `summary.json` is the measured-only mean._"
         )
         lines.append("")
 
@@ -335,11 +340,22 @@ def render_summary_tex(summary: Dict[str, Any]) -> str:
         rc_p = (100.0 * r["root_cause_tp"] / r["n_pos"]) if r["n_pos"] else 0.0
         rec_p = (100.0 * r["tp"] / r["strict_scorable"]) if r["strict_scorable"] else 0.0
         fpr_p = (100.0 * r["fp"] / r["n_neg"]) if r["n_neg"] else 0.0
+        cost_cell = f"\\${r['mean_cost_usd']:.2f}"
+        if r.get("cost_ceiling_units"):
+            cost_cell += "^{\\dagger}"
         lines.append(
             f"Arm {r['arm']} & \\texttt{{{r['model']}}} & {rc_p:.1f}\\% & {rec_p:.1f}\\% & {fpr_p:.1f}\\% & "
-            f"{r['f1_1to1'] * 100:.1f}\\% & \\${r['mean_cost_usd']:.2f} \\\\"
+            f"{r['f1_1to1'] * 100:.1f}\\% & {cost_cell} \\\\"
         )
     lines.extend(["\\bottomrule", "\\end{tabular}", "\\end{table}", ""])
+    if any(r.get("cost_ceiling_units") for r in summary["table1_core_ablation"]):
+        lines.extend(
+            [
+                "% \\dagger: mean cost includes at least one unit whose cost is a stream-sum",
+                "% ceiling (timeout, no result envelope), not a measured figure.",
+                "",
+            ]
+        )
 
     if summary["table2_model_portability"]:
         lines.extend(
@@ -359,9 +375,12 @@ def render_summary_tex(summary: Dict[str, Any]) -> str:
             rc_p = (100.0 * r["root_cause_tp"] / r["n_pos"]) if r["n_pos"] else 0.0
             rec_p = (100.0 * r["tp"] / r["strict_scorable"]) if r["strict_scorable"] else 0.0
             fpr_p = (100.0 * r["fp"] / r["n_neg"]) if r["n_neg"] else 0.0
+            cost_cell = f"\\${r['mean_cost_usd']:.2f}"
+            if r.get("cost_ceiling_units"):
+                cost_cell += "^{\\dagger}"
             lines.append(
                 f"Arm {r['arm']} & \\texttt{{{r['model']}}} & {rc_p:.1f}\\% & {rec_p:.1f}\\% & "
-                f"{fpr_p:.1f}\\% & {r['f1_1to1'] * 100:.1f}\\% & \\${r['mean_cost_usd']:.2f} \\\\"
+                f"{fpr_p:.1f}\\% & {r['f1_1to1'] * 100:.1f}\\% & {cost_cell} \\\\"
             )
         lines.extend(["\\bottomrule", "\\end{tabular}", "\\end{table}", ""])
     return "\n".join(lines)
