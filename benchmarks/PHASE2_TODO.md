@@ -190,6 +190,30 @@ out-of-sample number. This is the largest correctness risk in the milestone.
       `foundry.toml` / `out/` / `cache/` unconditionally (was only when `lib/` was absent);
       regression test `test_non_d_arm_strips_foundry_markers`. Verified `2024-01-radiantcapital_exp`
       compiles again (`ok`, 47 findings).
+- [x] **Arm A picked the wrong compiler four ways** — the 85-unit `onchain_verified` sweep still
+      reported `compile_failed` on an irreducible residue after the Foundry-marker fix. Four
+      distinct causes, all in compiler selection:
+      1. **Caret ranges were major-locked for 0.x** — `^0.7.0` was read as `ver[0]==0`, so
+         `0.8.38` "satisfied" a `^0.7.0` pragma and solc died on the version mismatch
+         (`2024-02-swarmmarkets_exp`). Fixed: `_caret_satisfies` locks the leading nonzero
+         component (`^0.7.0` = `>=0.7.0 <0.8.0`).
+      2. **pragma reader took the first 4 KB and did not skip comments** — a merged Etherscan
+         listing keeps every original header, so a commented `// pragma solidity ^0.8.0;` was
+         read first and the real `0.8.18` at L755 was never seen (`2025-03-rnspay_exp`). Fixed:
+         `_read_pragma` reads the whole file and skips comment lines.
+      3. **flattened-listing gate was tree-wide, not per-closure** — autopool/olpc ship a
+         marker-stripped `c0` (0 imports, undefined parents) next to an imported-Uniswap `c1`;
+         the tree-wide test saw `c1`'s imports and never flattened `c0`. Fixed: the gate runs per
+         `src/cN/`, and a single-closure unit that unpacks straight into `src/` falls back to it.
+      4. **newest satisfying solc beaten by the declared one** — bebop builds clean on its
+         verified `0.8.27` but hits "Stack too deep" on `0.8.38`. Fixed: `_solc_for_source`
+         prefers the submitter's declared compiler per closure, newest only as fallback; a
+         residual "Stack too deep" retries once with `--solc-args=--via-ir --optimize`
+         (`--via-ir` alone still fails), and `solc_args` is recorded per group.
+      All eight previously-failing units now scan: swarmmarkets 1, bebop 7, rnspay 2,
+      autopool 9, olpc 14, novabox 8, bitway 15, mo_exp 3. Regression tests
+      `TestSolcPragmaSelection` (5 cases) + `test_flatten_gate_is_per_closure_not_per_tree` +
+      `test_pragma_skips_commented_header_and_reads_past_4kb`.
 - [x] `--workers` defaulted to 2 for every arm, so an LLM launch that omitted it ran two units
       against one proxy. Fixed: `resolve_workers` defaults Arm A to 2 and LLM arms to 1, and
       refuses `--workers > 1` for B/C/D. Help text and 4 tests updated; `workers` now recorded

@@ -1239,5 +1239,83 @@ class TestTargetSummaryOrdering(unittest.TestCase):
         self.assertNotIn("## Empty", text)
 
 
+class TestSolcPragmaSelection(unittest.TestCase):
+    """A caret pragma must lock the leading nonzero component, or solc picks a mismatched compiler."""
+
+    def test_caret_on_zero_minor_locks_minor(self):
+        # ^0.7.0 means >=0.7.0 <0.8.0. Comparing only the major let 0.8.x satisfy it, so a
+        # 0.7.x-only source got compiled with 0.8.x and died with "requires different compiler
+        # version" (reported as a spurious compile_failed).
+        self.assertTrue(run_eval._version_satisfies("0.7.6", "^0.7.0"))
+        self.assertFalse(run_eval._version_satisfies("0.8.38", "^0.7.0"))
+        self.assertFalse(run_eval._version_satisfies("0.6.12", "^0.7.0"))
+
+    def test_caret_on_major_keeps_major_lock(self):
+        self.assertTrue(run_eval._version_satisfies("1.9.3", "^1.2.0"))
+        self.assertFalse(run_eval._version_satisfies("2.0.0", "^1.2.0"))
+
+    def test_caret_on_zero_zero_pins_patch(self):
+        # ^0.0.5 is >=0.0.5 <0.0.6 — only the exact patch.
+        self.assertTrue(run_eval._version_satisfies("0.0.5", "^0.0.5"))
+        self.assertFalse(run_eval._version_satisfies("0.0.7", "^0.0.5"))
+
+    def test_pragma_skips_commented_header_and_reads_past_4kb(self):
+        # Merged Etherscan listings keep every original header, some commented out. A substring
+        # scan takes the commented `// pragma solidity ^0.8.0;` first, so a 0.8.18 file is read
+        # as ^0.8.0 and gets the wrong solc. The real pragma can also sit past 4 KB (rnspay L755).
+        with tempfile.TemporaryDirectory() as tmp:
+            sol = Path(tmp) / "Rnspay.sol"
+            body = "\n".join("// pragma solidity ^0.8.0;" for _ in range(200))
+            sol.write_text(
+                body + "\n" + ("// filler\n" * 800) + "pragma solidity 0.8.18;\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(run_eval._read_pragma(sol), "0.8.18")
+
+    def test_flatten_gate_is_per_closure_not_per_tree(self):
+        # Autopool ships a marker-stripped c0 (0 imports, undefined parents) next to a normal
+        # imported-Uniswap c1. A tree-wide import test sees c1's imports and never flattens c0,
+        # so c0 fails to compile. The gate must decide per closure.
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            src = ws / "src"
+            (src / "c0").mkdir(parents=True)
+            (src / "c1").mkdir(parents=True)
+            (src / "c0" / "Bot.sol").write_text(
+                "pragma solidity ^0.8.24;\ncontract Bot is AutomationCompatibleInterface {}\n",
+                encoding="utf-8",
+            )
+            (src / "c1" / "Pair.sol").write_text(
+                'pragma solidity ^0.5.16;\nimport "./SafeMath.sol";\ncontract Pair {}\n',
+                encoding="utf-8",
+            )
+            (src / "c1" / "SafeMath.sol").write_text(
+                "pragma solidity ^0.5.16;\nlibrary SafeMath {}\n", encoding="utf-8"
+            )
+            # Tree-wide: imports exist (from c1), so the OLD gate would flatten nothing.
+            self.assertTrue(run_eval._tree_has_imports(src))
+            # Per closure: c0 has none, c1 does.
+            self.assertFalse(run_eval._tree_has_imports(src / "c0"))
+            self.assertTrue(run_eval._tree_has_imports(src / "c1"))
+
+    def test_declared_compiler_preferred_over_newest(self):
+        # A contract verified with 0.8.27 may not build on 0.8.38 (bebop: "Stack too deep" on
+        # 0.8.38, clean on its declared 0.8.27). Prefer the submitter's compiler when it is both
+        # installed and satisfiable; newest is only the fallback.
+        with tempfile.TemporaryDirectory() as tmp:
+            sol = Path(tmp) / "X.sol"
+            sol.write_text("pragma solidity ^0.8.0;\ncontract X {}\n", encoding="utf-8")
+            self.assertEqual(run_eval._solc_for_source(sol, prefer="0.8.27"), "0.8.27")
+            # An unsatisfiable preference must not override the pragma.
+            self.assertNotEqual(run_eval._solc_for_source(sol, prefer="0.6.12"), "0.6.12")
+
+    def test_other_operators_unchanged(self):
+        self.assertTrue(run_eval._version_satisfies("0.6.6", "=0.6.6"))
+        self.assertFalse(run_eval._version_satisfies("0.6.7", "=0.6.6"))
+        self.assertTrue(run_eval._version_satisfies("0.8.20", ">=0.8.0 <0.9.0"))
+        self.assertFalse(run_eval._version_satisfies("0.9.1", ">=0.8.0 <0.9.0"))
+        self.assertTrue(run_eval._version_satisfies("0.7.6", "^0.7.0 || ^0.8.0"))
+
+
 if __name__ == "__main__":
     unittest.main()

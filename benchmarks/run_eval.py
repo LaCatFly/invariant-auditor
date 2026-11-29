@@ -985,30 +985,74 @@ def _installed_solc_version(raw_compiler: str) -> Optional[str]:
     return ver if art.exists() else None
 
 
-def _solc_for_source(path: Path) -> Optional[str]:
+_PRAGMA_RE = re.compile(r"^\s*pragma\s+solidity\s+([^;]+);", re.MULTILINE)
+
+
+def _read_pragma(sol_path: Path) -> Optional[str]:
+    """Return the first *effective* solidity pragma in `sol_path`, or None.
+
+    Etherscan-flattened listings often carry every original header, and some of those headers
+    are commented out (`// pragma solidity ^0.8.0;`) in the published blob. A substring scan
+    finds the commented ones first, so a 0.8.18 file reads as `^0.8.0` and the wrong solc is
+    chosen. Read the whole file and skip comment lines; do not truncate, since the real pragma
+    can sit past 4 KB in a merged listing (rnspay: L755).
+    """
+    try:
+        text = sol_path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    for line in text.splitlines():
+        stripped = line.lstrip()
+        if stripped.startswith("//") or stripped.startswith("*") or stripped.startswith("/*"):
+            continue
+        m = _PRAGMA_RE.match(line)
+        if m:
+            return m.group(1)
+    return None
+
+
+def _solc_for_source(path: Path, prefer: Optional[str] = None) -> Optional[str]:
     """Return an installed solc that satisfies `path`'s pragma, if one is available.
 
     A closure can mix compilers (an unpacked uniswap fork often ships 0.6.x libraries next to
     0.8.x token code). Slither's raw-solc platform has no version auto-select, so it compiles
     with whatever `solc` is on PATH and fails on any mismatch. Picking the compiler from the
     file's own pragma is what makes each entry root compilable.
+
+    `prefer` is the compiler the submitter declared. Prefer it over the newest satisfying build:
+    a contract verified with 0.8.27 may not compile with 0.8.38 (bebop hits "Stack too deep" on
+    0.8.38 but builds clean on its declared 0.8.27). Fall back to newest only when unavailable.
     """
-    try:
-        text = path.read_text(encoding="utf-8", errors="replace")[:4000]
-    except OSError:
+    spec = _read_pragma(path)
+    if not spec:
         return None
-    m = re.search(r"pragma\s+solidity\s+([^;]+);", text)
-    if not m:
-        return None
-    spec = m.group(1)
     installed = sorted(
         (p.name[len("solc-"):] for p in (Path.home() / ".solc-select" / "artifacts").glob("solc-*")),
         key=lambda v: tuple(int(x) for x in v.split(".") if x.isdigit()),
     )
+    if prefer and prefer in installed and _version_satisfies(prefer, spec):
+        return prefer
     for ver in reversed(installed):
         if _version_satisfies(ver, spec):
             return ver
     return None
+
+
+def _caret_satisfies(ver: Tuple[int, ...], want: Tuple[int, ...]) -> bool:
+    """Semver caret range: `^0.7.0` means >=0.7.0 <0.8.0, not "same major".
+
+    The leading nonzero component is the locked one, so 0.x pins the minor and 0.0.x pins the
+    patch. Comparing only `ver[0]` let 0.8.x satisfy a `^0.7.0` pragma, so `_solc_for_source`
+    picked 0.8.x for 0.7.x-only sources and solc died with "Source file requires different
+    compiler version".
+    """
+    if ver < want:
+        return False
+    if want[0] != 0:
+        return ver[0] == want[0]
+    if want[1] != 0:
+        return ver[:2] == want[:2]
+    return ver[:3] == want[:3]
 
 
 def _version_satisfies(version: str, spec: str) -> bool:
@@ -1023,7 +1067,7 @@ def _version_satisfies(version: str, spec: str) -> bool:
         for op, raw in re.findall(r"(\^|~|>=|<=|>|<|=)?\s*(\d+\.\d+\.\d+)", clause):
             want = tuple(int(x) for x in raw.split("."))
             if op == "^":
-                ok &= ver >= want and ver[0] == want[0]
+                ok &= _caret_satisfies(ver, want)
             elif op == "~":
                 ok &= ver >= want and ver[:2] == want[:2]
             elif op == ">=":
@@ -1111,26 +1155,58 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
     env = dict(os.environ)
     closure = unit.get("closure_addresses") or []
     closure_solc = _installed_solc_version(str(closure[0].get("compiler") or "")) if closure else None
+    # Each closure was verified with its own compiler; map src/cN/ back to it so a multi-closure
+    # unit does not compile every tree with closure 0's version.
+    closure_solc_by_idx = {
+        f"c{idx}": _installed_solc_version(str(c.get("compiler") or ""))
+        for idx, c in enumerate(closure)
+    }
+
+    def _prefer_for(path: Path) -> Optional[str]:
+        try:
+            top = path.resolve().relative_to(src_dir.resolve()).parts[0]
+        except (ValueError, IndexError):
+            return closure_solc
+        return closure_solc_by_idx.get(top, closure_solc)
 
     # Slither takes exactly one positional target, so each entry root is its own invocation.
-    # A tree with no imports at all is an Etherscan flattened listing: its files are fragments of
-    # one original file and none compiles alone, so rebuild those listings instead.
+    # A closure with no imports at all is an Etherscan flattened listing: its files are fragments
+    # of one original file and none compiles alone, so rebuild that closure instead. Decide per
+    # closure, not per tree: one unit can mix a flattened listing with a normal import tree
+    # (autopool ships a marker-stripped c0 next to an imported-Uniswap c1), and a tree-wide test
+    # then never flattens the broken one. One file is enough to need this — a marker-stripped
+    # listing has undefined parent contracts with nothing to pull them in from.
     work: List[Tuple[Optional[str], Path]] = []
-    if not _tree_has_imports(target_dir) and len(roots) > 1:
+    flats = dict(_merged_flat_sources(unit))
+    flat_keys: List[str] = []
+    for idx in range(len(closure)):
+        key = f"c{idx}"
+        sub = src_dir / key
+        if not sub.is_dir() and len(closure) == 1:
+            # A single-closure unit may unpack straight into src/ with no src/c0/ wrapper.
+            sub = src_dir
+        if key in flats and sub.is_dir() and not _tree_has_imports(sub):
+            flat_keys.append(key)
+    if flat_keys:
         flat_dir = ws_dir / "flat"
         flat_dir.mkdir(exist_ok=True)
-        for key, text in _merged_flat_sources(unit):
+        for key in flat_keys:
             flat_path = flat_dir / f"Flattened_{key}.sol"
-            flat_path.write_text(text, encoding="utf-8")
-            work.append((_solc_for_source(flat_path) or closure_solc, flat_path))
-    if not work:
-        work = [(_solc_for_source(r) or closure_solc, r) for r in roots]
+            flat_path.write_text(flats[key], encoding="utf-8")
+            work.append((_solc_for_source(flat_path, _prefer_for(flat_path)) or closure_solc, flat_path))
+    flat_dirs = tuple((src_dir / k) if (src_dir / k).is_dir() else src_dir for k in flat_keys)
+    remaining_roots = [
+        r for r in roots
+        if not any(r.resolve().is_relative_to(d.resolve()) for d in flat_dirs)
+    ] if flat_dirs else roots
+    work.extend([(_solc_for_source(r, _prefer_for(r)) or closure_solc, r) for r in remaining_roots])
 
     deadline = t0 + timeout_sec
     docs: List[Dict[str, Any]] = []
     group_results: List[Dict[str, Any]] = []
     for idx, (solc_ver, target) in enumerate(work):
         group_json = ws_dir / f"slither_raw_{idx}.json"
+        solc_args_used: List[str] = []
         cmd = ["slither", "--json", str(group_json), str(target)]
         if remaps:
             cmd.extend(["--solc-remaps", " ".join(remaps)])
@@ -1147,6 +1223,21 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
                 text=True,
                 timeout=remaining,
             )
+            # "Stack too deep" is a real limit of the legacy codegen, not a broken tree — upstream
+            # builds it with viaIR. Retry once with the flag rather than scoring the unit as
+            # unanalyzable; record the extra args so the cost difference is auditable.
+            if "Stack too deep" in (proc.stderr or ""):
+                ir_cmd = [*cmd, "--solc-args=--via-ir --optimize"]
+                remaining = max(10.0, deadline - time.monotonic())
+                proc = subprocess.run(
+                    ir_cmd,
+                    cwd=str(ws_dir),
+                    env=group_env,
+                    capture_output=True,
+                    text=True,
+                    timeout=remaining,
+                )
+                solc_args_used = ["--via-ir", "--optimize"]
         except FileNotFoundError:
             return {
                 "unit_id": unit["unit_id"],
@@ -1190,6 +1281,7 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
                 "exit": proc.returncode,
                 "doc": doc is not None,
                 "detectors": len(((doc or {}).get("results") or {}).get("detectors") or []),
+                "solc_args": solc_args_used,
             },
         )
         if doc is not None:
