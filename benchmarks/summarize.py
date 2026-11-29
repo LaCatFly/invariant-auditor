@@ -129,6 +129,9 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
         "bayes_precision_5pct": bayes_precision(rec, fpr, 0.05),
         "bayes_precision_10pct": bayes_precision(rec, fpr, 0.10),
         "mean_cost_usd": round(mean_cost, 4),
+        "cost_bases": dict(collections.Counter(
+            str(r.get("cost_basis") or "unrecorded") for r in recs
+        )),
         "mean_duration_sec": round(mean_sec, 2),
         "refusals": refusals,
         "by_year": by_year,

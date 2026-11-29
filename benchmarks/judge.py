@@ -166,6 +166,8 @@ def score_prediction(
             "hindsight_excluded": hindsight_excluded,
             "function_unlabeled": fn_unlabeled,
             "cost_usd": float(pred.get("cost_usd") or 0.0),
+            "cost_reported_usd": pred.get("cost_reported_usd"),
+            "cost_basis": pred.get("cost_basis"),
             "duration_sec": float(pred.get("duration_sec") or 0.0),
         }
 
@@ -202,6 +204,8 @@ def score_prediction(
         "hindsight_excluded": hindsight_excluded,
         "function_unlabeled": False,
         "cost_usd": float(pred.get("cost_usd") or 0.0),
+        "cost_reported_usd": pred.get("cost_reported_usd"),
+        "cost_basis": pred.get("cost_basis"),
         "duration_sec": float(pred.get("duration_sec") or 0.0),
     }
 

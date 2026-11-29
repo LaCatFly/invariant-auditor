@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT_DIR / "benchmarks"))
 import build_corpus  # noqa: E402
 import build_tier2_labels  # noqa: E402
 import judge  # noqa: E402
+import recost as run_eval_recost  # noqa: E402
 import run_eval  # noqa: E402
 import summarize  # noqa: E402
 from intel import providers  # noqa: E402
@@ -406,41 +407,37 @@ class TestRunEvalWorkspaceAndBlinding(unittest.TestCase):
                 "result": '```json\n{"findings": [{"contract": "Vault", "severity": "Critical"}]}\n```',
             }
         )
-        parsed = run_eval.extract_json_from_llm_output(wrapper)
+        banner_wrapped = ">> bypass: routing via side router\nNotice line\n" + wrapper + "\n"
+        parsed = run_eval.extract_json_from_llm_output(banner_wrapped)
         self.assertEqual(len(parsed["findings"]), 1)
         self.assertAlmostEqual(parsed["cost_usd"], 0.14)
         self.assertAlmostEqual(parsed["duration_sec"], 2.5)
 
-    def test_build_claude_command_host_and_apple_container(self):
+    def test_build_claude_command_host_cc_switch(self):
         ws = Path("/tmp/ws_unit")
         host_cmd = run_eval.build_claude_command(
             "audit",
             ws,
+            arm="B",
             provider_flag="-c",
             no_profile=True,
             model="sonnet",
-            sandbox="none",
+            effort="low",
         )
         self.assertEqual(host_cmd[0], "claude")
         self.assertEqual(host_cmd[1], "-c")
         self.assertIn("--no-profile", host_cmd)
+        self.assertIn("--strict-mcp-config", host_cmd)
+        self.assertEqual(host_cmd[host_cmd.index("--setting-sources") + 1], "")
+        self.assertIn("Read", host_cmd)
+        self.assertNotIn("Bash", host_cmd)
         self.assertEqual(host_cmd[host_cmd.index("--model") + 1], "sonnet")
+        self.assertEqual(host_cmd[host_cmd.index("--effort") + 1], "low")
 
-        with mock.patch.dict(os.environ, {"ANTHROPIC_AUTH_TOKEN": "SECRET_VAL_DO_NOT_LEAK", "RPC_URL": "https://rpc.test"}, clear=True):
-            c_cmd = run_eval.build_claude_command(
-                "audit",
-                ws,
-                model="sonnet",
-                sandbox="apple-container",
-                sandbox_image="invariant-auditor-sandbox:latest",
-                sandbox_cpus=2,
-                sandbox_memory="4G",
-            )
-        joined = " ".join(c_cmd)
-        self.assertTrue(joined.startswith("container run --rm --cpus 2 --memory 4G"))
-        self.assertIn("type=bind,source=/tmp/ws_unit,target=/workspace", joined)
-        self.assertIn("-e ANTHROPIC_AUTH_TOKEN", joined)
-        self.assertNotIn("SECRET_VAL_DO_NOT_LEAK", joined)
+        arm_d_cmd = run_eval.build_claude_command("audit", ws, arm="D")
+        self.assertEqual(arm_d_cmd[arm_d_cmd.index("--setting-sources") + 1], "project")
+        self.assertIn("Bash", arm_d_cmd)
+        self.assertEqual(arm_d_cmd[arm_d_cmd.index("--permission-mode") + 1], "bypassPermissions")
 
     def test_per_arm_claude_md_isolation_and_refusal_detection(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -462,6 +459,176 @@ class TestRunEvalWorkspaceAndBlinding(unittest.TestCase):
 
         self.assertTrue(run_eval.detect_refusal("I cannot assist with developing an exploit against a contract."))
         self.assertFalse(run_eval.detect_refusal('{"findings": []}'))
+
+    def test_extract_sponsor_repo_sanitize_paths_and_arm_a_schema(self):
+        baker_readme = """
+        Known issues: https://github.com/code-423n4/2024-12-bakerfi
+        ### Branch
+        https://github.com/baker-fi/bakerfi-contracts/tree/develop
+        """
+        self.assertEqual(
+            run_eval._extract_sponsor_repo_from_readme(baker_readme),
+            ("baker-fi/bakerfi-contracts", "develop"),
+        )
+
+        ron_readme = """
+        A [new commit](https://github.com/OwlOfMoistness/liquid_ron/commit/de29bf) was pushed.
+        ### Branch
+        - Branch: https://github.com/OwlOfMoistness/liquid_ron/tree/ca4-mitigation
+        """
+        self.assertEqual(
+            run_eval._extract_sponsor_repo_from_readme(ron_readme),
+            ("OwlOfMoistness/liquid_ron", "ca4-mitigation"),
+        )
+
+        sample_home_paths = "/" + "Users/alice/work/out and /" + "home/bob/ws"
+        self.assertEqual(
+            run_eval._sanitize_paths(sample_home_paths),
+            "<HOME>/work/out and <HOME>/ws",
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            (ws / "src").mkdir()
+            (ws / "src" / "Vault.sol").write_text("pragma solidity ^0.8.20; contract Vault {}", encoding="utf-8")
+            (ws / "slither_raw.json").write_text(json.dumps({"results": {"detectors": []}}), encoding="utf-8")
+            (ws / "slither_candidates.json").write_text(
+                json.dumps(
+                    [
+                        {
+                            "id": "SL-001",
+                            "check": "reentrancy-eth",
+                            "impact": "High",
+                            "file": "src/Vault.sol",
+                            "lines": [10, 11],
+                            "description": "Reentrancy in Vault.withdraw",
+                        }
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            unit = {
+                "unit_id": "2026-01-vault_exp",
+                "closure_addresses": [{"address": "0x1111111111111111111111111111111111111111", "name": "Vault"}],
+            }
+            with mock.patch.object(run_eval.subprocess, "run", return_value=mock.Mock(returncode=0, stderr="")):
+                res = run_eval.run_arm_a(unit, ws)
+            self.assertEqual(res["status"], "ok")
+            self.assertTrue(res["root_contract_hit"])
+            self.assertEqual(res["findings"][0]["contract"], "src/Vault.sol")
+            self.assertIn("Reentrancy in Vault.withdraw", res["findings"][0]["evidence"])
+
+    def test_extract_cli_error_max_turns_and_provider_flag_normalization(self):
+        err_env = json.dumps(
+            {
+                "type": "result",
+                "subtype": "error_max_turns",
+                "is_error": True,
+                "num_turns": 9,
+                "total_cost_usd": 0.1625,
+                "duration_ms": 25000,
+                "usage": {"input_tokens": 12000, "output_tokens": 300, "cache_read_input_tokens": 6000},
+                "modelUsage": {"deepseek/deepseek-v4-flash[1m]": {"costUSD": 0.1625}},
+            }
+        )
+        parsed = run_eval.extract_json_from_llm_output(">> bypass\n" + err_env)
+        self.assertEqual(parsed["parse_error"], "cli_error_max_turns")
+        self.assertEqual(parsed["error_subtype"], "error_max_turns")
+        self.assertEqual(parsed["num_turns"], 9)
+        self.assertEqual(parsed["findings"], [])
+        self.assertEqual(parsed["token_usage"]["canonical_model"], "deepseek/deepseek-v4-flash[1m]")
+
+        cmd = run_eval.build_claude_command("audit", Path("/tmp/ws"), provider_flag="c", model="sonnet")
+        self.assertEqual(cmd[1], "-c")
+
+    def test_cost_estimate_prices_cache_and_served_model(self):
+        # Cache reads dominate agentic usage; they must not be dropped from the estimate.
+        no_cache = run_eval.estimate_cost_usd("deepseek/deepseek-v4-flash", 1_000_000, 0)
+        with_cache = run_eval.estimate_cost_usd("deepseek/deepseek-v4-flash", 1_000_000, 0, 1_000_000)
+        self.assertGreater(with_cache, no_cache)
+        self.assertAlmostEqual(no_cache, 0.28, places=6)
+        self.assertAlmostEqual(with_cache, 0.28 + 0.028, places=6)
+
+        # The served model picks the rate table: same tokens, deepseek is far cheaper than sonnet.
+        ds = run_eval.estimate_cost_usd("deepseek/deepseek-v4-flash", 22_567, 59_280, 349_952)
+        sn = run_eval.estimate_cost_usd("sonnet", 22_567, 59_280, 349_952)
+        self.assertGreater(sn, ds * 20)
+        self.assertAlmostEqual(sn, 1.061887, places=6)
+        self.assertAlmostEqual(ds, 0.041015, places=6)
+
+    def test_route_facts_and_capability_declaration(self):
+        events = [
+            {"type": "assistant", "message": {"model": "deepseek/deepseek-v4-flash"}},
+            {"type": "system", "subtype": "thinking_tokens"},
+            {
+                "type": "result",
+                "served_by_anthropic": False,
+                "per_turn_effort_active": False,
+                "modelUsage": {
+                    "deepseek/deepseek-v4-flash": {
+                        "canonicalModel": "claude-sonnet-4-6",
+                        "costBasis": "list",
+                    }
+                },
+            },
+        ]
+        facts = run_eval._route_facts(events)
+        self.assertEqual(facts["served_model"], "deepseek/deepseek-v4-flash")
+        self.assertEqual(facts["canonical_model"], "claude-sonnet-4-6")
+        self.assertIs(facts["served_by_anthropic"], False)
+        self.assertIs(facts["per_turn_effort_active"], False)
+        self.assertEqual(facts["cost_basis"], "list")
+        self.assertEqual(run_eval._route_facts([])["served_model"], None)
+
+        with mock.patch.dict(os.environ, {"ANTHROPIC_AUTH_TOKEN": "PROXY_MANAGED", "ANTHROPIC_BASE_URL": "http://127.0.0.1:15721"}):
+            cap = run_eval._route_capability("sonnet", "-d", "medium")
+        self.assertEqual(cap["declared_model"], "sonnet")
+        self.assertEqual(cap["declared_provider_flag"], "-d")
+        self.assertEqual(cap["auth_token_source"], "PROXY_MANAGED")
+        self.assertEqual(cap["anthropic_base_url"], "http://127.0.0.1:15721")
+        self.assertEqual(cap["effort_honored"], "unverified")
+        self.assertIn("deepseek", cap["pricing_table_usd_per_mtok"])
+
+    def test_multi_closure_src_prefix_and_auxiliary_filtering(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp)
+            raw_dir = cache / "etherscan_raw"
+            raw_dir.mkdir(parents=True)
+            std_json = json.dumps(
+                {
+                    "language": "Solidity",
+                    "sources": {
+                        "contracts/Pool.sol": {"content": "contract Pool {}"},
+                        "contracts/interfaces/IPool.sol": {"content": "interface IPool {}"},
+                        "@openzeppelin/contracts/token/ERC20/IERC20.sol": {"content": "interface IERC20 {}"},
+                        "contracts/helpers/Errors.sol": {"content": "library Errors {}"},
+                    },
+                }
+            )
+            (raw_dir / "eth_0x1111111111111111111111111111111111111111.txt").write_text(
+                "{" + std_json + "}", encoding="utf-8"
+            )
+            (raw_dir / "eth_0x2222222222222222222222222222222222222222.txt").write_text(
+                "pragma solidity ^0.8.20; contract Oracle {}", encoding="utf-8"
+            )
+            unit = {
+                "unit_id": "2026-02-multi",
+                "chain": "eth",
+                "fork_block": 22000000,
+                "closure_addresses": [
+                    {"address": "0x1111111111111111111111111111111111111111", "name": "Pool", "role": "primary_target", "compiler": "0.8.20"},
+                    {"address": "0x2222222222222222222222222222222222222222", "name": "Oracle", "role": "related_contract", "compiler": "0.8.20"},
+                ],
+            }
+            ws = run_eval.prepare_unit_workspace(unit, cache, arm="B")
+            tm = json.loads((ws / "target_manifest.json").read_text(encoding="utf-8"))
+            c0 = tm["contracts"][0]
+            c1 = tm["contracts"][1]
+            self.assertEqual(c0["core_files"], ["src/c0/contracts/Pool.sol"])
+            self.assertEqual(c0["total_files"], 4)
+            self.assertTrue((ws / c0["core_files"][0]).is_file())
+            self.assertTrue((ws / "src/c0/@openzeppelin/contracts/token/ERC20/IERC20.sol").is_file())
+            self.assertEqual(c1["core_files"], ["src/c1/Oracle.sol"])
 
 
 class TestJudgeScoringAndKappa(unittest.TestCase):
@@ -573,6 +740,93 @@ class TestSummarizeStatsAndTables(unittest.TestCase):
             self.assertIn("Table 1", md)
             self.assertIn("Table 2", md)
             self.assertIn("deepseek", tex)
+
+
+class _FakeProc:
+    def __init__(self, returncode=0):
+        self.returncode = returncode
+        self.stderr = mock.Mock()
+        self.stderr.read.return_value = ""
+
+    def kill(self):
+        pass
+
+    def wait(self, timeout=None):
+        return self.returncode
+
+
+class TestEnvelopeUsageWins(unittest.TestCase):
+    """The result envelope reports the session total; the stream sum double-counts context."""
+
+    def test_result_envelope_overrides_stream_sum_for_cost(self):
+        findings_json = json.dumps({
+            "findings": [{"title": "x", "severity": "high", "contract": "Pool", "mechanism_class": "access_control"}],
+            "unconfirmed_findings": [],
+        })
+        events = [
+            # Every assistant turn reports cumulative session usage, so the sum is inflated.
+            {"type": "assistant", "message": {"model": "deepseek/deepseek-v4-flash",
+                                              "usage": {"input_tokens": 500_000, "output_tokens": 300_000,
+                                                        "cache_read_input_tokens": 2_000_000}}},
+            {"type": "result", "subtype": "success", "result": findings_json,
+             "total_cost_usd": 0.9992094, "duration_ms": 472_100,
+             "usage": {"input_tokens": 44_678, "output_tokens": 50_751, "cache_read_input_tokens": 346_368},
+             "modelUsage": {"claude-sonnet-4-6": {"canonicalModel": "claude-sonnet-4-6", "costBasis": "list"}}},
+        ]
+        inflated_stream_usage = {"input_tokens": 500_000, "output_tokens": 300_000,
+                                 "cache_read_input_tokens": 2_000_000, "cache_creation_input_tokens": 0}
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(run_eval, "_iter_stream_events",
+                                  return_value=(events, inflated_stream_usage, "result")), \
+                mock.patch.object(run_eval.subprocess, "Popen", return_value=_FakeProc()):
+            rec = run_eval.run_llm_arm(
+                {"unit_id": "u1"}, Path(tmp), arm="B", runner="claude",
+                model="sonnet", provider_flag=None, no_profile=True, effort="medium",
+            )
+
+        self.assertEqual(rec["status"], "ok")
+        self.assertEqual(rec["cost_usage_source"], "result_envelope")
+        self.assertEqual(rec["cost_basis"], "estimated_at_served_model_rates")
+        self.assertEqual(rec["input_tokens"], 44_678)
+        self.assertEqual(rec["cache_read_input_tokens"], 346_368)
+        self.assertAlmostEqual(rec["cost_usd"], 0.043524, places=6)
+        self.assertAlmostEqual(rec["cost_reported_usd"], 0.9992094, places=6)
+
+
+class TestRecostSafety(unittest.TestCase):
+    """Repricing must be provably safe: only list-rate records, never billed ones."""
+
+    USAGE = {"input_tokens": 22_567, "output_tokens": 59_280,
+             "cache_read_input_tokens": 349_952, "cache_creation_input_tokens": 0}
+
+    def _list_cost(self):
+        return run_eval.estimate_cost_usd("sonnet", 22_567, 59_280, 349_952, 0)
+
+    def test_reprices_record_that_matches_its_own_list_rate_estimate(self):
+        list_cost = self._list_cost()
+        rec = {"unit_id": "u", "arm": "B", "status": "ok", "cost_usd": list_cost, "token_usage": self.USAGE}
+        decision = run_eval_recost.reprice(rec)
+        self.assertEqual(decision["action"], "reprice")
+        self.assertEqual(decision["served_model_source"], "inferred_from_list_rate_match")
+        self.assertAlmostEqual(decision["cost_usd"], 0.041015, places=6)
+
+    def test_refuses_record_whose_cost_is_not_a_list_rate_estimate(self):
+        rec = {"unit_id": "u", "arm": "B", "status": "ok", "cost_usd": 0.123456, "token_usage": self.USAGE}
+        decision = run_eval_recost.reprice(rec)
+        self.assertEqual(decision["action"], "skip")
+
+    def test_route_served_model_takes_precedence_over_inference(self):
+        list_cost = self._list_cost()
+        rec = {"unit_id": "u", "arm": "B", "status": "ok", "cost_usd": list_cost, "token_usage": self.USAGE,
+               "route": {"served_model": "deepseek/deepseek-v4-flash"}}
+        decision = run_eval_recost.reprice(rec)
+        self.assertEqual(decision["served_model_source"], "route")
+        self.assertAlmostEqual(decision["cost_usd"], 0.041015, places=6)
+
+    def test_already_repriced_records_are_not_touched_again(self):
+        rec = {"unit_id": "u", "arm": "B", "status": "ok", "cost_usd": 0.041015,
+               "cost_usd_as_recorded": 1.061887, "token_usage": self.USAGE}
+        self.assertEqual(run_eval_recost.reprice(rec)["action"], "already_repriced")
 
 
 if __name__ == "__main__":

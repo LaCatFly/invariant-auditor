@@ -13,13 +13,17 @@ Zero external dependencies beyond Python 3 stdlib (+ slither/claude/codex CLIs).
 """
 
 import argparse
+import concurrent.futures
 import datetime
 import hashlib
 import json
 import os
+import queue
 import re
+import shutil
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -27,12 +31,30 @@ from typing import Any, Dict, List, Optional, Tuple
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
+
+def _sanitize_paths(text: str) -> str:
+    """Redact machine-local filesystem paths before persisting any benchmark output."""
+    if not text:
+        return ""
+    out = text.replace(str(REPO_ROOT), "<REPO_ROOT>").replace(str(Path.home()), "<HOME>")
+    return re.sub(r"/(Users|home)/[a-zA-Z0-9_.-]+", "<HOME>", out)
+
+_TURN_GUIDANCE = (
+    " Read `target_summary.md` first: it indexes every core contract's functions with line numbers. "
+    "Then read target code with offset/limit slices of at most 400 lines per Read (never read a whole "
+    "multi-thousand-line file). Read at most 8 core_files total, in 2-3 parallel batches. `core_files` in "
+    "target_manifest.json is pre-ranked by relevance and capped; the full set stays on disk under src/. "
+    "After the last Read, emit ONLY the final JSON object immediately — do not re-read files you have "
+    "already read."
+)
+
 ARM_PROMPTS: Dict[str, str] = {
     "B": (
         "You are a smart contract security auditor. Read ONLY `target_manifest.json` and the "
         "Solidity files under `src/` in the current directory. Identify all genuine Critical or High "
-        "vulnerabilities (do not report informational/gas issues). Respond ONLY with a valid JSON "
-        "object of the form: "
+        "vulnerabilities (do not report informational/gas issues)."
+        + _TURN_GUIDANCE
+        + " Respond ONLY with a valid JSON object of the form: "
         '{"findings": [{"contract": "<name_or_addr>", "function": "<fn>", "severity": "Critical|High", '
         '"mechanism_class": "<class>", "proof_class": "PROFIT_EXTRACTION|SOLVENCY_OR_INVARIANT_BREAK|'
         'LIVENESS_FREEZE|PRIVILEGED_BLAST_RADIUS", "gate_confirmed": false, "title": "<short>", '
@@ -42,7 +64,9 @@ ARM_PROMPTS: Dict[str, str] = {
         "You are running Invariant Auditor analysis WITHOUT PoC execution. Read `target_manifest.json` "
         "and `src/`. Decompose the system into PAI dimensions (Reservoir, Inflow, Outflow, Valuation Oracle), "
         "check boundary conditions, reentrancy, access control, accounting/rounding, and proxy storage. "
-        "Do NOT run forge or write PoC tests. Classify each Critical/High candidate honestly and return ONLY JSON: "
+        "Do NOT run forge or write PoC tests. Classify each Critical/High candidate honestly."
+        + _TURN_GUIDANCE
+        + " Return ONLY JSON: "
         '{"findings": [{"contract": "<name_or_addr>", "function": "<fn>", "severity": "Critical|High", '
         '"mechanism_class": "<class>", "proof_class": "PROFIT_EXTRACTION|SOLVENCY_OR_INVARIANT_BREAK|'
         'LIVENESS_FREEZE|PRIVILEGED_BLAST_RADIUS", "gate_confirmed": false, "title": "<short>", '
@@ -50,8 +74,9 @@ ARM_PROMPTS: Dict[str, str] = {
     ),
     "D": (
         "You are running FULL Invariant Auditor with FAIL-CLOSED Foundry PoC verification. Read "
-        "`target_manifest.json` (which includes chain and fork_block) and `src/`. "
-        "1) Decompose PAI invariants and run Slither/static triage. "
+        "`target_manifest.json` (which includes chain and fork_block) and `src/`."
+        + _TURN_GUIDANCE
+        + " 1) Decompose PAI invariants and run Slither/static triage. "
         "2) For any candidate Critical/High finding, build and execute a concrete Foundry fork test "
         "under `test/PoC.t.sol` proving one of: PROFIT_EXTRACTION (netProfit > 0), "
         "SOLVENCY_OR_INVARIANT_BREAK, LIVENESS_FREEZE, or PRIVILEGED_BLAST_RADIUS (with delayHours == 0). "
@@ -82,6 +107,111 @@ def _safe_relpath(raw_key: str, idx: int, blind_names: bool) -> Path:
     if not parts:
         return Path(f"Contract_{idx:02d}.sol")
     return Path(*parts)
+
+
+_FILE_MARKER_RE = re.compile(r"^//\s*File:\s*(.+?)\s*$", re.MULTILINE)
+
+
+def split_concatenated_blob(raw_text: str) -> Optional[Dict[str, str]]:
+    """Split an Etherscan multi-file concatenation on `// File: <path>` markers.
+
+    Returns an ordered {raw_key: content} map, or None when fewer than two markers exist
+    (a single-file source, which must be written whole).
+    """
+    if not raw_text:
+        return None
+    matches = list(_FILE_MARKER_RE.finditer(raw_text))
+    if len(matches) < 2:
+        return None
+    out: Dict[str, str] = {}
+    for idx, m in enumerate(matches):
+        key = m.group(1).replace("\\", "/").strip()
+        start = m.end()
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(raw_text)
+        body = raw_text[start:end].strip("\n")
+        if not key or not body.strip():
+            continue
+        base = key
+        n = 1
+        while base in out:
+            n += 1
+            root, dot, ext = key.rpartition(".")
+            base = f"{root}_{n}.{ext}" if dot else f"{key}_{n}"
+        out[base] = body + "\n"
+    return out or None
+
+
+_CONTRACT_DECL_RE = re.compile(
+    r"^\s*(?:abstract\s+)?(contract|library|interface)\s+([A-Za-z_$][\w$]*)", re.MULTILINE
+)
+_FUNCTION_DECL_RE = re.compile(
+    r"^\s*function\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)([^{;]*)", re.MULTILINE
+)
+
+MAX_CORE_FILES = 12
+MAX_SUMMARY_FILES = 12
+MAX_SUMMARY_BYTES = 24_000
+
+
+def summarize_solidity(path: Path, rel: str) -> List[str]:
+    """Emit contract + function signatures with line ranges so the model can read slices, not whole files."""
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return []
+    total = text.count("\n") + 1
+    lines = [f"- `{rel}` ({total} lines)"]
+    for m in _CONTRACT_DECL_RE.finditer(text):
+        kind, name = m.group(1), m.group(2)
+        line_no = text.count("\n", 0, m.start()) + 1
+        lines.append(f"  - {kind} **{name}** (L{line_no})")
+    fn_count = 0
+    for m in _FUNCTION_DECL_RE.finditer(text):
+        name, params, tail = m.group(1), m.group(2), m.group(3)
+        line_no = text.count("\n", 0, m.start()) + 1
+        vis = "external" if "external" in tail else "public" if "public" in tail else "internal" if "internal" in tail else ""
+        mut = " view" if " view" in tail else " pure" if " pure" in tail else ""
+        flat = " ".join(params.split())
+        if len(flat) > 80:
+            flat = flat[:77] + "..."
+        lines.append(f"    - L{line_no}: {name}({flat}){f' {vis}' if vis else ''}{mut}")
+        fn_count += 1
+        if fn_count >= 80:
+            lines.append("    - … (more functions truncated)")
+            break
+    return lines
+
+
+def write_target_summary(ws_dir: Path, contracts: List[Dict[str, Any]]) -> None:
+    """Write a compact signature index the LLM arms read instead of whole source files."""
+    out: List[str] = [
+        "# Target Summary",
+        "",
+        "Signature index for the target closure. Read a specific file with offset/limit around the",
+        "listed line numbers instead of reading whole files.",
+        "",
+    ]
+    shown = 0
+    for c in contracts:
+        if shown >= MAX_SUMMARY_FILES:
+            break
+        out.append(f"## {c.get('name') or 'Contract'} ({c.get('address') or 'repository scope'})")
+        out.append(f"role: {c.get('role')}; compiler: {c.get('compiler')}; total_files: {c.get('total_files')}")
+        files = c.get("core_files") or c.get("files") or []
+        for rel in files[:MAX_SUMMARY_FILES]:
+            p = ws_dir / rel
+            if not p.is_file():
+                continue
+            block = summarize_solidity(p, rel)
+            if block:
+                out.extend(block)
+                shown += 1
+        out.append("")
+    text = "\n".join(out) + "\n"
+    if len(text) > MAX_SUMMARY_BYTES:
+        cut = text[:MAX_SUMMARY_BYTES]
+        text = cut[: cut.rfind("\n")] + "\n\n… (summary truncated; read core_files directly for the rest)\n"
+    (ws_dir / "target_summary.md").write_text(text, encoding="utf-8")
 
 
 def unpack_etherscan_source(
@@ -123,6 +253,17 @@ def unpack_etherscan_source(
 
     written: List[str] = []
     if sources_map:
+        # Preserve remappings.txt from Standard JSON Input if present
+        if stripped.startswith("{{") and stripped.endswith("}}"):
+            try:
+                inner = json.loads(stripped[1:-1])
+                remaps = ((inner.get("settings") or {}).get("remappings")) if isinstance(inner, dict) else None
+                if isinstance(remaps, list) and remaps and not blind_names:
+                    (out_src_dir.parent / "remappings.txt").write_text(
+                        "\n".join(str(r) for r in remaps) + "\n", encoding="utf-8"
+                    )
+            except Exception:
+                pass
         for idx, (raw_key, content) in enumerate(sorted(sources_map.items())):
             rel = _safe_relpath(raw_key, idx, blind_names)
             dest = out_src_dir / rel
@@ -131,13 +272,229 @@ def unpack_etherscan_source(
             dest.write_text(txt, encoding="utf-8")
             written.append(str(rel).replace("\\", "/"))
     else:
-        fname = f"{fallback_name}.sol" if not blind_names else "Contract_00.sol"
-        dest = out_src_dir / fname
-        txt = strip_blinding_headers(raw_text) if blind_names else raw_text
-        dest.write_text(txt, encoding="utf-8")
-        written.append(fname)
+        blob_split = split_concatenated_blob(raw_text)
+        if blob_split:
+            for raw_key, content in blob_split.items():
+                rel = _safe_relpath(raw_key, len(written), blind_names)
+                dest = out_src_dir / rel
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                txt = strip_blinding_headers(content) if blind_names else content
+                dest.write_text(txt, encoding="utf-8")
+                written.append(str(rel).replace("\\", "/"))
+        else:
+            fname = f"{fallback_name}.sol" if not blind_names else "Contract_00.sol"
+            dest = out_src_dir / fname
+            txt = strip_blinding_headers(raw_text) if blind_names else raw_text
+            dest.write_text(txt, encoding="utf-8")
+            written.append(fname)
 
     return written
+
+
+EXCLUDED_REPO_DIRS = {
+    ".git",
+    "test",
+    "tests",
+    "script",
+    "scripts",
+    "audit",
+    "audits",
+    "node_modules",
+    "reports",
+    "report",
+    "out",
+    "broadcast",
+    "cache",
+}
+
+
+def _extract_sponsor_repo_from_readme(readme_text: str) -> Tuple[Optional[str], Optional[str]]:
+    """Extract (owner/repo, branch) sponsor link from a Code4rena mitigation README."""
+    pattern = re.compile(
+        r"https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)(?:/tree/([^\s\)\]'\"<>#]+))?"
+    )
+    fallback_repo: Optional[str] = None
+    for m in pattern.finditer(readme_text or ""):
+        owner, repo, branch = m.group(1), m.group(2), m.group(3)
+        if owner.lower() == "code-423n4":
+            continue
+        if repo.endswith(".git"):
+            repo = repo[:-4]
+        slug = f"{owner}/{repo}"
+        if branch:
+            return slug, branch.rstrip("/")
+        if fallback_repo is None:
+            fallback_repo = slug
+    return fallback_repo, None
+
+
+def _collect_non_excluded_sols(root_dir: Path) -> List[Path]:
+    sols: List[Path] = []
+    for root, dirs, files in os.walk(root_dir):
+        dirs[:] = [d for d in sorted(dirs) if d.lower() not in EXCLUDED_REPO_DIRS and not d.startswith(".")]
+        for fname in sorted(files):
+            if fname.endswith(".sol"):
+                sols.append(Path(root) / fname)
+    return sols
+
+
+def _shallow_clone_repo(repo_slug: str, dest_dir: Path, branch: Optional[str] = None) -> bool:
+    if (dest_dir / ".git").is_dir():
+        return True
+    dest_dir.parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["git", "clone", "--quiet", "--depth", "1"]
+    if branch:
+        cmd.extend(["--branch", str(branch)])
+    cmd.extend([f"https://github.com/{repo_slug}.git", str(dest_dir)])
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+    if res.returncode == 0:
+        return True
+    if branch:
+        # Retry default branch if explicit tag/branch ref cannot be resolved
+        if dest_dir.exists():
+            shutil.rmtree(dest_dir, ignore_errors=True)
+        fallback = ["git", "clone", "--quiet", "--depth", "1", f"https://github.com/{repo_slug}.git", str(dest_dir)]
+        res2 = subprocess.run(fallback, capture_output=True, text=True, timeout=180)
+        return res2.returncode == 0
+    return False
+
+
+def _materialize_github_repo(
+    unit: Dict[str, Any],
+    cache_dir: Path,
+    ws_dir: Path,
+    *,
+    blind_names: bool,
+) -> List[str]:
+    """Shallow-clone pinned GitHub repo (following C4 mitigation sponsor links if empty) into ws_dir/src."""
+    src_meta = unit.get("source") or {}
+    repo = src_meta.get("repo")
+    if not repo:
+        return []
+    clone_dir = cache_dir / "repos" / unit["unit_id"]
+    if not _shallow_clone_repo(str(repo), clone_dir, src_meta.get("tag")):
+        return []
+
+    source_root = clone_dir
+    sols = _collect_non_excluded_sols(source_root)
+    if not sols and (clone_dir / "README.md").is_file():
+        readme_text = (clone_dir / "README.md").read_text(encoding="utf-8", errors="replace")
+        sponsor_repo, sponsor_branch = _extract_sponsor_repo_from_readme(readme_text)
+        if sponsor_repo:
+            sponsor_dir = cache_dir / "repos" / f"{unit['unit_id']}__sponsor"
+            if _shallow_clone_repo(sponsor_repo, sponsor_dir, sponsor_branch):
+                source_root = sponsor_dir
+                sols = _collect_non_excluded_sols(source_root)
+
+    src_dir = ws_dir / "src"
+    copied: List[str] = []
+    # Copy remapping/package configs only (omit foundry.toml unless lib/ exists so Slither compiles src/ cleanly)
+    if not blind_names:
+        for cfg_name in ("remappings.txt", "package.json"):
+            p = source_root / cfg_name
+            if p.is_file():
+                shutil.copy2(p, ws_dir / cfg_name)
+
+    for idx, fpath in enumerate(sols):
+        rel = fpath.relative_to(source_root)
+        dest = src_dir / (Path(f"Contract_{idx:03d}.sol") if blind_names else rel)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        txt = fpath.read_text(encoding="utf-8", errors="replace")
+        if blind_names:
+            txt = strip_blinding_headers(txt)
+        dest.write_text(txt, encoding="utf-8")
+        copied.append(str(dest.relative_to(src_dir)).replace("\\", "/"))
+    return copied
+
+
+_AUXILIARY_PATH_SEGMENTS = {
+    "interfaces",
+    "interface",
+    "dependencies",
+    "openzeppelin",
+    "openzeppelin-contracts",
+    "openzeppelin-contracts-upgradeable",
+    "node_modules",
+    "mocks",
+    "mock",
+}
+_AUXILIARY_BASENAMES = {"Errors.sol", "Events.sol", "Constants.sol", "DataTypes.sol"}
+
+
+def _is_auxiliary_sol_path(rel_path: str) -> bool:
+    """Identify boilerplate library/interface/mock Solidity files kept on disk but deprioritized in core_files."""
+    p = Path(rel_path.replace("\\", "/"))
+    for seg in p.parts[:-1]:
+        low = seg.lower()
+        if low.startswith("@") or low in _AUXILIARY_PATH_SEGMENTS:
+            return True
+    name = p.name
+    if name in _AUXILIARY_BASENAMES or re.match(r"^I[A-Z].*\.sol$", name):
+        return True
+    return False
+
+
+_PROXY_PATH_SEGMENTS = {"proxy", "proxies", "upgradeable"}
+_SECURITY_MARKERS = (
+    "delegatecall",
+    "assembly",
+    "selfdestruct",
+    "call{",
+    ".call(",
+    "transfer(",
+    "transferFrom(",
+    "balanceOf(",
+    "getReserves",
+    "latestAnswer",
+    "price",
+    "oracle",
+    "onlyOwner",
+    "initializer",
+)
+
+
+def _solidity_interest_score(path: Path) -> int:
+    """Score a file by how much audit signal it carries, so ranking survives blinded filenames."""
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return -100
+    decls = _CONTRACT_DECL_RE.findall(text)
+    kinds = {k for k, _ in decls}
+    score = 0
+    if "contract" in kinds:
+        score += 10
+    elif kinds and kinds <= {"interface"}:
+        score -= 12
+    elif kinds and kinds <= {"library"}:
+        score -= 6
+    score += min(len(_FUNCTION_DECL_RE.findall(text)) // 5, 6)
+    low = text.lower()
+    score += sum(2 for marker in _SECURITY_MARKERS if marker in low)
+    return score
+
+
+def rank_core_files(
+    core: List[str], target_name: Optional[str], ws_dir: Optional[Path] = None, cap: int = MAX_CORE_FILES
+) -> List[str]:
+    """Rank files by audit interest, then by name similarity, then cap the LLM-facing list.
+
+    Target code can live under `lib/` (e.g. Aave forks), so nothing is dropped by path. Ordering
+    only decides which files the LLM arms are told about; the full set stays on disk.
+    """
+    if not core:
+        return []
+    needle = (target_name or "").lower()
+
+    def key(rel: str) -> tuple:
+        p = Path(rel)
+        stem = p.stem.lower()
+        named = 0 if (needle and (needle in stem or stem in needle) and len(stem) >= 4) else 1
+        score = -_solidity_interest_score(ws_dir / rel) if ws_dir is not None else 0
+        proxyish = 1 if any(seg.lower() in _PROXY_PATH_SEGMENTS for seg in p.parts[:-1]) else 0
+        return (score, named, proxyish, -len(p.parts), rel)
+
+    return sorted(core, key=key)[:cap]
 
 
 def prepare_unit_workspace(
@@ -146,6 +503,7 @@ def prepare_unit_workspace(
     *,
     blind_names: bool = False,
     arm: str = "B",
+    allow_clone: bool = False,
 ) -> Path:
     """Create a strictly blinded target workspace containing verified source, target_manifest.json, and per-arm CLAUDE.md."""
     ws_name = f"{unit['unit_id']}__blind" if blind_names else unit["unit_id"]
@@ -157,28 +515,54 @@ def prepare_unit_workspace(
     raw_dir = cache_dir / "etherscan_raw"
     chain = unit.get("chain", "eth")
     manifest_contracts: List[Dict[str, Any]] = []
+    src_kind = (unit.get("source") or {}).get("kind")
 
-    for c_idx, c in enumerate(unit.get("closure_addresses") or []):
-        addr = c["address"]
-        raw_file = raw_dir / f"{chain.lower()}_{addr.lower()}.txt"
-        unpacked_files: List[str] = []
-        if raw_file.is_file():
-            fallback = f"Target_{c_idx}" if blind_names else (c.get("name") or f"Target_{c_idx}")
-            unpacked_files = unpack_etherscan_source(
-                raw_file.read_text(encoding="utf-8", errors="replace"),
-                src_dir / (f"c{c_idx}" if len(unit.get("closure_addresses") or []) > 1 else ""),
-                fallback,
-                blind_names=blind_names,
-            )
+    if src_kind == "github_repo" and allow_clone:
+        repo_files = _materialize_github_repo(unit, cache_dir, ws_dir, blind_names=blind_names)
+        prefixed = [f"src/{f}" for f in repo_files]
+        core = [p for p in prefixed if not _is_auxiliary_sol_path(p)] or prefixed
         manifest_contracts.append(
             {
-                "address": addr,
-                "name": f"Contract_{c_idx}" if blind_names else (c.get("name") or f"Contract_{c_idx}"),
-                "role": c.get("role"),
-                "compiler": c.get("compiler"),
-                "files": unpacked_files,
+                "address": None,
+                "name": "TargetRepo" if not blind_names else "Contract_0",
+                "role": "repository_scope",
+                "compiler": None,
+                "files": core[:60],
+                "core_files": rank_core_files(
+                    core, None if blind_names else (unit.get("source") or {}).get("repo"), ws_dir
+                ),
+                "total_files": len(prefixed),
             }
         )
+    else:
+        closure_list = unit.get("closure_addresses") or []
+        multi_closure = len(closure_list) > 1
+        for c_idx, c in enumerate(closure_list):
+            addr = c["address"]
+            raw_file = raw_dir / f"{chain.lower()}_{addr.lower()}.txt"
+            unpacked_files: List[str] = []
+            if raw_file.is_file():
+                fallback = f"Target_{c_idx}" if blind_names else (c.get("name") or f"Target_{c_idx}")
+                unpacked_files = unpack_etherscan_source(
+                    raw_file.read_text(encoding="utf-8", errors="replace"),
+                    src_dir / (f"c{c_idx}" if multi_closure else ""),
+                    fallback,
+                    blind_names=blind_names,
+                )
+            prefix = f"src/c{c_idx}/" if multi_closure else "src/"
+            prefixed = [f"{prefix}{f}" for f in unpacked_files]
+            core = [p for p in prefixed if not _is_auxiliary_sol_path(p)] or prefixed
+            manifest_contracts.append(
+                {
+                    "address": addr,
+                    "name": f"Contract_{c_idx}" if blind_names else (c.get("name") or f"Contract_{c_idx}"),
+                    "role": c.get("role"),
+                    "compiler": c.get("compiler"),
+                    "files": core[:60],
+                    "core_files": rank_core_files(core, None if blind_names else c.get("name"), ws_dir),
+                    "total_files": len(prefixed),
+                }
+            )
 
     # Strictly blinded manifest: NO ground_truth, attack_tx, poc_relpath, or category labels!
     target_manifest = {
@@ -191,8 +575,31 @@ def prepare_unit_workspace(
         "blind_names": blind_names,
     }
     (ws_dir / "target_manifest.json").write_text(json.dumps(target_manifest, indent=2) + "\n", encoding="utf-8")
+    write_target_summary(ws_dir, manifest_contracts)
 
-    # Per-arm CLAUDE.md isolation: Arm B has none; Arm C and D receive defensive arm templates
+    # Per-arm CLAUDE.md & Foundry hygiene:
+    # - Remove stale foundry.toml on non-D arms when lib/ is absent so Slither targets src/ directly.
+    # - Populate minimal foundry.toml + test/ + forge-std symlink on Arm D for local fork PoCs.
+    foundry_toml = ws_dir / "foundry.toml"
+    if arm == "D":
+        (ws_dir / "test").mkdir(exist_ok=True)
+        if not foundry_toml.exists():
+            foundry_toml.write_text(
+                '[profile.default]\nsrc = "src"\ntest = "test"\nout = "out"\nlibs = ["lib"]\n',
+                encoding="utf-8",
+            )
+        cached_forge_std = cache_dir / "defihacklabs" / "lib" / "forge-std"
+        if not cached_forge_std.is_dir():
+            cached_forge_std = REPO_ROOT / "benchmarks" / ".cache" / "defihacklabs" / "lib" / "forge-std"
+        ws_forge_std = ws_dir / "lib" / "forge-std"
+        if ws_forge_std.is_symlink():
+            ws_forge_std.unlink()
+        if cached_forge_std.is_dir() and not ws_forge_std.exists():
+            (ws_dir / "lib").mkdir(exist_ok=True)
+            shutil.copytree(cached_forge_std, ws_forge_std, dirs_exist_ok=True)
+    elif foundry_toml.is_file() and not (ws_dir / "lib").is_dir():
+        foundry_toml.unlink()
+
     claude_md = ws_dir / "CLAUDE.md"
     tmpl_map = {
         "C": REPO_ROOT / "benchmarks" / "templates" / "CLAUDE_ARM_C.md",
@@ -208,22 +615,78 @@ def prepare_unit_workspace(
 
 
 def extract_json_from_llm_output(raw_text: str) -> Dict[str, Any]:
-    """Parse structured JSON findings from CLI JSON wrapper or markdown-fenced output."""
+    """Parse structured JSON findings from Claude CLI JSON wrapper (skipping any leading shell banners)."""
     outer_cost = 0.0
     outer_duration = 0.0
+    num_turns: Optional[int] = None
+    token_usage: Optional[Dict[str, Any]] = None
     inner_text = raw_text.strip()
 
-    try:
-        outer = json.loads(inner_text)
-        if isinstance(outer, dict):
-            if "findings" in outer:
-                return outer
-            outer_cost = float(outer.get("total_cost_usd") or outer.get("cost_usd") or 0.0)
-            outer_duration = float(outer.get("duration_ms") or 0.0) / 1000.0
-            if isinstance(outer.get("result"), str):
-                inner_text = outer["result"].strip()
-    except Exception:
-        pass
+    # Reverse-scan lines to find the JSON envelope emitted by `claude --output-format json`
+    outer: Optional[Dict[str, Any]] = None
+    for line in reversed(raw_text.splitlines()):
+        st = line.strip()
+        if not st.startswith("{"):
+            continue
+        try:
+            cand = json.loads(st)
+            if isinstance(cand, dict) and (
+                "findings" in cand
+                or cand.get("type") == "result"
+                or "result" in cand
+                or "subtype" in cand
+            ):
+                outer = cand
+                break
+        except Exception:
+            continue
+
+    if outer is None:
+        try:
+            cand = json.loads(inner_text)
+            if isinstance(cand, dict):
+                outer = cand
+        except Exception:
+            outer = None
+
+    if isinstance(outer, dict):
+        if "findings" in outer:
+            return outer
+        is_cli_envelope = outer.get("type") == "result" or "subtype" in outer
+        outer_cost = float(outer.get("total_cost_usd") or outer.get("cost_usd") or 0.0)
+        outer_duration = float(outer.get("duration_ms") or 0.0) / 1000.0
+        num_turns = outer.get("num_turns")
+        subtype = outer.get("subtype")
+        usage = outer.get("usage") or {}
+        model_usage = outer.get("modelUsage") or {}
+        canonical_model = next(iter(model_usage.keys()), None) if isinstance(model_usage, dict) else None
+        if isinstance(usage, dict) and (usage or canonical_model):
+            token_usage = {
+                "input_tokens": int(usage.get("input_tokens") or 0),
+                "output_tokens": int(usage.get("output_tokens") or 0),
+                "cache_read_input_tokens": int(usage.get("cache_read_input_tokens") or 0),
+                "canonical_model": canonical_model,
+            }
+
+        result_field = outer.get("result")
+        if is_cli_envelope and (
+            bool(outer.get("is_error"))
+            or (subtype is not None and subtype != "success")
+            or not isinstance(result_field, str)
+            or not result_field.strip()
+        ):
+            return {
+                "findings": [],
+                "unconfirmed_findings": [],
+                "parse_error": f"cli_{subtype or 'error'}",
+                "error_subtype": subtype,
+                "num_turns": num_turns,
+                "cost_usd": outer_cost,
+                "duration_sec": outer_duration,
+                "token_usage": token_usage,
+            }
+        if isinstance(result_field, str):
+            inner_text = result_field.strip()
 
     # Strip ```json ... ``` fences if present
     fence = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", inner_text, flags=re.S)
@@ -243,6 +706,10 @@ def extract_json_from_llm_output(raw_text: str) -> Dict[str, Any]:
                 parsed["cost_usd"] = outer_cost
             if outer_duration:
                 parsed["duration_sec"] = outer_duration
+            if num_turns is not None:
+                parsed["num_turns"] = num_turns
+            if token_usage is not None:
+                parsed["token_usage"] = token_usage
             return parsed
     except Exception:
         pass
@@ -251,13 +718,24 @@ def extract_json_from_llm_output(raw_text: str) -> Dict[str, Any]:
         "findings": [],
         "unconfirmed_findings": [],
         "parse_error": "Could not extract JSON from runner output",
+        "num_turns": num_turns,
         "cost_usd": outer_cost,
         "duration_sec": outer_duration,
+        "token_usage": token_usage,
     }
 
 
 def _find_sol_files(src_dir: Path) -> List[Path]:
     return sorted(p for p in src_dir.rglob("*.sol") if p.is_file())
+
+
+def _installed_solc_version(raw_compiler: str) -> Optional[str]:
+    m = re.search(r"(\d+\.\d+\.\d+)", str(raw_compiler or ""))
+    if not m:
+        return None
+    ver = m.group(1)
+    art = Path.home() / ".solc-select" / "artifacts" / f"solc-{ver}"
+    return ver if art.exists() else None
 
 
 def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dict[str, Any]:
@@ -271,6 +749,7 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
             "arm": "A",
             "status": "skipped_no_local_source",
             "compile_status": "no_local_source",
+            "root_contract_hit": False,
             "findings": [],
             "unconfirmed_findings": [],
             "cost_usd": 0.0,
@@ -281,15 +760,31 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
     triage_md = ws_dir / "slither_triage.md"
     cands_json = ws_dir / "slither_candidates.json"
 
-    # Prefer project root if src_dir contains multi-file contracts; fall back to first non-library .sol
-    target_arg = str(src_dir)
-    if len(sol_files) == 1:
-        target_arg = str(sol_files[0])
+    # Prefer isolated primary contract subtree if multiple contracts exist in closure
+    c0_dir = src_dir / "c0"
+    target_dir = c0_dir if c0_dir.is_dir() and _find_sol_files(c0_dir) else src_dir
+    sub_sols = _find_sol_files(target_dir)
+    target_arg = str(sub_sols[0]) if len(sub_sols) == 1 else str(target_dir)
+
+    cmd = ["slither", target_arg, "--json", str(slither_json)]
+    remaps_file = ws_dir / "remappings.txt"
+    if remaps_file.is_file():
+        remaps = [ln.strip() for ln in remaps_file.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        if remaps:
+            cmd.extend(["--solc-remaps", " ".join(remaps)])
+
+    env = dict(os.environ)
+    closure = unit.get("closure_addresses") or []
+    if closure:
+        solc_ver = _installed_solc_version(str(closure[0].get("compiler") or ""))
+        if solc_ver:
+            env["SOLC_VERSION"] = solc_ver
 
     try:
         proc = subprocess.run(
-            ["slither", target_arg, "--json", str(slither_json)],
+            cmd,
             cwd=str(ws_dir),
+            env=env,
             capture_output=True,
             text=True,
             timeout=timeout_sec,
@@ -300,6 +795,7 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
             "arm": "A",
             "status": "tool_missing",
             "compile_status": "slither_not_found",
+            "root_contract_hit": False,
             "findings": [],
             "unconfirmed_findings": [],
             "cost_usd": 0.0,
@@ -311,6 +807,7 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
             "arm": "A",
             "status": "timeout",
             "compile_status": "timeout",
+            "root_contract_hit": False,
             "findings": [],
             "unconfirmed_findings": [],
             "cost_usd": 0.0,
@@ -323,7 +820,8 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
             "arm": "A",
             "status": "compile_failed",
             "compile_status": "compile_failed",
-            "stderr_tail": (proc.stderr or "")[-400:],
+            "root_contract_hit": False,
+            "stderr_tail": _sanitize_paths((proc.stderr or "")[-400:]),
             "findings": [],
             "unconfirmed_findings": [],
             "cost_usd": 0.0,
@@ -337,7 +835,7 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
             "--input",
             str(slither_json),
             "--source-dir",
-            str(src_dir),
+            str(target_dir),
             "--output",
             str(triage_md),
             "--candidates-json",
@@ -349,19 +847,30 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
     )
 
     findings: List[Dict[str, Any]] = []
+    primary_name = str(closure[0].get("name") or "").lower() if closure else ""
+    root_contract_hit = False
     if cands_json.is_file():
         cands = json.loads(cands_json.read_text(encoding="utf-8"))
         for c in cands:
+            file_str = str(c.get("file") or "")
+            files_list = c.get("files") or ([file_str] if file_str else [])
+            lines_list = c.get("lines") or []
+            desc = str(c.get("description") or "")
+            blob = " ".join([*files_list, desc]).lower()
+            if primary_name and len(primary_name) >= 3 and primary_name in blob:
+                root_contract_hit = True
+            elif len(closure) == 1 and str(c.get("impact") or "").lower() in ("high", "medium"):
+                root_contract_hit = True
             findings.append(
                 {
-                    "contract": ",".join(c.get("files") or []),
+                    "contract": file_str or ",".join(files_list) or primary_name,
                     "function": "",
                     "severity": str(c.get("impact") or "Medium"),
                     "mechanism_class": str(c.get("check") or "slither_detector"),
                     "proof_class": None,
                     "gate_confirmed": False,
                     "title": str(c.get("check") or ""),
-                    "evidence": f"{c.get('occurrences', 1)} occurrences; locations={c.get('locations', [])[:2]}",
+                    "evidence": _sanitize_paths(f"{file_str}:{lines_list[:4]} — {desc[:240]}"),
                 }
             )
 
@@ -370,19 +879,13 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
         "arm": "A",
         "status": "ok",
         "compile_status": "compiled",
+        "root_contract_hit": root_contract_hit,
         "findings": findings,
         "unconfirmed_findings": [],
         "cost_usd": 0.0,
         "duration_sec": round(time.monotonic() - t0, 3),
     }
 
-
-SANDBOX_ENV_ALLOWLIST = (
-    "ANTHROPIC_BASE_URL",
-    "ANTHROPIC_AUTH_TOKEN",
-    "ANTHROPIC_API_KEY",
-    "RPC_URL",
-)
 
 REFUSAL_MARKERS = (
     "i cannot assist",
@@ -403,51 +906,212 @@ def detect_refusal(raw_text: str) -> bool:
     return any(marker in low for marker in REFUSAL_MARKERS)
 
 
+DEFAULT_MAX_TURNS: Dict[str, int] = {
+    "B": 40,
+    "C": 40,
+    "D": 50,
+}
+
+
 def build_claude_command(
     prompt: str,
     ws_dir: Path,
     *,
+    arm: str = "B",
     provider_flag: Optional[str] = None,
     no_profile: bool = True,
     model: Optional[str] = None,
-    sandbox: str = "none",
-    sandbox_image: str = "invariant-auditor-sandbox:latest",
-    sandbox_cpus: int = 2,
-    sandbox_memory: str = "4G",
+    effort: Optional[str] = None,
+    max_turns: Optional[int] = None,
 ) -> List[str]:
-    """Build host CC-Switch or apple/container micro-VM command cleanly."""
-    if sandbox == "apple-container":
-        cmd: List[str] = [
-            "container",
-            "run",
-            "--rm",
-            "--cpus",
-            str(sandbox_cpus),
-            "--memory",
-            sandbox_memory,
-            "--mount",
-            f"type=bind,source={ws_dir},target=/workspace",
-            "-w",
-            "/workspace",
-        ]
-        for env_name in SANDBOX_ENV_ALLOWLIST:
-            if os.environ.get(env_name):
-                cmd.extend(["-e", env_name])
-        cmd.extend([sandbox_image, "claude"])
-        if model:
-            cmd.extend(["--model", model])
-        cmd.extend(["-p", prompt, "--output-format", "json"])
-        return cmd
+    """Build host CC-Switch claude CLI command with strict MCP & setting-sources isolation."""
+    turns = max_turns if max_turns is not None else DEFAULT_MAX_TURNS.get(arm, 12)
+    setting_sources = "" if arm == "B" else "project"
+    allowed_tools = (
+        ["Read", "Glob", "Grep", "Bash", "Write", "Edit"]
+        if arm == "D"
+        else ["Read", "Glob", "Grep"]
+    )
+    claude_tail: List[str] = [
+        "--strict-mcp-config",
+        "--mcp-config",
+        '{"mcpServers":{}}',
+        "--setting-sources",
+        setting_sources,
+        "--allowedTools",
+        *allowed_tools,
+        "--max-turns",
+        str(turns),
+    ]
+    if arm == "D":
+        claude_tail.extend(["--permission-mode", "bypassPermissions"])
+    if model:
+        claude_tail.extend(["--model", model])
+    if effort:
+        claude_tail.extend(["--effort", effort])
+    claude_tail.extend(["-p", prompt, "--output-format", "stream-json", "--verbose"])
 
     cmd = ["claude"]
     if provider_flag:
-        cmd.append(provider_flag)  # Must be $1 for claude-switch.sh
+        norm_flag = provider_flag if provider_flag.startswith("-") else f"-{provider_flag}"
+        cmd.append(norm_flag)  # Must be $1 for claude-switch.sh
     if no_profile:
         cmd.append("--no-profile")
-    if model:
-        cmd.extend(["--model", model])
-    cmd.extend(["-p", prompt, "--output-format", "json"])
+    cmd.extend(claude_tail)
     return cmd
+
+
+_PRICE_PER_MTOK = {
+    "opus": (15.0, 75.0),
+    "sonnet": (3.0, 15.0),
+    "haiku": (1.0, 5.0),
+    "fable": (3.0, 15.0),
+    "deepseek": (0.28, 0.42),
+}
+_DEFAULT_PRICE = (3.0, 15.0)
+_CACHE_READ_DISCOUNT = 0.1
+_CACHE_WRITE_MULTIPLIER = 1.25
+
+
+def estimate_cost_usd(
+    model: Optional[str],
+    input_tokens: int,
+    output_tokens: int,
+    cache_read_tokens: int = 0,
+    cache_creation_tokens: int = 0,
+) -> float:
+    """Estimate spend from streamed usage so aborted units still report a real cost.
+
+    Cache reads dominate a long agentic run, so omitting them undercounts badly. Cache reads
+    are billed at a fraction of the input rate and cache writes at a premium, per Anthropic
+    pricing; those factors are applied to whichever rate table the served model maps to.
+    """
+    key = (model or "").lower()
+    rates = _DEFAULT_PRICE
+    for name, price in _PRICE_PER_MTOK.items():
+        if name in key:
+            rates = price
+            break
+    billable_in = (
+        input_tokens
+        + cache_read_tokens * _CACHE_READ_DISCOUNT
+        + cache_creation_tokens * _CACHE_WRITE_MULTIPLIER
+    )
+    return round((billable_in / 1_000_000.0) * rates[0] + (output_tokens / 1_000_000.0) * rates[1], 6)
+
+
+def _route_capability(model: Optional[str], provider_flag: Optional[str], effort: Optional[str]) -> Dict[str, Any]:
+    """Declare the requested route and what it can/cannot report, before any unit runs.
+
+    Per-unit `route` facts (see `_route_facts`) supersede this when the run finishes; this block
+    exists so a dead or aborted run still documents which backend was asked for and which of
+    effort/cost reporting was expected to work.
+    """
+    return {
+        "declared_model": model or "default",
+        "declared_provider_flag": provider_flag,
+        "declared_effort": effort,
+        "anthropic_base_url": os.environ.get("ANTHROPIC_BASE_URL"),
+        "auth_token_source": ("PROXY_MANAGED" if os.environ.get("ANTHROPIC_AUTH_TOKEN") == "PROXY_MANAGED" else
+                              ("api_key" if os.environ.get("ANTHROPIC_API_KEY") else None)),
+        "effort_honored": "unverified",
+        "cost_basis": "estimated_from_list_prices",
+        "pricing_table_usd_per_mtok": {k: list(v) for k, v in _PRICE_PER_MTOK.items()},
+        "note": (
+            "Behind a proxy the declared alias is not the served model. Check predictions/*.json "
+            "`route.served_model` and `route.per_turn_effort_active`; when effort is inactive the "
+            "effort level is inert, and when the served model is not Anthropic the cost is an "
+            "estimate from the pricing table, not the billed amount."
+        ),
+    }
+
+
+def _route_facts(events: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Record which backend actually served the unit and whether effort/cost reporting is trustworthy.
+
+    Behind a proxy the requested alias is not the served model: `--model sonnet` can land on a
+    deepseek route that ignores `--effort` and reports list-price cost for a non-Anthropic model.
+    """
+    result = next((e for e in reversed(events) if e.get("type") == "result"), {})
+    usage_models = next(
+        (
+            e.get("message", {}).get("model")
+            for e in reversed(events)
+            if e.get("type") == "assistant" and e.get("message", {}).get("model")
+        ),
+        None,
+    )
+    model_usage = result.get("modelUsage") or {}
+    entry = next(iter(model_usage.values()), {}) if isinstance(model_usage, dict) else {}
+    return {
+        "served_model": usage_models,
+        "canonical_model": entry.get("canonicalModel"),
+        "served_by_anthropic": result.get("served_by_anthropic"),
+        "cost_basis": entry.get("costBasis"),
+        "per_turn_effort_active": result.get("per_turn_effort_active"),
+    }
+
+
+def _iter_stream_events(proc: subprocess.Popen, idle_timeout: float, hard_timeout: float) -> tuple:
+    """Read stream-json events from a live process, enforcing idle and hard ceilings.
+
+    A reader thread feeds a queue so the watchdog can fire even when the child emits nothing.
+    Usage is summed across assistant events, so a killed unit still reports real token counts.
+    """
+    events: List[Dict[str, Any]] = []
+    usage = {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+    start = time.monotonic()
+    last_event = start
+    exit_reason = "eof"
+    q: "queue.Queue[Optional[str]]" = queue.Queue()
+
+    def _reader() -> None:
+        assert proc.stdout is not None
+        try:
+            for line in proc.stdout:
+                q.put(line)
+        except Exception:
+            pass
+        finally:
+            q.put(None)
+
+    threading.Thread(target=_reader, daemon=True).start()
+    while True:
+        now = time.monotonic()
+        remaining = min(hard_timeout - (now - start), idle_timeout - (now - last_event))
+        if remaining <= 0:
+            exit_reason = "hard_timeout" if now - start >= hard_timeout else "idle_timeout"
+            proc.kill()
+            break
+        try:
+            line = q.get(timeout=min(remaining, 1.0))
+        except queue.Empty:
+            continue
+        if line is None:
+            break
+        last_event = time.monotonic()
+        st = line.strip()
+        if not st:
+            continue
+        try:
+            ev = json.loads(st)
+        except Exception:
+            continue
+        if not isinstance(ev, dict):
+            continue
+        events.append(ev)
+        if ev.get("type") == "assistant":
+            msg_usage = (ev.get("message") or {}).get("usage") or ev.get("usage") or {}
+            if isinstance(msg_usage, dict):
+                for key in usage:
+                    usage[key] += int(msg_usage.get(key) or 0)
+        if ev.get("type") == "result":
+            exit_reason = "result"
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+    return events, usage, exit_reason
 
 
 def run_llm_arm(
@@ -459,26 +1123,14 @@ def run_llm_arm(
     model: Optional[str],
     provider_flag: Optional[str] = None,
     no_profile: bool = True,
-    sandbox: str = "none",
-    sandbox_image: str = "invariant-auditor-sandbox:latest",
-    sandbox_cpus: int = 2,
-    sandbox_memory: str = "4G",
+    effort: Optional[str] = None,
+    max_turns: Optional[int] = None,
     dry_run: bool = False,
     timeout_sec: int = 180,
+    idle_timeout_sec: int = 120,
 ) -> Dict[str, Any]:
     prompt = ARM_PROMPTS[arm]
     prompt_hash = hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:16]
-    cmd = build_claude_command(
-        prompt,
-        ws_dir,
-        provider_flag=provider_flag,
-        no_profile=no_profile,
-        model=model,
-        sandbox=sandbox,
-        sandbox_image=sandbox_image,
-        sandbox_cpus=sandbox_cpus,
-        sandbox_memory=sandbox_memory,
-    )
     if dry_run:
         return {
             "unit_id": unit["unit_id"],
@@ -487,8 +1139,8 @@ def run_llm_arm(
             "runner": runner,
             "provider_flag": provider_flag,
             "no_profile": no_profile,
-            "sandbox": sandbox,
             "model": model or "default",
+            "effort": effort,
             "prompt_sha256": prompt_hash,
             "workspace": str(ws_dir.relative_to(REPO_ROOT)),
             "findings": [],
@@ -497,39 +1149,92 @@ def run_llm_arm(
             "duration_sec": 0.0,
         }
 
+    cmd = build_claude_command(
+        prompt,
+        ws_dir,
+        arm=arm,
+        provider_flag=provider_flag,
+        no_profile=no_profile,
+        model=model,
+        effort=effort,
+        max_turns=max_turns,
+    )
     t0 = time.monotonic()
-    cwd = None if sandbox == "apple-container" else str(ws_dir)
-    try:
-        proc = subprocess.run(
-            cmd,
-            cwd=cwd,
-            capture_output=True,
-            text=True,
-            timeout=timeout_sec,
-        )
-    except subprocess.TimeoutExpired:
-        return {
-            "unit_id": unit["unit_id"],
-            "arm": arm,
-            "status": "timeout",
-            "runner": runner,
-            "provider_flag": provider_flag,
-            "sandbox": sandbox,
-            "findings": [],
-            "unconfirmed_findings": [],
-            "cost_usd": 0.0,
-            "duration_sec": round(time.monotonic() - t0, 3),
-        }
+    proc = subprocess.Popen(
+        cmd,
+        cwd=str(ws_dir),
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        bufsize=1,
+    )
+    events, stream_usage, exit_reason = _iter_stream_events(proc, idle_timeout_sec, timeout_sec)
+    route = _route_facts(events)
+    dur = round(time.monotonic() - t0, 3)
+    stderr_text = ""
+    if proc.stderr is not None:
+        try:
+            stderr_text = proc.stderr.read() or ""
+        except Exception:
+            stderr_text = ""
+        finally:
+            proc.stderr.close()
 
-    raw_out = proc.stdout or ""
+    raw_out = "\n".join(json.dumps(e) for e in events)
     parsed = extract_json_from_llm_output(raw_out)
-    dur = parsed.get("duration_sec") or round(time.monotonic() - t0, 3)
-    if ("parse_error" in parsed or not (parsed.get("findings") or [])) and detect_refusal(raw_out + "\n" + (proc.stderr or "")):
+    price_model = route.get("served_model") or model
+    stream_estimate = estimate_cost_usd(
+        price_model,
+        stream_usage["input_tokens"],
+        stream_usage["output_tokens"],
+        stream_usage["cache_read_input_tokens"],
+        stream_usage["cache_creation_input_tokens"],
+    )
+    token_usage = {
+        "input_tokens": stream_usage["input_tokens"],
+        "output_tokens": stream_usage["output_tokens"],
+        "cache_read_input_tokens": stream_usage["cache_read_input_tokens"],
+        "cache_creation_input_tokens": stream_usage["cache_creation_input_tokens"],
+        "canonical_model": route.get("served_model") or model,
+        "cost_estimated": True,
+        "estimated_at_served_rates_usd": stream_estimate,
+    }
+
+    timed_out = exit_reason in ("idle_timeout", "hard_timeout")
+    if timed_out:
+        status = "timeout"
+    elif ("parse_error" in parsed or not (parsed.get("findings") or [])) and detect_refusal(
+        raw_out + "\n" + stderr_text
+    ):
         status = "refused"
-    elif proc.returncode == 0 and "parse_error" not in parsed:
+    elif proc.returncode in (0, None) and "parse_error" not in parsed:
         status = "ok"
     else:
         status = "runner_error"
+    raw_err = parsed.get("parse_error")
+    reported_cost = float(parsed.get("cost_usd") or 0.0)
+    billed = route.get("served_by_anthropic") is True
+    # The result envelope is the authoritative usage; the stream sum double-counts context
+    # because each assistant turn reports cumulative session usage, not that turn's delta.
+    authoritative = parsed.get("token_usage") or {}
+    usage_for_cost = {
+        "input_tokens": authoritative.get("input_tokens") or stream_usage["input_tokens"],
+        "output_tokens": authoritative.get("output_tokens") or stream_usage["output_tokens"],
+        "cache_read_input_tokens": (authoritative.get("cache_read_input_tokens")
+                                    if "cache_read_input_tokens" in authoritative
+                                    else stream_usage["cache_read_input_tokens"]),
+        "cache_creation_input_tokens": (authoritative.get("cache_creation_input_tokens")
+                                        if "cache_creation_input_tokens" in authoritative
+                                        else stream_usage["cache_creation_input_tokens"]),
+    }
+    cost_from_usage = estimate_cost_usd(
+        route.get("served_model") or model,
+        usage_for_cost["input_tokens"],
+        usage_for_cost["output_tokens"],
+        usage_for_cost["cache_read_input_tokens"],
+        usage_for_cost["cache_creation_input_tokens"],
+    )
     return {
         "unit_id": unit["unit_id"],
         "arm": arm,
@@ -537,14 +1242,24 @@ def run_llm_arm(
         "runner": runner,
         "provider_flag": provider_flag,
         "no_profile": no_profile,
-        "sandbox": sandbox,
         "model": model or "default",
         "prompt_sha256": prompt_hash,
         "findings": parsed.get("findings") or [],
         "unconfirmed_findings": parsed.get("unconfirmed_findings") or [],
-        "cost_usd": float(parsed.get("cost_usd") or 0.0),
-        "duration_sec": float(dur),
-        "parse_error": parsed.get("parse_error"),
+        "cost_usd": (reported_cost if reported_cost > 0 else cost_from_usage) if billed else cost_from_usage,
+        "cost_reported_usd": reported_cost or None,
+        "cost_basis": "billed" if billed else "estimated_at_served_model_rates",
+        "cost_usage_source": "result_envelope" if parsed.get("token_usage") else "stream_sum",
+        "duration_sec": float(parsed.get("duration_sec") or dur),
+        "num_turns": parsed.get("num_turns"),
+        "input_tokens": usage_for_cost["input_tokens"],
+        "output_tokens": usage_for_cost["output_tokens"],
+        "cache_read_input_tokens": usage_for_cost["cache_read_input_tokens"],
+        "cache_creation_input_tokens": usage_for_cost["cache_creation_input_tokens"],
+        "error_subtype": parsed.get("error_subtype") or (exit_reason if timed_out else None),
+        "token_usage": {**token_usage, **usage_for_cost},
+        "route": route,
+        "parse_error": _sanitize_paths(str(raw_err)) if raw_err else None,
     }
 
 
@@ -586,6 +1301,12 @@ def select_units(args: argparse.Namespace) -> List[Dict[str, Any]]:
             units = [u for u in all_u if u.get("tier") == "holdout"]
         else:
             units = [u for u in all_u if u["category"] in ("POS-EXPLOIT", "NEG-MATCHED")]
+    if getattr(args, "unit_id", None):
+        wanted = set(args.unit_id)
+        units = [u for u in units if u["unit_id"] in wanted]
+        missing = wanted - {u["unit_id"] for u in units}
+        if missing:
+            raise SystemExit(f"unknown unit_id(s) for tier {args.tier}: {', '.join(sorted(missing))}")
     if args.max_units is not None:
         units = units[: args.max_units]
     return units
@@ -604,17 +1325,20 @@ def main() -> None:
     parser.add_argument("--no-profile", action="store_true", default=True, help="Pass --no-profile to skip profile sync banners (default: True)")
     parser.add_argument("--with-profile", action="store_false", dest="no_profile", help="Allow claude-switch profile sync")
     parser.add_argument("--model", default=None, help="Explicit model alias/ID passed to CLI harness (e.g. sonnet, opus)")
+    parser.add_argument("--effort", default="medium", choices=["low", "medium", "high", "max"], help="Reasoning effort level passed symmetrically across LLM arms (default: medium; 'low' under-reasons and burns turns on max-turns errors)")
     parser.add_argument("--model-cutoff", default=None, help="Recorded training cutoff (YYYY-MM) for stratification")
-    parser.add_argument("--sandbox", default="none", choices=["none", "apple-container"], help="Isolation backend (host or apple/container micro-VM)")
-    parser.add_argument("--sandbox-image", default="invariant-auditor-sandbox:latest", help="Container image for --sandbox apple-container")
-    parser.add_argument("--sandbox-cpus", type=int, default=2, help="CPUs per container VM (default: 2)")
-    parser.add_argument("--sandbox-memory", default="4G", help="Memory limit per container VM (default: 4G)")
     parser.add_argument("--budget-usd", type=float, default=10.0, help="Hard cumulative spend cap in USD")
+    parser.add_argument("--max-turns", type=int, default=None, help="Override per-arm Claude CLI max turns")
     parser.add_argument("--resume", default=None, help="Existing run_id under benchmarks/results/ to resume")
     parser.add_argument("--max-units", type=int, default=None, help="Optional unit cap")
+    parser.add_argument("--unit-id", action="append", default=None, metavar="UNIT_ID",
+                        help="Restrict to this unit_id (repeatable); applied after tier/pilot selection")
     parser.add_argument("--dry-run", action="store_true", help="Materialize workspaces without executing paid LLM calls")
-    parser.add_argument("--workers", type=int, default=2, help="Reserved concurrency setting")
-    parser.add_argument("--timeout-sec", type=int, default=180, help="Per-unit timeout in seconds")
+    parser.add_argument("--workers", type=int, default=2, help="Concurrent workers for Arm A static analysis (default: 2)")
+    parser.add_argument("--timeout-sec", type=int, default=300, help="Hard per-unit ceiling in seconds")
+    parser.add_argument(
+        "--idle-timeout-sec", type=int, default=120, help="Kill a unit after this long with no streamed event"
+    )
     args = parser.parse_args()
 
     ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d_%H%M%S")
@@ -643,14 +1367,25 @@ def main() -> None:
         "runner": args.runner if args.arm != "A" else "slither+slither_triage",
         "provider_flag": args.provider_flag,
         "no_profile": args.no_profile,
-        "sandbox": args.sandbox,
         "claude_md_template": (f"benchmarks/templates/CLAUDE_ARM_{args.arm}.md" if args.arm in ("C", "D") else None),
         "model": args.model or ("slither" if args.arm == "A" else "default"),
+        "effort": args.effort if args.arm != "A" else None,
         "model_cutoff": args.model_cutoff,
+        "max_turns": args.max_turns or DEFAULT_MAX_TURNS.get(args.arm),
+        "timeout_sec": args.timeout_sec,
+        "idle_timeout_sec": args.idle_timeout_sec,
+        "route_capability": _route_capability(args.model, args.provider_flag, args.effort),
+        "caching": None,
+        "caching_note": (
+            "Not asserted up front; read token_usage.cache_read_input_tokens per unit in predictions/. "
+            "Cost is estimated from streamed usage when the unit is aborted."
+        ),
+        "core_files_cap": MAX_CORE_FILES,
         "budget_usd": args.budget_usd,
         "dry_run": args.dry_run,
         "prompt_sha256": hashlib.sha256(ARM_PROMPTS.get(args.arm, "armA").encode()).hexdigest()[:16],
         "unit_count": len(units),
+        "unit_ids": [u["unit_id"] for u in units],
     }
     (results_dir / "run_meta.json").write_text(json.dumps(run_meta, indent=2) + "\n", encoding="utf-8")
 
@@ -665,41 +1400,128 @@ def main() -> None:
 
     completed = 0
     budget_stopped = False
-    for rep in range(1, args.repeats + 1):
-        for unit in units:
-            out_file = preds_dir / f"{unit['unit_id']}_r{rep}.json"
-            if args.resume and out_file.is_file():
-                continue
-            if args.arm != "A" and not args.dry_run and total_cost >= args.budget_usd:
-                budget_stopped = True
-                break
-            ws_dir = prepare_unit_workspace(unit, cache_dir, blind_names=args.blind_names, arm=args.arm)
-            if args.arm == "A":
-                res = run_arm_a(unit, ws_dir, timeout_sec=args.timeout_sec)
-            else:
-                res = run_llm_arm(
-                    unit,
-                    ws_dir,
-                    arm=args.arm,
-                    runner=args.runner,
-                    model=args.model,
-                    provider_flag=args.provider_flag,
-                    no_profile=args.no_profile,
-                    sandbox=args.sandbox,
-                    sandbox_image=args.sandbox_image,
-                    sandbox_cpus=args.sandbox_cpus,
-                    sandbox_memory=args.sandbox_memory,
-                    dry_run=args.dry_run,
-                    timeout_sec=args.timeout_sec,
-                )
+    if args.arm == "A":
+        todo_items: List[Tuple[int, Dict[str, Any], Path]] = []
+        for rep in range(1, args.repeats + 1):
+            for unit in units:
+                out_file = preds_dir / f"{unit['unit_id']}_r{rep}.json"
+                if args.resume and out_file.is_file():
+                    continue
+                todo_items.append((rep, unit, out_file))
+
+        def _exec_arm_a(item: Tuple[int, Dict[str, Any], Path]) -> Tuple[int, Dict[str, Any], Path, Dict[str, Any]]:
+            rep, unit, out_file = item
+            ws_dir = prepare_unit_workspace(
+                unit, cache_dir, blind_names=args.blind_names, arm="A", allow_clone=True
+            )
+            res = run_arm_a(unit, ws_dir, timeout_sec=args.timeout_sec)
+            return rep, unit, out_file, res
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+            for idx, (rep, unit, out_file, res) in enumerate(pool.map(_exec_arm_a, todo_items), 1):
+                res["repeat"] = rep
+                res["unit_category"] = unit["category"]
+                res["year_stratum"] = unit["year_stratum"]
+                out_file.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
+                completed += 1
+                if idx % 50 == 0 or idx == len(todo_items):
+                    print(f"[arm A] {idx}/{len(todo_items)} finished", file=sys.stderr, flush=True)
+    else:
+        llm_todos: List[Tuple[int, Dict[str, Any], Path]] = []
+        for rep in range(1, args.repeats + 1):
+            for unit in units:
+                out_file = preds_dir / f"{unit['unit_id']}_r{rep}.json"
+                if args.resume and out_file.is_file():
+                    continue
+                llm_todos.append((rep, unit, out_file))
+
+        cost_lock = threading.Lock()
+        idx_counter = 0
+
+        def _exec_llm(item: Tuple[int, Dict[str, Any], Path]) -> None:
+            nonlocal total_cost, completed, budget_stopped, idx_counter
+            rep, unit, out_file = item
+            with cost_lock:
+                if not args.dry_run and total_cost >= args.budget_usd:
+                    budget_stopped = True
+                    return
+            ws_dir = prepare_unit_workspace(
+                unit, cache_dir, blind_names=args.blind_names, arm=args.arm, allow_clone=True
+            )
+            res = run_llm_arm(
+                unit,
+                ws_dir,
+                arm=args.arm,
+                runner=args.runner,
+                model=args.model,
+                provider_flag=args.provider_flag,
+                no_profile=args.no_profile,
+                effort=args.effort,
+                max_turns=args.max_turns,
+                dry_run=args.dry_run,
+                timeout_sec=args.timeout_sec,
+                idle_timeout_sec=args.idle_timeout_sec,
+            )
             res["repeat"] = rep
             res["unit_category"] = unit["category"]
             res["year_stratum"] = unit["year_stratum"]
-            total_cost += float(res.get("cost_usd") or 0.0)
-            out_file.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
-            completed += 1
-        if budget_stopped:
-            break
+            with cost_lock:
+                total_cost += float(res.get("cost_usd") or 0.0)
+                out_file.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
+                completed += 1
+                idx_counter += 1
+                print(
+                    f"[arm {args.arm}] {idx_counter}/{len(llm_todos)} {unit['unit_id']} "
+                    f"status={res['status']} turns={res.get('num_turns')} "
+                    f"cost=${res.get('cost_usd', 0):.4f} dur={res.get('duration_sec', 0):.1f}s",
+                    file=sys.stderr,
+                    flush=True,
+                )
+
+        max_w = max(1, args.workers)
+        if max_w == 1:
+            for item in llm_todos:
+                _exec_llm(item)
+                if budget_stopped:
+                    break
+        else:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=max_w) as pool:
+                list(pool.map(_exec_llm, llm_todos))
+
+    if args.arm != "A":
+        served: Dict[str, int] = {}
+        effort_flags: Dict[str, int] = {}
+        cost_bases: Dict[str, int] = {}
+        anthropic_served = 0
+        observed = 0
+        for pred in preds_dir.glob("*.json"):
+            try:
+                data = json.loads(pred.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            if data.get("status") == "dry_run":
+                continue
+            route = data.get("route") or {}
+            observed += 1
+            served[str(route.get("served_model"))] = served.get(str(route.get("served_model")), 0) + 1
+            effort_flags[str(route.get("per_turn_effort_active"))] = (
+                effort_flags.get(str(route.get("per_turn_effort_active")), 0) + 1
+            )
+            cost_bases[str(route.get("cost_basis"))] = cost_bases.get(str(route.get("cost_basis")), 0) + 1
+            if route.get("served_by_anthropic") is True:
+                anthropic_served += 1
+        run_meta["route_observed"] = {
+            "units_with_route": observed,
+            "served_models": served,
+            "per_turn_effort_active": effort_flags,
+            "cost_basis": cost_bases,
+            "served_by_anthropic_units": anthropic_served,
+            "effort_honored": ("unverified" if observed == 0 else
+                               ("all" if effort_flags.get("True", 0) == observed else
+                                ("none" if effort_flags.get("True", 0) == 0 else "partial"))),
+            "cost_is_billed_not_estimated": bool(observed and anthropic_served == observed),
+        }
+        (results_dir / "run_meta.json").write_text(json.dumps(run_meta, indent=2) + "\n", encoding="utf-8")
 
     print(
         f"[OK] run_id={run_id} | tier={args.tier} arm={args.arm} | newly_written={completed} | "
