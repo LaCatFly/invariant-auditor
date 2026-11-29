@@ -1,0 +1,74 @@
+{
+  "unit_id": "c4-2025-01-liquid-ron",
+  "arm": "B",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "23de139d9c2bbaf9",
+  "findings": [
+    {
+      "contract": "LiquidRon",
+      "function": "redeem(uint256 _epoch)",
+      "severity": "Critical",
+      "mechanism_class": "rounding-snapshot-double-virtual-offset",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Double application of ERC4626 virtual-offset on frozen withdrawal snapshot misescrows funds",
+      "evidence": "finaliseRonRewardsForEpoch (L250-252) stores `assets = previewRedeem(lockedShares)` (OZ formula L*(TA+1)/(TS+1) against live totals) as LockedPricePerShare.shareSupply/assetSupply. redeem(epoch) (L370) then calls _convertToAssets(shares, lockedAssets, lockedShares) at L419-425 = shares*(lockedAssets+1)/(lockedShares+10**_decimalsOffset). Because _decimalsOffset() is never overridden (0), the +1/+1 virtual-offset is applied a SECOND time on an already-adjusted snapshot instead of a plain shares*lockedAssets/lockedShares. With price != 1 (yield accrual makes TA>TS) withdrawers are systematically underpaid. Example TA=100,TS=1,lockedShares=1: finalise escrows previewRedeem(1)=50, then redeem pays 1*(50+1)/(1+1)=25 for a share worth 100. The shortfall is stranded in Escrow (no sweep function) or stranded in the vault with zero shares. Any epoch whose share price differs from parity loses value; worst case with a single locked share ~50% loss."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "harvest / delegateAmount / finaliseRonRewardsForEpoch",
+      "severity": "High",
+      "mechanism_class": "access-control-inverted-modifier",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "onlyOperator modifier is inverted, denying every registered operator",
+      "evidence": "L90-93: `if (msg.sender != owner() || operator[msg.sender]) revert ErrInvalidOperator();` The body executes only when `msg.sender == owner() && operator[msg.sender] == false`. A properly authorized operator (operator[x]=true via updateOperator) can NEVER call harvest, harvestAndDelegateRewards, delegateAmount, redelegateAmount, undelegateAmount, or finaliseRonRewardsForEpoch; the owner is also locked out if it flags itself as operator. The check should be `msg.sender != owner() && !operator[msg.sender]`. As written the designated operator role is non-functional, so finalisation of user withdrawal epochs (the only path out of requestWithdrawal, since shares are already moved to the vault) is gated solely on the owner; if operators are the intended hot signers, user withdrawals freeze."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "deposit(uint256,address) / totalAssets()",
+      "severity": "High",
+      "mechanism_class": "erc4626-share-price-inflation-via-donation",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "First-depositor WRON donation inflates share price (no _decimalsOffset override)",
+      "evidence": "totalAssets() (L293-295) = super.totalAssets() + getTotalStaked() + getTotalRewards(), and super.totalAssets() is a raw `IERC20(asset()).balanceOf(address(this))`, which any address can inflate by transferring WRON directly to the vault (a plain ERC20 transfer does not go through receive()/deposit and mints no shares). _decimalsOffset() is not overridden, so the virtual-share denominator is 1. At launch (totalAssets=0) an attacker deposits 1 wei (1 share), then transfers a large WRON amount directly to the vault; a victim's subsequent deposit converts at the inflated price and mints ~0 shares, letting the attacker redeem the victim's deposit. Genuine, bounded only by the attacker being early/first in a low-supply state."
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.037936,
+  "cost_reported_usd": 1.0077738,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 494.164,
+  "num_turns": 12,
+  "input_tokens": 16279,
+  "output_tokens": 57268,
+  "cache_read_input_tokens": 333056,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 16279,
+    "output_tokens": 57268,
+    "cache_read_input_tokens": 333056,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.21699
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2025"
+}

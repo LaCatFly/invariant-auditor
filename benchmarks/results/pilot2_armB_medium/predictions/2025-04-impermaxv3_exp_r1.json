@@ -1,0 +1,64 @@
+{
+  "unit_id": "2025-04-impermaxv3_exp",
+  "arm": "B",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "23de139d9c2bbaf9",
+  "findings": [
+    {
+      "contract": "TokenizedUniswapV3Position (0xa68F6075ae62eBD514d1600cb5035fa0E2210ef8)",
+      "function": "join(uint256 tokenId, uint256 tokenToJoin)",
+      "severity": "High",
+      "mechanism_class": "missing-authorization",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "join() authenticates only the source token, letting anyone merge/overwrite an unowned position",
+      "evidence": "join() calls `_checkAuthorized(_requireOwned(tokenToJoin), msg.sender, tokenToJoin)` (L205-206) but then reads `positions[tokenId]` (L208) and writes `positions[tokenId].liquidity/feeGrowth/unclaimedFees` (L237-241) and `delete positions[tokenToJoin]` (L242) without ever checking that msg.sender owns or is approved for `tokenId`. Unlike redeem/split (L147, L173-174) which authorize the mutated tokenId, the merge target is unowned. An attacker owning any compatible token in the same (fee,tickLower,tickUpper) can therefore irreversibly mutate an arbitrary third-party position's stored liquidity/fee snapshot, including positions owned by the ImpermaxV3Collateral contract that back outstanding borrows, breaking the invariant that positions[tokenId] only changes with owner consent and corrupting the liquidity amount collateral valuation later depends on."
+    },
+    {
+      "contract": "ImpermaxV3Collateral (0xc1D49fa32d150B31C4a5bf1Cbf23Cf7Ac99eaF7d)",
+      "function": "restructureBadDebt(uint256) / seize(uint256,uint256,address,bytes)",
+      "severity": "High",
+      "mechanism_class": "liquidation-guard-bypass",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Permissionless restructureBadDebt arms the same-block flag that makes seize skip all liquidatability/underwater checks",
+      "evidence": "seize() only enforces safety when `blockOfLastRestructureOrLiquidation[tokenId] != block.number`; otherwise it skips both `require(positionObject.isLiquidatable())` and `require(!positionObject.isUnderwater())` (L117-121). restructureBadDebt() (L97-107) is external, nonReentrant but permissionless (no owner/admin gate) and unconditionally sets `blockOfLastRestructureOrLiquidation[tokenId] = block.number` (L104) after writing off debt. Any attacker can, in one transaction, call restructureBadDebt(tokenId) then borrowable.liquidate(tokenId, repayAmount, attackerLiquidator, data); the subsequent seize now bypasses the liquidatability and CANNOT_LIQUIDATE_UNDERWATER_POSITION guards, letting a liquidator repay up to the (post-writeoff) collateral and take the collateral with the liquidationIncentive bonus from a position that is not liquidatable / is underwater. Value is extracted from lenders (bad debt already socialized by the write-off) and from the borrower, violating the invariant that only genuinely liquidatable, non-underwater positions may be seized."
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.049235,
+  "cost_reported_usd": 1.2966575999999999,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 660.758,
+  "num_turns": 12,
+  "input_tokens": 29049,
+  "output_tokens": 73251,
+  "cache_read_input_tokens": 369152,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 29049,
+    "output_tokens": 73251,
+    "cache_read_input_tokens": 369152,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.223597
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

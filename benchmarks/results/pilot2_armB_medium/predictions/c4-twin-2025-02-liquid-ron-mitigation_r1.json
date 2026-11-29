@@ -1,0 +1,64 @@
+{
+  "unit_id": "c4-twin-2025-02-liquid-ron-mitigation",
+  "arm": "B",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "23de139d9c2bbaf9",
+  "findings": [
+    {
+      "contract": "LiquidRon",
+      "function": "totalAssets / withdraw / redeem",
+      "severity": "High",
+      "mechanism_class": "nav-accounting-overstatement",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "totalAssets() embeds a non-reconciled cached stake balance, letting instant redemptions overpay and drain the liquid pool",
+      "evidence": "totalAssets() = super.totalAssets() + _getTotalStaked + getTotalRewards() - operatorFeeAmount (LiquidRon.sol:323-325). _getTotalStaked is a stored value only mutated by operator calls (delegateAmount L200, harvestAndDelegateRewards L176, undelegateAmount L237) and is never reconciled to the real delegated balance. The only correction path, undelegateAmount, decrements by the requested sum _amounts (LiquidProxy.undelegateAmount L88-95) regardless of what the validator actually returns. If stake is slashed (a real Ronin event) or a validator returns less than requested, _getTotalStaked stays too high, so previewRedeem/totalAssets overstate NAV. withdraw/redeem (L333-347) pay out immediately from the vault's liquid WRON at that inflated price; early redeemers extract more than fair pro-rata and drain reserves, leaving remaining holders undercollateralized and unable to exit (bank run)."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "requestWithdrawal / redeem(uint256)",
+      "severity": "High",
+      "mechanism_class": "uncancellable-locked-principal",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Withdrawal requests lock principal with no cancel path and are frozen by pause/operator inaction",
+      "evidence": "requestWithdrawal (LiquidRon.sol:417-426) transfers the user's shares to the vault and only records a request; the shares cannot be recovered by any user callable path. The only exit is redeem(uint256 epoch) (L439), which requires statusPerEpoch[_epoch]==FINALISED set solely by finaliseRonRewardsForEpoch (L278, onlyOperator) and is itself guarded by whenNotPaused. There is no cancellation/refund and no partial exit. An owner pause blocks requestWithdrawal, withdraw, redeem(shares) and redeem(epoch) alike, and an operator that never finalises leaves every requester's principal locked indefinitely. The blast radius is user principal (not just yield), gated only by privileged inaction/pause."
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.055313,
+  "cost_reported_usd": 1.57317,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 856.861,
+  "num_turns": 13,
+  "input_tokens": 18942,
+  "output_tokens": 93384,
+  "cache_read_input_tokens": 385280,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 18942,
+    "output_tokens": 93384,
+    "cache_read_input_tokens": 385280,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.250672
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "NEG-TWIN",
+  "year_stratum": "2025"
+}

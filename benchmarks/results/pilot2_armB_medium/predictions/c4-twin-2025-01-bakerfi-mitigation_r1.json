@@ -1,0 +1,64 @@
+{
+  "unit_id": "c4-twin-2025-01-bakerfi-mitigation",
+  "arm": "B",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "23de139d9c2bbaf9",
+  "findings": [
+    {
+      "contract": "StrategyLeverage",
+      "function": "totalAssets",
+      "severity": "High",
+      "mechanism_class": "stale-oracle-price-feeds-share-pricing",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Vault share pricing uses unvalidated Pyth price (maxAge=0 -> getPriceUnsafe)",
+      "evidence": "StrategyLeverage.totalAssets() hardcodes IOracle.PriceOptions({maxAge:0,maxConf:0}) (L219) and passes it to _toDebt (L221). PythOracle._getPriceInternal selects _pyth.getPriceUnsafe when maxAge==0 (L56-58), so no freshness or confidence bound is applied. totalAssets() is the sole input to VaultBase._convertToShares/_convertToAssets (L541-558), which price deposit/mint/withdraw/redeem. The protocol exposes setPriceMaxAge/setPriceMaxConf and uses getPriceMaxAge() in harvest (L432) and _undeploy (L439-541), showing validation is intended, but the ERC-4626 conversion path bypasses it. When the Pyth feed has not been pushed, a redeemer is paid out of the pool at the stale favourable price and a depositor over/under-mints, transferring value between LPs; the same stale number is then re-used inside _undeploy/swap (which also allow amountOutMinimum=0), so the inconsistency is not corrected, breaking the share-price invariant."
+    },
+    {
+      "contract": "StrategyLeverage",
+      "function": "_convertToCollateral/_convertToDebt",
+      "severity": "High",
+      "mechanism_class": "missing-slippage-protection-sandwich",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Leverage deploy/undeploy swaps have min-out = 0 when maxSlippage is unset",
+      "evidence": "_convertToCollateral (L668-693) and _convertToDebt (L703-727) initialise amountOutMinimum = 0 and only compute a bound inside `if (getMaxSlippage() > 0)`. Before the check the swap is submitted with EXACT_INPUT and amountOutMinimum, so with the default/unset maxSlippage the min output is zero. These helpers are reached on every user-funded flow: deposit -> Vault._deploy -> StrategyLeverage.deploy -> _supplyBorrow -> _convertToCollateral(amount+loanAmount) (L792), and undeploy -> _repayAndWithdraw -> _convertToDebt (L835). A searcher can front-run the depositor's/withdrawer's swap and move the price arbitrarily, taking the difference out of the user's principal while shares are minted from the degraded deployedAmount. Also _payDebt (L639-648) relies on the same swap path, so debt-rebalancing trades are likewise unprotected."
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.035149,
+  "cost_reported_usd": 0.6127187999999999,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 223.2,
+  "num_turns": 14,
+  "input_tokens": 38526,
+  "output_tokens": 22488,
+  "cache_read_input_tokens": 532736,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 38526,
+    "output_tokens": 22488,
+    "cache_read_input_tokens": 532736,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.351703
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "NEG-TWIN",
+  "year_stratum": "2025"
+}
