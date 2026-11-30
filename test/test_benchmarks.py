@@ -1100,6 +1100,15 @@ class TestSummarizeStatsAndTables(unittest.TestCase):
             self.assertEqual(tex.count("Root-Cause Recall"), 2)
             self.assertEqual(tex.count("Strict Recall"), 2)
 
+            # Arm D is scored under two models on the same units (p1, n1): a paired
+            # cross-model comparison must be emitted, keyed by served model, over the
+            # shared unit set — not the full 20, and not an unpaired point comparison.
+            cmp = summary["cross_model_pairs"]["arm_D__deepseek_vs_frontier"]
+            self.assertEqual(cmp["n_shared"], 2)
+            self.assertEqual(cmp["a_only_correct"] + cmp["b_only_correct"], 0)
+            self.assertIn("Cross-Model Paired McNemar", md)
+            self.assertIn("| `D` | `deepseek` | `frontier` |", md)
+
     def test_cost_split_separates_measured_from_ceiling(self):
         """A timeout's stream-sum cost must not carry a table's headline mean cost."""
         with tempfile.TemporaryDirectory() as tmp:

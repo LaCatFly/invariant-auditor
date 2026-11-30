@@ -204,6 +204,49 @@ def _paired_mcnemar(run_a: Dict[str, Any], run_b: Dict[str, Any]) -> Dict[str, A
     }
 
 
+def _cross_model_pairs(runs: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Paired McNemar for the same arm scored under two different served models.
+
+    Cross-model portability is only meaningful as a *paired* test: the same units, the same
+    arm, two backends. Comparing two models' unpaired means confounds the model with which
+    units each run happened to cover. This pairs runs on the unit keys they share (a unit
+    scored only by one model cannot contribute) and reports the two discordant counts so a
+    reader sees how many units actually moved. Runs are matched on served model — not the
+    declared alias — because a proxy can serve a different backend than requested.
+    """
+    by_group: Dict[Tuple[str, str], List[Dict[str, Any]]] = collections.defaultdict(list)
+    for r in runs:
+        if not r.get("unit_outcomes"):
+            continue
+        served = sorted(m for m in (r.get("served_models") or {}) if m not in ("None", ""))
+        model_key = served[0] if served else str(r.get("model") or "unknown")
+        by_group[(str(r.get("arm")), model_key)].append(r)
+
+    pairs: Dict[str, Any] = {}
+    for arm in sorted({k[0] for k in by_group}):
+        models = sorted(k[1] for k in by_group if k[0] == arm)
+        # One representative per (arm, model): the most complete run, mirroring _pick_one_per_key.
+        reps = {}
+        for model in models:
+            reps[model] = max(
+                by_group[(arm, model)],
+                key=lambda r: (int(r.get("total_scored") or 0), str(r.get("created_at") or "")),
+            )
+        for i in range(len(models)):
+            for j in range(i + 1, len(models)):
+                a_model, b_model = models[i], models[j]
+                stat = _paired_mcnemar(reps[a_model], reps[b_model])
+                if stat["n_shared"] == 0:
+                    continue
+                pairs[f"arm_{arm}__{a_model}_vs_{b_model}"] = {
+                    "arm": arm,
+                    "model_a": a_model,
+                    "model_b": b_model,
+                    **stat,
+                }
+    return pairs
+
+
 def _pick_one_per_key(
     runs: List[Dict[str, Any]], key_fn
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
@@ -281,6 +324,7 @@ def build_summary(results_dirs: List[Path]) -> Dict[str, Any]:
         "schema_version": "1.0.0",
         "table1_core_ablation": [{k: v for k, v in r.items() if k != "unit_outcomes"} for r in table1_runs],
         "table2_model_portability": [{k: v for k, v in r.items() if k != "unit_outcomes"} for r in table2_runs],
+        "cross_model_pairs": _cross_model_pairs(runs),
         "name_blinded_runs": [{k: v for k, v in r.items() if k != "unit_outcomes"} for r in blind_runs],
         "paired_mcnemar": mcnemar_pairs,
         "superseded_runs": t1_dropped + t2_dropped,
@@ -369,6 +413,34 @@ def render_summary_md(summary: Dict[str, Any]) -> str:
             lines.append(
                 f"| `{label}` | {m['n_shared']} | {m['a_only_correct']} | {m['b_only_correct']} | `{m['p_value']:.4g}` |"
             )
+        lines.append("")
+
+    if summary.get("cross_model_pairs"):
+        lines.extend(
+            [
+                "## Cross-Model Paired McNemar (same arm, two served models)",
+                "",
+                "The same arm scored by two different backends on the units both covered. "
+                "A unit scored by only one model is excluded (unpaired), so `Shared Units` "
+                "is the effective denominator. `A-only` / `B-only` are the discordant units "
+                "where exactly one model was correct — the units that actually moved.",
+                "",
+                "| Comparison | model A | model B | Shared Units | A-only correct | B-only correct | Two-sided p |",
+                "|---|---|---|---:|---:|---:|---:|",
+            ]
+        )
+        for label, m in sorted(summary["cross_model_pairs"].items()):
+            lines.append(
+                f"| `{m['arm']}` | `{m['model_a']}` | `{m['model_b']}` | {m['n_shared']} | "
+                f"{m['a_only_correct']} | {m['b_only_correct']} | `{m['p_value']:.4g}` |"
+            )
+        lines.append("")
+        lines.append(
+            "_A large p-value here means the arm's correctness did not significantly differ "
+            "between the two backends on the shared units — i.e. the paired ordering is stable "
+            "across models. It does not prove the models are equal; with few shared units the "
+            "test is underpowered. Report `Shared Units` alongside any headline claim._"
+        )
         lines.append("")
     return "\n".join(lines)
 
