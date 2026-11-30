@@ -53,7 +53,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 5.36
+      "duration_sec": 5.36,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2025-04-impermaxv3_exp",
@@ -79,7 +81,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 5.372
+      "duration_sec": 5.372,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2026-11-gdc_exp",
@@ -105,7 +109,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 6.386
+      "duration_sec": 6.386,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-2024-05-bakerfi",
@@ -131,7 +137,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 9.049
+      "duration_sec": 9.049,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-2025-01-liquid-ron",
@@ -157,7 +165,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.997
+      "duration_sec": 1.997,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-twin-2025-01-bakerfi-mitigation",
@@ -183,7 +193,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 17.92
+      "duration_sec": 17.92,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-twin-2025-02-liquid-ron-mitigation",
@@ -209,7 +221,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 506.049
+      "duration_sec": 506.049,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "hardened-aave-v3-origin",
@@ -235,7 +249,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 687.568
+      "duration_sec": 687.568,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-aave-v4-base",
@@ -261,7 +277,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 12.334
+      "duration_sec": 12.334,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-zircuit-staking-eth",
@@ -287,7 +305,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.473
+      "duration_sec": 1.473,
+      "served_model": null,
+      "declared_model": null
     }
   ]
 }

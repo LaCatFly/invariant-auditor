@@ -128,11 +128,24 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
         for r in recs
     }
 
+    # The declared alias is not the model that answered: behind a proxy, `--model sonnet` can be
+    # served by a cheaper backend. Record what actually answered so a table row cannot claim a
+    # model the run never touched. `None` means the record predates route capture — unverified,
+    # not "sonnet".
+    served_models = dict(collections.Counter(
+        str(r.get("served_model")) for r in recs
+    ))
+    served_set = {m for m in served_models if m not in ("None", "")}
+    declared = meta.get("model")
+    model_mismatch = bool(served_set) and declared not in served_set
+
     return {
         "run_id": meta.get("run_id"),
         "arm": meta.get("arm"),
         "runner": meta.get("runner"),
         "model": meta.get("model"),
+        "served_models": served_models,
+        "served_model_mismatch": model_mismatch,
         "created_at": meta.get("created_at"),
         "model_cutoff": meta.get("model_cutoff"),
         "blind_names": bool(meta.get("blind_names", False)),
@@ -298,13 +311,29 @@ def render_summary_md(summary: Dict[str, Any]) -> str:
             rc_cell = _fmt_pct_ci(r['root_cause_tp'], r['n_pos'])
             if r.get("unscanned_units"):
                 rc_cell += f"‡({r['unscanned_units']})"
+            # Report the model that actually answered. A proxy can serve a different backend than
+            # the requested alias; showing only the alias would attribute results to a model the
+            # run never called. `§` marks a declared/served mismatch.
+            served = sorted(m for m in (r.get("served_models") or {}) if m not in ("None", ""))
+            if r.get("served_model_mismatch"):
+                model_cell = f"`{r['model']}`§ served {', '.join(f'`{m}`' for m in served)}"
+            else:
+                model_cell = f"`{r['model']}`"
             lines.append(
-                f"| Arm {r['arm']} | `{r['model']}` | {rc_cell} | "
+                f"| Arm {r['arm']} | {model_cell} | {rc_cell} | "
                 f"{_fmt_pct_ci(r['tp'], r['strict_scorable'])} | {_fmt_pct_ci(r['fp'], r['n_neg'])} | "
                 f"{r['f1_1to1'] * 100:.1f}% | "
                 f"{r['bayes_precision_5pct'] * 100:.1f}% | {cost_cell} | {r['mean_duration_sec']:.1f}s |"
             )
         lines.append("")
+        if any(r.get("served_model_mismatch") for r in rows):
+            lines.append(
+                "_A model cell marked `§` means the run was launched under one alias but the "
+                "proxy served a different backend (`served_models` in `summary.json` names it). "
+                "The results belong to the served model, not the declared alias; published "
+                "attribution must use the served model._"
+            )
+            lines.append("")
         lines.append(
             "_Root-cause recall = Crit/High on the labeled root contract and function; the highest bar the "
             "labels substantiate. Strict recall is measured only over the units whose label defines a "
@@ -322,10 +351,12 @@ def render_summary_md(summary: Dict[str, Any]) -> str:
         lines.append("")
         lines.append(
             "_A recall cell marked `‡(n)` includes `n` units whose run produced no scan "
-            "(`compile_failed`, `no_contracts_analyzed`, `skipped_no_local_source`). Those "
-            "units score zero findings, so they lower the recall denominator's numerator "
-            "without being a claim that the arm looked and found nothing. `status_counts` in "
-            "each aggregate names every status present._"
+            "(`compile_failed`, `no_contracts_analyzed`, `skipped_no_local_source`, "
+            "`skipped_clone_timeout`). Those units score zero findings, so they lower the recall "
+            "denominator's numerator without being a claim that the arm looked and found nothing. "
+            "`skipped_clone_timeout` specifically means the source clone exceeded its network "
+            "budget — a harness/environment failure, not evidence the target is clean or invisible. "
+            "`status_counts` in each aggregate names every status present._"
         )
         lines.append("")
 
@@ -363,11 +394,26 @@ def render_summary_tex(summary: Dict[str, Any]) -> str:
         cost_cell = f"\\${r['mean_cost_usd']:.2f}"
         if r.get("cost_ceiling_units"):
             cost_cell += "^{\\dagger}"
+        # A paper table must not attribute results to a model the run never called.
+        served = sorted(m for m in (r.get("served_models") or {}) if m not in ("None", ""))
+        if r.get("served_model_mismatch"):
+            model_cell = f"\\texttt{{{r['model']}}}^{{\\S}}\\,\\texttt{{{served[0] if served else '?'}}}"
+        else:
+            model_cell = f"\\texttt{{{r['model']}}}"
         lines.append(
-            f"Arm {r['arm']} & \\texttt{{{r['model']}}} & {rc_cell} & {rec_p:.1f}\\% & {fpr_p:.1f}\\% & "
+            f"Arm {r['arm']} & {model_cell} & {rc_cell} & {rec_p:.1f}\\% & {fpr_p:.1f}\\% & "
             f"{r['f1_1to1'] * 100:.1f}\\% & {cost_cell} \\\\"
         )
     lines.extend(["\\bottomrule", "\\end{tabular}", "\\end{table}", ""])
+    if any(r.get("served_model_mismatch") for r in summary["table1_core_ablation"]):
+        lines.extend(
+            [
+                "% \\S: the run was launched under the declared alias but the proxy served the",
+                "% model named beside it. The results belong to the served model; publish that",
+                "% attribution, not the alias.",
+                "",
+            ]
+        )
     if any(r.get("cost_ceiling_units") for r in summary["table1_core_ablation"]):
         lines.extend(
             [
@@ -380,8 +426,9 @@ def render_summary_tex(summary: Dict[str, Any]) -> str:
         lines.extend(
             [
                 "% \\ddagger: recall denominator includes at least one unit whose run produced no",
-                "% scan (compile_failed / no_contracts_analyzed / skipped_no_local_source). It scores",
-                "% zero findings, which is not the same as an arm that looked and found nothing.",
+                "% scan (compile_failed / no_contracts_analyzed / skipped_no_local_source /",
+                "% skipped_clone_timeout). It scores zero findings, which is not the same as an arm",
+                "% that looked and found nothing. skipped_clone_timeout is a harness/network failure.",
                 "",
             ]
         )

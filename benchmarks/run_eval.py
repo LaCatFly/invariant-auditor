@@ -379,10 +379,10 @@ def _ensure_submodules(clone_dir: Path) -> None:
         return
 
 
-def _shallow_clone_repo(repo_slug: str, dest_dir: Path, branch: Optional[str] = None) -> bool:
+def _shallow_clone_repo(repo_slug: str, dest_dir: Path, branch: Optional[str] = None) -> Tuple[bool, str]:
     if (dest_dir / ".git").is_dir():
         _ensure_submodules(dest_dir)
-        return True
+        return True, "ok"
     dest_dir.parent.mkdir(parents=True, exist_ok=True)
     # `--recurse-submodules` matters: C4 repos vendor OpenZeppelin as a submodule, and a plain
     # shallow clone leaves `lib/openzeppelin-contracts/` as an empty directory. Every
@@ -394,13 +394,10 @@ def _shallow_clone_repo(repo_slug: str, dest_dir: Path, branch: Optional[str] = 
     try:
         res = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
     except subprocess.TimeoutExpired:
-        # A clone that overruns 180s is a network/rate problem on this unit alone. Returning
-        # False scores it `no_local_source` instead of raising through the pool and aborting
-        # every still-pending unit — one slow repo must never end the sweep.
         shutil.rmtree(dest_dir, ignore_errors=True)
-        return False
+        return False, "clone_timeout"
     if res.returncode == 0:
-        return True
+        return True, "ok"
     if branch:
         # Retry default branch if explicit tag/branch ref cannot be resolved
         if dest_dir.exists():
@@ -413,9 +410,10 @@ def _shallow_clone_repo(repo_slug: str, dest_dir: Path, branch: Optional[str] = 
             res2 = subprocess.run(fallback, capture_output=True, text=True, timeout=180)
         except subprocess.TimeoutExpired:
             shutil.rmtree(dest_dir, ignore_errors=True)
-            return False
-        return res2.returncode == 0
-    return False
+            return False, "clone_timeout"
+        if res2.returncode == 0:
+            return True, "ok"
+    return False, "clone_failed"
 
 
 def _populate_repo_dependencies(clone_dir: Path, ws_dir: Path) -> List[str]:
@@ -487,7 +485,12 @@ def _materialize_github_repo(
     if not repo:
         return []
     clone_dir = cache_dir / "repos" / unit["unit_id"]
-    if not _shallow_clone_repo(str(repo), clone_dir, src_meta.get("tag")):
+    clone_ok, clone_reason = _shallow_clone_repo(str(repo), clone_dir, src_meta.get("tag"))
+    if not clone_ok:
+        # Preserve why the clone produced nothing: an unauthenticated/offline `clone_timeout`
+        # is a harness/environment failure, not evidence the target has no source. Collapsing
+        # both into `no_local_source` would report a network outage as a corpus property.
+        unit["_source_error"] = clone_reason
         return []
 
     source_root = clone_dir
@@ -497,9 +500,12 @@ def _materialize_github_repo(
         sponsor_repo, sponsor_branch = _extract_sponsor_repo_from_readme(readme_text)
         if sponsor_repo:
             sponsor_dir = cache_dir / "repos" / f"{unit['unit_id']}__sponsor"
-            if _shallow_clone_repo(sponsor_repo, sponsor_dir, sponsor_branch):
+            spon_ok, spon_reason = _shallow_clone_repo(sponsor_repo, sponsor_dir, sponsor_branch)
+            if spon_ok:
                 source_root = sponsor_dir
                 sols = _collect_non_excluded_sols(source_root)
+            else:
+                unit["_source_error"] = spon_reason
 
     src_dir = ws_dir / "src"
     copied: List[str] = []
@@ -535,6 +541,8 @@ _AUXILIARY_PATH_SEGMENTS = {
     "node_modules",
     "mocks",
     "mock",
+    "test",
+    "tests",
 }
 _AUXILIARY_BASENAMES = {"Errors.sol", "Events.sol", "Constants.sol", "DataTypes.sol"}
 
@@ -1145,11 +1153,12 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
     src_dir = ws_dir / "src"
     sol_files = _find_sol_files(src_dir)
     if not sol_files:
+        source_error = unit.get("_source_error")
         return {
             "unit_id": unit["unit_id"],
             "arm": "A",
-            "status": "skipped_no_local_source",
-            "compile_status": "no_local_source",
+            "status": f"skipped_{source_error}" if source_error else "skipped_no_local_source",
+            "compile_status": source_error or "no_local_source",
             "root_contract_hit": False,
             "findings": [],
             "unconfirmed_findings": [],

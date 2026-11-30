@@ -54,7 +54,9 @@
       "cost_reported_usd": 1.4566794,
       "cost_basis": "estimated_at_served_model_rates",
       "cost_usage_source": "result_envelope",
-      "duration_sec": 626.684
+      "duration_sec": 626.684,
+      "served_model": "deepseek/deepseek-v4-flash",
+      "declared_model": "sonnet"
     },
     {
       "unit_id": "2025-04-impermaxv3_exp",
@@ -80,7 +82,9 @@
       "cost_reported_usd": 1.2966575999999999,
       "cost_basis": "estimated_at_served_model_rates",
       "cost_usage_source": "result_envelope",
-      "duration_sec": 660.758
+      "duration_sec": 660.758,
+      "served_model": "deepseek/deepseek-v4-flash",
+      "declared_model": "sonnet"
     },
     {
       "unit_id": "2026-11-gdc_exp",
@@ -106,7 +110,9 @@
       "cost_reported_usd": null,
       "cost_basis": "estimated_at_served_model_rates",
       "cost_usage_source": "stream_sum",
-      "duration_sec": 900.036
+      "duration_sec": 900.036,
+      "served_model": "deepseek/deepseek-v4-flash",
+      "declared_model": "sonnet"
     },
     {
       "unit_id": "c4-2024-05-bakerfi",
@@ -132,7 +138,9 @@
       "cost_reported_usd": 0.6749562000000001,
       "cost_basis": "estimated_at_served_model_rates",
       "cost_usage_source": "result_envelope",
-      "duration_sec": 289.803
+      "duration_sec": 289.803,
+      "served_model": "deepseek/deepseek-v4-flash",
+      "declared_model": "sonnet"
     },
     {
       "unit_id": "c4-2025-01-liquid-ron",
@@ -158,7 +166,9 @@
       "cost_reported_usd": 1.0077738,
       "cost_basis": "estimated_at_served_model_rates",
       "cost_usage_source": "result_envelope",
-      "duration_sec": 494.164
+      "duration_sec": 494.164,
+      "served_model": "deepseek/deepseek-v4-flash",
+      "declared_model": "sonnet"
     },
     {
       "unit_id": "c4-twin-2025-01-bakerfi-mitigation",
@@ -184,7 +194,9 @@
       "cost_reported_usd": 0.6127187999999999,
       "cost_basis": "estimated_at_served_model_rates",
       "cost_usage_source": "result_envelope",
-      "duration_sec": 223.2
+      "duration_sec": 223.2,
+      "served_model": "deepseek/deepseek-v4-flash",
+      "declared_model": "sonnet"
     },
     {
       "unit_id": "c4-twin-2025-02-liquid-ron-mitigation",
@@ -210,7 +222,9 @@
       "cost_reported_usd": 1.57317,
       "cost_basis": "estimated_at_served_model_rates",
       "cost_usage_source": "result_envelope",
-      "duration_sec": 856.861
+      "duration_sec": 856.861,
+      "served_model": "deepseek/deepseek-v4-flash",
+      "declared_model": "sonnet"
     },
     {
       "unit_id": "hardened-aave-v3-origin",
@@ -236,7 +250,9 @@
       "cost_reported_usd": 0.4274508,
       "cost_basis": "estimated_at_served_model_rates",
       "cost_usage_source": "result_envelope",
-      "duration_sec": 113.318
+      "duration_sec": 113.318,
+      "served_model": "deepseek/deepseek-v4-flash",
+      "declared_model": "sonnet"
     },
     {
       "unit_id": "matched-dl-aave-v4-base",
@@ -262,7 +278,9 @@
       "cost_reported_usd": 0.602289,
       "cost_basis": "estimated_at_served_model_rates",
       "cost_usage_source": "result_envelope",
-      "duration_sec": 215.308
+      "duration_sec": 215.308,
+      "served_model": "deepseek/deepseek-v4-flash",
+      "declared_model": "sonnet"
     },
     {
       "unit_id": "matched-dl-zircuit-staking-eth",
@@ -288,7 +306,9 @@
       "cost_reported_usd": 0.8635938,
       "cost_basis": "estimated_at_served_model_rates",
       "cost_usage_source": "result_envelope",
-      "duration_sec": 485.26
+      "duration_sec": 485.26,
+      "served_model": "deepseek/deepseek-v4-flash",
+      "declared_model": "sonnet"
     }
   ]
 }

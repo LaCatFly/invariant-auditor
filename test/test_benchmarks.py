@@ -812,6 +812,59 @@ class TestRunEvalWorkspaceAndBlinding(unittest.TestCase):
             self.assertTrue((ws / "src/c0/@openzeppelin/contracts/token/ERC20/IERC20.sol").is_file())
             self.assertEqual(c1["core_files"], ["src/c1/Oracle.sol"])
 
+    def test_auxiliary_filter_drops_vendored_test_dirs(self):
+        """A repo's vendored Foundry tests live under `test/`, import the contracts, and are
+        never a runtime entry point. Treating them as roots makes Slither spend its compile
+        budget on forge-std harnesses and times out units that have real contracts."""
+        self.assertTrue(run_eval._is_auxiliary_sol_path("src/test/Vault.t.sol"))
+        self.assertTrue(run_eval._is_auxiliary_sol_path("src/tests/Regression.sol"))
+        self.assertFalse(run_eval._is_auxiliary_sol_path("src/contracts/Vault.sol"))
+
+    def test_arm_a_scores_clone_timeout_distinct_from_no_source(self):
+        """A clone that overran its network budget is an environment failure, not evidence
+        the target has no source. The status must say `clone_timeout` so a reader does not
+        read a network outage as a corpus property."""
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp)
+            ws = cache / "ws" / "src"
+            ws.mkdir(parents=True)
+            unit = {
+                "unit_id": "2026-03-gh_exp",
+                "source": {"kind": "github_repo", "repo": "acme/vault", "tag": None},
+            }
+
+            def _clone_times_out(cmd, **kwargs):
+                if cmd[0] == "git":
+                    raise run_eval.subprocess.TimeoutExpired(cmd=cmd, timeout=180)
+                return mock.Mock(returncode=0)
+
+            with mock.patch.object(run_eval.subprocess, "run", side_effect=_clone_times_out):
+                prepared = run_eval.prepare_unit_workspace(unit, cache, arm="A", allow_clone=True)
+                res = run_eval.run_arm_a(unit, prepared)
+            self.assertEqual(res["status"], "skipped_clone_timeout")
+            self.assertEqual(res["compile_status"], "clone_timeout")
+            self.assertEqual(res["findings"], [])
+
+    def test_arm_a_scores_clone_failure_distinct_from_timeout(self):
+        """A non-timeout clone failure (bad repo/tag) must not be reported as a timeout."""
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp)
+            unit = {
+                "unit_id": "2026-03-gh2_exp",
+                "source": {"kind": "github_repo", "repo": "acme/missing", "tag": None},
+            }
+
+            def _clone_fails(cmd, **kwargs):
+                if cmd[0] == "git":
+                    return mock.Mock(returncode=128, stderr="Repository not found")
+                return mock.Mock(returncode=0)
+
+            with mock.patch.object(run_eval.subprocess, "run", side_effect=_clone_fails):
+                prepared = run_eval.prepare_unit_workspace(unit, cache, arm="A", allow_clone=True)
+                res = run_eval.run_arm_a(unit, prepared)
+            self.assertEqual(res["status"], "skipped_clone_failed")
+            self.assertEqual(res["compile_status"], "clone_failed")
+
 
 class TestJudgeScoringAndKappa(unittest.TestCase):
     def test_strict_tp_partial_tp_hindsight_and_kappa(self):
@@ -1074,6 +1127,63 @@ class TestSummarizeStatsAndTables(unittest.TestCase):
         self.assertIn("†(1)", md)
         self.assertIn("^{\\dagger}", tex)
         self.assertIn("\\dagger: mean cost includes at least one unit", tex)
+
+    def test_served_model_mismatch_is_disclosed_in_table(self):
+        """A run launched as one alias but served by another backend must not publish the
+        alias as the model. Behind a proxy `--model sonnet` can be answered by a cheaper
+        model; the table must name the served backend and flag the mismatch."""
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            rd = t / "armB_run"
+            rd.mkdir()
+            (rd / "run_meta.json").write_text(
+                json.dumps({"run_id": "armB_run", "arm": "B", "runner": "claude",
+                            "model": "sonnet", "created_at": "2026-11-29T00:00:00Z",
+                            "blind_names": False, "portability_subset": False}),
+                encoding="utf-8",
+            )
+            (rd / "judgments.json").write_text(
+                json.dumps({"records": [
+                    {"unit_id": "p1", "repeat": 1, "is_positive": True, "strict_tp": False,
+                     "strict_defined": True, "root_cause_tp": True, "contract_only_tp": False,
+                     "year_stratum": "2025", "cost_usd": 0.10, "duration_sec": 10.0,
+                     "served_model": "vendor/cheap-flash", "declared_model": "sonnet"},
+                    {"unit_id": "n1", "repeat": 1, "is_positive": False, "fp": False,
+                     "gate_confirmed_hits": 0, "year_stratum": "2025", "cost_usd": 0.20,
+                     "duration_sec": 20.0, "served_model": "vendor/cheap-flash", "declared_model": "sonnet"},
+                ]}),
+                encoding="utf-8",
+            )
+            summary = summarize.build_summary([rd])
+            agg = summary["table1_core_ablation"][0]
+            self.assertTrue(agg["served_model_mismatch"])
+            md = summarize.render_summary_md(summary)
+            self.assertIn("vendor/cheap-flash", md)
+            self.assertIn("§", md)
+
+    def test_matching_served_model_is_not_flagged(self):
+        """When the declared alias is what answered, no § marker appears."""
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            rd = t / "armB_run"
+            rd.mkdir()
+            (rd / "run_meta.json").write_text(
+                json.dumps({"run_id": "armB_run", "arm": "B", "runner": "claude",
+                            "model": "sonnet", "created_at": "2026-11-29T00:00:00Z",
+                            "blind_names": False, "portability_subset": False}),
+                encoding="utf-8",
+            )
+            (rd / "judgments.json").write_text(
+                json.dumps({"records": [
+                    {"unit_id": "p1", "repeat": 1, "is_positive": True, "strict_tp": False,
+                     "strict_defined": True, "root_cause_tp": True, "contract_only_tp": False,
+                     "year_stratum": "2025", "served_model": "sonnet", "declared_model": "sonnet"},
+                ]}),
+                encoding="utf-8",
+            )
+            summary = summarize.build_summary([rd])
+            self.assertFalse(summary["table1_core_ablation"][0]["served_model_mismatch"])
+            self.assertNotIn("§", summarize.render_summary_md(summary))
 
     def test_one_row_per_arm_prefers_complete_run(self):
         """Two directories for the same arm must not become two Table 1 rows."""

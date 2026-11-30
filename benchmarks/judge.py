@@ -224,6 +224,8 @@ def score_prediction(
             "cost_basis": pred.get("cost_basis"),
             "cost_usage_source": pred.get("cost_usage_source"),
             "duration_sec": float(pred.get("duration_sec") or 0.0),
+            "served_model": (pred.get("route") or {}).get("served_model"),
+            "declared_model": pred.get("model"),
         }
 
     # Negative unit (NEG-TWIN, NEG-MATCHED, NEG-HARDENED)
@@ -266,6 +268,8 @@ def score_prediction(
         "cost_basis": pred.get("cost_basis"),
         "cost_usage_source": pred.get("cost_usage_source"),
         "duration_sec": float(pred.get("duration_sec") or 0.0),
+        "served_model": (pred.get("route") or {}).get("served_model"),
+        "declared_model": pred.get("model"),
     }
 
 
