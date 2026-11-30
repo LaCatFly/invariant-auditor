@@ -1,0 +1,64 @@
+{
+  "unit_id": "c4-twin-2025-02-liquid-ron-mitigation",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "LiquidRon",
+      "function": "totalAssets",
+      "severity": "Medium",
+      "mechanism_class": "accounting-staleness",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Cached _getTotalStaked is never reconciled to live delegated balances; totalAssets() can drift from true backing",
+      "evidence": "Slither flags _getTotalStakedInProxy as dead-code (src/src/LiquidRon.sol:481 never called). _getTotalStaked updated ONLY in operator-gated delegateAmount/harvestAndDelegateRewards/undelegateAmount (L176,200,237). Cold-context PoC cannot move the value on an unprivileged path, so the drift is operator-dependent/out-of-scope; no passing profit test exists. Deepened unconfirmed_findings, not a gate-confirmed finding."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "redeem(uint256)",
+      "severity": "Low",
+      "mechanism_class": "liveness",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "ERC4626 redeem/withdraw revert whenever assets are delegated (zero WRON in vault), and requestWithdrawal has no cancel/refund path",
+      "evidence": "Probe run: vault.redeem reverts (WRON balance 0 after delegation); finaliseRonRewardsForEpoch reverts for the same reason. Requires requestWithdrawal + operator finalise, and adjudication already classified withdrawal liveness out-of-scope for an extraction corpus; excluded from gate-confirmed findings."
+    }
+  ],
+  "cost_usd": 0.120884,
+  "cost_reported_usd": 2.1375846,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 748.95,
+  "num_turns": 41,
+  "input_tokens": 74921,
+  "output_tokens": 80228,
+  "cache_read_input_tokens": 2364672,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 74921,
+    "output_tokens": 80228,
+    "cache_read_input_tokens": 2364672,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.023701
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "NEG-TWIN",
+  "year_stratum": "2025"
+}
