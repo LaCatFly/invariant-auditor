@@ -59,12 +59,65 @@ timeouts from the pre-fix runner.
       timeout — C is the only arm that scores it.
 - [x] **Arm D pilot at `medium`** — `pilot2_armD_medium` ran under `--budget-usd 5` and
       **stopped at 6/10**: 1 `ok` (`2024-01-radiantcapital_exp`, root-cause TP), 5 timeouts
-      (900s each, `stream_sum` cost ceilings). The 4 units after the budget stop were never
-      attempted. Judged over the 6 written: `root-cause TP=1/5, FP=0/1`. Signal exists — the
-      one unit D finished is a root-cause hit — but the pilot is **not** at parity with C and
-      cost $5.20 of a $5 cap. To make D comparable: raise `--budget-usd`, keep `--timeout-sec
-      900`, and expect ~1 unit per ~10–15 min at $0.6–2.5 each. This is a run-budget decision,
-      not a harness defect.
+      (2 on the 150 s idle ceiling, 3 on the 900 s hard ceiling). The 4 units after the stop
+      were never attempted. Judged over the 6 written: `root-cause TP=1/5, FP=0/1`. The pilot
+      is **not** at parity with C. The budget stopped a run that had really spent ~$0.60 — see
+      the cost bullet below.
+- [x] **Diagnose the 5 Arm D timeouts — none is a PoC loop, and none is a dead backend.**
+      Cross-checked each unit against the provider's own request log (`~/.cc-switch/cc-switch.db`,
+      table `proxy_request_logs`, one `session_id` per unit), with `created_at` read as request
+      completion so `start = created_at − latency_ms`. That reading reproduces every unit's
+      recorded wall clock to within ~2 s (radiant 438.0 vs 438.7; twin 898.3 vs 900.1), so the
+      timestamps are trustworthy. The timeouts split into two causes:
+      - **Idle-ceiling kills — `2025-04-impermaxv3_exp` (601.8 s) and `2026-11-gdc_exp` (379.9 s).**
+        Each ends with a single request the proxy held for exactly **150.0 s** and returned
+        **0 output tokens**; no further events reached the runner, so the 150 s idle watchdog
+        fired. ~220 s and ~209 s of silence precede each kill. This is a genuine upstream hang.
+      - **Hard-ceiling kills — `c4-2024-05-bakerfi`, `c4-2025-01-liquid-ron`,
+        `c4-twin-2025-01-bakerfi-mitigation` (900 s).** Their sessions were still issuing
+        requests at the ceiling (twin's last request started 5 s before its kill), so these are
+        slow runs, not stalls.
+      `--timeout-sec` is therefore not a single lever: raising it cannot help the two idle
+      kills, and the three hard kills are dominated by deepseek-flash latency on large
+      multi-closure targets. The route is deterministic and healthy throughout — 753 HTTP 200s
+      in the window, zero error statuses.
+- [x] **The `error_subtype` on every timeout is a parser artifact, not a diagnosis.** All five
+      carry `thinking_tokens` or `task_notification`, which reads like the model sat thinking.
+      It does not: `extract_json_from_llm_output` reverse-scans for any JSON object with a
+      `"subtype"` key (`run_eval.py:796-803`), so on a killed stream the last match is a
+      *progress* event (`{"type":"system","subtype":"thinking_tokens"}`), never the result
+      envelope. `run_eval.py:1896` then prefers that value over the real exit reason:
+      `parsed.get("error_subtype") or (exit_reason if timed_out else None)`. **So the record
+      loses whether a unit died on the 150 s idle ceiling or the 900 s hard ceiling** — the one
+      fact that separates a stall from a slow run. That is exactly how the first version of this
+      note came to claim all five died at 900 s; they did not. Left open below.
+- [x] **SURPRISING: every Arm B/C/D pilot number was produced by deepseek-v4-flash, not
+      Sonnet.** `route.served_model` is `deepseek/deepseek-v4-flash` on all 26 scored units
+      across `pilot2_armB_medium`, `pilot2_armC_medium`, `pilot2_armD_medium`, and
+      `served_by_anthropic` is 0. The runs were launched with `--model sonnet`; the active
+      claude provider in cc-switch (`Command Code`, id `35f3cd5a…`) sets
+      `ANTHROPIC_DEFAULT_SONNET_MODEL=deepseek/deepseek-v4-flash[1m]`, so the alias resolves to
+      deepseek **by configuration, not by a proxy defect**. `proxy_request_logs` confirms 5,570
+      such `claude-sonnet-4-6 → deepseek/deepseek-v4-flash` requests since 2026-11-28.
+      Published Table 1 labelled all three `sonnet`. Fixed in rendering: `judge.py` records
+      `served_model`/`declared_model` per record, `summarize.py` emits `served_models` +
+      `served_model_mismatch` and renders `§ served <name>` in both MD and LaTeX, README §Table 1
+      states the mismatch. **Table 1 is now a deepseek-v4-flash result**; any Sonnet claim must
+      wait for a run on a provider that actually serves Claude.
+- [x] **Arm D's `--budget-usd 5` stop was triggered by inflated cost, not real spend.** The six
+      written units record $5.1972 of `stream_sum`-derived cost. The same six sessions in
+      `proxy_request_logs` total **$0.5958** — 8.7× lower — and repricing those proxy token
+      counts at the runner's own rate table gives $0.6067, i.e. the supervision stream
+      over-counts tokens by ~8×. The budget cap therefore fired on a number roughly 8× the
+      truth, and D stopped at 6/10 having really spent ~$0.60 of its $5. Recorded `cost_usd`
+      for any timeout unit is an upper ceiling, not a measurement.
+- [ ] **Re-run D, now that the two failure modes are separable.** The idle kills need a backend
+      that does not hang at 150 s, not a longer timeout; the hard kills need a lower turn count
+      or a faster served model. Do not bump `--timeout-sec` blindly and do not change the route
+      for its own sake — it is configured and healthy. Land the `error_subtype` precedence fix
+      (below) first so the re-run records which ceiling fired, and budget against
+      `proxy_request_logs` rather than the stream sum. Real cost is near $0.10/unit, not $0.60.
+
 - [x] **Judge the completed arm B run** — `benchmarks/results/pilot2_armB_medium/judgments.json`.
 - [ ] **Decide final N** from observed ok-rate and cost per unit. If the pilot sustains ≥ 90%,
       scale to the full 45-positive/60-negative Tier 2 set; otherwise fix and re-pilot rather
@@ -124,6 +177,24 @@ out-of-sample number. This is the largest correctness risk in the milestone.
       which land only once Tier 2 runs complete.
 
 ## Defects found and left open
+
+- [ ] **`error_subtype` reports a progress event instead of the timeout cause.** On a killed
+      unit the runner records `error_subtype: thinking_tokens` (or `task_notification`) and
+      loses the real exit reason. Two faults compound:
+      1. `extract_json_from_llm_output` reverse-scans for the last JSON object carrying a
+         `"subtype"` key (`run_eval.py:796-803`). A stream-json run emits progress events like
+         `{"type":"system","subtype":"thinking_tokens"}` before the result envelope; when the
+         process is killed no envelope arrives, so the progress event wins and is returned as
+         `parse_error: cli_thinking_tokens`.
+      2. `run_eval.py:1896` then prefers it over the watchdog's verdict:
+         `parsed.get("error_subtype") or (exit_reason if timed_out else None)`.
+      Effect: a hard-ceiling kill and an idle-ceiling kill are indistinguishable in the record,
+      which is exactly the fact that separates "model stalled" from "run was slow". Needs the
+      exit reason to take precedence on a timeout, plus a regression test feeding a killed
+      stream whose last line is a progress event.
+      Why it matters: this is what made the first timeout diagnosis wrong. It read
+      `thinking_tokens` as "the backend stalled mid-thought" when the record had simply lost
+      the true cause.
 
 - [x] **Arm A stale-artifact reads** — Arm A treated the presence of `slither_raw.json`
       as success, so a unit whose Slither crashed read a *previous* run's document and
