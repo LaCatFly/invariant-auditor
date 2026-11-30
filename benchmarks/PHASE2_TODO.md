@@ -132,6 +132,15 @@ timeouts from the pre-fix runner.
       15 POS-AUDIT + 60 NEG; 105 scored + 15 audit-only). Scaling now would burn ~30 min × the
       hang rate per stuck unit and yield nothing on them. Fix the hangers first (see below), then
       re-pilot to confirm ≥90% before committing to N.
+- [x] **The three hangers are transient stalls, not uncompletable units.** All three pilot
+      timeouts recover on a standalone re-run: gdc `ok`/40 turns/603s, bakerfi `ok`/26 turns/463s
+      (`benchmarks/results/tier2_armD_hang_diag_20261130/`), twin-liquid-ron `ok`/41 turns/749s.
+      Their captured streams show max gaps of 8–17s and no blank lines, so none was the idle
+      watchdog. Effective pilot coverage is therefore 10/10, but a 120-unit run will still eat
+      ~30 min per transient stall. `--retries N` (below) re-runs a `timeout` only, so the
+      scale-up can absorb a stall without dropping the unit; that feature, not a timeout bump, is
+      the unblock for N. Re-pilot at `--retries 2` before scaling to confirm the effective
+      ok-rate clears 90%.
 - [x] **Diagnose the gdc hang** — **not reproducible; the idle watchdog is not the cause.** Re-ran
       gdc alone (Arm D, same flags) at `benchmarks/results/tier2_armD_gdc_diag_20261130/`: `ok`,
       40 turns, 603s, $0.093, with a Critical on the root contract. The pilot's hard timeout at
