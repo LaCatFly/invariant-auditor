@@ -416,6 +416,295 @@ def _shallow_clone_repo(repo_slug: str, dest_dir: Path, branch: Optional[str] = 
     return False, "clone_failed"
 
 
+def _lockfile_versions(source_root: Path) -> Dict[Tuple[str, str], str]:
+    """Map `(package, declared spec)` to the exact version the lockfile chose for that spec.
+
+    Keyed by the spec, not just the name: a transitive dependency can lock two majors of the same
+    package (erc4337 locks `@openzeppelin/contracts@3.4.2-solc-0.7` and `@^5.1.0`), and only the
+    one satisfying the repo's own declared range is the source the compiler needs.
+    """
+    versions: Dict[Tuple[str, str], str] = {}
+    lock_path = source_root / "package-lock.json"
+    if lock_path.is_file():
+        try:
+            lock = json.loads(lock_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            lock = {}
+        for path, entry in (lock.get("packages") or {}).items():
+            if not path.startswith("node_modules/") or "/node_modules/" in path[len("node_modules/"):]:
+                continue
+            name = path[len("node_modules/"):]
+            ver = (entry or {}).get("version")
+            if ver:
+                versions[(name, "")] = ver
+        return versions
+    yarn_lock = source_root / "yarn.lock"
+    if not yarn_lock.is_file():
+        return versions
+    try:
+        text = yarn_lock.read_text(encoding="utf-8")
+    except OSError:
+        return versions
+    for block in text.split("\n\n"):
+        head = block.split(":", 1)[0].strip().strip('"')
+        ver_match = re.search(r'^\s+version\s+"?([^"\n]+)"?', block, flags=re.M)
+        if not head or not ver_match:
+            continue
+        ver = ver_match.group(1).strip()
+        for spec in head.split(", "):
+            spec = spec.strip().strip('"')
+            if spec.startswith("@"):
+                parts = spec.split("/")
+                if len(parts) < 2:
+                    continue
+                name, _, rng = parts[1].partition("@")
+                name = f"{parts[0]}/{name}"
+            else:
+                name, _, rng = spec.partition("@")
+            if name:
+                versions[(name, rng)] = ver
+    return versions
+
+
+def _workspace_package_jsons(source_root: Path, max_depth: int = 4) -> List[Path]:
+    """List `package.json` files inside a workspace, skipping `node_modules` and `.git`.
+
+    A bounded walk, not a fixed glob: a monorepo nests packages at different depths
+    (`perennial-v2/packages/perennial/package.json` is three levels down, while a flat
+    `root/contracts/package.json` is two), and an unbounded `rglob` would descend into a
+    vendored `node_modules` with thousands of entries.
+    """
+    found: List[Path] = []
+    base_depth = len(source_root.parts)
+    for root, dirs, files in os.walk(source_root):
+        depth = len(Path(root).parts) - base_depth
+        if depth >= max_depth:
+            dirs[:] = []
+        else:
+            dirs[:] = [d for d in sorted(dirs) if d not in ("node_modules", ".git")]
+        if "package.json" in files:
+            found.append(Path(root) / "package.json")
+    return found
+
+
+def _declared_npm_versions(source_root: Path) -> Dict[str, str]:
+    """Resolve each declared Solidity-bearing package to an exact, lockfile-backed version.
+
+    A `package.json` gives only a range (`^5.0.2`), and installing "whatever satisfies" makes a
+    run non-reproducible: the same unit can vendor different sources months apart. The lockfile
+    pins what the submitter built against, so the declared spec is looked up there first.
+    """
+    pkg_json = source_root / "package.json"
+    candidates: List[Path] = []
+    if pkg_json.is_file():
+        candidates.append(pkg_json)
+    else:
+        # A workspace monorepo has no root `package.json`; each package declares its own
+        # dependencies (`perennial-v2/packages/*/package.json`, three levels down). Walk a
+        # bounded depth so a vendored `node_modules` is never scanned.
+        candidates.extend(_workspace_package_jsons(source_root))
+    declared: Dict[str, str] = {}
+    for candidate in candidates:
+        try:
+            pkg = json.loads(candidate.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for key in ("dependencies", "devDependencies"):
+            for name, spec in (pkg.get(key) or {}).items():
+                declared.setdefault(name, spec)
+    # Lockfiles are per-workspace too, so fold every one found into a single lookup.
+    locked: Dict[Tuple[str, str], str] = {}
+    for lock in list(source_root.glob("yarn.lock")) + list(source_root.glob("package-lock.json")) + \
+            list(source_root.glob("*/yarn.lock")) + list(source_root.glob("*/package-lock.json")):
+        for k, v in _lockfile_versions(lock.parent).items():
+            locked.setdefault(k, v)
+    resolved: Dict[str, str] = {}
+    for name, spec in declared.items():
+        spec = (spec or "").strip()
+        exact = locked.get((name, spec)) or locked.get((name, ""))
+        if not exact:
+            bare = spec.lstrip("^~=")
+            if re.fullmatch(r"\d+\.\d+\.\d+(?:[-+][\w.]+)?", bare):
+                exact = bare
+        if exact:
+            resolved[name] = exact
+    return resolved
+
+
+def _source_import_packages(source_root: Path) -> Set[str]:
+    """Collect the bare package names the repo's own Solidity actually imports.
+
+    Installing a repo's whole `package.json` is wasteful and slow — thorwallet's full tree is
+    1.3 GB and eight minutes for four Solidity packages. The imports name exactly what the
+    compiler needs, so they drive the install.
+    """
+    packages: Set[str] = set()
+    for sol in _collect_non_excluded_sols(source_root):
+        try:
+            text = sol.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for m in _IMPORT_RE.finditer(text):
+            imp = m.group(1).strip()
+            if not imp or imp.startswith(".") or imp.startswith("/"):
+                continue
+            segs = imp.split("/")
+            if imp.startswith("@"):
+                if len(segs) >= 2:
+                    packages.add("/".join(segs[:2]))
+            else:
+                packages.add(segs[0])
+    return packages
+
+
+def _npm_install_package(name: str, version: str, cache_root: Path) -> Optional[Path]:
+    """Install one exact `(name, version)` into a shared cache dir and return its package root.
+
+    Per package, not per set: a workspace declares `@equilibria/emptyset-batcher` from a private
+    registry, and one unresolvable name aborts an all-at-once `npm install`, losing every other
+    package with it. Caching on `(name, version)` also lets unrelated units share a tree.
+    """
+    key = hashlib.sha256(f"{name}@{version}".encode("utf-8")).hexdigest()[:16]
+    install_root = cache_root / key
+    marker = install_root / ".installed.json"
+    if not marker.is_file():
+        install_root.mkdir(parents=True, exist_ok=True)
+        (install_root / "package.json").write_text(
+            json.dumps({"name": "ia-vendor", "private": True, "dependencies": {name: version}}, indent=2),
+            encoding="utf-8",
+        )
+        cmd = [
+            "npm", "install", "--ignore-scripts", "--no-audit", "--no-fund",
+            "--loglevel=error", "--package-lock=false",
+            # Solidity packages ship peer ranges that npm 7+ refuses to auto-resolve; the exact
+            # pins above are what the submitter's lockfile selected, so peer conflicts are moot.
+            "--legacy-peer-deps",
+        ]
+        try:
+            res = subprocess.run(cmd, cwd=str(install_root), capture_output=True, text=True, timeout=600)
+        except (subprocess.TimeoutExpired, FileNotFoundError, OSError):
+            shutil.rmtree(install_root, ignore_errors=True)
+            return None
+        if res.returncode != 0:
+            shutil.rmtree(install_root, ignore_errors=True)
+            return None
+        marker.write_text(json.dumps({"name": name, "version": version}, indent=2), encoding="utf-8")
+    pkg_dir = install_root / "node_modules" / name
+    return pkg_dir if pkg_dir.is_dir() else None
+
+
+def _vendor_npm_sources(source_root: Path, ws_dir: Path, skip: Optional[Set[str]] = None) -> List[str]:
+    """Install only the Solidity-bearing npm packages the repo imports, then vendor their `.sol`.
+
+    A Hardhat project keeps its OpenZeppelin/LayerZero sources in a gitignored `node_modules`
+    that a shallow clone never populates, so every `@openzeppelin/...` import is unresolvable and
+    the unit scores `compile_failed`. Install into the cache once per `(package, version)` and
+    copy the Solidity across, so the workspace stays small and repeated runs reuse the tree.
+
+    `skip` names the packages the clone itself provides; a workspace package is often both
+    declared at a registry version and present on disk, and the on-disk copy is the one the
+    submitter built against.
+    """
+    wanted = _source_import_packages(source_root)
+    if not wanted:
+        return []
+    versions = _declared_npm_versions(source_root)
+    pinned = {
+        name: versions[name]
+        for name in sorted(wanted)
+        if name in versions and name not in (skip or set())
+    }
+    # A bare import root with no declared package (`openzeppelin/...`, `forge-std/...`) is not an
+    # npm package this project owns; only install what it declares or locks.
+    if not pinned:
+        return []
+
+    cache_root = ws_dir.parent.parent / "npm_cache"
+    remaps: List[str] = []
+    for name, version in pinned.items():
+        pkg_dir = _npm_install_package(name, version, cache_root)
+        if pkg_dir is None:
+            continue
+        sols = [s for s in pkg_dir.rglob("*.sol") if s.is_file()]
+        if not sols:
+            continue
+        dest_root = ws_dir / "src" / "_npm" / name
+        for src in sols:
+            dest = dest_root / src.relative_to(pkg_dir)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dest)
+        rel = dest_root.relative_to(ws_dir).as_posix()
+        # `@openzeppelin/contracts/access/Ownable.sol` must resolve under `.../contracts/`, so map
+        # the full package name to the package root; the import's tail carries `contracts/`.
+        remaps.append(f"{name}/={rel}/")
+    return remaps
+
+
+def _local_packages(source_root: Path) -> Dict[str, Path]:
+    """Map every workspace package name declared inside the clone to its directory.
+
+    A yarn/npm workspace lists a sibling as a normal dependency (`@equilibria/perennial-v2:
+    1.1.0-rc1`) but the package is never published, so `npm install` cannot resolve it — the
+    sources sit in the same clone under `packages/*/`. Reading each `package.json` `name` is the
+    only reliable way to know which directory backs a name.
+    """
+    found: Dict[str, Path] = {}
+    for pkg_json in source_root.rglob("package.json"):
+        if "node_modules" in pkg_json.parts or ".git" in pkg_json.parts:
+            continue
+        try:
+            meta = json.loads(pkg_json.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        name = meta.get("name")
+        if isinstance(name, str) and name and name not in found:
+            found[name] = pkg_json.parent
+    return found
+
+
+def _vendor_local_packages(source_root: Path, ws_dir: Path) -> List[str]:
+    """Vendor in-repo workspace packages the sources import by name.
+
+    `sherlock-2024-02-perennial-v2-3` is a monorepo of three npm workspaces whose contracts import
+    `@equilibria/root/...`, `@equilibria/perennial-v2/...`, and so on. Those packages are local,
+    not registry dependencies, so npm vendoring installs nothing for them and the compile fails
+    even with every registry package present.
+    """
+    wanted = _source_import_packages(source_root)
+    local = _local_packages(source_root)
+    remaps: List[str] = []
+    for name in sorted(wanted & set(local)):
+        pkg_dir = local[name]
+        sols = _collect_non_excluded_sols(pkg_dir)
+        if not sols:
+            continue
+        dest_root = ws_dir / "src" / "_local" / name
+        for src in sols:
+            dest = dest_root / src.relative_to(pkg_dir)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dest)
+        remaps.append(f"{name}/={dest_root.relative_to(ws_dir).as_posix()}/")
+    return remaps
+
+
+def _lib_dirs_to_vendor(clone_dir: Path) -> List[Path]:
+    """Find every Foundry `lib/` a repo ships, root and nested per-package ones alike.
+
+    A monorepo keeps its submodules under each package (`sherlock-2024-11-tally` has
+    `staker/lib/` and `govstaking/lib/` and no root `lib/`), so reading only `<repo>/lib` would
+    vendor nothing and every `openzeppelin/...` import would stay unresolvable.
+    """
+    found: List[Path] = []
+    root_lib = clone_dir / "lib"
+    if root_lib.is_dir():
+        found.append(root_lib)
+    else:
+        for candidate in sorted(clone_dir.glob("*/lib")):
+            if candidate.is_dir():
+                found.append(candidate)
+    return found
+
+
 def _populate_repo_dependencies(clone_dir: Path, ws_dir: Path) -> List[str]:
     """Vendor `lib/<pkg>` sources into the workspace and return remappings that resolve them.
 
@@ -424,30 +713,36 @@ def _populate_repo_dependencies(clone_dir: Path, ws_dir: Path) -> List[str]:
     files and a mapping to them, Slither analyzes zero contracts and writes a `success: true`
     document that reads as a clean scan.
     """
-    lib_dir = clone_dir / "lib"
-    if not lib_dir.is_dir():
-        return []
     remaps: List[str] = []
-    for pkg in sorted(p for p in lib_dir.iterdir() if p.is_dir()):
-        sols = [s for s in pkg.rglob("*.sol") if s.is_file()]
-        if not sols:
-            continue
-        dest_root = ws_dir / "src" / "_deps" / pkg.name
-        for src in sols:
-            dest = dest_root / src.relative_to(pkg)
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, dest)
-        rel = dest_root.relative_to(ws_dir).as_posix()
-        sol_prefix = f"{rel}/src/" if (dest_root / "src").is_dir() else f"{rel}/"
-        if pkg.name.startswith("openzeppelin"):
-            # C4 repos import the OZ root two ways; map both to the package's contracts dir.
-            if (dest_root / "contracts").is_dir():
-                remaps.append(f"@openzeppelin/={rel}/contracts/")
-                remaps.append(f"@openzeppelin/contracts/={rel}/contracts/")
+    seen_remaps: Set[str] = set()
+    for lib_dir in _lib_dirs_to_vendor(clone_dir):
+        # Two subprojects may vendor the same package; prefix the name with the owner so the
+        # trees do not overwrite each other, and let the first mapping win.
+        prefix = "" if lib_dir.parent == clone_dir else f"{lib_dir.parent.name}__"
+        for pkg in sorted(p for p in lib_dir.iterdir() if p.is_dir()):
+            sols = [s for s in pkg.rglob("*.sol") if s.is_file()]
+            if not sols:
+                continue
+            dest_root = ws_dir / "src" / "_deps" / f"{prefix}{pkg.name}"
+            for src in sols:
+                dest = dest_root / src.relative_to(pkg)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src, dest)
+            rel = dest_root.relative_to(ws_dir).as_posix()
+            sol_prefix = f"{rel}/src/" if (dest_root / "src").is_dir() else f"{rel}/"
+            if pkg.name.startswith("openzeppelin"):
+                # C4 repos import the OZ root two ways; map both to the package's contracts dir.
+                candidates = (
+                    [f"@openzeppelin/={rel}/contracts/", f"@openzeppelin/contracts/={rel}/contracts/"]
+                    if (dest_root / "contracts").is_dir()
+                    else [f"@openzeppelin/={sol_prefix}"]
+                )
             else:
-                remaps.append(f"@openzeppelin/={sol_prefix}")
-        else:
-            remaps.append(f"{pkg.name}/={sol_prefix}")
+                candidates = [f"{pkg.name}/={sol_prefix}"]
+            for r in candidates:
+                if r not in seen_remaps:
+                    seen_remaps.add(r)
+                    remaps.append(r)
     return remaps
 
 
@@ -516,8 +811,13 @@ def _materialize_github_repo(
             if p.is_file():
                 shutil.copy2(p, ws_dir / cfg_name)
         dep_remaps = _populate_repo_dependencies(source_root, ws_dir)
-        if dep_remaps:
-            _merge_workspace_remappings(ws_dir, dep_remaps)
+        local_remaps = _vendor_local_packages(source_root, ws_dir)
+        npm_remaps = _vendor_npm_sources(
+            source_root, ws_dir, skip={r.split("/=", 1)[0] for r in local_remaps}
+        )
+        merged = dep_remaps + local_remaps + npm_remaps
+        if merged:
+            _merge_workspace_remappings(ws_dir, merged)
 
     for idx, fpath in enumerate(sols):
         rel = fpath.relative_to(source_root)

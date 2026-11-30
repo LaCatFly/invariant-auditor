@@ -132,9 +132,11 @@ are stream-sum ceilings, not measured. Full footnotes: `benchmarks/results/SUMMA
   (`benchmarks/results/tier2_armA_20261129_234633/`: 104 `ok`, 4 `timeout`, 5 `compile_failed`,
   7 source-less) is committed for full-set Arm A coverage but is **not** in Table 1, which stays
   at the 10-unit pilot so all four arms share one denominator.
-- **Known harness gaps that can cost a unit:** Hardhat/`node_modules` dependencies are not
-  vendored, so a few NPM projects score `compile_failed`; a repo whose clone exceeds the 180s
-  budget is now bucketed `skipped_clone_timeout`, distinct from `skipped_no_local_source`, so a
+- **Known harness gaps that can cost a unit:** npm-declared dependencies *and* in-repo workspace
+  packages whose Solidity the sources import are now vendored from the submitter's own lockfile
+  versions (and root or per-package Foundry `lib/` is copied), so a Hardhat or monorepo unit no
+  longer scores `compile_failed` for want of `node_modules`. A repo whose clone exceeds the 180s
+  budget is bucketed `skipped_clone_timeout`, distinct from `skipped_no_local_source`, so a
   network outage is not read as a corpus property. Each is bucketed honestly (`compile_failed` /
   `skipped_no_local_source` / `skipped_clone_timeout` / `timeout`), never as a clean zero.
 - **Cost on timeout units is a ceiling, not a measurement.** With no result envelope the runner

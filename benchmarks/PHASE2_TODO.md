@@ -114,9 +114,10 @@ timeouts from the pre-fix runner.
 - [ ] **Re-run D, now that the two failure modes are separable.** The idle kills need a backend
       that does not hang at 150 s, not a longer timeout; the hard kills need a lower turn count
       or a faster served model. Do not bump `--timeout-sec` blindly and do not change the route
-      for its own sake — it is configured and healthy. Land the `error_subtype` precedence fix
-      (below) first so the re-run records which ceiling fired, and budget against
-      `proxy_request_logs` rather than the stream sum. Real cost is near $0.10/unit, not $0.60.
+      for its own sake — it is configured and healthy. The `error_subtype` precedence fix is
+      landed, so a re-run now records which ceiling fired (`idle_timeout` vs `hard_timeout`);
+      budget against `proxy_request_logs` rather than the stream sum. Real cost is near
+      $0.10/unit, not $0.60.
 
 - [x] **Judge the completed arm B run** — `benchmarks/results/pilot2_armB_medium/judgments.json`.
 - [ ] **Decide final N** from observed ok-rate and cost per unit. If the pilot sustains ≥ 90%,
@@ -193,6 +194,29 @@ out-of-sample number. This is the largest correctness risk in the milestone.
       precedence (`idle_timeout` vs `hard_timeout`). Regression tests in
       `TestKilledStreamReportsExitReason`. No published table was affected — `status=timeout`
       derives from `timed_out`, never from `error_subtype`.
+
+- [x] **Hardhat/`node_modules` and nested-`lib` dependencies are now vendored.** All five
+      `compile_failed` units from the full-set Arm A run were recoverable by fetching what the
+      sources import. Implemented in `run_eval.py`:
+      - `_lockfile_versions` / `_declared_npm_versions` — pin each declared package to the
+        version the submitter's lockfile selected, read from the root *or* every workspace
+        `package.json`/lockfile. Keying by `(name, declared spec)` keeps erc4337's two OZ majors
+        apart (transitive `3.4.2-solc-0.7` vs declared `5.x`).
+      - `_source_import_packages` — install only what the repo's Solidity imports, not its whole
+        `package.json` (thorwallet: 16 s / 33 MB instead of 8 min / 1.3 GB).
+      - `_npm_install_package` — one exact `(name, version)` per cached tree, so a private
+        sibling dependency that npm cannot resolve no longer aborts the whole install.
+      - `_local_packages` / `_vendor_local_packages` — vendor workspace packages the contracts
+        import by name (`@equilibria/root`, `@equilibria/perennial-v2`, …) from the clone itself;
+        npm has no registry copy of them. Local copies win over a registry version.
+      - `_lib_dirs_to_vendor` — find root *and* per-package nested `lib/` directories
+        (`sherlock-2024-11-tally` ships `staker/lib` + `govstaking/lib`, no root `lib/`).
+      Verified against the real trees: `c4-2025-02-thorwallet` ok/1,
+      `c4-twin-2025-03-thorwallet-mitigation` ok/1, `hardened-erc4337-entrypoint` ok/21,
+      `sherlock-2024-11-tally` ok/72, `sherlock-2024-02-perennial-v2-3` ok/28 — all six
+      previously `compile_failed`. Regression tests in `TestNpmAndWorkspaceVendoring`.
+      Residual: a repo that vendors a dependency *only* as a git URL with no lockfile entry is
+      still not fetched — none in the current corpus.
 
 - [x] **Arm A stale-artifact reads** — Arm A treated the presence of `slither_raw.json`
       as success, so a unit whose Slither crashed read a *previous* run's document and

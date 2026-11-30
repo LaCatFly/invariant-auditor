@@ -1348,6 +1348,187 @@ class TestKilledStreamReportsExitReason(unittest.TestCase):
         self.assertNotIn("error_subtype", parsed)
 
 
+class TestNpmAndWorkspaceVendoring(unittest.TestCase):
+    """A shallow clone ships no `node_modules`, and a monorepo's contracts import sibling
+    workspaces by package name. Both must be vendored or the unit scores a false
+    `compile_failed` with a clean-looking `success: true` document."""
+
+    def test_lockfile_versions_keeps_two_majors_of_one_package(self):
+        # erc4337's lockfile holds @openzeppelin/contracts at both 3.4.2-solc-0.7 (transitive)
+        # and 5.x (declared). Keying by name alone would pick the transitive one.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "package-lock.json").write_text(json.dumps({"packages": {
+                "": {"dependencies": {"@openzeppelin/contracts": "^5.1.0"}},
+                "node_modules/@openzeppelin/contracts": {"version": "5.1.0"},
+                "node_modules/@openzeppelin/contracts/node_modules/dep": {"version": "1.0.0"},
+            }}), encoding="utf-8")
+            versions = run_eval._lockfile_versions(root)
+        self.assertEqual(versions[("@openzeppelin/contracts", "")], "5.1.0")
+        # A nested transitive copy is not the top-level source the compiler resolves.
+        self.assertEqual(len(versions), 1)
+
+    def test_yarn_lock_versions_parse_scoped_and_unscoped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "yarn.lock").write_text(
+                '"@openzeppelin/contracts@^4.8.0", "@openzeppelin/contracts@^4.8.3":\n'
+                '  version "4.8.3"\n'
+                "  resolved \"https://registry.yarnpkg.com/...\"\n"
+                "\n"
+                'chai@^4.2.0:\n'
+                '  version "4.3.6"\n',
+                encoding="utf-8",
+            )
+            versions = run_eval._lockfile_versions(root)
+        self.assertEqual(versions[("@openzeppelin/contracts", "^4.8.0")], "4.8.3")
+        self.assertEqual(versions[("@openzeppelin/contracts", "^4.8.3")], "4.8.3")
+        self.assertEqual(versions[("chai", "^4.2.0")], "4.3.6")
+
+    def test_declared_version_resolves_through_lockfile_not_first_lock_match(self):
+        # The declared range must select the matching lock entry, not whichever entry the parser
+        # saw first for that name.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "package.json").write_text(
+                json.dumps({"dependencies": {"@openzeppelin/contracts": "^5.1.0"}}), encoding="utf-8"
+            )
+            (root / "yarn.lock").write_text(
+                '"@openzeppelin/contracts@3.4.2-solc-0.7":\n  version "3.4.2-solc-0.7"\n\n'
+                '"@openzeppelin/contracts@^5.1.0":\n  version "5.1.0"\n',
+                encoding="utf-8",
+            )
+            resolved = run_eval._declared_npm_versions(root)
+        self.assertEqual(resolved["@openzeppelin/contracts"], "5.1.0")
+
+    def test_declared_version_reads_workspace_package_jsons(self):
+        # A workspace monorepo has no root package.json; the declared ranges live in each
+        # package. Without reading them, npm vendoring installs nothing at all.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pkg = root / "perennial-v2" / "packages" / "perennial"
+            pkg.mkdir(parents=True)
+            (pkg / "package.json").write_text(
+                json.dumps({"name": "@equilibria/perennial-v2",
+                            "dependencies": {"@openzeppelin/contracts": "4.8.0"}}), encoding="utf-8"
+            )
+            resolved = run_eval._declared_npm_versions(root)
+        self.assertEqual(resolved["@openzeppelin/contracts"], "4.8.0")
+
+    def test_source_imports_collect_scoped_roots_and_skip_relative(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "contracts").mkdir()
+            (root / "contracts" / "A.sol").write_text(
+                'import {X} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";\n'
+                'import "@equilibria/root/attribute/Instance.sol";\n'
+                'import {Y} from "./Local.sol";\n'
+                'import "forge-std/Test.sol";\n',
+                encoding="utf-8",
+            )
+            pkgs = run_eval._source_import_packages(root)
+        self.assertEqual(
+            pkgs, {"@openzeppelin/contracts", "@equilibria/root", "forge-std"}
+        )
+
+    def test_workspace_walk_reaches_three_level_packages_and_skips_node_modules(self):
+        # perennial-v2 keeps `perennial-v2/packages/perennial/package.json` three levels down;
+        # a vendored node_modules at any depth must never be read.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            deep = root / "perennial-v2" / "packages" / "perennial"
+            deep.mkdir(parents=True)
+            (deep / "package.json").write_text("{}", encoding="utf-8")
+            vendored = root / "perennial-v2" / "node_modules" / "leftpad"
+            vendored.mkdir(parents=True)
+            (vendored / "package.json").write_text("{}", encoding="utf-8")
+            found = run_eval._workspace_package_jsons(root)
+        self.assertEqual(found, [deep / "package.json"])
+
+    def test_local_packages_maps_name_to_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for rel, name in (("root/contracts", "@equilibria/root"),
+                              ("packages/perennial", "@equilibria/perennial-v2")):
+                d = root / rel
+                d.mkdir(parents=True)
+                (d / "package.json").write_text(json.dumps({"name": name}), encoding="utf-8")
+            (root / "node_modules" / "junk").mkdir(parents=True)
+            (root / "node_modules" / "junk" / "package.json").write_text(
+                json.dumps({"name": "should-not-appear"}), encoding="utf-8"
+            )
+            local = run_eval._local_packages(root)
+        self.assertEqual(local["@equilibria/root"], root / "root" / "contracts")
+        self.assertEqual(local["@equilibria/perennial-v2"], root / "packages" / "perennial")
+        self.assertNotIn("should-not-appear", local)
+
+    def test_vendor_local_packages_skips_packages_the_sources_do_not_import(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "contracts").mkdir()
+            (root / "contracts" / "A.sol").write_text(
+                'import "@equilibria/root/attribute/Instance.sol";\n', encoding="utf-8"
+            )
+            lib = root / "root" / "contracts"
+            lib.mkdir(parents=True)
+            (lib / "package.json").write_text(json.dumps({"name": "@equilibria/root"}), encoding="utf-8")
+            (lib / "Instance.sol").write_text("pragma solidity ^0.8.0;\n", encoding="utf-8")
+            unused = root / "packages" / "unused"
+            unused.mkdir(parents=True)
+            (unused / "package.json").write_text(json.dumps({"name": "@equilibria/unused"}), encoding="utf-8")
+            (unused / "X.sol").write_text("pragma solidity ^0.8.0;\n", encoding="utf-8")
+
+            ws = root / "ws"
+            (ws / "src").mkdir(parents=True)
+            remaps = run_eval._vendor_local_packages(root, ws)
+            self.assertEqual(remaps, ["@equilibria/root/=src/_local/@equilibria/root/"])
+            self.assertTrue((ws / "src" / "_local" / "@equilibria/root/Instance.sol").is_file())
+            self.assertFalse((ws / "src" / "_local" / "@equilibria/unused").exists())
+
+    def test_lib_dirs_to_vendor_finds_nested_package_libs(self):
+        # sherlock-2024-11-tally ships staker/lib and govstaking/lib and no root lib/. Reading
+        # only <repo>/lib would vendor nothing.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for sub in ("staker", "govstaking"):
+                (root / sub / "lib" / "forge-std").mkdir(parents=True)
+            found = run_eval._lib_dirs_to_vendor(root)
+        self.assertEqual([p.relative_to(root).as_posix() for p in found], ["govstaking/lib", "staker/lib"])
+
+    def test_lib_dirs_to_vendor_prefers_root_lib_over_nested(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "lib" / "forge-std").mkdir(parents=True)
+            (root / "sub" / "lib" / "forge-std").mkdir(parents=True)
+            found = run_eval._lib_dirs_to_vendor(root)
+        self.assertEqual([p.relative_to(root).as_posix() for p in found], ["lib"])
+
+    def test_npm_install_cache_reuses_marker(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_root = Path(tmp) / "npm_cache"
+            cache_root.mkdir()
+            key = __import__("hashlib").sha256("@openzeppelin/contracts@5.1.0".encode()).hexdigest()[:16]
+            pkg = cache_root / key / "node_modules" / "@openzeppelin" / "contracts"
+            pkg.mkdir(parents=True)
+            (cache_root / key / ".installed.json").write_text("{}", encoding="utf-8")
+            with mock.patch.object(run_eval.subprocess, "run") as run:
+                got = run_eval._npm_install_package(
+                    "@openzeppelin/contracts", "5.1.0", cache_root
+                )
+            run.assert_not_called()
+        self.assertEqual(got, pkg)
+
+    def test_npm_install_failure_returns_none_and_clears_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_root = Path(tmp) / "npm_cache"
+            cache_root.mkdir()
+            failed = mock.Mock(returncode=1)
+            with mock.patch.object(run_eval.subprocess, "run", return_value=failed):
+                got = run_eval._npm_install_package("@nope/pkg", "1.0.0", cache_root)
+            self.assertIsNone(got)
+            self.assertEqual(list(cache_root.iterdir()), [])
+
+
 class TestWorkerIsolation(unittest.TestCase):
     """LLM arms share one proxy, so they must never run two units at once."""
 
