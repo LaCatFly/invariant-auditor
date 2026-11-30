@@ -2063,13 +2063,22 @@ def _route_facts(events: List[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
 
-def _iter_stream_events(proc: subprocess.Popen, idle_timeout: float, hard_timeout: float) -> tuple:
+def _iter_stream_events(
+    proc: subprocess.Popen,
+    idle_timeout: float,
+    hard_timeout: float,
+    debug_log: Optional[List[Dict[str, Any]]] = None,
+) -> tuple:
     """Read stream-json events from a live process, enforcing idle and hard ceilings.
 
     A reader thread feeds a queue so the watchdog can fire even when the child emits nothing.
     Assistant events report *cumulative* session usage, not a per-turn delta, so the fields are
     merged with `max` rather than summed: summing turns squares the count and inflates a killed
     unit's cost ceiling by orders of magnitude.
+
+    When `debug_log` is a list, every line read from the child is appended to it as
+    `{"t": seconds_since_start, "raw": <line>}` — blanks and unparseable lines included. That
+    record is what shows whether the idle watchdog is being defeated by heartbeat lines.
     """
     events: List[Dict[str, Any]] = []
     usage = {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
@@ -2103,6 +2112,8 @@ def _iter_stream_events(proc: subprocess.Popen, idle_timeout: float, hard_timeou
         if line is None:
             break
         last_event = time.monotonic()
+        if debug_log is not None:
+            debug_log.append({"t": round(last_event - start, 3), "raw": line.rstrip("\n")})
         st = line.strip()
         if not st:
             continue
@@ -2141,6 +2152,7 @@ def run_llm_arm(
     dry_run: bool = False,
     timeout_sec: int = 180,
     idle_timeout_sec: int = 120,
+    debug_events_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     prompt = ARM_PROMPTS[arm]
     prompt_hash = hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:16]
@@ -2182,7 +2194,17 @@ def run_llm_arm(
         text=True,
         bufsize=1,
     )
-    events, stream_usage, exit_reason = _iter_stream_events(proc, idle_timeout_sec, timeout_sec)
+    debug_lines: Optional[List[Dict[str, Any]]] = [] if debug_events_path else None
+    events, stream_usage, exit_reason = _iter_stream_events(
+        proc, idle_timeout_sec, timeout_sec, debug_log=debug_lines
+    )
+    if debug_events_path and debug_lines is not None:
+        try:
+            debug_events_path.write_text(
+                "\n".join(json.dumps(e) for e in debug_lines) + "\n", encoding="utf-8"
+            )
+        except OSError:
+            pass
     route = _route_facts(events)
     dur = round(time.monotonic() - t0, 3)
     stderr_text = ""
@@ -2371,6 +2393,10 @@ def main() -> None:
         "--idle-timeout-sec", type=int, default=150,
         help="Kill a unit after this long with no streamed event; 150s tolerates a long single-turn think",
     )
+    parser.add_argument(
+        "--debug-events", action="store_true",
+        help="Write every raw stream line per unit to <unit>_r<N>.events.jsonl for post-mortem",
+    )
     args = parser.parse_args()
 
     args.workers = resolve_workers(args.arm, args.workers)
@@ -2514,6 +2540,11 @@ def main() -> None:
                 dry_run=args.dry_run,
                 timeout_sec=args.timeout_sec,
                 idle_timeout_sec=args.idle_timeout_sec,
+                debug_events_path=(
+                    preds_dir / f"{unit['unit_id']}_r{rep}.events.jsonl"
+                    if args.debug_events
+                    else None
+                ),
             )
             res["repeat"] = rep
             res["unit_category"] = unit["category"]
