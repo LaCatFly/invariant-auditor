@@ -94,7 +94,10 @@ def _match_contract(finding: Dict[str, Any], label: Dict[str, Any]) -> bool:
 def _match_function(finding: Dict[str, Any], label: Dict[str, Any]) -> Tuple[bool, bool]:
     """Return (matched, function_unlabeled)."""
     rf = str(label.get("root_function") or "").strip().lower()
-    if not rf:
+    # "cause" is a placeholder the label builder emits when the PoC names no function; it is
+    # not a Solidity identifier, so substring matching can never hit it. Treat it as unlabeled
+    # (like an empty root_function) rather than letting it make root-cause TP unreachable.
+    if not rf or rf == "cause":
         return True, True
     f_fn = str(finding.get("function") or "").lower()
     f_ev = f"{finding.get('title', '')} {finding.get('evidence', '')}".lower()

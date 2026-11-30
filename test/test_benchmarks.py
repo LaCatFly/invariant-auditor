@@ -1006,6 +1006,28 @@ class TestJudgeScoringAndKappa(unittest.TestCase):
         self.assertFalse(s3["root_cause_tp"])
         self.assertTrue(s3["contract_only_tp"])
 
+    def test_cause_placeholder_root_function_is_treated_as_unlabeled(self):
+        """`root_function: "CAUSE"` is a builder placeholder, not a Solidity identifier. Substring
+        matching can never hit it, which made root-cause TP unreachable on those units; it must
+        behave like an unlabeled function so a correct-contract finding still scores."""
+        lbl = {
+            "unit_id": "gdc",
+            "category": "POS-EXPLOIT",
+            "root_contract": "0x39a90d082e19bD2AC30DA6964D3d2FDa50077777",
+            "root_contract_name": "GDCToken",
+            "root_function": "CAUSE",
+            "mechanism_class": "signature_replay_auth",
+        }
+        pred = {
+            "unit_id": "gdc",
+            "repeat": 1,
+            "findings": [{"contract": "0x39a90d082e19bD2AC30DA6964D3d2FDa50077777",
+                          "function": "onSellRewards", "severity": "Critical"}],
+        }
+        s = judge.score_prediction(pred, lbl)
+        self.assertTrue(s["root_cause_tp"])
+        self.assertTrue(s["contract_only_tp"])
+
     def test_strict_defined_gates_strict_recall_denominator(self):
         # `needs_review` has no defined mechanism: strict TP is undefined, not a miss.
         needs_review = judge.score_prediction(
@@ -1342,6 +1364,26 @@ class TestKilledStreamReportsExitReason(unittest.TestCase):
 
         self.assertEqual(usage["input_tokens"], 900)
         self.assertEqual(usage["output_tokens"], 80)
+
+    def test_debug_log_captures_blank_and_unparseable_lines(self):
+        """The debug sidecar must record every line, not just parsed dicts — heartbeat and
+        blank lines are exactly what a hang diagnosis needs to see."""
+        lines = [
+            json.dumps({"type": "assistant", "message": {"usage": {"input_tokens": 5}}}),
+            "",
+            "not json at all",
+        ]
+        proc = mock.Mock()
+        proc.stdout = iter([line + "\n" for line in lines])
+        proc.wait.return_value = 0
+        log: list = []
+
+        run_eval._iter_stream_events(proc, idle_timeout=30, hard_timeout=60, debug_log=log)
+
+        self.assertEqual(len(log), 3)
+        self.assertEqual(log[1]["raw"], "")
+        self.assertEqual(log[2]["raw"], "not json at all")
+        self.assertTrue(all("t" in entry for entry in log))
 
     def test_killed_stream_reports_idle_timeout_not_progress_subtype(self):
         events = [
