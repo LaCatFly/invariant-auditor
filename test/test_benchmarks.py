@@ -682,7 +682,8 @@ class TestRunEvalWorkspaceAndBlinding(unittest.TestCase):
             def _slither(cmd, **kwargs):
                 if cmd[0] != "slither":
                     return mock.Mock(returncode=0, stderr="")
-                target = Path(cmd[3])
+                # run_arm_a passes the target relative to the subprocess cwd; resolve the same way.
+                target = Path(kwargs["cwd"]) / cmd[3]
                 seen["target"] = target.name
                 seen["text"] = target.read_text(encoding="utf-8")
                 Path(cmd[cmd.index("--json") + 1]).write_text(

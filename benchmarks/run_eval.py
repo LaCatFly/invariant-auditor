@@ -367,12 +367,16 @@ def _ensure_submodules(clone_dir: Path) -> None:
     """
     if not (clone_dir / ".gitmodules").is_file():
         return
-    subprocess.run(
-        ["git", "-C", str(clone_dir), "submodule", "update", "--init", "--depth", "1", "--quiet"],
-        capture_output=True,
-        text=True,
-        timeout=180,
-    )
+    try:
+        subprocess.run(
+            ["git", "-C", str(clone_dir), "submodule", "update", "--init", "--depth", "1", "--quiet"],
+            capture_output=True,
+            text=True,
+            timeout=180,
+        )
+    except subprocess.TimeoutExpired:
+        # A slow submodule fetch is a per-unit network problem, not a reason to abort the sweep.
+        return
 
 
 def _shallow_clone_repo(repo_slug: str, dest_dir: Path, branch: Optional[str] = None) -> bool:
@@ -387,7 +391,14 @@ def _shallow_clone_repo(repo_slug: str, dest_dir: Path, branch: Optional[str] = 
     if branch:
         cmd.extend(["--branch", str(branch)])
     cmd.extend([f"https://github.com/{repo_slug}.git", str(dest_dir)])
-    res = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+    except subprocess.TimeoutExpired:
+        # A clone that overruns 180s is a network/rate problem on this unit alone. Returning
+        # False scores it `no_local_source` instead of raising through the pool and aborting
+        # every still-pending unit — one slow repo must never end the sweep.
+        shutil.rmtree(dest_dir, ignore_errors=True)
+        return False
     if res.returncode == 0:
         return True
     if branch:
@@ -398,7 +409,11 @@ def _shallow_clone_repo(repo_slug: str, dest_dir: Path, branch: Optional[str] = 
             "git", "clone", "--quiet", "--depth", "1", "--recurse-submodules", "--shallow-submodules",
             f"https://github.com/{repo_slug}.git", str(dest_dir),
         ]
-        res2 = subprocess.run(fallback, capture_output=True, text=True, timeout=180)
+        try:
+            res2 = subprocess.run(fallback, capture_output=True, text=True, timeout=180)
+        except subprocess.TimeoutExpired:
+            shutil.rmtree(dest_dir, ignore_errors=True)
+            return False
         return res2.returncode == 0
     return False
 
@@ -619,6 +634,17 @@ def prepare_unit_workspace(
     ws_dir.mkdir(parents=True, exist_ok=True)
     src_dir.mkdir(parents=True, exist_ok=True)
 
+    # Materialization is additive, so a remappings.txt left by a prior run (or an older unpack
+    # that wrote workspace-root-relative client remaps to ws/remappings.txt) survives and then
+    # gets misread as a declared, project-root-relative file. Clear the remap artifacts this
+    # function can (re)write before unpacking so the declared file the unpack emits is the only
+    # one present. Do not touch src/cN/: that is inside a closure and the unpack rewrites it.
+    for stale in (ws_dir / "remappings.txt", ws_dir / "derived_remappings.txt"):
+        try:
+            stale.unlink()
+        except FileNotFoundError:
+            pass
+
     raw_dir = cache_dir / "etherscan_raw"
     chain = unit.get("chain", "eth")
     manifest_contracts: List[Dict[str, Any]] = []
@@ -644,6 +670,14 @@ def prepare_unit_workspace(
     else:
         closure_list = unit.get("closure_addresses") or []
         multi_closure = len(closure_list) > 1
+        # A single-closure Etherscan unit unpacks into src/ itself and the unpack writes its
+        # declared remaps to src/remappings.txt. Clear any left by a prior unpack so a stale
+        # declared file cannot shadow the fresh one. (github_repo paths keep their own, handled
+        # in the branch above.)
+        try:
+            (src_dir / "remappings.txt").unlink()
+        except FileNotFoundError:
+            pass
         for c_idx, c in enumerate(closure_list):
             addr = c["address"]
             raw_file = raw_dir / f"{chain.lower()}_{addr.lower()}.txt"
@@ -976,6 +1010,26 @@ def _derive_vendored_remappings(src_dir: Path, target_dir: Path, ws_dir: Path) -
     return [f"{prefix}/={rel}/" for prefix, rel in sorted(mapping.items())]
 
 
+def _project_root_for(target: Path, src_dir: Path) -> Optional[Path]:
+    """Return the Foundry project root a source belongs to, or None if it lives outside src/.
+
+    Standard JSON remappings are written relative to the submitter's project root. Etherscan
+    unpacking drops each verified closure under `src/cN/`, and that `cN` directory *is* the
+    project root (it holds `src/`, `lib/`, and the vendored deps). A single-closure unit may
+    unpack straight into `src/` with no `cN` wrapper, making `src/` the root. Running slither
+    with the closure dir as cwd lets the declared remappings resolve verbatim, instead of
+    rewriting every target by hand.
+    """
+    try:
+        rel = target.resolve().relative_to(src_dir.resolve())
+    except ValueError:
+        return None
+    top = rel.parts[0]
+    if top.startswith("c") and top[1:].isdigit() and (src_dir / top).is_dir():
+        return src_dir / top
+    return src_dir
+
+
 def _installed_solc_version(raw_compiler: str) -> Optional[str]:
     m = re.search(r"(\d+\.\d+\.\d+)", str(raw_compiler or ""))
     if not m:
@@ -1138,19 +1192,31 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
             "duration_sec": round(time.monotonic() - t0, 3),
         }
 
-    remaps_file = ws_dir / "remappings.txt"
-    remaps: List[str] = []
-    if remaps_file.is_file():
-        remaps = [ln.strip() for ln in remaps_file.read_text(encoding="utf-8").splitlines() if ln.strip()]
-    if not remaps:
-        # Etherscan Standard JSON unpacking vendors dependency sources under src/cN/ but only
-        # writes remappings.txt when the input declared them. Without a remapping, Slither's
-        # Foundry path fails `out/build-info is not a directory` and reports 0 findings for a
-        # unit whose dependencies are all present. Derive the mapping from where they were
-        # vendored so arm A measures the code instead of silently scoring it as clean.
-        remaps = _derive_vendored_remappings(src_dir, target_dir, ws_dir)
-        if remaps:
-            (ws_dir / "remappings.txt").write_text("\n".join(remaps) + "\n", encoding="utf-8")
+    # Remapping regimes, distinguished by where they were declared and what their targets are
+    # relative to:
+    #  - Etherscan declared (`settings.remappings` from Standard JSON) land at `src/remappings.txt`
+    #    for closure-wrapped units (out_src_dir.parent = src/) or `ws/remappings.txt` for flat units
+    #    (out_src_dir.parent = ws/). Their targets are relative to the submitter's project root,
+    #    which is each `src/cN/` (wrapped) or `src/` (flat).
+    #  - github_repo declared is written by `_merge_workspace_remappings` to `ws/remappings.txt`,
+    #    but its targets are relative to the **workspace root** (`src/_deps/...`), not `src/`.
+    #    Running it from `_project_root_for` = `src/` would double the prefix.
+    #  - Derived is a last resort when neither declared file exists; its targets are relative to
+    #    the workspace root. It must never be written over a declared `ws/remappings.txt`.
+    src_kind = (unit.get("source") or {}).get("kind")
+    declared: List[str] = []
+    declared_cwd: Optional[Path] = None
+    for cand in (src_dir / "remappings.txt", ws_dir / "remappings.txt"):
+        if cand.is_file():
+            declared = [ln.strip() for ln in cand.read_text(encoding="utf-8").splitlines() if ln.strip()]
+            if declared:
+                # A github_repo unit keeps its remaps at ws/remappings.txt but resolves them from
+                # the workspace root; an Etherscan unit resolves them from its project root.
+                declared_cwd = ws_dir if src_kind == "github_repo" else None
+                break
+    derived: List[str] = [] if declared else _derive_vendored_remappings(src_dir, target_dir, ws_dir)
+    if derived:
+        (ws_dir / "derived_remappings.txt").write_text("\n".join(derived) + "\n", encoding="utf-8")
 
     env = dict(os.environ)
     closure = unit.get("closure_addresses") or []
@@ -1207,9 +1273,27 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
     for idx, (solc_ver, target) in enumerate(work):
         group_json = ws_dir / f"slither_raw_{idx}.json"
         solc_args_used: List[str] = []
-        cmd = ["slither", "--json", str(group_json), str(target)]
-        if remaps:
-            cmd.extend(["--solc-remaps", " ".join(remaps)])
+        if declared:
+            # Declared targets are project-root-relative: run from the closure's own root so
+            # `lib/...` resolves where the source tree actually lives. github_repo units instead
+            # carry workspace-root-relative targets (`src/_deps/...`), resolved from `ws_dir`.
+            if declared_cwd is not None:
+                run_cwd = declared_cwd
+            else:
+                root = _project_root_for(target, src_dir)
+                run_cwd = root if root is not None else ws_dir
+            instance_remaps = declared
+        else:
+            # Derived targets are workspace-root-relative: run from the workspace root.
+            run_cwd = ws_dir
+            instance_remaps = derived
+        try:
+            run_target = target.resolve().relative_to(run_cwd.resolve())
+        except ValueError:
+            run_target = target
+        cmd = ["slither", "--json", str(group_json), str(run_target)]
+        if instance_remaps:
+            cmd.extend(["--solc-remaps", " ".join(instance_remaps)])
         group_env = dict(env)
         if solc_ver:
             group_env["SOLC_VERSION"] = solc_ver
@@ -1217,21 +1301,24 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
         try:
             proc = subprocess.run(
                 cmd,
-                cwd=str(ws_dir),
+                cwd=str(run_cwd),
                 env=group_env,
                 capture_output=True,
                 text=True,
                 timeout=remaining,
             )
-            # "Stack too deep" is a real limit of the legacy codegen, not a broken tree — upstream
-            # builds it with viaIR. Retry once with the flag rather than scoring the unit as
-            # unanalyzable; record the extra args so the cost difference is auditable.
-            if "Stack too deep" in (proc.stderr or ""):
+            # Some trees only compile under the IR pipeline, not the legacy codegen: "Stack too
+            # deep" (fn-arg limit) and "Copying of type struct ... to storage is not supported
+            # in legacy" (struct memory->storage copy) are both real source properties, not
+            # broken trees — upstream builds them with viaIR. Retry once with the flag rather
+            # than scoring the unit as unanalyzable; record the extra args for auditability.
+            err = proc.stderr or ""
+            if "Stack too deep" in err or "is not supported in legacy" in err:
                 ir_cmd = [*cmd, "--solc-args=--via-ir --optimize"]
                 remaining = max(10.0, deadline - time.monotonic())
                 proc = subprocess.run(
                     ir_cmd,
-                    cwd=str(ws_dir),
+                    cwd=str(run_cwd),
                     env=group_env,
                     capture_output=True,
                     text=True,
@@ -1286,6 +1373,12 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
         )
         if doc is not None:
             docs.append(doc)
+        # The detectors are parsed out into `doc`; the raw multi-MB document is never re-read.
+        # Left on disk, one file per (unit, source) call grew the cache to 13 GB across a sweep.
+        try:
+            group_json.unlink()
+        except FileNotFoundError:
+            pass
 
     if not docs:
         last = group_results[-1] if group_results else {}
@@ -1330,23 +1423,44 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
     slither_doc = {"success": True, "results": {"detectors": merged_detectors}}
     slither_json.write_text(json.dumps(slither_doc), encoding="utf-8")
 
-    subprocess.run(
-        [
-            sys.executable,
-            str(REPO_ROOT / "scripts" / "slither_triage.py"),
-            "--input",
-            str(slither_json),
-            "--source-dir",
-            str(target_dir),
-            "--output",
-            str(triage_md),
-            "--candidates-json",
-            str(cands_json),
-        ],
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
+    try:
+        subprocess.run(
+            [
+                sys.executable,
+                str(REPO_ROOT / "scripts" / "slither_triage.py"),
+                "--input",
+                str(slither_json),
+                "--source-dir",
+                str(target_dir),
+                "--output",
+                str(triage_md),
+                "--candidates-json",
+                str(cands_json),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=180,
+        )
+    except subprocess.TimeoutExpired:
+        # A merged document large enough to overrun triage must not abort the sweep. Score the
+        # unit as a triage failure — it compiled and fired detectors, but the candidates list
+        # is missing — so it reads distinctly from a genuine clean scan rather than false-cleaning.
+        for scratch in (slither_json, triage_md, cands_json):
+            try:
+                scratch.unlink()
+            except FileNotFoundError:
+                pass
+        return {
+            "unit_id": unit["unit_id"],
+            "arm": "A",
+            "status": "triage_timeout",
+            "compile_status": "compiled",
+            "root_contract_hit": False,
+            "findings": [],
+            "unconfirmed_findings": [],
+            "cost_usd": 0.0,
+            "duration_sec": round(time.monotonic() - t0, 3),
+        }
 
     findings: List[Dict[str, Any]] = []
     primary_name = str(closure[0].get("name") or "").lower() if closure else ""
@@ -1375,6 +1489,15 @@ def run_arm_a(unit: Dict[str, Any], ws_dir: Path, timeout_sec: int = 120) -> Dic
                     "evidence": _sanitize_paths(f"{file_str}:{lines_list[:4]} — {desc[:240]}"),
                 }
             )
+
+    # The merged raw doc, its triage markdown, and the candidates JSON are read exactly once
+    # above and never again. Kept on disk they cost up to 1.4 GB per unit (blackhole,
+    # liquid-ron-mitigation), the same dead-after-parse growth the per-root files caused.
+    for scratch in (slither_json, triage_md, cands_json):
+        try:
+            scratch.unlink()
+        except FileNotFoundError:
+            pass
 
     return {
         "unit_id": unit["unit_id"],
@@ -1931,10 +2054,28 @@ def main() -> None:
 
         def _exec_arm_a(item: Tuple[int, Dict[str, Any], Path]) -> Tuple[int, Dict[str, Any], Path, Dict[str, Any]]:
             rep, unit, out_file = item
-            ws_dir = prepare_unit_workspace(
-                unit, cache_dir, blind_names=args.blind_names, arm="A", allow_clone=True
-            )
-            res = run_arm_a(unit, ws_dir, timeout_sec=args.timeout_sec)
+            try:
+                ws_dir = prepare_unit_workspace(
+                    unit, cache_dir, blind_names=args.blind_names, arm="A", allow_clone=True
+                )
+                res = run_arm_a(unit, ws_dir, timeout_sec=args.timeout_sec)
+            except Exception as exc:  # noqa: BLE001 - one unit's failure must not abort the sweep
+                # `pool.map` re-raises the first worker exception through the result iterator,
+                # which ends the whole run. Any uncaught per-unit error — a clone timeout, an
+                # OSError mid-copy — therefore has to be turned into a scored result here or a
+                # single bad unit silently drops every still-pending one.
+                res = {
+                    "unit_id": unit["unit_id"],
+                    "arm": "A",
+                    "status": "error",
+                    "compile_status": "error",
+                    "root_contract_hit": False,
+                    "findings": [],
+                    "unconfirmed_findings": [],
+                    "cost_usd": 0.0,
+                    "duration_sec": 0.0,
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
             return rep, unit, out_file, res
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
