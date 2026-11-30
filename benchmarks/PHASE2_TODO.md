@@ -132,6 +132,23 @@ timeouts from the pre-fix runner.
       15 POS-AUDIT + 60 NEG; 105 scored + 15 audit-only). Scaling now would burn ~30 min × the
       hang rate per stuck unit and yield nothing on them. Fix the hangers first (see below), then
       re-pilot to confirm ≥90% before committing to N.
+- [x] **Diagnose the gdc hang** — **not reproducible; the idle watchdog is not the cause.** Re-ran
+      gdc alone (Arm D, same flags) at `benchmarks/results/tier2_armD_gdc_diag_20261130/`: `ok`,
+      40 turns, 603s, $0.093, with a Critical on the root contract. The pilot's hard timeout at
+      1800s did not recur. `--debug-events` captured the raw stream (10,873 lines, 0 blanks, max
+      inter-event gap 17s), so the child streams continuously and the 150s idle ceiling is never
+      in play. The `last_event`-before-blank-check ordering in `_iter_stream_events` is
+      technically wrong but is not what stalled that run; left unpatched per confirm-before-fix.
+      The real fix that made gdc scorable was the label bug below, not a hang fix.
+- [x] **`root_function: "CAUSE"` placeholder blocked root-cause TP.** Six POS-EXPLOIT labels
+      carried a literal `"CAUSE"` (gdc, spiralhookv2, mus, nimiq, internettoken, x7finance), which
+      `judge._match_function` substring-matched but could never hit: a perfect finding on the right
+      contract and function scored `root_cause_tp=False`. Treated `"cause"` as unlabeled, like an
+      empty `root_function`. gdc's correct-contract finding now scores TP; the committed pilot's
+      gdc (a timeout with no findings) is unchanged, so published Table 1 numbers do not move.
+- [x] **`--debug-events` stream sidecar** — persist every raw line per unit to
+      `<unit>_r<N>.events.jsonl` so a future hang can be diagnosed from the captured stream
+      instead of a re-run.
 
 - [x] **Judge the completed arm B run** — `benchmarks/results/pilot2_armB_medium/judgments.json`.
 - [ ] **Decide final N** — see the D re-run entry above: gate missed at 70%, hold at pilot until
