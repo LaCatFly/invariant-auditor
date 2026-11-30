@@ -1,0 +1,85 @@
+{
+  "unit_id": "c4-2025-01-liquid-ron",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "LiquidRon",
+      "function": "onlyOperator (gates: harvest, harvestAndDelegateRewards, delegateAmount, redelegateAmount, undelegateAmount, finaliseRonRewardsForEpoch)",
+      "severity": "High",
+      "mechanism_class": "access-control",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": true,
+      "title": "onlyOperator modifier is inverted: any address granted operator=true is permanently locked out, so the delegated keeper cannot finalise the withdrawal epoch and user exits stall",
+      "evidence": "LiquidRon.sol:90-93: `if (msg.sender != owner() || operator[msg.sender]) revert ErrInvalidOperator();` passes only when msg.sender==owner() AND operator[msg.sender]==false \u2014 the inverse of the intended `if (msg.sender != owner() && !operator[msg.sender])`. Receipt: `forge test --contracts src/src --match-path test/PoC.t.sol -vvv` -> 2 passed, 0 failed. test_operatorRoleDead_livenessFreeze (cold-context, no vm.store): setUp grants keeper operator=true via updateOperator, honest user deposits 100e18 and calls requestWithdrawal(shares); then vm.prank(keeper) finaliseRonRewardsForEpoch() reverts ErrInvalidOperator, vm.prank(keeper) harvest(0,..) reverts ErrInvalidOperator, and vm.prank(user) redeem(0) reverts ErrWithdrawalProcessNotFinalised \u2014 the async exit queue cannot be progressed by the intended operator. test_ownerCanFinalise_confirmingOperatorInversion: the OWNER (operator==false) passes the same gate, finalises, and the user redeems 100e18 native RON, proving the inversion is specifically that granted operators are rejected."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "LiquidProxy",
+      "function": "harvest",
+      "severity": "High",
+      "mechanism_class": "accounting",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "harvest sweeps the proxy's entire native balance (address(this).balance) to the vault rather than only the claimed reward amount",
+      "evidence": "LiquidProxy.sol:41-43 credits `claimedAmount = address(this).balance` after claimRewards; any residual native in the proxy (e.g., transient during delegateAmount, or donated dust) is swept to the vault and inflates harvestedAmount/operatorFee. Not PoC-verified: no cold-context path constructed showing netProfit>0 or invariant break; residual-native scenario requires a state assumption I could not prove unprivileged."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "pruneValidatorList",
+      "severity": "High",
+      "mechanism_class": "denial-of-service",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "pruneValidatorList iterates a snapshot listCount while _removeValidator pops/swap-removes, so indices validators[listCount-1-i] can exceed the shrinking array and revert",
+      "evidence": "LiquidRon.sol:214-235 reads validators[listCount-1-i] each iteration but _removeValidator (ValidatorTracker.sol:45-54) decrements length via pop(); after enough prunes the index goes out of bounds. Unproven: no forge test written to force the out-of-bounds revert with a cold-context multi-prune setup; impact is limited to a permissionless maintenance function."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "requestWithdrawal",
+      "severity": "High",
+      "mechanism_class": "reentrancy",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "_checkUserCanReceiveRon performs an external call{value:0} to msg.sender before request state is updated",
+      "evidence": "LiquidRon.sol:352-355 calls _checkUserCanReceiveRon(msg.sender) (a low-level call, forwards gas) before request.shares/lockedSharesPerEpoch are incremented and shares are transferred in. On reentry each nested call still transfers its own _shares in, so share accounting appears consistent; no profit path demonstrated. Unconfirmed: no passing PoC showing asset/share imbalance."
+    }
+  ],
+  "cost_usd": 0.079381,
+  "cost_reported_usd": 1.9727969999999997,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1071.45,
+  "num_turns": 22,
+  "input_tokens": 34987,
+  "output_tokens": 106884,
+  "cache_read_input_tokens": 881920,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 34987,
+    "output_tokens": 106884,
+    "cache_read_input_tokens": 881920,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.01446
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2025"
+}

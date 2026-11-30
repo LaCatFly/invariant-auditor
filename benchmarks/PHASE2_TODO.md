@@ -118,21 +118,24 @@ timeouts from the pre-fix runner.
       killed unit's ceiling is the last snapshot rather than a sum of snapshots. Defaults raised
       in the same pass (`--timeout-sec` 300→1800, `--idle-timeout-sec` 120→150, `--budget-usd`
       10→25) so the still-honest ceiling no longer trips the cap mid-run.
-- [ ] **Re-run D, now that the two failure modes are separable.** The idle kills need a backend
-      that does not hang at 150 s, not a longer timeout; the hard kills need a lower turn count
-      or a faster served model. Do not bump `--timeout-sec` blindly and do not change the route
-      for its own sake — it is configured and healthy. The `error_subtype` precedence fix is
-      landed, so a re-run now records which ceiling fired (`idle_timeout` vs `hard_timeout`).
-      The cumulative-usage fix above removes the ~8× over-count, but a timeout unit still has no
-      result envelope, so its cost stays a last-snapshot ceiling, not a measurement; budget
-      against `proxy_request_logs` and reprice with `recost.py`. Real cost is near $0.10/unit,
-      not $0.60.
+- [x] **Re-run D.** `benchmarks/results/tier2_armD_20261130_093449/` — 10/10 attempted,
+      **7 `ok` / 3 `timeout`**, $0.82 total (**$0.082/unit**, vs the old stream-sum's $0.87).
+      Ceiling 900→1800 recovered the two slow-but-progressing units (radiantcapital 809s,
+      impermaxv3 624s, liquid-ron 1072s). The three that still timed out are true hangers that
+      burn the full ceiling: `gdc` (3 turns then silence), `bakerfi` (whole-repo POS-AUDIT, zero
+      closure addresses), `twin-liquid-ron-mitigation`. Root-cause TP=1/5, FP=1/5 (one false
+      positive on `twin-bakerfi-mitigation`). Per TODO rule this is an **80%-at-best,
+      actual-70% ok-rate → below the 90% gate**, so the decision below is fix-and-re-pilot.
+- [x] **Decide final N** — **blocked by the 90% gate; do not scale to 120 yet.** D sustains only
+      7/10 on the pilot because three units hang at the full ceiling regardless of timeout value.
+      The full manifest is **120 units** (`benchmarks/tier2_manifest.json`: 45 POS-EXPLOIT +
+      15 POS-AUDIT + 60 NEG; 105 scored + 15 audit-only). Scaling now would burn ~30 min × the
+      hang rate per stuck unit and yield nothing on them. Fix the hangers first (see below), then
+      re-pilot to confirm ≥90% before committing to N.
 
 - [x] **Judge the completed arm B run** — `benchmarks/results/pilot2_armB_medium/judgments.json`.
-- [ ] **Decide final N** from observed ok-rate and cost per unit. The full Tier 2 manifest is
-      **120 units** (`benchmarks/tier2_manifest.json`): 45 POS-EXPLOIT + 15 POS-AUDIT + 60 NEG,
-      of which 105 are scored positives/negatives and 15 POS-AUDIT are audit-only. If the pilot
-      sustains ≥ 90% ok, scale to all 120; otherwise fix and re-pilot rather than pre-commit to N.
+- [ ] **Decide final N** — see the D re-run entry above: gate missed at 70%, hold at pilot until
+      the hangers are fixed.
 - [x] **Run the full Tier 2 set** for each arm at the decided N, within `--budget-usd`.
       Arm A full 120-unit set complete: `tier2_armA_20261129_234633/` — 104 `ok`, 4 `timeout`,
       5 `compile_failed`, 7 `skipped_no_local_source`.

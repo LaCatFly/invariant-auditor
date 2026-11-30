@@ -112,10 +112,10 @@ highest bar the labels substantiate. **Strict recall** (a full mechanism match) 
 `SUMMARY.md`; it is structurally near-zero because 26 of 45 POS-EXPLOIT labels are
 `mechanism_class: needs_review`, so do not read a strict-recall zero as "found nothing."
 
-`‡` marks a row that includes at least one unit which timed out (`B`) or ran out of the Arm D
-budget (`D`, 5/10 attempted). Arm D's 6-unit row is **not** at parity with the others on
-denominator — treat its 20% as directional, not comparable point-estimate. Timeout-unit costs
-are stream-sum ceilings, not measured. Full footnotes: `benchmarks/results/SUMMARY.md`.
+`‡` marks a row that includes at least one unit which timed out (`B`) or never produced a scan.
+Arm D now attempts all 10 units (`‡(3)`: 3 timed out), so its denominator matches the other rows;
+treat its 20% as a point estimate on 7 scanned units, not a parity-guaranteed figure. Timeout-unit
+costs are stream-sum ceilings, not measured. Full footnotes: `benchmarks/results/SUMMARY.md`.
 
 **Read Table 1 with these caveats, each a stated residual gap — not a hidden one:**
 
@@ -143,9 +143,10 @@ are stream-sum ceilings, not measured. Full footnotes: `benchmarks/results/SUMMA
   network outage is not read as a corpus property. Each is bucketed honestly (`compile_failed` /
   `skipped_no_local_source` / `skipped_clone_timeout` / `timeout`), never as a clean zero.
 - **Cost on timeout units is a ceiling, not a measurement.** With no result envelope the runner
-  sums per-turn usage, which double-counts cumulative context. On the Arm D pilot the recorded
-  $5.20 is ~8.7× the provider's own accounting ($0.60), so `--budget-usd` can stop a run that has
-  barely spent anything. Treat any `†` cost as an upper bound.
+  keeps the last cumulative usage snapshot. Before the cumulative-merge fix it *summed* those
+  snapshots, squaring the count: the old Arm D pilot recorded $5.20, ~8.7× the provider's own
+  $0.60 accounting, and `--budget-usd` stopped a run that had barely spent anything. The re-run
+  below records $0.08/unit. Treat any `†` cost as an upper bound still.
 
 ### Table 2 — Cross-model portability
 

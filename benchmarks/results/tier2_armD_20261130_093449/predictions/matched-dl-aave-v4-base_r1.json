@@ -1,0 +1,104 @@
+{
+  "unit_id": "matched-dl-aave-v4-base",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "HubInstance (0xf912a34a97e78eb2b68c602701aaf06226e0d2f6) / Hub",
+      "function": "add / remove / draw / reportDeficit",
+      "severity": "High",
+      "mechanism_class": "share-price-inflation / rounding",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "First-depositor share inflation via virtual-share rounding",
+      "evidence": "forge test --match-test testShareInflationSandwichNoProfit => PASS (no profit). Dust-then-large-deposit sandwich: attacker net balance <= capital, victim claim not diluted, liquidity >= claims after dust. SharesMath VIRTUAL_ASSETS/VIRTUAL_SHARES (1e6) plus round-down-on-add/round-up-on-remove neutralise it. Not exploitable."
+    },
+    {
+      "contract": "HubInstance / Hub",
+      "function": "draw / restore",
+      "severity": "High",
+      "mechanism_class": "rounding-accumulation",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Value leak by repeated draw/restore rounding cycles",
+      "evidence": "forge test --match-test testInterestAccrualKeepsClaimsCovered => PASS. After 365d accrual, backing (liquidity + totalOwed + 1) >= claims + deficit; LP exit liveness holds. Rounding favours the Hub (toDrawnSharesUp on draw, toDrawnSharesDown on restore). Invariant intact."
+    },
+    {
+      "contract": "HubInstance / Hub",
+      "function": "reportDeficit / eliminateDeficit (liquidityFee / accruedFees)",
+      "severity": "High",
+      "mechanism_class": "solvency / bad-debt interaction",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Deficit reported against added-share accounting could dilute LPs",
+      "evidence": "No passing exploit. reportDeficit removes drawn shares and books deficitRay; eliminateDeficit lets a spoke burn added shares to clear another spoke's deficit. Total-added-assets subtracts deficitRay ray-math consistently; a solvency break would need unrecoverable bad debt beyond LP claims, which requires an IR strategy/governance misconfiguration, not an unprivileged path. Candidate only, not PoC-confirmed."
+    },
+    {
+      "contract": "HubInstance / Hub",
+      "function": "mintFeeShares / updateAssetConfig / setInterestRateData / addSpoke / updateSpokeConfig / eliminateDeficit",
+      "severity": "Critical",
+      "mechanism_class": "privileged-blast-radius / access-control",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Admin could zero-delay mutate critical asset/spoke state",
+      "evidence": "forge test --match-test testRestrictedFunctionsRevert => PASS: unprivileged callers revert AccessManagedUnauthorized. The privileged path exists by design (restricted + Authority delay managed off-chain in AccessManager, not in this code); blast radius depends on a delayHours==0 governance configuration that is external and not verifiable from these sources. No in-scope unprivileged exploit, so not reported as Critical."
+    },
+    {
+      "contract": "TransparentUpgradeableProxy (0xa4d5947Eb727A052bae69C593FfC84247EC9864E) / ProxyAdmin",
+      "function": "upgradeToAndCall / upgradeAndCall",
+      "severity": "High",
+      "mechanism_class": "proxy-upgrade / centralization",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Upgrade authority can replace Hub logic",
+      "evidence": "Stock OpenZeppelin v5.5 TransparentUpgradeableProxy; _fallback only dispatches upgradeToAndCall when msg.sender == immutable _admin (ProxyAdmin), and ProxyAdmin.upgradeAndCall is onlyOwner. No unprivileged upgrade path; ERC1967Utils.upgrade emits Upgraded (no missing safety). Standard trusted-admin assumption; not a defect."
+    },
+    {
+      "contract": "Hub (AssetLogic.getDrawnRate / ExternalCalls)",
+      "function": "getDrawnRate / addAsset / updateAssetConfig",
+      "severity": "Medium",
+      "mechanism_class": "external-call-trust / reentrancy",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Interest-rate strategy is an arbitrary external contract called on every state-changing action",
+      "evidence": "getDrawnRate staticcalls IBasicInterestRateStrategy.calculateInterestRate; addAsset/updateAssetConfig call setInterestRateData on a restricted-chosen strategy. A malicious strategy is only reachable by admin (restricted), so no unprivileged reentrancy/profit path; view/staticcall prevents state reentry. Not PoC-confirmable as a vuln."
+    }
+  ],
+  "cost_usd": 0.185078,
+  "cost_reported_usd": 2.9518212000000004,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1182.038,
+  "num_turns": 61,
+  "input_tokens": 91763,
+  "output_tokens": 92271,
+  "cache_read_input_tokens": 4308224,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 91763,
+    "output_tokens": 92271,
+    "cache_read_input_tokens": 4308224,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.027632
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2026"
+}

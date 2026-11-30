@@ -7,7 +7,7 @@
 | Arm A | `slither` | 0.0% [0.0–43.4%] | 0.0% [0.0–79.3%] | 60.0% [23.1–88.2%] | 0.0% | 0.0% | $0.00 | 125.3s |
 | Arm B | `sonnet`§ served `deepseek/deepseek-v4-flash` | 0.0% [0.0–43.4%]‡(1) | 0.0% [0.0–79.3%] | 20.0% [3.6–62.4%] | 0.0% | 0.0% | $0.06†(1) | 486.5s |
 | Arm C | `sonnet`§ served `deepseek/deepseek-v4-flash` | 20.0% [3.6–62.4%] | 0.0% [0.0–79.3%] | 20.0% [3.6–62.4%] | 28.6% | 5.0% | $0.05 | 451.6s |
-| Arm D | `sonnet`§ served `deepseek/deepseek-v4-flash` | 20.0% [3.6–62.4%]‡(5) | 0.0% [0.0–79.3%] | 0.0% [0.0–79.3%] | 33.3% | 100.0% | $0.87†(5) | 686.8s |
+| Arm D | `sonnet`§ served `deepseek/deepseek-v4-flash` | 20.0% [3.6–62.4%]‡(3) | 0.0% [0.0–79.3%] | 20.0% [3.6–62.4%] | 28.6% | 5.0% | $0.08†(2) | 865.0s |
 
 _A model cell marked `§` means the run was launched under one alias but the proxy served a different backend (`served_models` in `summary.json` names it). The results belong to the served model, not the declared alias; published attribution must use the served model._
 
@@ -34,9 +34,9 @@ _A recall cell marked `‡(n)` includes `n` units whose run produced no scan (`c
 
 | Comparison | Shared Units | A-only | B-only | Two-sided p |
 |---|---:|---:|---:|---:|
-| `arm_A_vs_D` | 6 | 0 | 1 | `1` |
-| `arm_B_vs_D` | 6 | 0 | 2 | `0.5` |
-| `arm_C_vs_D` | 6 | 1 | 2 | `1` |
+| `arm_A_vs_D` | 10 | 1 | 4 | `0.375` |
+| `arm_B_vs_D` | 10 | 0 | 1 | `1` |
+| `arm_C_vs_D` | 10 | 0 | 0 | `1` |
 
 ## Cross-Model Paired McNemar (same arm, two served models)
 
