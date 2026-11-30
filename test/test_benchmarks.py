@@ -1385,6 +1385,16 @@ class TestKilledStreamReportsExitReason(unittest.TestCase):
         self.assertEqual(log[2]["raw"], "not json at all")
         self.assertTrue(all("t" in entry for entry in log))
 
+    def test_should_retry_only_on_timeout_within_budget(self):
+        """A timeout is a transient proxy stall worth a fresh attempt; a turn cap, compile
+        failure or clean run must not be retried."""
+        self.assertTrue(run_eval._should_retry({"status": "timeout"}, attempt=0, retries=2))
+        self.assertTrue(run_eval._should_retry({"status": "timeout"}, attempt=1, retries=2))
+        self.assertFalse(run_eval._should_retry({"status": "timeout"}, attempt=2, retries=2))
+        self.assertFalse(run_eval._should_retry({"status": "timeout"}, attempt=0, retries=0))
+        for st in ("ok", "runner_error", "refused", "compile_failed"):
+            self.assertFalse(run_eval._should_retry({"status": st}, attempt=0, retries=3))
+
     def test_killed_stream_reports_idle_timeout_not_progress_subtype(self):
         events = [
             {"type": "assistant", "message": {"model": "deepseek/deepseek-v4-flash",

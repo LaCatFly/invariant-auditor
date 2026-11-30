@@ -2324,6 +2324,12 @@ def aggregate_tier3_cases(out_dir: Path) -> Dict[str, Any]:
     return {"tier": "tier3", "pool_into_pr": False, "cases": cases}
 
 
+def _should_retry(res: Dict[str, Any], attempt: int, retries: int) -> bool:
+    """Retry only a `timeout`: a transient proxy stall recovers on a fresh attempt, while a turn
+    cap or compile failure would deterministically repeat and only burn budget."""
+    return res.get("status") == "timeout" and attempt < retries
+
+
 def resolve_workers(arm: str, workers: Optional[int]) -> int:
     """Arm A may compile in parallel; LLM arms share one proxy and must serialize (Step 6)."""
     if workers is None:
@@ -2397,6 +2403,11 @@ def main() -> None:
         "--debug-events", action="store_true",
         help="Write every raw stream line per unit to <unit>_r<N>.events.jsonl for post-mortem",
     )
+    parser.add_argument(
+        "--retries", type=int, default=0,
+        help="Retry a unit this many times when it ends in `timeout`; transient proxy stalls "
+             "recover on a fresh attempt, while hard limits (turns, compile) are not retried",
+    )
     args = parser.parse_args()
 
     args.workers = resolve_workers(args.arm, args.workers)
@@ -2434,6 +2445,7 @@ def main() -> None:
         "max_turns": args.max_turns or DEFAULT_MAX_TURNS.get(args.arm),
         "timeout_sec": args.timeout_sec,
         "idle_timeout_sec": args.idle_timeout_sec,
+        "retries": args.retries,
         "route_capability": _route_capability(args.model, args.provider_flag, args.effort),
         "caching": None,
         "caching_note": (
@@ -2527,25 +2539,36 @@ def main() -> None:
             ws_dir = prepare_unit_workspace(
                 unit, cache_dir, blind_names=args.blind_names, arm=args.arm, allow_clone=True
             )
-            res = run_llm_arm(
-                unit,
-                ws_dir,
-                arm=args.arm,
-                runner=args.runner,
-                model=args.model,
-                provider_flag=args.provider_flag,
-                no_profile=args.no_profile,
-                effort=args.effort,
-                max_turns=args.max_turns,
-                dry_run=args.dry_run,
-                timeout_sec=args.timeout_sec,
-                idle_timeout_sec=args.idle_timeout_sec,
-                debug_events_path=(
-                    preds_dir / f"{unit['unit_id']}_r{rep}.events.jsonl"
-                    if args.debug_events
-                    else None
-                ),
-            )
+            attempt = 0
+            while True:
+                dbg_path = None
+                if args.debug_events:
+                    suffix = "" if attempt == 0 else f"_attempt{attempt + 1}"
+                    dbg_path = preds_dir / f"{unit['unit_id']}_r{rep}{suffix}.events.jsonl"
+                res = run_llm_arm(
+                    unit,
+                    ws_dir,
+                    arm=args.arm,
+                    runner=args.runner,
+                    model=args.model,
+                    provider_flag=args.provider_flag,
+                    no_profile=args.no_profile,
+                    effort=args.effort,
+                    max_turns=args.max_turns,
+                    dry_run=args.dry_run,
+                    timeout_sec=args.timeout_sec,
+                    idle_timeout_sec=args.idle_timeout_sec,
+                    debug_events_path=dbg_path,
+                )
+                res["attempt"] = attempt + 1
+                # Transient proxy stalls surface as `timeout` and recover on a fresh attempt;
+                # retrying anything else (turn cap, compile failure) would just burn budget.
+                if not _should_retry(res, attempt, args.retries):
+                    break
+                (preds_dir / f"{unit['unit_id']}_r{rep}_attempt{attempt + 1}.json").write_text(
+                    json.dumps(res, indent=2) + "\n", encoding="utf-8"
+                )
+                attempt += 1
             res["repeat"] = rep
             res["unit_category"] = unit["category"]
             res["year_stratum"] = unit["year_stratum"]
