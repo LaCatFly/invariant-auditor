@@ -1,0 +1,1275 @@
+{
+  "unit_id": "hardened-metamorpho",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/_deps/forge-std/lib/ds-test/demo/demo.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_deps/forge-std/lib/ds-test/demo/demo.sol:[43, 44, 45] \u2014 DemoTest.test_trace() (src/_deps/forge-std/lib/ds-test/demo/demo.sol#43-45) ignores return value by this.echo(string 1,string 2) (src/_deps/forge-std/lib/ds-test/demo/demo.sol#44)"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/lib/forge-std/lib/ds-test/demo/demo.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_deps/morpho-blue/lib/forge-std/lib/ds-test/demo/demo.sol:[43, 44, 45] \u2014 DemoTest.test_trace() (src/_deps/morpho-blue/lib/forge-std/lib/ds-test/demo/demo.sol#43-45) ignores return value by this.echo(string 1,string 2) (src/_deps/morpho-blue/lib/forge-std/lib/ds-test/demo/demo.sol#44)"
+    },
+    {
+      "contract": "src/_deps/universal-rewards-distributor/lib/forge-std/lib/ds-test/demo/demo.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_deps/universal-rewards-distributor/lib/forge-std/lib/ds-test/demo/demo.sol:[43, 44, 45] \u2014 DemoTest.test_trace() (src/_deps/universal-rewards-distributor/lib/forge-std/lib/ds-test/demo/demo.sol#43-45) ignores return value by this.echo(string 1,string 2) (src/_deps/universal-rewards-distributor/lib/forge-std/lib/ds-test/demo/demo."
+    },
+    {
+      "contract": "src/lib/forge-std/lib/ds-test/demo/demo.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/forge-std/lib/ds-test/demo/demo.sol:[43, 44, 45] \u2014 DemoTest.test_trace() (src/lib/forge-std/lib/ds-test/demo/demo.sol#43-45) ignores return value by this.echo(string 1,string 2) (src/lib/forge-std/lib/ds-test/demo/demo.sol#44)"
+    },
+    {
+      "contract": "src/lib/morpho-blue/lib/forge-std/lib/ds-test/demo/demo.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/morpho-blue/lib/forge-std/lib/ds-test/demo/demo.sol:[43, 44, 45] \u2014 DemoTest.test_trace() (src/lib/morpho-blue/lib/forge-std/lib/ds-test/demo/demo.sol#43-45) ignores return value by this.echo(string 1,string 2) (src/lib/morpho-blue/lib/forge-std/lib/ds-test/demo/demo.sol#44)"
+    },
+    {
+      "contract": "src/lib/universal-rewards-distributor/lib/forge-std/lib/ds-test/demo/demo.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/universal-rewards-distributor/lib/forge-std/lib/ds-test/demo/demo.sol:[43, 44, 45] \u2014 DemoTest.test_trace() (src/lib/universal-rewards-distributor/lib/forge-std/lib/ds-test/demo/demo.sol#43-45) ignores return value by this.echo(string 1,string 2) (src/lib/universal-rewards-distributor/lib/forge-std/lib/ds-test/demo/demo.sol#"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/certora/dispatch/ERC20NoRevert.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "erc20-interface",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "erc20-interface",
+      "evidence": "src/_deps/morpho-blue/certora/dispatch/ERC20NoRevert.sol:[4, 5, 6, 7] \u2014 ERC20NoRevert (src/_deps/morpho-blue/certora/dispatch/ERC20NoRevert.sol#4-48) has incorrect ERC20 function interface:ERC20NoRevert.approve(address,uint256) (src/_deps/morpho-blue/certora/dispatch/ERC20NoRevert.sol#40-42)"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/certora/dispatch/ERC20Standard.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "erc20-interface",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "erc20-interface",
+      "evidence": "src/_deps/morpho-blue/certora/dispatch/ERC20Standard.sol:[4, 5, 6, 7] \u2014 ERC20Standard (src/_deps/morpho-blue/certora/dispatch/ERC20Standard.sol#4-42) has incorrect ERC20 function interface:ERC20Standard.approve(address,uint256) (src/_deps/morpho-blue/certora/dispatch/ERC20Standard.sol#34-36)"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/certora/dispatch/ERC20USDT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "erc20-interface",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "erc20-interface",
+      "evidence": "src/_deps/morpho-blue/certora/dispatch/ERC20USDT.sol:[4, 5, 6, 7] \u2014 ERC20USDT (src/_deps/morpho-blue/certora/dispatch/ERC20USDT.sol#4-45) has incorrect ERC20 function interface:ERC20USDT.approve(address,uint256) (src/_deps/morpho-blue/certora/dispatch/ERC20USDT.sol#35-39)"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/certora/harness/TransferHarness.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/_deps/morpho-blue/certora/harness/TransferHarness.sol:[16, 17, 18] \u2014 TransferHarness.libSafeTransferFrom(address,address,address,uint256) (src/_deps/morpho-blue/certora/harness/TransferHarness.sol#16-18) uses arbitrary from in transferFrom: IERC20(token).safeTransferFrom(from,to,value) (src/_deps/morpho-blue"
+    },
+    {
+      "contract": "src/lib/morpho-blue/certora/dispatch/ERC20NoRevert.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "erc20-interface",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "erc20-interface",
+      "evidence": "src/lib/morpho-blue/certora/dispatch/ERC20NoRevert.sol:[4, 5, 6, 7] \u2014 ERC20NoRevert (src/lib/morpho-blue/certora/dispatch/ERC20NoRevert.sol#4-48) has incorrect ERC20 function interface:ERC20NoRevert.approve(address,uint256) (src/lib/morpho-blue/certora/dispatch/ERC20NoRevert.sol#40-42)"
+    },
+    {
+      "contract": "src/lib/morpho-blue/certora/dispatch/ERC20Standard.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "erc20-interface",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "erc20-interface",
+      "evidence": "src/lib/morpho-blue/certora/dispatch/ERC20Standard.sol:[4, 5, 6, 7] \u2014 ERC20Standard (src/lib/morpho-blue/certora/dispatch/ERC20Standard.sol#4-42) has incorrect ERC20 function interface:ERC20Standard.approve(address,uint256) (src/lib/morpho-blue/certora/dispatch/ERC20Standard.sol#34-36)"
+    },
+    {
+      "contract": "src/lib/morpho-blue/certora/dispatch/ERC20USDT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "erc20-interface",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "erc20-interface",
+      "evidence": "src/lib/morpho-blue/certora/dispatch/ERC20USDT.sol:[4, 5, 6, 7] \u2014 ERC20USDT (src/lib/morpho-blue/certora/dispatch/ERC20USDT.sol#4-45) has incorrect ERC20 function interface:ERC20USDT.approve(address,uint256) (src/lib/morpho-blue/certora/dispatch/ERC20USDT.sol#35-39)"
+    },
+    {
+      "contract": "src/lib/morpho-blue/certora/harness/TransferHarness.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/lib/morpho-blue/certora/harness/TransferHarness.sol:[16, 17, 18] \u2014 TransferHarness.libSafeTransferFrom(address,address,address,uint256) (src/lib/morpho-blue/certora/harness/TransferHarness.sol#16-18) uses arbitrary from in transferFrom: IERC20(token).safeTransferFrom(from,to,value) (src/lib/morpho-blue/cer"
+    },
+    {
+      "contract": "src/_deps/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/_deps/forge-std/src/StdCheats.sol:[643] \u2014 StdCheats.vm (src/_deps/forge-std/src/StdCheats.sol#643) shadows:\n\t- StdCheatsSafe.vm (src/_deps/forge-std/src/StdCheats.sol#11)"
+    },
+    {
+      "contract": "src/_deps/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/forge-std/src/StdCheats.sol:[381] \u2014 StdCheatsSafe.rawToConvertedEIPTx1559(StdCheatsSafe.RawTx1559).transaction (src/_deps/forge-std/src/StdCheats.sol#381) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/forge-std/src/StdCheats.sol:[361] \u2014 StdCheatsSafe.readEIP1559ScriptArtifact(string).artifact (src/_deps/forge-std/src/StdCheats.sol#361) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/forge-std/src/StdStorage.sol:[356] \u2014 stdStorage.bytesToBytes32(bytes,uint256).out (src/_deps/forge-std/src/StdStorage.sol#356) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/forge-std/src/StdCheats.sol:[397] \u2014 StdCheatsSafe.rawToConvertedEIP1559Detail(StdCheatsSafe.RawTx1559Detail).txDetail (src/_deps/forge-std/src/StdCheats.sol#397) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/forge-std/src/StdStorage.sol:[211] \u2014 stdStorageSafe.bytesToBytes32(bytes,uint256).out (src/_deps/forge-std/src/StdStorage.sol#211) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/forge-std/src/StdStorage.sol:[195] \u2014 stdStorageSafe.root(StdStorage).root_slot (src/_deps/forge-std/src/StdStorage.sol#195) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/forge-std/src/StdCheats.sol:[449] \u2014 StdCheatsSafe.rawToConvertedReceipt(StdCheatsSafe.RawReceipt).receipt (src/_deps/forge-std/src/StdCheats.sol#449) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_deps/forge-std/src/StdStorage.sol:[346, 347, 348] \u2014 stdStorage.parent(StdStorage) (src/_deps/forge-std/src/StdStorage.sol#346-348) ignores return value by stdStorageSafe.parent(self) (src/_deps/forge-std/src/StdStorage.sol#347)"
+    },
+    {
+      "contract": "src/_deps/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_deps/forge-std/src/StdStorage.sol:[189, 190, 191, 192] \u2014 stdStorageSafe.root(StdStorage) (src/_deps/forge-std/src/StdStorage.sol#189-208) ignores return value by (found,None,parent_slot) = vm.getMappingKeyAndParentOf(who,bytes32(child)) (src/_deps/forge-std/src/StdStorage.sol#197)"
+    },
+    {
+      "contract": "src/_deps/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_deps/forge-std/src/StdCheats.sol:[576, 577, 578, 579] \u2014 StdCheatsSafe.isFork() (src/_deps/forge-std/src/StdCheats.sol#576-580) ignores return value by vm.activeFork() (src/_deps/forge-std/src/StdCheats.sol#577-579)"
+    },
+    {
+      "contract": "src/_deps/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_deps/forge-std/src/StdStorage.sol:[32, 33, 34, 35] \u2014 stdStorageSafe.find(StdStorage) (src/_deps/forge-std/src/StdStorage.sol#32-109) ignores return value by (reads,None) = vm.accesses(address(who)) (src/_deps/forge-std/src/StdStorage.sol#50)"
+    },
+    {
+      "contract": "src/_deps/forge-std/src/StdUtils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_deps/forge-std/src/StdUtils.sol:[150, 151, 152, 153] \u2014 StdUtils.getTokenBalances(address,address[]) (src/_deps/forge-std/src/StdUtils.sol#150-177) ignores return value by (None,returnData) = multicall.aggregate(calls) (src/_deps/forge-std/src/StdUtils.sol#170)"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/_deps/morpho-blue/src/Morpho.sol:[483, 484, 485, 486] \u2014 Morpho._accrueInterest(MarketParams,Id) (src/_deps/morpho-blue/src/Morpho.sol#483-509) uses a dangerous strict equality:\n\t- elapsed == 0 (src/_deps/morpho-blue/src/Morpho.sol#485)"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/_deps/morpho-blue/src/Morpho.sol:[200, 201, 202, 203] \u2014 Reentrancy in Morpho.withdraw(MarketParams,uint256,uint256,address,address) (src/_deps/morpho-blue/src/Morpho.sol#200-230):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/_deps/morpho-blue/src/Morpho.sol#214)\n\t\t- borrowRate = IIr"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/_deps/morpho-blue/src/Morpho.sol:[123, 124, 125, 126] \u2014 Reentrancy in Morpho.setFee(MarketParams,uint256) (src/_deps/morpho-blue/src/Morpho.sol#123-136):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/_deps/morpho-blue/src/Morpho.sol#130)\n\t\t- borrowRate = IIrm(marketParams.irm).borrow"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/_deps/morpho-blue/src/Morpho.sol:[169, 170, 171, 172] \u2014 Reentrancy in Morpho.supply(MarketParams,uint256,uint256,address,bytes) (src/_deps/morpho-blue/src/Morpho.sol#169-197):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/_deps/morpho-blue/src/Morpho.sol#181)\n\t\t- borrowRate = IIrm(ma"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/_deps/morpho-blue/src/Morpho.sol:[235, 236, 237, 238] \u2014 Reentrancy in Morpho.borrow(MarketParams,uint256,uint256,address,address) (src/_deps/morpho-blue/src/Morpho.sol#235-266):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/_deps/morpho-blue/src/Morpho.sol#249)\n\t\t- borrowRate = IIrm("
+    },
+    {
+      "contract": "src/_deps/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/_deps/morpho-blue/src/Morpho.sol:[347, 348, 349, 350] \u2014 Reentrancy in Morpho.liquidate(MarketParams,address,uint256,uint256,bytes) (src/_deps/morpho-blue/src/Morpho.sol#347-417):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/_deps/morpho-blue/src/Morpho.sol#358)\n\t\t- borrowRate = IIrm"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/_deps/morpho-blue/src/Morpho.sol:[323, 324, 325, 326] \u2014 Reentrancy in Morpho.withdrawCollateral(MarketParams,uint256,address,address) (src/_deps/morpho-blue/src/Morpho.sol#323-342):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/_deps/morpho-blue/src/Morpho.sol#333)\n\t\t- borrowRate = I"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/_deps/morpho-blue/src/Morpho.sol:[483, 484, 485, 486] \u2014 Reentrancy in Morpho._accrueInterest(MarketParams,Id) (src/_deps/morpho-blue/src/Morpho.sol#483-509):\n\tExternal calls:\n\t- borrowRate = IIrm(marketParams.irm).borrowRate(marketParams,market[id]) (src/_deps/morpho-blue/src/Morpho.sol#488)\n\tSt"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/_deps/morpho-blue/src/Morpho.sol:[269, 270, 271, 272] \u2014 Reentrancy in Morpho.repay(MarketParams,uint256,uint256,address,bytes) (src/_deps/morpho-blue/src/Morpho.sol#269-298):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/_deps/morpho-blue/src/Morpho.sol#281)\n\t\t- borrowRate = IIrm(mar"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/morpho-blue/src/Morpho.sol:[390] \u2014 Morpho.liquidate(MarketParams,address,uint256,uint256,bytes).badDebtShares (src/_deps/morpho-blue/src/Morpho.sol#390) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/morpho-blue/src/Morpho.sol:[391] \u2014 Morpho.liquidate(MarketParams,address,uint256,uint256,bytes).badDebtAssets (src/_deps/morpho-blue/src/Morpho.sol#391) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/morpho-blue/src/Morpho.sol:[493] \u2014 Morpho._accrueInterest(MarketParams,Id).feeShares (src/_deps/morpho-blue/src/Morpho.sol#493) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_deps/morpho-blue/src/Morpho.sol:[150, 151, 152, 153] \u2014 Morpho.createMarket(MarketParams) (src/_deps/morpho-blue/src/Morpho.sol#150-164) ignores return value by IIrm(marketParams.irm).borrowRate(marketParams,market[id]) (src/_deps/morpho-blue/src/Morpho.sol#163)"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/_deps/morpho-blue/lib/forge-std/src/StdCheats.sol:[643] \u2014 StdCheats.vm (src/_deps/morpho-blue/lib/forge-std/src/StdCheats.sol#643) shadows:\n\t- StdCheatsSafe.vm (src/_deps/morpho-blue/lib/forge-std/src/StdCheats.sol#11)"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/morpho-blue/lib/forge-std/src/StdCheats.sol:[381] \u2014 StdCheatsSafe.rawToConvertedEIPTx1559(StdCheatsSafe.RawTx1559).transaction (src/_deps/morpho-blue/lib/forge-std/src/StdCheats.sol#381) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/morpho-blue/lib/forge-std/src/StdCheats.sol:[361] \u2014 StdCheatsSafe.readEIP1559ScriptArtifact(string).artifact (src/_deps/morpho-blue/lib/forge-std/src/StdCheats.sol#361) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/morpho-blue/lib/forge-std/src/StdStorage.sol:[356] \u2014 stdStorage.bytesToBytes32(bytes,uint256).out (src/_deps/morpho-blue/lib/forge-std/src/StdStorage.sol#356) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/morpho-blue/lib/forge-std/src/StdCheats.sol:[397] \u2014 StdCheatsSafe.rawToConvertedEIP1559Detail(StdCheatsSafe.RawTx1559Detail).txDetail (src/_deps/morpho-blue/lib/forge-std/src/StdCheats.sol#397) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/morpho-blue/lib/forge-std/src/StdStorage.sol:[211] \u2014 stdStorageSafe.bytesToBytes32(bytes,uint256).out (src/_deps/morpho-blue/lib/forge-std/src/StdStorage.sol#211) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/morpho-blue/lib/forge-std/src/StdStorage.sol:[195] \u2014 stdStorageSafe.root(StdStorage).root_slot (src/_deps/morpho-blue/lib/forge-std/src/StdStorage.sol#195) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/morpho-blue/lib/forge-std/src/StdCheats.sol:[449] \u2014 StdCheatsSafe.rawToConvertedReceipt(StdCheatsSafe.RawReceipt).receipt (src/_deps/morpho-blue/lib/forge-std/src/StdCheats.sol#449) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_deps/morpho-blue/lib/forge-std/src/StdStorage.sol:[189, 190, 191, 192] \u2014 stdStorageSafe.root(StdStorage) (src/_deps/morpho-blue/lib/forge-std/src/StdStorage.sol#189-208) ignores return value by (found,None,parent_slot) = vm.getMappingKeyAndParentOf(who,bytes32(root_slot)) (src/_deps/morpho-blue/lib/forge-std/src"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_deps/morpho-blue/lib/forge-std/src/StdStorage.sol:[346, 347, 348] \u2014 stdStorage.parent(StdStorage) (src/_deps/morpho-blue/lib/forge-std/src/StdStorage.sol#346-348) ignores return value by stdStorageSafe.parent(self) (src/_deps/morpho-blue/lib/forge-std/src/StdStorage.sol#347)"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/lib/forge-std/src/StdUtils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_deps/morpho-blue/lib/forge-std/src/StdUtils.sol:[151, 152, 153, 154] \u2014 StdUtils.getTokenBalances(address,address[]) (src/_deps/morpho-blue/lib/forge-std/src/StdUtils.sol#151-178) ignores return value by (None,returnData) = multicall.aggregate(calls) (src/_deps/morpho-blue/lib/forge-std/src/StdUtils.sol#171)"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_deps/morpho-blue/lib/forge-std/src/StdCheats.sol:[576, 577, 578, 579] \u2014 StdCheatsSafe.isFork() (src/_deps/morpho-blue/lib/forge-std/src/StdCheats.sol#576-580) ignores return value by vm.activeFork() (src/_deps/morpho-blue/lib/forge-std/src/StdCheats.sol#577-579)"
+    },
+    {
+      "contract": "src/_deps/morpho-blue/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_deps/morpho-blue/lib/forge-std/src/StdStorage.sol:[32, 33, 34, 35] \u2014 stdStorageSafe.find(StdStorage) (src/_deps/morpho-blue/lib/forge-std/src/StdStorage.sol#32-109) ignores return value by (reads,None) = vm.accesses(address(who)) (src/_deps/morpho-blue/lib/forge-std/src/StdStorage.sol#50)"
+    },
+    {
+      "contract": "src/_deps/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/_deps/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol:[490] \u2014 StdCheats.vm (src/_deps/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol#490) shadows:\n\t- StdCheatsSafe.vm (src/_deps/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol#10)"
+    },
+    {
+      "contract": "src/_deps/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol:[257] \u2014 StdCheatsSafe.rawToConvertedEIPTx1559(StdCheatsSafe.RawTx1559).transaction (src/_deps/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol#257) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol:[237] \u2014 StdCheatsSafe.readEIP1559ScriptArtifact(string).artifact (src/_deps/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol#237) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/universal-rewards-distributor/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/universal-rewards-distributor/lib/forge-std/src/StdStorage.sol:[305] \u2014 stdStorage.bytesToBytes32(bytes,uint256).out (src/_deps/universal-rewards-distributor/lib/forge-std/src/StdStorage.sol#305) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol:[273] \u2014 StdCheatsSafe.rawToConvertedEIP1559Detail(StdCheatsSafe.RawTx1559Detail).txDetail (src/_deps/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol#273) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/universal-rewards-distributor/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/universal-rewards-distributor/lib/forge-std/src/StdStorage.sol:[172] \u2014 stdStorageSafe.bytesToBytes32(bytes,uint256).out (src/_deps/universal-rewards-distributor/lib/forge-std/src/StdStorage.sol#172) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_deps/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol:[325] \u2014 StdCheatsSafe.rawToConvertedReceipt(StdCheatsSafe.RawReceipt).receipt (src/_deps/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol#325) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_deps/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_deps/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol:[438, 439, 440, 441] \u2014 StdCheatsSafe.isFork() (src/_deps/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol#438-442) ignores return value by vm.activeFork() (src/_deps/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol#439-441)"
+    },
+    {
+      "contract": "src/_deps/universal-rewards-distributor/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_deps/universal-rewards-distributor/lib/forge-std/src/StdStorage.sol:[32, 33, 34, 35] \u2014 stdStorageSafe.find(StdStorage) (src/_deps/universal-rewards-distributor/lib/forge-std/src/StdStorage.sol#32-105) ignores return value by (reads,None) = vm.accesses(address(who)) (src/_deps/universal-rewards-distributor/lib/forge-std/src/St"
+    },
+    {
+      "contract": "src/_deps/universal-rewards-distributor/lib/forge-std/src/StdUtils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_deps/universal-rewards-distributor/lib/forge-std/src/StdUtils.sol:[144, 145, 146, 147] \u2014 StdUtils.getTokenBalances(address,address[]) (src/_deps/universal-rewards-distributor/lib/forge-std/src/StdUtils.sol#144-171) ignores return value by (None,returnData) = multicall.aggregate(calls) (src/_deps/universal-rewards-distributor/li"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/lib/forge-std/src/StdCheats.sol:[643] \u2014 StdCheats.vm (src/lib/forge-std/src/StdCheats.sol#643) shadows:\n\t- StdCheatsSafe.vm (src/lib/forge-std/src/StdCheats.sol#11)"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/forge-std/src/StdCheats.sol:[381] \u2014 StdCheatsSafe.rawToConvertedEIPTx1559(StdCheatsSafe.RawTx1559).transaction (src/lib/forge-std/src/StdCheats.sol#381) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/forge-std/src/StdCheats.sol:[361] \u2014 StdCheatsSafe.readEIP1559ScriptArtifact(string).artifact (src/lib/forge-std/src/StdCheats.sol#361) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/forge-std/src/StdStorage.sol:[356] \u2014 stdStorage.bytesToBytes32(bytes,uint256).out (src/lib/forge-std/src/StdStorage.sol#356) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/forge-std/src/StdCheats.sol:[397] \u2014 StdCheatsSafe.rawToConvertedEIP1559Detail(StdCheatsSafe.RawTx1559Detail).txDetail (src/lib/forge-std/src/StdCheats.sol#397) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/forge-std/src/StdStorage.sol:[211] \u2014 stdStorageSafe.bytesToBytes32(bytes,uint256).out (src/lib/forge-std/src/StdStorage.sol#211) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/forge-std/src/StdStorage.sol:[195] \u2014 stdStorageSafe.root(StdStorage).root_slot (src/lib/forge-std/src/StdStorage.sol#195) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/forge-std/src/StdCheats.sol:[449] \u2014 StdCheatsSafe.rawToConvertedReceipt(StdCheatsSafe.RawReceipt).receipt (src/lib/forge-std/src/StdCheats.sol#449) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/forge-std/src/StdStorage.sol:[189, 190, 191, 192] \u2014 stdStorageSafe.root(StdStorage) (src/lib/forge-std/src/StdStorage.sol#189-208) ignores return value by (found,None,parent_slot) = vm.getMappingKeyAndParentOf(who,bytes32(root_slot)) (src/lib/forge-std/src/StdStorage.sol#205)"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/forge-std/src/StdCheats.sol:[576, 577, 578, 579] \u2014 StdCheatsSafe.isFork() (src/lib/forge-std/src/StdCheats.sol#576-580) ignores return value by vm.activeFork() (src/lib/forge-std/src/StdCheats.sol#577-579)"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/forge-std/src/StdStorage.sol:[32, 33, 34, 35] \u2014 stdStorageSafe.find(StdStorage) (src/lib/forge-std/src/StdStorage.sol#32-109) ignores return value by (reads,None) = vm.accesses(address(who)) (src/lib/forge-std/src/StdStorage.sol#50)"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdUtils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/forge-std/src/StdUtils.sol:[150, 151, 152, 153] \u2014 StdUtils.getTokenBalances(address,address[]) (src/lib/forge-std/src/StdUtils.sol#150-177) ignores return value by (None,returnData) = multicall.aggregate(calls) (src/lib/forge-std/src/StdUtils.sol#170)"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/forge-std/src/StdStorage.sol:[346, 347, 348] \u2014 stdStorage.parent(StdStorage) (src/lib/forge-std/src/StdStorage.sol#346-348) ignores return value by stdStorageSafe.parent(self) (src/lib/forge-std/src/StdStorage.sol#347)"
+    },
+    {
+      "contract": "src/lib/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/lib/morpho-blue/src/Morpho.sol:[483, 484, 485, 486] \u2014 Morpho._accrueInterest(MarketParams,Id) (src/lib/morpho-blue/src/Morpho.sol#483-509) uses a dangerous strict equality:\n\t- elapsed == 0 (src/lib/morpho-blue/src/Morpho.sol#485)"
+    },
+    {
+      "contract": "src/lib/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/lib/morpho-blue/src/Morpho.sol:[269, 270, 271, 272] \u2014 Reentrancy in Morpho.repay(MarketParams,uint256,uint256,address,bytes) (src/lib/morpho-blue/src/Morpho.sol#269-298):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/lib/morpho-blue/src/Morpho.sol#281)\n\t\t- borrowRate = IIrm(marketP"
+    },
+    {
+      "contract": "src/lib/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/lib/morpho-blue/src/Morpho.sol:[483, 484, 485, 486] \u2014 Reentrancy in Morpho._accrueInterest(MarketParams,Id) (src/lib/morpho-blue/src/Morpho.sol#483-509):\n\tExternal calls:\n\t- borrowRate = IIrm(marketParams.irm).borrowRate(marketParams,market[id]) (src/lib/morpho-blue/src/Morpho.sol#488)\n\tState "
+    },
+    {
+      "contract": "src/lib/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/lib/morpho-blue/src/Morpho.sol:[169, 170, 171, 172] \u2014 Reentrancy in Morpho.supply(MarketParams,uint256,uint256,address,bytes) (src/lib/morpho-blue/src/Morpho.sol#169-197):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/lib/morpho-blue/src/Morpho.sol#181)\n\t\t- borrowRate = IIrm(market"
+    },
+    {
+      "contract": "src/lib/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/lib/morpho-blue/src/Morpho.sol:[235, 236, 237, 238] \u2014 Reentrancy in Morpho.borrow(MarketParams,uint256,uint256,address,address) (src/lib/morpho-blue/src/Morpho.sol#235-266):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/lib/morpho-blue/src/Morpho.sol#249)\n\t\t- borrowRate = IIrm(mark"
+    },
+    {
+      "contract": "src/lib/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/lib/morpho-blue/src/Morpho.sol:[323, 324, 325, 326] \u2014 Reentrancy in Morpho.withdrawCollateral(MarketParams,uint256,address,address) (src/lib/morpho-blue/src/Morpho.sol#323-342):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/lib/morpho-blue/src/Morpho.sol#333)\n\t\t- borrowRate = IIrm("
+    },
+    {
+      "contract": "src/lib/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/lib/morpho-blue/src/Morpho.sol:[200, 201, 202, 203] \u2014 Reentrancy in Morpho.withdraw(MarketParams,uint256,uint256,address,address) (src/lib/morpho-blue/src/Morpho.sol#200-230):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/lib/morpho-blue/src/Morpho.sol#214)\n\t\t- borrowRate = IIrm(ma"
+    },
+    {
+      "contract": "src/lib/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/lib/morpho-blue/src/Morpho.sol:[347, 348, 349, 350] \u2014 Reentrancy in Morpho.liquidate(MarketParams,address,uint256,uint256,bytes) (src/lib/morpho-blue/src/Morpho.sol#347-417):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/lib/morpho-blue/src/Morpho.sol#358)\n\t\t- borrowRate = IIrm(mar"
+    },
+    {
+      "contract": "src/lib/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/lib/morpho-blue/src/Morpho.sol:[123, 124, 125, 126] \u2014 Reentrancy in Morpho.setFee(MarketParams,uint256) (src/lib/morpho-blue/src/Morpho.sol#123-136):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/lib/morpho-blue/src/Morpho.sol#130)\n\t\t- borrowRate = IIrm(marketParams.irm).borrowRate"
+    },
+    {
+      "contract": "src/lib/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/morpho-blue/src/Morpho.sol:[390] \u2014 Morpho.liquidate(MarketParams,address,uint256,uint256,bytes).badDebtShares (src/lib/morpho-blue/src/Morpho.sol#390) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/morpho-blue/src/Morpho.sol:[391] \u2014 Morpho.liquidate(MarketParams,address,uint256,uint256,bytes).badDebtAssets (src/lib/morpho-blue/src/Morpho.sol#391) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/morpho-blue/src/Morpho.sol:[493] \u2014 Morpho._accrueInterest(MarketParams,Id).feeShares (src/lib/morpho-blue/src/Morpho.sol#493) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/morpho-blue/src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/morpho-blue/src/Morpho.sol:[150, 151, 152, 153] \u2014 Morpho.createMarket(MarketParams) (src/lib/morpho-blue/src/Morpho.sol#150-164) ignores return value by IIrm(marketParams.irm).borrowRate(marketParams,market[id]) (src/lib/morpho-blue/src/Morpho.sol#163)"
+    },
+    {
+      "contract": "src/lib/morpho-blue/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/lib/morpho-blue/lib/forge-std/src/StdCheats.sol:[643] \u2014 StdCheats.vm (src/lib/morpho-blue/lib/forge-std/src/StdCheats.sol#643) shadows:\n\t- StdCheatsSafe.vm (src/lib/morpho-blue/lib/forge-std/src/StdCheats.sol#11)"
+    },
+    {
+      "contract": "src/lib/morpho-blue/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/morpho-blue/lib/forge-std/src/StdCheats.sol:[381] \u2014 StdCheatsSafe.rawToConvertedEIPTx1559(StdCheatsSafe.RawTx1559).transaction (src/lib/morpho-blue/lib/forge-std/src/StdCheats.sol#381) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/morpho-blue/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/morpho-blue/lib/forge-std/src/StdCheats.sol:[361] \u2014 StdCheatsSafe.readEIP1559ScriptArtifact(string).artifact (src/lib/morpho-blue/lib/forge-std/src/StdCheats.sol#361) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/morpho-blue/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/morpho-blue/lib/forge-std/src/StdStorage.sol:[356] \u2014 stdStorage.bytesToBytes32(bytes,uint256).out (src/lib/morpho-blue/lib/forge-std/src/StdStorage.sol#356) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/morpho-blue/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/morpho-blue/lib/forge-std/src/StdCheats.sol:[397] \u2014 StdCheatsSafe.rawToConvertedEIP1559Detail(StdCheatsSafe.RawTx1559Detail).txDetail (src/lib/morpho-blue/lib/forge-std/src/StdCheats.sol#397) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/morpho-blue/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/morpho-blue/lib/forge-std/src/StdStorage.sol:[211] \u2014 stdStorageSafe.bytesToBytes32(bytes,uint256).out (src/lib/morpho-blue/lib/forge-std/src/StdStorage.sol#211) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/morpho-blue/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/morpho-blue/lib/forge-std/src/StdStorage.sol:[195] \u2014 stdStorageSafe.root(StdStorage).root_slot (src/lib/morpho-blue/lib/forge-std/src/StdStorage.sol#195) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/morpho-blue/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/morpho-blue/lib/forge-std/src/StdCheats.sol:[449] \u2014 StdCheatsSafe.rawToConvertedReceipt(StdCheatsSafe.RawReceipt).receipt (src/lib/morpho-blue/lib/forge-std/src/StdCheats.sol#449) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/morpho-blue/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/morpho-blue/lib/forge-std/src/StdStorage.sol:[189, 190, 191, 192] \u2014 stdStorageSafe.root(StdStorage) (src/lib/morpho-blue/lib/forge-std/src/StdStorage.sol#189-208) ignores return value by (found,None,parent_slot) = vm.getMappingKeyAndParentOf(who,bytes32(child)) (src/lib/morpho-blue/lib/forge-std/src/StdStor"
+    },
+    {
+      "contract": "src/lib/morpho-blue/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/morpho-blue/lib/forge-std/src/StdCheats.sol:[576, 577, 578, 579] \u2014 StdCheatsSafe.isFork() (src/lib/morpho-blue/lib/forge-std/src/StdCheats.sol#576-580) ignores return value by vm.activeFork() (src/lib/morpho-blue/lib/forge-std/src/StdCheats.sol#577-579)"
+    },
+    {
+      "contract": "src/lib/morpho-blue/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/morpho-blue/lib/forge-std/src/StdStorage.sol:[346, 347, 348] \u2014 stdStorage.parent(StdStorage) (src/lib/morpho-blue/lib/forge-std/src/StdStorage.sol#346-348) ignores return value by stdStorageSafe.parent(self) (src/lib/morpho-blue/lib/forge-std/src/StdStorage.sol#347)"
+    },
+    {
+      "contract": "src/lib/morpho-blue/lib/forge-std/src/StdUtils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/morpho-blue/lib/forge-std/src/StdUtils.sol:[151, 152, 153, 154] \u2014 StdUtils.getTokenBalances(address,address[]) (src/lib/morpho-blue/lib/forge-std/src/StdUtils.sol#151-178) ignores return value by (None,returnData) = multicall.aggregate(calls) (src/lib/morpho-blue/lib/forge-std/src/StdUtils.sol#171)"
+    },
+    {
+      "contract": "src/lib/morpho-blue/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/morpho-blue/lib/forge-std/src/StdStorage.sol:[32, 33, 34, 35] \u2014 stdStorageSafe.find(StdStorage) (src/lib/morpho-blue/lib/forge-std/src/StdStorage.sol#32-109) ignores return value by (reads,None) = vm.accesses(address(who)) (src/lib/morpho-blue/lib/forge-std/src/StdStorage.sol#50)"
+    },
+    {
+      "contract": "src/lib/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/lib/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol:[490] \u2014 StdCheats.vm (src/lib/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol#490) shadows:\n\t- StdCheatsSafe.vm (src/lib/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol#10)"
+    },
+    {
+      "contract": "src/lib/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol:[257] \u2014 StdCheatsSafe.rawToConvertedEIPTx1559(StdCheatsSafe.RawTx1559).transaction (src/lib/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol#257) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol:[237] \u2014 StdCheatsSafe.readEIP1559ScriptArtifact(string).artifact (src/lib/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol#237) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/universal-rewards-distributor/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/universal-rewards-distributor/lib/forge-std/src/StdStorage.sol:[305] \u2014 stdStorage.bytesToBytes32(bytes,uint256).out (src/lib/universal-rewards-distributor/lib/forge-std/src/StdStorage.sol#305) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol:[273] \u2014 StdCheatsSafe.rawToConvertedEIP1559Detail(StdCheatsSafe.RawTx1559Detail).txDetail (src/lib/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol#273) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/universal-rewards-distributor/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/universal-rewards-distributor/lib/forge-std/src/StdStorage.sol:[172] \u2014 stdStorageSafe.bytesToBytes32(bytes,uint256).out (src/lib/universal-rewards-distributor/lib/forge-std/src/StdStorage.sol#172) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol:[325] \u2014 StdCheatsSafe.rawToConvertedReceipt(StdCheatsSafe.RawReceipt).receipt (src/lib/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol#325) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/universal-rewards-distributor/lib/forge-std/src/StdUtils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/universal-rewards-distributor/lib/forge-std/src/StdUtils.sol:[144, 145, 146, 147] \u2014 StdUtils.getTokenBalances(address,address[]) (src/lib/universal-rewards-distributor/lib/forge-std/src/StdUtils.sol#144-171) ignores return value by (None,returnData) = multicall.aggregate(calls) (src/lib/universal-rewards-distributor/lib/fo"
+    },
+    {
+      "contract": "src/lib/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol:[438, 439, 440, 441] \u2014 StdCheatsSafe.isFork() (src/lib/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol#438-442) ignores return value by vm.activeFork() (src/lib/universal-rewards-distributor/lib/forge-std/src/StdCheats.sol#439-441)"
+    },
+    {
+      "contract": "src/lib/universal-rewards-distributor/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/universal-rewards-distributor/lib/forge-std/src/StdStorage.sol:[32, 33, 34, 35] \u2014 stdStorageSafe.find(StdStorage) (src/lib/universal-rewards-distributor/lib/forge-std/src/StdStorage.sol#32-105) ignores return value by (reads,None) = vm.accesses(address(who)) (src/lib/universal-rewards-distributor/lib/forge-std/src/StdSto"
+    },
+    {
+      "contract": "src/lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[123, 124, 125, 126] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/lib/openzeppelin-contracts/contracts/utils/math/Math.sol#123-202) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (src/lib/openzeppelin-con"
+    },
+    {
+      "contract": "src/src/MetaMorpho.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/src/MetaMorpho.sol:[803, 804, 805, 806] \u2014 Reentrancy in MetaMorpho._withdrawMorpho(uint256) (src/src/MetaMorpho.sol#803-824):\n\tExternal call allowing reentrancy:\n\t- MORPHO.withdraw(marketParams,toWithdraw,0,address(this),address(this)) (src/src/MetaMorpho.sol#815-817)\n\tBalance read"
+    },
+    {
+      "contract": "src/lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[123, 124, 125, 126] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/lib/openzeppelin-contracts/contracts/utils/math/Math.sol#123-202) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/lib/openzeppelin-contracts/contracts"
+    },
+    {
+      "contract": "src/src/MetaMorpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/src/MetaMorpho.sol:[828, 829, 830, 831] \u2014 MetaMorpho._simulateWithdrawMorpho(uint256) (src/src/MetaMorpho.sol#828-854) uses a dangerous strict equality:\n\t- assets == 0 (src/src/MetaMorpho.sol#850)"
+    },
+    {
+      "contract": "src/src/MetaMorpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/src/MetaMorpho.sol:[803, 804, 805, 806] \u2014 MetaMorpho._withdrawMorpho(uint256) (src/src/MetaMorpho.sol#803-824) uses a dangerous strict equality:\n\t- assets == 0 (src/src/MetaMorpho.sol#820)"
+    },
+    {
+      "contract": "src/src/MetaMorpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/src/MetaMorpho.sol:[771, 772, 773, 774] \u2014 MetaMorpho._supplyMorpho(uint256) (src/src/MetaMorpho.sol#771-800) uses a dangerous strict equality:\n\t- assets == 0 (src/src/MetaMorpho.sol#796)"
+    },
+    {
+      "contract": "src/src/MetaMorpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/src/MetaMorpho.sol:[382] \u2014 MetaMorpho.reallocate(MarketAllocation[]).shares (src/src/MetaMorpho.sol#382) is a local variable never initialized"
+    },
+    {
+      "contract": "src/src/MetaMorpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/src/MetaMorpho.sol:[370] \u2014 MetaMorpho.reallocate(MarketAllocation[]).totalWithdrawn (src/src/MetaMorpho.sol#370) is a local variable never initialized"
+    },
+    {
+      "contract": "src/src/MetaMorpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/src/MetaMorpho.sol:[369] \u2014 MetaMorpho.reallocate(MarketAllocation[]).totalSupplied (src/src/MetaMorpho.sol#369) is a local variable never initialized"
+    },
+    {
+      "contract": "src/src/MetaMorpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/src/MetaMorpho.sol:[614, 615, 616, 617] \u2014 MetaMorpho._maxDeposit() (src/src/MetaMorpho.sol#614-628) ignores return value by (totalSupplyAssets,totalSupplyShares,None,None) = MORPHO.expectedMarketBalances(_marketParams(id)) (src/src/MetaMorpho.sol#622)"
+    },
+    {
+      "contract": "src/src/MetaMorpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/src/MetaMorpho.sol:[368, 369, 370, 371] \u2014 MetaMorpho.reallocate(MarketAllocation[]) (src/src/MetaMorpho.sol#368-417) ignores return value by (None,suppliedShares) = MORPHO.supply(allocation.marketParams,suppliedAssets,0,address(this),) (src/src/MetaMorpho.sol#407-408)"
+    },
+    {
+      "contract": "src/src/MetaMorpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/src/MetaMorpho.sol:[828, 829, 830, 831] \u2014 MetaMorpho._simulateWithdrawMorpho(uint256) (src/src/MetaMorpho.sol#828-854) ignores return value by (totalSupplyAssets,totalSupplyShares,totalBorrowAssets,None) = MORPHO.expectedMarketBalances(marketParams) (src/src/MetaMorpho.sol#834-835)"
+    },
+    {
+      "contract": "src/src/MetaMorpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/src/MetaMorpho.sol:[803, 804, 805, 806] \u2014 MetaMorpho._withdrawMorpho(uint256) (src/src/MetaMorpho.sol#803-824) ignores return value by MORPHO.withdraw(marketParams,toWithdraw,0,address(this),address(this)) (src/src/MetaMorpho.sol#815-817)"
+    },
+    {
+      "contract": "src/src/MetaMorpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/src/MetaMorpho.sol:[771, 772, 773, 774] \u2014 MetaMorpho._supplyMorpho(uint256) (src/src/MetaMorpho.sol#771-800) ignores return value by MORPHO.supply(marketParams,toSupply,0,address(this),) (src/src/MetaMorpho.sol#791-793)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 538.358,
+  "repeat": 1,
+  "unit_category": "NEG-HARDENED",
+  "year_stratum": "2024"
+}

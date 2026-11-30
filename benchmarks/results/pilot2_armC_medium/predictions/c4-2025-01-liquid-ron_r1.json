@@ -1,0 +1,74 @@
+{
+  "unit_id": "c4-2025-01-liquid-ron",
+  "arm": "C",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "40e94825d6de20c4",
+  "findings": [
+    {
+      "contract": "LiquidRon",
+      "function": "deposit(uint256,address)",
+      "severity": "High",
+      "mechanism_class": "erc4626-share-price-inflation",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "First-depositor donation attack inflates share price (decimalsOffset 0)",
+      "evidence": "Share math (_convertToAssets L419-425 / OZ previewDeposit) uses only the default +1 asset / +1 share virtual offsets since _decimalsOffset() is never overridden. A direct WRON transfer to the vault raises super.totalAssets() with no share mint, so the next depositor's previewDeposit rounds down toward 0 shares; the attacker then redeems their 1 share for the victim's assets. totalAssets() = super.totalAssets() + getTotalStaked() + getTotalRewards() is 0 at deployment, so no minimum-liquidity or dead-share guard protects the first deposit."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "onlyOperator (modifier, L90-93)",
+      "severity": "High",
+      "mechanism_class": "inverted-access-control",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Inverted onlyOperator rejects every operator and can permanently brick withdrawal processing",
+      "evidence": "Guard is `if (msg.sender != owner() || operator[msg.sender]) revert;` \u2014 any address in the operator mapping (including the owner if updateOperator(owner,true) was called) always reverts, and no non-owner can ever pass. Every operational path (harvest, harvestAndDelegateRewards, delegateAmount, redelegateAmount, undelegateAmount, finaliseRonRewardsForEpoch) is gated by it, so with the intended owner+operator configuration all calls revert and withdrawal epochs can never be FINALISED; requested shares remain locked at address(this) and staked RON cannot be recalled, freezing user funds."
+    },
+    {
+      "contract": "LiquidProxy",
+      "function": "undelegateAmount(uint256[],address[])",
+      "severity": "High",
+      "mechanism_class": "async-undelegation-assumption",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Undelegation assumes synchronous RON delivery and reverts, locking staked principal",
+      "evidence": "L84-91 calls IRoninValidator.bulkUndelegate then immediately `_depositRONTo(vault, totalUndelegated)`, which invokes IWRON.deposit{value: totalUndelegated}() requiring the proxy to already hold that much native RON. Ronin undelegation is queued (waiting period; IRoninValidator exposes no finalize/claim method), so the proxy balance is 0 at that point and the wrap reverts. Because this is the vault's only mechanism to recall staked RON (LiquidRon.undelegateAmount L204-210 just forwards it), withdrawals beyond accrued rewards cannot be serviced and finalise/redeem revert."
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.051613,
+  "cost_reported_usd": 1.1372778,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 541.454,
+  "num_turns": 12,
+  "input_tokens": 64357,
+  "output_tokens": 55646,
+  "cache_read_input_tokens": 365056,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 64357,
+    "output_tokens": 55646,
+    "cache_read_input_tokens": 365056,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.207175
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2025"
+}

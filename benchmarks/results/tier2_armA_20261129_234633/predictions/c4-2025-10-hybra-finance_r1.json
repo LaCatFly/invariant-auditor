@@ -1,0 +1,425 @@
+{
+  "unit_id": "c4-2025-10-hybra-finance",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/cl/contracts/core/libraries/FullMath.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/cl/contracts/core/libraries/FullMath.sol:[14, 15, 16, 17] \u2014 FullMath.mulDiv(uint256,uint256,uint256) (src/cl/contracts/core/libraries/FullMath.sol#14-102) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inv = (3 * denominator) ^ 2 (src/cl/contracts/core/libraries/FullMath."
+    },
+    {
+      "contract": "src/cl/contracts/core/libraries/FullMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/cl/contracts/core/libraries/FullMath.sol:[14, 15, 16, 17] \u2014 FullMath.mulDiv(uint256,uint256,uint256) (src/cl/contracts/core/libraries/FullMath.sol#14-102) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/cl/contracts/core/libraries/FullMath.sol#63)\n\t- i"
+    },
+    {
+      "contract": "src/cl/contracts/core/fees/DynamicSwapFeeModule.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tx-origin",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tx-origin",
+      "evidence": "src/cl/contracts/core/fees/DynamicSwapFeeModule.sol:[152, 153, 154, 155] \u2014 DynamicSwapFeeModule.getFee(address) (src/cl/contracts/core/fees/DynamicSwapFeeModule.sol#152-175) uses tx.origin for authorization: discounted[tx.origin] > 0 (src/cl/contracts/core/fees/DynamicSwapFeeModule.sol#169)"
+    },
+    {
+      "contract": "src/cl/contracts/core/fees/DynamicSwapFeeModule.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/cl/contracts/core/fees/DynamicSwapFeeModule.sol:[187] \u2014 DynamicSwapFeeModule._getDynamicFee(address,uint256).twAvgTick (src/cl/contracts/core/fees/DynamicSwapFeeModule.sol#187) is a local variable never initialized"
+    },
+    {
+      "contract": "src/cl/contracts/core/fees/DynamicSwapFeeModule.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/cl/contracts/core/fees/DynamicSwapFeeModule.sol:[177, 178, 179, 180] \u2014 DynamicSwapFeeModule._getDynamicFee(address,uint256) (src/cl/contracts/core/fees/DynamicSwapFeeModule.sol#177-197) ignores return value by (None,currentTick,None,observationCardinality,None,None) = ICLPool(_pool).slot0() (src/cl/contracts/c"
+    },
+    {
+      "contract": "src/cl/lib/ExcessivelySafeCall/lib/ds-test/demo/demo.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/cl/lib/ExcessivelySafeCall/lib/ds-test/demo/demo.sol:[43, 44, 45] \u2014 DemoTest.test_trace() (src/cl/lib/ExcessivelySafeCall/lib/ds-test/demo/demo.sol#43-45) ignores return value by this.echo(string 1,string 2) (src/cl/lib/ExcessivelySafeCall/lib/ds-test/demo/demo.sol#44)"
+    },
+    {
+      "contract": "src/cl/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/cl/lib/forge-std/src/StdStorage.sol:[316, 317, 318, 319] \u2014 stdStorageSafe.getMaskByOffsets(uint256,uint256) (src/cl/lib/forge-std/src/StdStorage.sol#316-322) contains an incorrect shift operation: mask = 1 << 256 - offsetRight + offsetLeft - 1 << offsetRight (src/cl/lib/forge-std/src/StdStorage.sol"
+    },
+    {
+      "contract": "src/cl/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/cl/lib/forge-std/src/StdCheats.sol:[643] \u2014 StdCheats.vm (src/cl/lib/forge-std/src/StdCheats.sol#643) shadows:\n\t- StdCheatsSafe.vm (src/cl/lib/forge-std/src/StdCheats.sol#11)"
+    },
+    {
+      "contract": "src/cl/lib/forge-std/src/mocks/MockERC721.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/cl/lib/forge-std/src/mocks/MockERC721.sol:[8, 9, 10, 11] \u2014 Contract locking ether found:\n\tContract MockERC721 (src/cl/lib/forge-std/src/mocks/MockERC721.sol#8-231) has payable functions:\n\t - IERC721.safeTransferFrom(address,address,uint256,bytes) (src/cl/lib/forge-std/src/interfaces/IERC721.sol#53)"
+    },
+    {
+      "contract": "src/cl/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/cl/lib/forge-std/src/StdCheats.sol:[381] \u2014 StdCheatsSafe.rawToConvertedEIPTx1559(StdCheatsSafe.RawTx1559).transaction (src/cl/lib/forge-std/src/StdCheats.sol#381) is a local variable never initialized"
+    },
+    {
+      "contract": "src/cl/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/cl/lib/forge-std/src/StdCheats.sol:[361] \u2014 StdCheatsSafe.readEIP1559ScriptArtifact(string).artifact (src/cl/lib/forge-std/src/StdCheats.sol#361) is a local variable never initialized"
+    },
+    {
+      "contract": "src/cl/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/cl/lib/forge-std/src/StdCheats.sol:[397] \u2014 StdCheatsSafe.rawToConvertedEIP1559Detail(StdCheatsSafe.RawTx1559Detail).txDetail (src/cl/lib/forge-std/src/StdCheats.sol#397) is a local variable never initialized"
+    },
+    {
+      "contract": "src/cl/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/cl/lib/forge-std/src/StdStorage.sol:[283] \u2014 stdStorageSafe.bytesToBytes32(bytes,uint256).out (src/cl/lib/forge-std/src/StdStorage.sol#283) is a local variable never initialized"
+    },
+    {
+      "contract": "src/cl/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/cl/lib/forge-std/src/StdStorage.sol:[267] \u2014 stdStorageSafe.root(StdStorage).root_slot (src/cl/lib/forge-std/src/StdStorage.sol#267) is a local variable never initialized"
+    },
+    {
+      "contract": "src/cl/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/cl/lib/forge-std/src/StdCheats.sol:[449] \u2014 StdCheatsSafe.rawToConvertedReceipt(StdCheatsSafe.RawReceipt).receipt (src/cl/lib/forge-std/src/StdCheats.sol#449) is a local variable never initialized"
+    },
+    {
+      "contract": "src/cl/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/cl/lib/forge-std/src/StdStorage.sol:[261, 262, 263, 264] \u2014 stdStorageSafe.root(StdStorage) (src/cl/lib/forge-std/src/StdStorage.sol#261-280) ignores return value by (found,None,parent_slot) = vm.getMappingKeyAndParentOf(who,bytes32(root_slot)) (src/cl/lib/forge-std/src/StdStorage.sol#277)"
+    },
+    {
+      "contract": "src/cl/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/cl/lib/forge-std/src/StdCheats.sol:[576, 577, 578, 579] \u2014 StdCheatsSafe.isFork() (src/cl/lib/forge-std/src/StdCheats.sol#576-580) ignores return value by vm.activeFork() (src/cl/lib/forge-std/src/StdCheats.sol#577-579)"
+    },
+    {
+      "contract": "src/cl/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/cl/lib/forge-std/src/StdStorage.sol:[106, 107, 108, 109] \u2014 stdStorageSafe.find(StdStorage,bool) (src/cl/lib/forge-std/src/StdStorage.sol#106-169) ignores return value by (reads,None) = vm.accesses(address(who)) (src/cl/lib/forge-std/src/StdStorage.sol#121)"
+    },
+    {
+      "contract": "src/cl/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/cl/lib/forge-std/src/StdStorage.sol:[466, 467, 468] \u2014 stdStorage.parent(StdStorage) (src/cl/lib/forge-std/src/StdStorage.sol#466-468) ignores return value by stdStorageSafe.parent(self) (src/cl/lib/forge-std/src/StdStorage.sol#467)"
+    },
+    {
+      "contract": "src/cl/lib/forge-std/src/StdUtils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/cl/lib/forge-std/src/StdUtils.sol:[151, 152, 153, 154] \u2014 StdUtils.getTokenBalances(address,address[]) (src/cl/lib/forge-std/src/StdUtils.sol#151-178) ignores return value by (None,returnData) = multicall.aggregate(calls) (src/cl/lib/forge-std/src/StdUtils.sol#171)"
+    },
+    {
+      "contract": "src/ve33/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/ve33/lib/forge-std/src/StdStorage.sol:[316, 317, 318, 319] \u2014 stdStorageSafe.getMaskByOffsets(uint256,uint256) (src/ve33/lib/forge-std/src/StdStorage.sol#316-322) contains an incorrect shift operation: mask = 1 << 256 - offsetRight + offsetLeft - 1 << offsetRight (src/ve33/lib/forge-std/src/StdStorage"
+    },
+    {
+      "contract": "src/ve33/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/ve33/lib/forge-std/src/StdCheats.sol:[655] \u2014 StdCheats.vm (src/ve33/lib/forge-std/src/StdCheats.sol#655) shadows:\n\t- StdCheatsSafe.vm (src/ve33/lib/forge-std/src/StdCheats.sol#11)"
+    },
+    {
+      "contract": "src/ve33/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tautology",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tautology",
+      "evidence": "src/ve33/lib/forge-std/src/StdStorage.sol:[106, 107, 108, 109] \u2014 stdStorageSafe.find(StdStorage,bool) (src/ve33/lib/forge-std/src/StdStorage.sol#106-169) contains a tautology or contradiction:\n\t- -- i >= 0 (src/ve33/lib/forge-std/src/StdStorage.sol#126)"
+    },
+    {
+      "contract": "src/ve33/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/ve33/lib/forge-std/src/StdCheats.sol:[393] \u2014 StdCheatsSafe.rawToConvertedEIPTx1559(StdCheatsSafe.RawTx1559).transaction (src/ve33/lib/forge-std/src/StdCheats.sol#393) is a local variable never initialized"
+    },
+    {
+      "contract": "src/ve33/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/ve33/lib/forge-std/src/StdCheats.sol:[373] \u2014 StdCheatsSafe.readEIP1559ScriptArtifact(string).artifact (src/ve33/lib/forge-std/src/StdCheats.sol#373) is a local variable never initialized"
+    },
+    {
+      "contract": "src/ve33/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/ve33/lib/forge-std/src/StdCheats.sol:[409] \u2014 StdCheatsSafe.rawToConvertedEIP1559Detail(StdCheatsSafe.RawTx1559Detail).txDetail (src/ve33/lib/forge-std/src/StdCheats.sol#409) is a local variable never initialized"
+    },
+    {
+      "contract": "src/ve33/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/ve33/lib/forge-std/src/StdStorage.sol:[283] \u2014 stdStorageSafe.bytesToBytes32(bytes,uint256).out (src/ve33/lib/forge-std/src/StdStorage.sol#283) is a local variable never initialized"
+    },
+    {
+      "contract": "src/ve33/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/ve33/lib/forge-std/src/StdStorage.sol:[267] \u2014 stdStorageSafe.root(StdStorage).root_slot (src/ve33/lib/forge-std/src/StdStorage.sol#267) is a local variable never initialized"
+    },
+    {
+      "contract": "src/ve33/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/ve33/lib/forge-std/src/StdCheats.sol:[461] \u2014 StdCheatsSafe.rawToConvertedReceipt(StdCheatsSafe.RawReceipt).receipt (src/ve33/lib/forge-std/src/StdCheats.sol#461) is a local variable never initialized"
+    },
+    {
+      "contract": "src/ve33/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/ve33/lib/forge-std/src/StdStorage.sol:[106, 107, 108, 109] \u2014 stdStorageSafe.find(StdStorage,bool) (src/ve33/lib/forge-std/src/StdStorage.sol#106-169) ignores return value by (reads,None) = vm.accesses(address(who)) (src/ve33/lib/forge-std/src/StdStorage.sol#121)"
+    },
+    {
+      "contract": "src/ve33/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/ve33/lib/forge-std/src/StdCheats.sol:[588, 589, 590, 591] \u2014 StdCheatsSafe.isFork() (src/ve33/lib/forge-std/src/StdCheats.sol#588-592) ignores return value by vm.activeFork() (src/ve33/lib/forge-std/src/StdCheats.sol#589-591)"
+    },
+    {
+      "contract": "src/ve33/lib/forge-std/src/StdUtils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/ve33/lib/forge-std/src/StdUtils.sol:[133, 134, 135, 136] \u2014 StdUtils.getTokenBalances(address,address[]) (src/ve33/lib/forge-std/src/StdUtils.sol#133-160) ignores return value by (None,returnData) = multicall.aggregate(calls) (src/ve33/lib/forge-std/src/StdUtils.sol#153)"
+    },
+    {
+      "contract": "src/ve33/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/ve33/lib/forge-std/src/StdStorage.sol:[466, 467, 468] \u2014 stdStorage.parent(StdStorage) (src/ve33/lib/forge-std/src/StdStorage.sol#466-468) ignores return value by stdStorageSafe.parent(self) (src/ve33/lib/forge-std/src/StdStorage.sol#467)"
+    },
+    {
+      "contract": "src/ve33/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/ve33/lib/forge-std/src/StdStorage.sol:[261, 262, 263, 264] \u2014 stdStorageSafe.root(StdStorage) (src/ve33/lib/forge-std/src/StdStorage.sol#261-280) ignores return value by (found,None,parent_slot) = vm.getMappingKeyAndParentOf(who,bytes32(child)) (src/ve33/lib/forge-std/src/StdStorage.sol#269)"
+    },
+    {
+      "contract": "src/cl/contracts/core/libraries/TickMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/cl/contracts/core/libraries/TickMath.sol:[23, 24, 25, 26] \u2014 TickMath.getSqrtRatioAtTick(int24) (src/cl/contracts/core/libraries/TickMath.sol#23-54) performs a multiplication on the result of a division:\n\t- ratio = (ratio * 0xf3392b0822b70005940c7a398e4b70f3) >> 128 (src/cl/contracts/core/libraries/T"
+    },
+    {
+      "contract": "src/cl/contracts/periphery/libraries/OracleLibrary.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/cl/contracts/periphery/libraries/OracleLibrary.sol:[144] \u2014 OracleLibrary.getWeightedArithmeticMeanTick(OracleLibrary.WeightedTickData[]).numerator (src/cl/contracts/periphery/libraries/OracleLibrary.sol#144) is a local variable never initialized"
+    },
+    {
+      "contract": "src/cl/contracts/periphery/libraries/OracleLibrary.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/cl/contracts/periphery/libraries/OracleLibrary.sol:[147] \u2014 OracleLibrary.getWeightedArithmeticMeanTick(OracleLibrary.WeightedTickData[]).denominator (src/cl/contracts/periphery/libraries/OracleLibrary.sol#147) is a local variable never initialized"
+    },
+    {
+      "contract": "src/cl/contracts/periphery/libraries/OracleLibrary.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/cl/contracts/periphery/libraries/OracleLibrary.sol:[73, 74, 75, 76] \u2014 OracleLibrary.getOldestObservationSecondsAgo(address) (src/cl/contracts/periphery/libraries/OracleLibrary.sol#73-87) ignores return value by (observationTimestamp,None,None,initialized) = ICLPool(pool).observations((observationIndex + 1) % "
+    },
+    {
+      "contract": "src/cl/contracts/periphery/libraries/OracleLibrary.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/cl/contracts/periphery/libraries/OracleLibrary.sol:[92, 93, 94, 95] \u2014 OracleLibrary.getBlockStartingTickAndLiquidity(address) (src/cl/contracts/periphery/libraries/OracleLibrary.sol#92-124) ignores return value by (observationTimestamp,tickCumulative,secondsPerLiquidityCumulativeX128,None) = ICLPool(pool).obs"
+    },
+    {
+      "contract": "src/cl/lib/base64/base64.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/cl/lib/base64/base64.sol:[15, 16, 17, 18] \u2014 Base64.encode(bytes) (src/cl/lib/base64/base64.sol#15-66) performs a multiplication on the result of a division:\n\t- encodedLen = 4 * ((data.length + 2) / 3) (src/cl/lib/base64/base64.sol#22)"
+    },
+    {
+      "contract": "src/cl/lib/base64/base64.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/cl/lib/base64/base64.sol:[68, 69, 70, 71] \u2014 Base64.decode(string) (src/cl/lib/base64/base64.sol#68-129) performs a multiplication on the result of a division:\n\t- decodedLen = (data.length / 4) * 3 (src/cl/lib/base64/base64.sol#78)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 166.649,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2025"
+}

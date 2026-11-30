@@ -1,0 +1,55 @@
+{
+  "unit_id": "matched-dl-rank-trading-bsc",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/@openzeppelin/contracts/utils/math/Math.sol:[123, 124, 125, 126] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/@openzeppelin/contracts/utils/math/Math.sol#123-202) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (src/@openzeppelin/contracts/utils/mat"
+    },
+    {
+      "contract": "src/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/@openzeppelin/contracts/utils/math/Math.sol:[123, 124, 125, 126] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/@openzeppelin/contracts/utils/math/Math.sol#123-202) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/@openzeppelin/contracts/utils/math/Math.sol#169)\n"
+    },
+    {
+      "contract": "src/@openzeppelin/contracts/governance/utils/Votes.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/@openzeppelin/contracts/governance/utils/Votes.sol:[231, 232, 233, 234] \u2014 Votes._push(Checkpoints.Trace208,function(uint208,uint208) returns(uint208),uint208) (src/@openzeppelin/contracts/governance/utils/Votes.sol#231-237) ignores return value by store.push(clock(),op(store.latest(),delta)) (src/@openzeppelin/co"
+    },
+    {
+      "contract": "src/@openzeppelin/contracts/utils/types/Time.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/@openzeppelin/contracts/utils/types/Time.sol:[90, 91, 92, 93] \u2014 Time.get(Time.Delay) (src/@openzeppelin/contracts/utils/types/Time.sol#90-93) ignores return value by (delay,None,None) = self.getFull() (src/@openzeppelin/contracts/utils/types/Time.sol#91)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 2.173,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

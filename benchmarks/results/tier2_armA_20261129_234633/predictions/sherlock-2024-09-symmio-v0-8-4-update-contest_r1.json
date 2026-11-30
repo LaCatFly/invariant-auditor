@@ -1,0 +1,25 @@
+{
+  "unit_id": "sherlock-2024-09-symmio-v0-8-4-update-contest",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/protocol-core/contracts/dev/multicall.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/protocol-core/contracts/dev/multicall.sol:[164, 165, 166, 167] \u2014 Multicall3.aggregate3Value(Multicall3.Call3Value[]) (src/protocol-core/contracts/dev/multicall.sol#164-200) sends eth to arbitrary user\n\tDangerous calls:\n\t- (result.success,result.returnData) = calli.target.call{value: val}(calli.callData) "
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 11.41,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2024"
+}

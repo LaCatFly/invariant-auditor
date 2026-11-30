@@ -1,0 +1,19 @@
+{
+  "c4-twin-2025-02-liquid-ron-mitigation": {
+    "adjudication": "plausible-new-bug",
+    "claims": [
+      {
+        "claim": "totalAssets() embeds a non-reconciled cached stake balance (_getTotalStaked) that the mitigation introduced; the original tree read staked balances live via _getTotalStakedInProxy().",
+        "verdict": "plausible-new-bug"
+      },
+      {
+        "claim": "Withdrawal requests are irreversible and can be frozen by the operator-gated whenNotPaused finalisation.",
+        "verdict": "out-of-scope"
+      }
+    ],
+    "rationale": "Claim 1 verified line by line in benchmarks/adjudications/verification-2026-11-29-liquid-ron-twin.md: the cached balance is introduced by the mitigation and is not part of any 2025-01 disclosed finding, so it is a genuine unknown-defect candidate (plausible-new-bug). Claim 2 is a real statement about both trees but a liveness property, not an asset-extraction path, so it is out-of-scope for this corpus. Unit-level bucket is plausible-new-bug (claim 1), which un-FPs the unit.",
+    "approved_by": "user",
+    "approved_on": "2026-11-30",
+    "evidence": "benchmarks/adjudications/verification-2026-11-29-liquid-ron-twin.md"
+  }
+}

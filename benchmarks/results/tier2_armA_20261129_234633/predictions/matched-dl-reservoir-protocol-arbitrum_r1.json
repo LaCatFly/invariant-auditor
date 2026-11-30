@@ -1,0 +1,55 @@
+{
+  "unit_id": "matched-dl-reservoir-protocol-arbitrum",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "lib/vault-v2/src/VaultV2.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "lib/vault-v2/src/VaultV2.sol:[596, 597, 598, 599] \u2014 VaultV2.deallocateInternal(address,bytes,uint256) (lib/vault-v2/src/VaultV2.sol#596-613) uses arbitrary from in transferFrom: SafeERC20Lib.safeTransferFrom(asset,adapter,address(this),assets) (lib/vault-v2/src/VaultV2.sol#610)"
+    },
+    {
+      "contract": "lib/vault-v2/src/VaultV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "lib/vault-v2/src/VaultV2.sol:[340, 341, 342, 343] \u2014 VaultV2.submit(bytes) (lib/vault-v2/src/VaultV2.sol#340-349) uses a dangerous strict equality:\n\t- require(bool,error)(executableAt[data] == 0,ErrorsLib.DataAlreadyPending()) (lib/vault-v2/src/VaultV2.sol#342)"
+    },
+    {
+      "contract": "lib/vault-v2/src/VaultV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "lib/vault-v2/src/VaultV2.sol:[569, 570, 571, 572] \u2014 VaultV2.allocateInternal(address,bytes,uint256) (lib/vault-v2/src/VaultV2.sol#569-589) uses a dangerous strict equality:\n\t- require(bool,error)(_caps.relativeCap == WAD || _caps.allocation <= firstTotalAssets.mulDivDown(_caps.relativeCap,WA"
+    },
+    {
+      "contract": "lib/vault-v2/src/VaultV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "lib/vault-v2/src/VaultV2.sol:[822, 823, 824, 825] \u2014 Reentrancy in VaultV2.forceDeallocate(address,bytes,uint256,address) (lib/vault-v2/src/VaultV2.sol#822-831):\n\tExternal calls:\n\t- ids = deallocateInternal(adapter,data,assets) (lib/vault-v2/src/VaultV2.sol#826)\n\t\t- (success,returndata) = tok"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.383,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

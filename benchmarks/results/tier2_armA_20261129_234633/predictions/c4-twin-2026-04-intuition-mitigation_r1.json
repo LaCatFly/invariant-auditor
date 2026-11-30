@@ -1,0 +1,15 @@
+{
+  "unit_id": "c4-twin-2026-04-intuition-mitigation",
+  "arm": "A",
+  "status": "timeout",
+  "compile_status": "timeout",
+  "root_contract_hit": false,
+  "stderr_tail": "solc 0.8.38: EIP7702Proxy.t.sol",
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 903.698,
+  "repeat": 1,
+  "unit_category": "NEG-TWIN",
+  "year_stratum": "2026"
+}

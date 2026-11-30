@@ -1,0 +1,15 @@
+{
+  "unit_id": "c4-2026-03-intuition",
+  "arm": "A",
+  "status": "timeout",
+  "compile_status": "timeout",
+  "root_contract_hit": false,
+  "stderr_tail": "solc 0.8.38: StdStyle.t.sol",
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 906.992,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2026"
+}

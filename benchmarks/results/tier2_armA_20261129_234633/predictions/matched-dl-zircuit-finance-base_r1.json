@@ -1,0 +1,115 @@
+{
+  "unit_id": "matched-dl-zircuit-finance-base",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/c1/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/c1/@openzeppelin/contracts/utils/math/Math.sol:[204, 205, 206, 207] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/c1/@openzeppelin/contracts/utils/math/Math.sol#204-275) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (src/c1/@openzeppelin/contracts/uti"
+    },
+    {
+      "contract": "src/c1/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c1/@openzeppelin/contracts/utils/math/Math.sol:[204, 205, 206, 207] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/c1/@openzeppelin/contracts/utils/math/Math.sol#204-275) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/c1/@openzeppelin/contracts/utils/math/Math.sol"
+    },
+    {
+      "contract": "src/c1/contracts/vault/strategy-manager/StrategyManager.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c1/contracts/vault/strategy-manager/StrategyManager.sol:[347, 348, 349, 350] \u2014 StrategyManager._removeDust(int256) (src/c1/contracts/vault/strategy-manager/StrategyManager.sol#347-355) performs a multiplication on the result of a division:\n\t- amountLD = (_amountLD / _decimalConversionRate) * _decimalConversionRate (sr"
+    },
+    {
+      "contract": "src/c1/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c1/@openzeppelin/contracts/utils/math/Math.sol:[315, 316, 317, 318] \u2014 Math.invMod(uint256,uint256) (src/c1/@openzeppelin/contracts/utils/math/Math.sol#315-361) performs a multiplication on the result of a division:\n\t- quotient = gcd / remainder (src/c1/@openzeppelin/contracts/utils/math/Math.sol#337)\n\t- (gcd,"
+    },
+    {
+      "contract": "src/c1/contracts/vault/strategy-manager/StrategyManager.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/contracts/vault/strategy-manager/StrategyManager.sol:[208, 209, 210, 211] \u2014 StrategyManager.reportDelta(address) (src/c1/contracts/vault/strategy-manager/StrategyManager.sol#208-277) uses a dangerous strict equality:\n\t- delta == 0 (src/c1/contracts/vault/strategy-manager/StrategyManager.sol#273)"
+    },
+    {
+      "contract": "src/c1/contracts/vault/strategy-manager/StrategyManager.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c1/contracts/vault/strategy-manager/StrategyManager.sol:[399, 400, 401, 402] \u2014 Reentrancy in StrategyManager.freeFunds(address,uint256,uint256) (src/c1/contracts/vault/strategy-manager/StrategyManager.sol#399-426):\n\tExternal calls:\n\t- underlyingReceived = IERC4626(_strategy).redeem(_sharesAmount,address(this),address("
+    },
+    {
+      "contract": "src/c1/contracts/vault/strategy-manager/StrategyManager.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c1/contracts/vault/strategy-manager/StrategyManager.sol:[219] \u2014 StrategyManager.reportDelta(address).delta (src/c1/contracts/vault/strategy-manager/StrategyManager.sol#219) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c1/contracts/vault/strategy-manager/StrategyManager.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c1/contracts/vault/strategy-manager/StrategyManager.sol:[194] \u2014 StrategyManager.quoteReport().message (src/c1/contracts/vault/strategy-manager/StrategyManager.sol#194) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c1/@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c1/@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol:[67, 68, 69, 70] \u2014 ERC1967Utils.upgradeToAndCall(address,bytes) (src/c1/@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol#67-76) ignores return value by Address.functionDelegateCall(newImplementation,data) (src/c1/@openzeppelin/contracts/proxy/ERC1967/ER"
+    },
+    {
+      "contract": "src/c1/@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c1/@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol:[157, 158, 159, 160] \u2014 ERC1967Utils.upgradeBeaconToAndCall(address,bytes) (src/c1/@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol#157-166) ignores return value by Address.functionDelegateCall(IBeacon(newBeacon).implementation(),data) (src/c1/@openzeppelin/"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 3.089,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2026"
+}

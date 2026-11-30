@@ -1,0 +1,145 @@
+{
+  "unit_id": "matched-dl-flying-tulip-lend-bsc",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol:[657, 658, 659, 660] \u2014 Reentrancy in ftYieldWrapper._withdrawCore(uint256,address) (lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol#657-740):\n\tExternal call allowing reentrancy:\n\t- received = strategies[i].withdraw(toRequest) (lib/ft-common-contracts"
+    },
+    {
+      "contract": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol:[742, 743, 744, 745] \u2014 Reentrancy in ftYieldWrapper.withdrawUnderlying(uint256,address) (lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol#742-811):\n\tExternal call allowing reentrancy:\n\t- got = strategies[i].withdrawUnderlying(toExit) (lib/ft-common-co"
+    },
+    {
+      "contract": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol:[742, 743, 744, 745] \u2014 ftYieldWrapper.withdrawUnderlying(uint256,address) (lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol#742-811) uses a dangerous strict equality:\n\t- shareBal == 0 (lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol#773)"
+    },
+    {
+      "contract": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol:[657, 658, 659, 660] \u2014 Reentrancy in ftYieldWrapper._withdrawCore(uint256,address) (lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol#657-740):\n\tExternal calls:\n\t- received = strategies[i].withdraw(toRequest) (lib/ft-common-contracts/contracts/wrapper/"
+    },
+    {
+      "contract": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol:[742, 743, 744, 745] \u2014 Reentrancy in ftYieldWrapper.withdrawUnderlying(uint256,address) (lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol#742-811):\n\tExternal calls:\n\t- (allowed,available) = ICircuitBreaker(_cb).checkAndRecordOutflow(token,amount,preTv"
+    },
+    {
+      "contract": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol:[345, 346, 347, 348] \u2014 Reentrancy in ftYieldWrapper.confirmStrategy() (lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol#345-361):\n\tExternal calls:\n\t- IStrategy(pendingStrategy).setftYieldWrapper(address(this)) (lib/ft-common-contracts/contracts/wrappe"
+    },
+    {
+      "contract": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol:[563] \u2014 ftYieldWrapper.availableToWithdraw().shares (lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol#563) is a local variable never initialized"
+    },
+    {
+      "contract": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol:[544] \u2014 ftYieldWrapper.availableToWithdraw(address).shares (lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol#544) is a local variable never initialized"
+    },
+    {
+      "contract": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol:[682] \u2014 ftYieldWrapper._withdrawCore(uint256,address).avail (lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol#682) is a local variable never initialized"
+    },
+    {
+      "contract": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol:[672] \u2014 ftYieldWrapper._withdrawCore(uint256,address).shareBal (lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol#672) is a local variable never initialized"
+    },
+    {
+      "contract": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol:[467, 468, 469, 470] \u2014 ftYieldWrapper.execute(address,address,uint256,bytes) (lib/ft-common-contracts/contracts/wrapper/ftYieldWrapper.sol#467-479) ignores return value by IStrategy(_strategy).execute(to,value,data) (lib/ft-common-contracts/contracts/wrapper/ftYi"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol:[157, 158, 159, 160] \u2014 ERC1967Utils.upgradeBeaconToAndCall(address,bytes) (lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol#157-166) ignores return value by Address.functionDelegateCall(IBeacon(newBeacon).implementation(),data) (lib/openzeppeli"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol:[67, 68, 69, 70] \u2014 ERC1967Utils.upgradeToAndCall(address,bytes) (lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol#67-76) ignores return value by Address.functionDelegateCall(newImplementation,data) (lib/openzeppelin-contracts/contracts/prox"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.718,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2026"
+}

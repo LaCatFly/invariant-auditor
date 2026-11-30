@@ -1,0 +1,345 @@
+{
+  "unit_id": "sherlock-2025-01-peapods-finance",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/contracts/lib/fuzzlib/lib/forge-std/lib/ds-test/demo/demo.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/lib/fuzzlib/lib/forge-std/lib/ds-test/demo/demo.sol:[43, 44, 45] \u2014 DemoTest.test_trace() (src/contracts/lib/fuzzlib/lib/forge-std/lib/ds-test/demo/demo.sol#43-45) ignores return value by this.echo(string 1,string 2) (src/contracts/lib/fuzzlib/lib/forge-std/lib/ds-test/demo/demo.sol#44)"
+    },
+    {
+      "contract": "src/fraxlend/lib/ds-test/demo/demo.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/fraxlend/lib/ds-test/demo/demo.sol:[43, 44, 45] \u2014 DemoTest.test_trace() (src/fraxlend/lib/ds-test/demo/demo.sol#43-45) ignores return value by this.echo(string 1,string 2) (src/fraxlend/lib/ds-test/demo/demo.sol#44)"
+    },
+    {
+      "contract": "src/fraxlend/lib/forge-std/lib/ds-test/demo/demo.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/fraxlend/lib/forge-std/lib/ds-test/demo/demo.sol:[43, 44, 45] \u2014 DemoTest.test_trace() (src/fraxlend/lib/forge-std/lib/ds-test/demo/demo.sol#43-45) ignores return value by this.echo(string 1,string 2) (src/fraxlend/lib/forge-std/lib/ds-test/demo/demo.sol#44)"
+    },
+    {
+      "contract": "src/contracts/contracts/oracle/V2ReservesCamelot.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/contracts/oracle/V2ReservesCamelot.sol:[8, 9, 10] \u2014 V2ReservesCamelot.getReserves(address) (src/contracts/contracts/oracle/V2ReservesCamelot.sol#8-10) ignores return value by (_reserve0,_reserve1,None,None) = ICamelotPair(_pair).getReserves() (src/contracts/contracts/oracle/V2ReservesCamelot"
+    },
+    {
+      "contract": "src/contracts/contracts/oracle/V2ReservesUniswap.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/contracts/oracle/V2ReservesUniswap.sol:[8, 9, 10] \u2014 V2ReservesUniswap.getReserves(address) (src/contracts/contracts/oracle/V2ReservesUniswap.sol#8-10) ignores return value by (_reserve0,_reserve1,None) = IUniswapV2Pair(_pair).getReserves() (src/contracts/contracts/oracle/V2ReservesUniswap.so"
+    },
+    {
+      "contract": "src/contracts/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/contracts/lib/forge-std/src/StdStorage.sol:[316, 317, 318, 319] \u2014 stdStorageSafe.getMaskByOffsets(uint256,uint256) (src/contracts/lib/forge-std/src/StdStorage.sol#316-322) contains an incorrect shift operation: mask = 1 << 256 - offsetRight + offsetLeft - 1 << offsetRight (src/contracts/lib/forge-std/src/"
+    },
+    {
+      "contract": "src/contracts/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/contracts/lib/forge-std/src/StdCheats.sol:[643] \u2014 StdCheats.vm (src/contracts/lib/forge-std/src/StdCheats.sol#643) shadows:\n\t- StdCheatsSafe.vm (src/contracts/lib/forge-std/src/StdCheats.sol#11)"
+    },
+    {
+      "contract": "src/contracts/lib/forge-std/src/mocks/MockERC721.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/contracts/lib/forge-std/src/mocks/MockERC721.sol:[8, 9, 10, 11] \u2014 Contract locking ether found:\n\tContract MockERC721 (src/contracts/lib/forge-std/src/mocks/MockERC721.sol#8-231) has payable functions:\n\t - IERC721.safeTransferFrom(address,address,uint256,bytes) (src/contracts/lib/forge-std/src/interfaces/I"
+    },
+    {
+      "contract": "src/contracts/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/contracts/lib/forge-std/src/StdCheats.sol:[381] \u2014 StdCheatsSafe.rawToConvertedEIPTx1559(StdCheatsSafe.RawTx1559).transaction (src/contracts/lib/forge-std/src/StdCheats.sol#381) is a local variable never initialized"
+    },
+    {
+      "contract": "src/contracts/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/contracts/lib/forge-std/src/StdCheats.sol:[361] \u2014 StdCheatsSafe.readEIP1559ScriptArtifact(string).artifact (src/contracts/lib/forge-std/src/StdCheats.sol#361) is a local variable never initialized"
+    },
+    {
+      "contract": "src/contracts/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/contracts/lib/forge-std/src/StdCheats.sol:[397] \u2014 StdCheatsSafe.rawToConvertedEIP1559Detail(StdCheatsSafe.RawTx1559Detail).txDetail (src/contracts/lib/forge-std/src/StdCheats.sol#397) is a local variable never initialized"
+    },
+    {
+      "contract": "src/contracts/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/contracts/lib/forge-std/src/StdStorage.sol:[283] \u2014 stdStorageSafe.bytesToBytes32(bytes,uint256).out (src/contracts/lib/forge-std/src/StdStorage.sol#283) is a local variable never initialized"
+    },
+    {
+      "contract": "src/contracts/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/contracts/lib/forge-std/src/StdStorage.sol:[267] \u2014 stdStorageSafe.root(StdStorage).root_slot (src/contracts/lib/forge-std/src/StdStorage.sol#267) is a local variable never initialized"
+    },
+    {
+      "contract": "src/contracts/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/contracts/lib/forge-std/src/StdCheats.sol:[449] \u2014 StdCheatsSafe.rawToConvertedReceipt(StdCheatsSafe.RawReceipt).receipt (src/contracts/lib/forge-std/src/StdCheats.sol#449) is a local variable never initialized"
+    },
+    {
+      "contract": "src/contracts/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/lib/forge-std/src/StdCheats.sol:[576, 577, 578, 579] \u2014 StdCheatsSafe.isFork() (src/contracts/lib/forge-std/src/StdCheats.sol#576-580) ignores return value by vm.activeFork() (src/contracts/lib/forge-std/src/StdCheats.sol#577-579)"
+    },
+    {
+      "contract": "src/contracts/lib/forge-std/src/StdUtils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/lib/forge-std/src/StdUtils.sol:[151, 152, 153, 154] \u2014 StdUtils.getTokenBalances(address,address[]) (src/contracts/lib/forge-std/src/StdUtils.sol#151-178) ignores return value by (None,returnData) = multicall.aggregate(calls) (src/contracts/lib/forge-std/src/StdUtils.sol#171)"
+    },
+    {
+      "contract": "src/contracts/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/lib/forge-std/src/StdStorage.sol:[466, 467, 468] \u2014 stdStorage.parent(StdStorage) (src/contracts/lib/forge-std/src/StdStorage.sol#466-468) ignores return value by stdStorageSafe.parent(self) (src/contracts/lib/forge-std/src/StdStorage.sol#467)"
+    },
+    {
+      "contract": "src/contracts/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/lib/forge-std/src/StdStorage.sol:[261, 262, 263, 264] \u2014 stdStorageSafe.root(StdStorage) (src/contracts/lib/forge-std/src/StdStorage.sol#261-280) ignores return value by (found,None,parent_slot) = vm.getMappingKeyAndParentOf(who,bytes32(child)) (src/contracts/lib/forge-std/src/StdStorage.sol#269)"
+    },
+    {
+      "contract": "src/contracts/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/lib/forge-std/src/StdStorage.sol:[106, 107, 108, 109] \u2014 stdStorageSafe.find(StdStorage,bool) (src/contracts/lib/forge-std/src/StdStorage.sol#106-169) ignores return value by (reads,None) = vm.accesses(address(who)) (src/contracts/lib/forge-std/src/StdStorage.sol#121)"
+    },
+    {
+      "contract": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdCheats.sol:[643] \u2014 StdCheats.vm (src/contracts/lib/fuzzlib/lib/forge-std/src/StdCheats.sol#643) shadows:\n\t- StdCheatsSafe.vm (src/contracts/lib/fuzzlib/lib/forge-std/src/StdCheats.sol#11)"
+    },
+    {
+      "contract": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdCheats.sol:[381] \u2014 StdCheatsSafe.rawToConvertedEIPTx1559(StdCheatsSafe.RawTx1559).transaction (src/contracts/lib/fuzzlib/lib/forge-std/src/StdCheats.sol#381) is a local variable never initialized"
+    },
+    {
+      "contract": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdCheats.sol:[361] \u2014 StdCheatsSafe.readEIP1559ScriptArtifact(string).artifact (src/contracts/lib/fuzzlib/lib/forge-std/src/StdCheats.sol#361) is a local variable never initialized"
+    },
+    {
+      "contract": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdStorage.sol:[356] \u2014 stdStorage.bytesToBytes32(bytes,uint256).out (src/contracts/lib/fuzzlib/lib/forge-std/src/StdStorage.sol#356) is a local variable never initialized"
+    },
+    {
+      "contract": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdCheats.sol:[397] \u2014 StdCheatsSafe.rawToConvertedEIP1559Detail(StdCheatsSafe.RawTx1559Detail).txDetail (src/contracts/lib/fuzzlib/lib/forge-std/src/StdCheats.sol#397) is a local variable never initialized"
+    },
+    {
+      "contract": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdStorage.sol:[211] \u2014 stdStorageSafe.bytesToBytes32(bytes,uint256).out (src/contracts/lib/fuzzlib/lib/forge-std/src/StdStorage.sol#211) is a local variable never initialized"
+    },
+    {
+      "contract": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdStorage.sol:[195] \u2014 stdStorageSafe.root(StdStorage).root_slot (src/contracts/lib/fuzzlib/lib/forge-std/src/StdStorage.sol#195) is a local variable never initialized"
+    },
+    {
+      "contract": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdCheats.sol:[449] \u2014 StdCheatsSafe.rawToConvertedReceipt(StdCheatsSafe.RawReceipt).receipt (src/contracts/lib/fuzzlib/lib/forge-std/src/StdCheats.sol#449) is a local variable never initialized"
+    },
+    {
+      "contract": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdCheats.sol:[576, 577, 578, 579] \u2014 StdCheatsSafe.isFork() (src/contracts/lib/fuzzlib/lib/forge-std/src/StdCheats.sol#576-580) ignores return value by vm.activeFork() (src/contracts/lib/fuzzlib/lib/forge-std/src/StdCheats.sol#577-579)"
+    },
+    {
+      "contract": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdStorage.sol:[189, 190, 191, 192] \u2014 stdStorageSafe.root(StdStorage) (src/contracts/lib/fuzzlib/lib/forge-std/src/StdStorage.sol#189-208) ignores return value by (found,None,parent_slot) = vm.getMappingKeyAndParentOf(who,bytes32(child)) (src/contracts/lib/fuzzlib/lib/forge-std"
+    },
+    {
+      "contract": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdStorage.sol:[32, 33, 34, 35] \u2014 stdStorageSafe.find(StdStorage) (src/contracts/lib/fuzzlib/lib/forge-std/src/StdStorage.sol#32-109) ignores return value by (reads,None) = vm.accesses(address(who)) (src/contracts/lib/fuzzlib/lib/forge-std/src/StdStorage.sol#50)"
+    },
+    {
+      "contract": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdStorage.sol:[346, 347, 348] \u2014 stdStorage.parent(StdStorage) (src/contracts/lib/fuzzlib/lib/forge-std/src/StdStorage.sol#346-348) ignores return value by stdStorageSafe.parent(self) (src/contracts/lib/fuzzlib/lib/forge-std/src/StdStorage.sol#347)"
+    },
+    {
+      "contract": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdUtils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/lib/fuzzlib/lib/forge-std/src/StdUtils.sol:[151, 152, 153, 154] \u2014 StdUtils.getTokenBalances(address,address[]) (src/contracts/lib/fuzzlib/lib/forge-std/src/StdUtils.sol#151-178) ignores return value by (None,returnData) = multicall.aggregate(calls) (src/contracts/lib/fuzzlib/lib/forge-std/src/StdUtils.sol"
+    },
+    {
+      "contract": "src/fraxlend/src/contracts/LinearInterestRate.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/fraxlend/src/contracts/LinearInterestRate.sol:[74, 75, 76, 77] \u2014 LinearInterestRate.getNewRate(bytes,bytes) (src/fraxlend/src/contracts/LinearInterestRate.sol#74-88) performs a multiplication on the result of a division:\n\t- _slope = ((_vertexInterest - _minInterest) * UTIL_PREC) / _vertexUtilization (src"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 205.845,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2025"
+}

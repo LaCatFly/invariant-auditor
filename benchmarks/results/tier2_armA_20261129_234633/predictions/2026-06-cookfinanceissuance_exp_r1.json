@@ -1,0 +1,255 @@
+{
+  "unit_id": "2026-06-cookfinanceissuance_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/IssuanceModuleV2.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/c0/IssuanceModuleV2.sol:[1988, 1989, 1990, 1991] \u2014 ExplicitERC20.transferFrom(IERC20,address,address,uint256) (src/c0/IssuanceModuleV2.sol#1988-2015) uses arbitrary from in transferFrom: SafeERC20.safeTransferFrom(_token,_from,_to,_quantity) (src/c0/IssuanceModuleV2.sol#2000-2005)"
+    },
+    {
+      "contract": "src/c0/IssuanceModuleV2.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c0/IssuanceModuleV2.sol:[1562, 1563, 1564, 1565] \u2014 Reentrancy in Invoke.strictInvokeTransfer(ICKToken,address,address,uint256) (src/c0/IssuanceModuleV2.sol#1562-1585):\n\tExternal call allowing reentrancy:\n\t- Invoke.invokeTransfer(_ckToken,_token,_to,_quantity) (src/c0/IssuanceModuleV2.sol#15"
+    },
+    {
+      "contract": "src/c0/IssuanceModuleV2.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c0/IssuanceModuleV2.sol:[1988, 1989, 1990, 1991] \u2014 Reentrancy in ExplicitERC20.transferFrom(IERC20,address,address,uint256) (src/c0/IssuanceModuleV2.sol#1988-2015):\n\tExternal call allowing reentrancy:\n\t- SafeERC20.safeTransferFrom(_token,_from,_to,_quantity) (src/c0/IssuanceModuleV2.sol#200"
+    },
+    {
+      "contract": "src/c0/IssuanceModuleV2.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c0/IssuanceModuleV2.sol:[3168, 3169, 3170, 3171] \u2014 Reentrancy in IssuanceModuleV2.redeemToSingleToken(ICKToken,uint256,address,address[],address,uint256) (src/c0/IssuanceModuleV2.sol#3168-3204):\n\tExternal call allowing reentrancy:\n\t- redeemTokenAcquired = _exchangeDefaultPositionsToRedeemTo"
+    },
+    {
+      "contract": "src/c0/IssuanceModuleV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/IssuanceModuleV2.sol:[1988, 1989, 1990, 1991] \u2014 ExplicitERC20.transferFrom(IERC20,address,address,uint256) (src/c0/IssuanceModuleV2.sol#1988-2015) uses a dangerous strict equality:\n\t- require(bool,string)(newBalance == existingBalance.add(_quantity),Invalid post transfer balance) (src/c0"
+    },
+    {
+      "contract": "src/c0/IssuanceModuleV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/IssuanceModuleV2.sol:[2337, 2338, 2339, 2340] \u2014 Position.editDefaultPosition(ICKToken,address,uint256) (src/c0/IssuanceModuleV2.sol#2337-2352) uses a dangerous strict equality:\n\t- isPositionFound && _newUnit == 0 (src/c0/IssuanceModuleV2.sol#2344)"
+    },
+    {
+      "contract": "src/c0/IssuanceModuleV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/IssuanceModuleV2.sol:[1562, 1563, 1564, 1565] \u2014 Invoke.strictInvokeTransfer(ICKToken,address,address,uint256) (src/c0/IssuanceModuleV2.sol#1562-1585) uses a dangerous strict equality:\n\t- require(bool,string)(newBalance == existingBalance.sub(_quantity),Invalid post transfer balance) (src"
+    },
+    {
+      "contract": "src/c0/IssuanceModuleV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/IssuanceModuleV2.sol:[3623] \u2014 IssuanceModuleV2._createTradeInfo(ICKToken,IExchangeAdapter,address,address,address,uint256,bool).tradeInfo (src/c0/IssuanceModuleV2.sol#3623) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/IssuanceModuleV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/IssuanceModuleV2.sol:[1519, 1520, 1521, 1522] \u2014 Invoke.invokeApprove(ICKToken,address,address,uint256) (src/c0/IssuanceModuleV2.sol#1519-1529) ignores return value by _ckToken.invoke(_token,0,callData) (src/c0/IssuanceModuleV2.sol#1528)"
+    },
+    {
+      "contract": "src/c0/IssuanceModuleV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/IssuanceModuleV2.sol:[1606, 1607, 1608, 1609] \u2014 Invoke.invokeWrapWETH(ICKToken,address,uint256) (src/c0/IssuanceModuleV2.sol#1606-1609) ignores return value by _ckToken.invoke(_weth,_quantity,callData) (src/c0/IssuanceModuleV2.sol#1608)"
+    },
+    {
+      "contract": "src/c0/IssuanceModuleV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/IssuanceModuleV2.sol:[1594, 1595, 1596, 1597] \u2014 Invoke.invokeUnwrapWETH(ICKToken,address,uint256) (src/c0/IssuanceModuleV2.sol#1594-1597) ignores return value by _ckToken.invoke(_weth,0,callData) (src/c0/IssuanceModuleV2.sol#1596)"
+    },
+    {
+      "contract": "src/c0/IssuanceModuleV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/IssuanceModuleV2.sol:[1539, 1540, 1541, 1542] \u2014 Invoke.invokeTransfer(ICKToken,address,address,uint256) (src/c0/IssuanceModuleV2.sol#1539-1551) ignores return value by _ckToken.invoke(_token,0,callData) (src/c0/IssuanceModuleV2.sol#1549)"
+    },
+    {
+      "contract": "src/c0/IssuanceModuleV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/IssuanceModuleV2.sol:[3948, 3949, 3950, 3951] \u2014 IssuanceModuleV2._createWrapDataAndInvoke(ICKToken,IWrapAdapter,address,address,uint256) (src/c0/IssuanceModuleV2.sol#3948-3966) ignores return value by _ckToken.invoke(callTarget,callValue,callByteData) (src/c0/IssuanceModuleV2.sol#3965)"
+    },
+    {
+      "contract": "src/c0/IssuanceModuleV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/IssuanceModuleV2.sol:[3971, 3972, 3973, 3974] \u2014 IssuanceModuleV2._createUnwrapDataAndInvoke(ICKToken,IWrapAdapter,address,address,uint256) (src/c0/IssuanceModuleV2.sol#3971-3989) ignores return value by _ckToken.invoke(callTarget,callValue,callByteData) (src/c0/IssuanceModuleV2.sol#3988)"
+    },
+    {
+      "contract": "src/c0/IssuanceModuleV2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/IssuanceModuleV2.sol:[3647, 3648, 3649, 3650] \u2014 IssuanceModuleV2._executeTrade(ICKToken,IExchangeAdapter,address,address,uint256,uint256,bytes) (src/c0/IssuanceModuleV2.sol#3647-3679) ignores return value by _ckToken.invoke(targetExchange,callValue,methodData) (src/c0/IssuanceModuleV2.so"
+    },
+    {
+      "contract": "src/c1/CKToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/CKToken.sol:[1629, 1630, 1631, 1632] \u2014 Position.editDefaultPosition(ICKToken,address,uint256) (src/c1/CKToken.sol#1629-1644) uses a dangerous strict equality:\n\t- isPositionFound && _newUnit == 0 (src/c1/CKToken.sol#1636)"
+    },
+    {
+      "contract": "src/c1/CKToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c1/CKToken.sol:[2391, 2392, 2393, 2394] \u2014 Reentrancy in CKToken.removeModule(address) (src/c1/CKToken.sol#2391-2402):\n\tExternal calls:\n\t- IModule(_module).removeModule() (src/c1/CKToken.sol#2395)\n\tState variables written after the call(s):\n\t- moduleStates[_module] = ICKToken.Module"
+    },
+    {
+      "contract": "src/c1/CKToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c1/CKToken.sol:[2650] \u2014 CKToken._getPositionCount().positionCount (src/c1/CKToken.sol#2650) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c2/PancakeFactory.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "weak-prng",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "weak-prng",
+      "evidence": "src/c2/PancakeFactory.sol:[330, 331, 332, 333] \u2014 PancakePair._update(uint256,uint256,uint112,uint112) (src/c2/PancakeFactory.sol#330-343) uses a weak PRNG: \"blockTimestamp = uint32(block.timestamp % 2 ** 32) (src/c2/PancakeFactory.sol#332)\""
+    },
+    {
+      "contract": "src/c2/PancakeFactory.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c2/PancakeFactory.sol:[367, 368, 369, 370] \u2014 PancakePair.mint(address) (src/c2/PancakeFactory.sol#367-388) uses a dangerous strict equality:\n\t- _totalSupply == 0 (src/c2/PancakeFactory.sol#376)"
+    },
+    {
+      "contract": "src/c2/PancakeFactory.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c2/PancakeFactory.sol:[301, 302, 303, 304] \u2014 PancakePair._safeTransfer(address,address,uint256) (src/c2/PancakeFactory.sol#301-304) uses a dangerous strict equality:\n\t- require(bool,string)(success && (data.length == 0 || abi.decode(data,(bool))),Pancake: TRANSFER_FAILED) (src/c2/Panc"
+    },
+    {
+      "contract": "src/c2/PancakeFactory.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c2/PancakeFactory.sol:[479, 480, 481, 482] \u2014 Reentrancy in PancakeFactory.createPair(address,address) (src/c2/PancakeFactory.sol#479-494):\n\tExternal calls:\n\t- IPancakePair(pair).initialize(token0,token1) (src/c2/PancakeFactory.sol#489)\n\tState variables written after the call(s):\n\t- ge"
+    },
+    {
+      "contract": "src/c2/PancakeFactory.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c2/PancakeFactory.sol:[391, 392, 393, 394] \u2014 Reentrancy in PancakePair.burn(address) (src/c2/PancakeFactory.sol#391-413):\n\tExternal calls:\n\t- _safeTransfer(_token0,to,amount0) (src/c2/PancakeFactory.sol#405)\n\t\t- (success,data) = token.call(abi.encodeWithSelector(SELECTOR,to,value)) (s"
+    },
+    {
+      "contract": "src/c2/PancakeFactory.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c2/PancakeFactory.sol:[416, 417, 418, 419] \u2014 Reentrancy in PancakePair.swap(uint256,uint256,address,bytes) (src/c2/PancakeFactory.sol#416-444):\n\tExternal calls:\n\t- _safeTransfer(_token0,to,amount0Out) (src/c2/PancakeFactory.sol#427)\n\t\t- (success,data) = token.call(abi.encodeWithSelect"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 4.622,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

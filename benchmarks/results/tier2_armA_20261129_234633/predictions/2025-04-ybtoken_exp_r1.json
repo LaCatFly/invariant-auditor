@@ -1,0 +1,195 @@
+{
+  "unit_id": "2025-04-ybtoken_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/c1/contracts/PancakeV3Pool.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "weak-prng",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "weak-prng",
+      "evidence": "src/c1/contracts/PancakeV3Pool.sol:[617, 618, 619, 620] \u2014 PancakeV3Pool.swap(address,bool,int256,uint160,bytes) (src/c1/contracts/PancakeV3Pool.sol#617-819) uses a weak PRNG: \"cache = SwapCache({liquidityStart:liquidity,blockTimestamp:_blockTimestamp(),feeProtocol:(slot0Start.feeProtocol % PROTOCO"
+    },
+    {
+      "contract": "src/c1/contracts/libraries/FullMath.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/c1/contracts/libraries/FullMath.sol:[14, 15, 16, 17] \u2014 FullMath.mulDiv(uint256,uint256,uint256) (src/c1/contracts/libraries/FullMath.sol#14-106) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inv = (3 * denominator) ^ 2 (src/c1/contracts/libraries/FullMath.sol#87)"
+    },
+    {
+      "contract": "src/c1/contracts/libraries/TickMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c1/contracts/libraries/TickMath.sol:[23, 24, 25, 26] \u2014 TickMath.getSqrtRatioAtTick(int24) (src/c1/contracts/libraries/TickMath.sol#23-54) performs a multiplication on the result of a division:\n\t- ratio = (ratio * 0x2216e584f5fa1ea926041bedfe98) >> 128 (src/c1/contracts/libraries/TickMath.sol#45"
+    },
+    {
+      "contract": "src/c1/contracts/libraries/FullMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c1/contracts/libraries/FullMath.sol:[14, 15, 16, 17] \u2014 FullMath.mulDiv(uint256,uint256,uint256) (src/c1/contracts/libraries/FullMath.sol#14-106) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/c1/contracts/libraries/FullMath.sol#67)\n\t- inv *= 2 - "
+    },
+    {
+      "contract": "src/c1/contracts/libraries/Tick.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c1/contracts/libraries/Tick.sol:[44, 45, 46, 47] \u2014 Tick.tickSpacingToMaxLiquidityPerTick(int24) (src/c1/contracts/libraries/Tick.sol#44-49) performs a multiplication on the result of a division:\n\t- maxTick = (TickMath.MAX_TICK / tickSpacing) * tickSpacing (src/c1/contracts/libraries/Tick.so"
+    },
+    {
+      "contract": "src/c1/contracts/libraries/Oracle.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c1/contracts/libraries/Oracle.sol:[245, 246, 247, 248] \u2014 Oracle.observeSingle(Oracle.Observation[65535],uint32,uint32,int24,uint16,uint128,uint16) (src/c1/contracts/libraries/Oracle.sol#245-294) performs a multiplication on the result of a division:\n\t- (beforeOrAt.tickCumulative + ((atOrAfter.tic"
+    },
+    {
+      "contract": "src/c1/contracts/PancakeV3Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/contracts/PancakeV3Pool.sol:[281, 282, 283, 284] \u2014 PancakeV3Pool.initialize(uint160) (src/c1/contracts/PancakeV3Pool.sol#281-309) uses a dangerous strict equality:\n\t- require(bool,string)(slot0.sqrtPriceX96 == 0,AI) (src/c1/contracts/PancakeV3Pool.sol#282)"
+    },
+    {
+      "contract": "src/c1/contracts/PancakeV3Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/contracts/PancakeV3Pool.sol:[617, 618, 619, 620] \u2014 PancakeV3Pool.swap(address,bool,int256,uint160,bytes) (src/c1/contracts/PancakeV3Pool.sol#617-819) uses a dangerous strict equality:\n\t- state.sqrtPriceX96 == step.sqrtPriceNextX96 (src/c1/contracts/PancakeV3Pool.sol#716)"
+    },
+    {
+      "contract": "src/c1/contracts/PancakeV3Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c1/contracts/PancakeV3Pool.sol:[617, 618, 619, 620] \u2014 Reentrancy in PancakeV3Pool.swap(address,bool,int256,uint160,bytes) (src/c1/contracts/PancakeV3Pool.sol#617-819):\n\tExternal calls:\n\t- lmPool.accumulateReward(cache.blockTimestamp) (src/c1/contracts/PancakeV3Pool.sol#648)\n\t- lmPool.crossLmTi"
+    },
+    {
+      "contract": "src/c1/contracts/PancakeV3Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c1/contracts/PancakeV3Pool.sol:[880, 881, 882, 883] \u2014 Reentrancy in PancakeV3Pool.collectProtocol(address,uint128,uint128) (src/c1/contracts/PancakeV3Pool.sol#880-900):\n\tExternal calls:\n\t- TransferHelper.safeTransfer(token0,recipient,amount0) (src/c1/contracts/PancakeV3Pool.sol#891)\n\tState var"
+    },
+    {
+      "contract": "src/c1/contracts/PancakeV3Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c1/contracts/PancakeV3Pool.sol:[411] \u2014 PancakeV3Pool._updatePosition(address,int24,int24,int128,int24).flippedLower (src/c1/contracts/PancakeV3Pool.sol#411) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c1/contracts/PancakeV3Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c1/contracts/PancakeV3Pool.sol:[665] \u2014 PancakeV3Pool.swap(address,bool,int256,uint160,bytes).step (src/c1/contracts/PancakeV3Pool.sol#665) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c1/contracts/libraries/SqrtPriceMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c1/contracts/libraries/SqrtPriceMath.sol:[49] \u2014 SqrtPriceMath.getNextSqrtPriceFromAmount0RoundingUp(uint160,uint128,uint256,bool).product_scope_0 (src/c1/contracts/libraries/SqrtPriceMath.sol#49) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c1/contracts/PancakeV3Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c1/contracts/PancakeV3Pool.sol:[500] \u2014 PancakeV3Pool.mint(address,int24,int24,uint128,bytes).balance0Before (src/c1/contracts/PancakeV3Pool.sol#500) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c1/contracts/PancakeV3Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c1/contracts/PancakeV3Pool.sol:[412] \u2014 PancakeV3Pool._updatePosition(address,int24,int24,int128,int24).flippedUpper (src/c1/contracts/PancakeV3Pool.sol#412) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c1/contracts/PancakeV3Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c1/contracts/PancakeV3Pool.sol:[501] \u2014 PancakeV3Pool.mint(address,int24,int24,uint128,bytes).balance1Before (src/c1/contracts/PancakeV3Pool.sol#501) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c1/contracts/libraries/SqrtPriceMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c1/contracts/libraries/SqrtPriceMath.sol:[39] \u2014 SqrtPriceMath.getNextSqrtPriceFromAmount0RoundingUp(uint160,uint128,uint256,bool).product (src/c1/contracts/libraries/SqrtPriceMath.sol#39) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c1/contracts/PancakeV3Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c1/contracts/PancakeV3Pool.sol:[246, 247, 248, 249] \u2014 PancakeV3Pool.observe(uint32[]) (src/c1/contracts/PancakeV3Pool.sol#246-261) ignores return value by observations.observe(_blockTimestamp(),secondsAgos,slot0.tick,slot0.observationIndex,liquidity,slot0.observationCardinality) (src/c1/contra"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 3.735,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

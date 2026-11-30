@@ -1,6 +1,10 @@
 {
   "results_dir": "pilot2_armB_medium",
   "total_scored": 10,
+  "status_counts": {
+    "ok": 9,
+    "timeout": 1
+  },
   "positives_scored": 5,
   "negatives_scored": 5,
   "strict_tp": 0,
@@ -9,12 +13,13 @@
   "function_matched_any_contract": 1,
   "contract_only_tp": 2,
   "false_negatives": 5,
-  "fp": 2,
+  "fp": 1,
   "fp_gate_confirmed": 0,
-  "fp_unconfirmed": 2,
+  "fp_unconfirmed": 1,
   "adjudication_buckets": {
     "clean-TN": 3,
-    "unadjudicated-FP": 2
+    "plausible-new-bug": 1,
+    "unadjudicated-FP": 1
   },
   "hindsight_excluded_total": 0,
   "cohens_kappa": null,
@@ -194,8 +199,8 @@
       "function_matched_any_contract": false,
       "contract_only_tp": false,
       "false_negative": false,
-      "fp": true,
-      "adjudication_bucket": "unadjudicated-FP",
+      "fp": false,
+      "adjudication_bucket": "plausible-new-bug",
       "crit_high_count": 2,
       "unconfirmed_count": 0,
       "gate_confirmed_hits": 0,

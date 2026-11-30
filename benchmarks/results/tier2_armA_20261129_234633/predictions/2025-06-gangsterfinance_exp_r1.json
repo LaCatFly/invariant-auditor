@@ -1,0 +1,125 @@
+{
+  "unit_id": "2025-06-gangsterfinance_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/TokenVault.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/TokenVault.sol:[306, 307, 308, 309] \u2014 TokenVault.harvest() (src/c0/TokenVault.sol#306-329) ignores return value by token.transfer(_user,_dividends) (src/c0/TokenVault.sol#314)"
+    },
+    {
+      "contract": "src/c0/TokenVault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/TokenVault.sol:[481, 482, 483, 484] \u2014 TokenVault.distribute() (src/c0/TokenVault.sol#481-509) performs a multiplication on the result of a division:\n\t- share = dripPoolBalance.mul(dripRate).div(100).div(86400) (src/c0/TokenVault.sol#499)\n\t- profit = share * _currentTimestamp.sa"
+    },
+    {
+      "contract": "src/c0/TokenVault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/TokenVault.sol:[464, 465, 466, 467] \u2014 TokenVault.allocateFees(uint256) (src/c0/TokenVault.sol#464-478) performs a multiplication on the result of a division:\n\t- instant = fee.div(5) (src/c0/TokenVault.sol#467)\n\t- profitPerShare_ = SafeMath.add(profitPerShare_,(instant * magnitu"
+    },
+    {
+      "contract": "src/c0/TokenVault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/TokenVault.sol:[454, 455, 456, 457] \u2014 TokenVault.dailyEstimate(address) (src/c0/TokenVault.sol#454-457) performs a multiplication on the result of a division:\n\t- share = dripPoolBalance.mul(dripRate).div(100) (src/c0/TokenVault.sol#455)\n\t- share.mul(balanceOf_[_user]).div(curre"
+    },
+    {
+      "contract": "src/c0/TokenVault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/c0/TokenVault.sol:[87, 88, 89, 90] \u2014 Contract locking ether found:\n\tContract TokenVault (src/c0/TokenVault.sol#87-647) has payable functions:\n\t - TokenVault.fallback() (src/c0/TokenVault.sol#240-242)\n\tBut does not have a function to withdraw the ether"
+    },
+    {
+      "contract": "src/c0/TokenVault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/TokenVault.sol:[560, 561, 562, 563] \u2014 Reentrancy in TokenVault._compoundTokens() (src/c0/TokenVault.sol#560-583):\n\tExternal calls:\n\t- _tokens = _depositTokens(msg.sender,msg.sender,_dividends) (src/c0/TokenVault.sol#569)\n\t\t- rewardtokens.mintTokens(_recipient,_amount.mul(reward"
+    },
+    {
+      "contract": "src/c0/TokenVault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/TokenVault.sol:[512, 513, 514, 515] \u2014 Reentrancy in TokenVault._depositTokens(address,address,uint256) (src/c0/TokenVault.sol#512-557):\n\tExternal calls:\n\t- _mintRewardTokens(_depositor,_reward) (src/c0/TokenVault.sol#530)\n\t\t- rewardtokens.mintTokens(_recipient,_amount.mul(rewar"
+    },
+    {
+      "contract": "src/c0/TokenVault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/TokenVault.sol:[306, 307, 308, 309] \u2014 Reentrancy in TokenVault.harvest() (src/c0/TokenVault.sol#306-329):\n\tExternal calls:\n\t- token.transfer(_user,_dividends) (src/c0/TokenVault.sol#314)\n\tState variables written after the call(s):\n\t- distribute() (src/c0/TokenVault.sol#328)\n\t\t-"
+    },
+    {
+      "contract": "src/c0/TokenVault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/TokenVault.sol:[587, 588, 589, 590] \u2014 Reentrancy in TokenVault._transferTokens(address,uint256) (src/c0/TokenVault.sol#587-621):\n\tExternal calls:\n\t- harvest() (src/c0/TokenVault.sol#593)\n\t\t- token.transfer(_user,_dividends) (src/c0/TokenVault.sol#314)\n\tState variables written a"
+    },
+    {
+      "contract": "src/c0/TokenVault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/TokenVault.sol:[276, 277, 278, 279] \u2014 Reentrancy in TokenVault.depositTo(address,uint256) (src/c0/TokenVault.sol#276-292):\n\tExternal calls:\n\t- require(bool)(token.transferFrom(msg.sender,address(this),_amount)) (src/c0/TokenVault.sol#279)\n\t- amount = _depositTokens(msg.sender,_"
+    },
+    {
+      "contract": "src/c0/TokenVault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/TokenVault.sol:[265, 266, 267, 268] \u2014 TokenVault.deposit(uint256) (src/c0/TokenVault.sol#265-272) ignores return value by token.approve(address(this),_amount) (src/c0/TokenVault.sol#268)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 2.703,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

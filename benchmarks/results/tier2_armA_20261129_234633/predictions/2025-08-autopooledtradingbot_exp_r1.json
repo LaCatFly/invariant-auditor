@@ -1,0 +1,105 @@
+{
+  "unit_id": "2025-08-autopooledtradingbot_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "flat/Flattened_c0.sol:[1558, 1559, 1560, 1561] \u2014 Math.mulDiv(uint256,uint256,uint256) (flat/Flattened_c0.sol#1558-1629) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (flat/Flattened_c0.sol#1611)"
+    },
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "flat/Flattened_c0.sol:[1558, 1559, 1560, 1561] \u2014 Math.mulDiv(uint256,uint256,uint256) (flat/Flattened_c0.sol#1558-1629) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (flat/Flattened_c0.sol#1596)\n\t- inverse *= 2 - denominator * inverse (flat/Fla"
+    },
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "flat/Flattened_c0.sol:[1669, 1670, 1671, 1672] \u2014 Math.invMod(uint256,uint256) (flat/Flattened_c0.sol#1669-1715) performs a multiplication on the result of a division:\n\t- quotient = gcd / remainder (flat/Flattened_c0.sol#1691)\n\t- (gcd,remainder) = (remainder,gcd - remainder * quotient) (fl"
+    },
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "flat/Flattened_c0.sol:[2942, 2943, 2944, 2945] \u2014 AutoPooledTradingBot.emergencyWithdrawAll() (flat/Flattened_c0.sol#2942-2991) performs a multiplication on the result of a division:\n\t- liquidityETH = (user.shares * tradingPool.totalETH) / tradingPool.totalShares (flat/Flattened_c0.sol#295"
+    },
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "flat/Flattened_c0.sol:[3073, 3074, 3075, 3076] \u2014 AutoPooledTradingBot.performUpkeep(bytes) (flat/Flattened_c0.sol#3073-3099) performs a multiplication on the result of a division:\n\t- tradeAmount = (tradingPool.totalETH * tradingParams.tradeSize) / 100 (flat/Flattened_c0.sol#3080)\n\t- profi"
+    },
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "flat/Flattened_c0.sol:[2891, 2892, 2893, 2894] \u2014 AutoPooledTradingBot.withdrawInvestment(uint256) (flat/Flattened_c0.sol#2891-2919) performs a multiplication on the result of a division:\n\t- withdrawableAmount = (earnings * 90) / 100 (flat/Flattened_c0.sol#2899)\n\t- fee = (withdrawableAmoun"
+    },
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c0.sol:[2792, 2793, 2794, 2795] \u2014 AutoPooledTradingBot._calculateShares(uint256) (flat/Flattened_c0.sol#2792-2797) uses a dangerous strict equality:\n\t- tradingPool.totalETH == 0 (flat/Flattened_c0.sol#2793)"
+    },
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "flat/Flattened_c0.sol:[3102, 3103, 3104, 3105] \u2014 AutoPooledTradingBot.getLatestPrice() (flat/Flattened_c0.sol#3102-3105) ignores return value by (None,price,None,None,None) = priceFeed.latestRoundData() (flat/Flattened_c0.sol#3103)"
+    },
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "flat/Flattened_c0.sol:[3073, 3074, 3075, 3076] \u2014 AutoPooledTradingBot.performUpkeep(bytes) (flat/Flattened_c0.sol#3073-3099) ignores return value by (None,currentPrice,None,None,None) = priceFeed.latestRoundData() (flat/Flattened_c0.sol#3078)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 2.807,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

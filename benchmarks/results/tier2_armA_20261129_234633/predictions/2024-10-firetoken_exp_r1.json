@@ -1,0 +1,495 @@
+{
+  "unit_id": "2024-10-firetoken_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/FlashLoanLogic.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/FlashLoanLogic.sol:[195, 196, 197, 198] \u2014 FlashLoanLogic._handleFlashLoanRepayment(DataTypes.ReserveData,DataTypes.FlashLoanRepaymentParams) (lib/sparklend-v1-core/contracts/protocol/libraries/logic/FlashLoanLogic.sol#195-238) uses arbitrary from in transferFrom: IERC20(params.asse"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/tokenization/base/IncentivizedERC20.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/tokenization/base/IncentivizedERC20.sol:[57] \u2014 IncentivizedERC20._totalSupply (lib/sparklend-v1-core/contracts/protocol/tokenization/base/IncentivizedERC20.sol#57) is never initialized. It is used in:\n\t- IncentivizedERC20.totalSupply() (lib/sparklend-v1-core/contracts/protocol/tokenizat"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/math/MathUtils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/math/MathUtils.sol:[50, 51, 52, 53] \u2014 MathUtils.calculateCompoundedInterest(uint256,uint40,uint256) (lib/sparklend-v1-core/contracts/protocol/libraries/math/MathUtils.sol#50-85) performs a multiplication on the result of a division:\n\t- basePowerTwo = rate.rayMul(rate) / (SECOND"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/math/MathUtils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/math/MathUtils.sol:[50, 51, 52, 53] \u2014 MathUtils.calculateCompoundedInterest(uint256,uint40,uint256) (lib/sparklend-v1-core/contracts/protocol/libraries/math/MathUtils.sol#50-85) uses a dangerous strict equality:\n\t- exp == 0 (lib/sparklend-v1-core/contracts/protocol/libraries/ma"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ReserveLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ReserveLogic.sol:[47, 48, 49, 50] \u2014 ReserveLogic.getNormalizedIncome(DataTypes.ReserveData) (lib/sparklend-v1-core/contracts/protocol/libraries/logic/ReserveLogic.sol#47-62) uses a dangerous strict equality:\n\t- timestamp == block.timestamp (lib/sparklend-v1-core/contracts/pro"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/LiquidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/LiquidationLogic.sol:[96, 97, 98, 99] \u2014 LiquidationLogic.executeLiquidationCall(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(address => DataTypes.UserConfigurationMap),mapping(uint8 => DataTypes.EModeCategory),DataTypes.ExecuteLiquidationCallParam"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/BorrowLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/BorrowLogic.sol:[180, 181, 182, 183] \u2014 BorrowLogic.executeRepay(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),DataTypes.UserConfigurationMap,DataTypes.ExecuteRepayParams) (lib/sparklend-v1-core/contracts/protocol/libraries/logic/BorrowLogic.sol#180-265) u"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/LiquidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/LiquidationLogic.sol:[285, 286, 287, 288] \u2014 LiquidationLogic._liquidateATokens(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(address => DataTypes.UserConfigurationMap),DataTypes.ReserveData,DataTypes.ExecuteLiquidationCallParams,LiquidationLogic.Liquid"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ReserveLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ReserveLogic.sol:[93, 94, 95, 96] \u2014 ReserveLogic.updateState(DataTypes.ReserveData,DataTypes.ReserveCache) (lib/sparklend-v1-core/contracts/protocol/libraries/logic/ReserveLogic.sol#93-108) uses a dangerous strict equality:\n\t- reserve.lastUpdateTimestamp == uint40(block.times"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ReserveLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ReserveLogic.sol:[71, 72, 73, 74] \u2014 ReserveLogic.getNormalizedDebt(DataTypes.ReserveData) (lib/sparklend-v1-core/contracts/protocol/libraries/logic/ReserveLogic.sol#71-86) uses a dangerous strict equality:\n\t- timestamp == block.timestamp (lib/sparklend-v1-core/contracts/proto"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol:[147] \u2014 ValidationLogic.validateBorrow(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => DataTypes.EModeCategory),DataTypes.ValidateBorrowParams).vars (lib/sparklend-v1-core/contracts/protocol/libraries/logic/Va"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol:[501] \u2014 ValidationLogic.validateLiquidationCall(DataTypes.UserConfigurationMap,DataTypes.ReserveData,DataTypes.ValidateLiquidationCallParams).vars (lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol#501) is a local variabl"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/LiquidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/LiquidationLogic.sol:[476] \u2014 LiquidationLogic._calculateAvailableCollateralToLiquidate(DataTypes.ReserveData,DataTypes.ReserveCache,address,address,uint256,uint256,uint256,IPriceOracleGetter).vars (lib/sparklend-v1-core/contracts/protocol/libraries/logic/LiquidationLog"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/FlashLoanLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/FlashLoanLogic.sol:[84] \u2014 FlashLoanLogic.executeFlashLoan(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => DataTypes.EModeCategory),DataTypes.UserConfigurationMap,DataTypes.FlashloanParams).vars (lib/sparklend-v1-core/contracts/"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ReserveLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ReserveLogic.sol:[179] \u2014 ReserveLogic.updateInterestRates(DataTypes.ReserveData,DataTypes.ReserveCache,address,uint256,uint256).vars (lib/sparklend-v1-core/contracts/protocol/libraries/logic/ReserveLogic.sol#179) is a local variable never initialized"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ReserveLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ReserveLogic.sol:[236] \u2014 ReserveLogic._accrueToTreasury(DataTypes.ReserveData,DataTypes.ReserveCache).vars (lib/sparklend-v1-core/contracts/protocol/libraries/logic/ReserveLogic.sol#236) is a local variable never initialized"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/LiquidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/LiquidationLogic.sol:[103] \u2014 LiquidationLogic.executeLiquidationCall(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(address => DataTypes.UserConfigurationMap),mapping(uint8 => DataTypes.EModeCategory),DataTypes.ExecuteLiquidationCallParam"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/GenericLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/GenericLogic.sol:[74] \u2014 GenericLogic.calculateUserAccountData(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => DataTypes.EModeCategory),DataTypes.CalculateUserAccountDataParams).vars (lib/sparklend-v1-core/contracts/protocol/l"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ReserveLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ReserveLogic.sol:[328] \u2014 ReserveLogic.cache(DataTypes.ReserveData).reserveCache (lib/sparklend-v1-core/contracts/protocol/libraries/logic/ReserveLogic.sol#328) is a local variable never initialized"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol:[356, 357, 358, 359] \u2014 ValidationLogic.validateSwapRateMode(DataTypes.ReserveData,DataTypes.ReserveCache,DataTypes.UserConfigurationMap,uint256,uint256,DataTypes.InterestRateMode) (lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol#356-3"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/BorrowLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/BorrowLogic.sol:[307, 308, 309, 310] \u2014 BorrowLogic.executeSwapBorrowRateMode(DataTypes.ReserveData,DataTypes.UserConfigurationMap,address,DataTypes.InterestRateMode) (lib/sparklend-v1-core/contracts/protocol/libraries/logic/BorrowLogic.sol#307-352) ignores return value by (None,"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/EModeLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/EModeLogic.sol:[42, 43, 44, 45] \u2014 EModeLogic.executeSetUserEMode(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => DataTypes.EModeCategory),mapping(address => uint8),DataTypes.UserConfigurationMap,DataTypes.ExecuteSetUserEModeParams) (li"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol:[139, 140, 141, 142] \u2014 ValidationLogic.validateBorrow(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => DataTypes.EModeCategory),DataTypes.ValidateBorrowParams) (lib/sparklend-v1-core/contracts/protocol/libraries/logic/Validat"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/BorrowLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/BorrowLogic.sol:[276, 277, 278, 279] \u2014 BorrowLogic.executeRebalanceStableBorrowRate(DataTypes.ReserveData,address,address) (lib/sparklend-v1-core/contracts/protocol/libraries/logic/BorrowLogic.sol#276-297) ignores return value by (None,reserveCache.nextTotalStableDebt,reserveCac"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol:[403, 404, 405, 406] \u2014 ValidationLogic.validateRebalanceStableBorrowRate(DataTypes.ReserveData,DataTypes.ReserveCache,address) (lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol#403-436) ignores return value by (liquidityRateVariableDeb"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol:[66, 67, 68, 69] \u2014 ValidationLogic.validateSupply(DataTypes.ReserveCache,DataTypes.ReserveData,uint256) (lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol#66-88) ignores return value by (isActive,isFrozen,None,None,isPaused) = reser"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/IsolationModeLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/IsolationModeLogic.sol:[30, 31, 32, 33] \u2014 IsolationModeLogic.updateIsolatedDebtIfIsolated(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),DataTypes.UserConfigurationMap,DataTypes.ReserveCache,uint256) (lib/sparklend-v1-core/contracts/protocol/libraries/logic/I"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol:[443, 444, 445, 446] \u2014 ValidationLogic.validateSetUseReserveAsCollateral(DataTypes.ReserveCache,uint256) (lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol#443-452) ignores return value by (isActive,None,None,None,isPaused) = reserveCac"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/LiquidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/LiquidationLogic.sol:[96, 97, 98, 99] \u2014 LiquidationLogic.executeLiquidationCall(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(address => DataTypes.UserConfigurationMap),mapping(uint8 => DataTypes.EModeCategory),DataTypes.ExecuteLiquidationCallParam"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol:[96, 97, 98, 99] \u2014 ValidationLogic.validateWithdraw(DataTypes.ReserveCache,uint256,uint256) (lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol#96-107) ignores return value by (isActive,None,None,None,isPaused) = reserveCache.reserve"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/PoolLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/PoolLogic.sol:[156, 157, 158, 159] \u2014 PoolLogic.executeGetUserAccountData(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => DataTypes.EModeCategory),DataTypes.CalculateUserAccountDataParams) (lib/sparklend-v1-core/contracts/protocol/librarie"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol:[708, 709, 710, 711] \u2014 ValidationLogic.validateUseAsCollateral(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),DataTypes.UserConfigurationMap,DataTypes.ReserveConfigurationMap) (lib/sparklend-v1-core/contracts/protocol/libraries/logic/Valida"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol:[496, 497, 498, 499] \u2014 ValidationLogic.validateLiquidationCall(DataTypes.UserConfigurationMap,DataTypes.ReserveData,DataTypes.ValidateLiquidationCallParams) (lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol#496-534) ignores return valu"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol:[322, 323, 324, 325] \u2014 ValidationLogic.validateRepay(DataTypes.ReserveCache,uint256,DataTypes.InterestRateMode,address,uint256,uint256) (lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol#322-345) ignores return value by (isActive,None,N"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/pool/Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/pool/Pool.sol:[457, 458, 459, 460] \u2014 Pool.getUserAccountData(address) (lib/sparklend-v1-core/contracts/protocol/pool/Pool.sol#457-486) ignores return value by PoolLogic.executeGetUserAccountData(_reserves,_reservesList,_eModeCategories,DataTypes.CalculateUserAccountDataParams("
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/ValidationLogic.sol:[547, 548, 549, 550] \u2014 ValidationLogic.validateHealthFactor(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => DataTypes.EModeCategory),DataTypes.UserConfigurationMap,address,uint8,uint256,address) (lib/sparklend-v1-core/contra"
+    },
+    {
+      "contract": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/GenericLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/sparklend-v1-core/contracts/protocol/libraries/logic/GenericLogic.sol:[64, 65, 66, 67] \u2014 GenericLogic.calculateUserAccountData(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => DataTypes.EModeCategory),DataTypes.CalculateUserAccountDataParams) (lib/sparklend-v1-core/contracts/protocol/librar"
+    },
+    {
+      "contract": "FireToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "FireToken.sol:[328, 329, 330] \u2014 FireToken.sendETHToFee(uint256) (FireToken.sol#328-330) sends eth to arbitrary user\n\tDangerous calls:\n\t- _taxWallet.transfer(amount) (FireToken.sol#329)"
+    },
+    {
+      "contract": "FireToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "FireToken.sol:[354, 355, 356, 357] \u2014 Reentrancy in FireToken.openTrading() (FireToken.sol#354-360):\n\tExternal calls:\n\t- uniswapV2Router.addLiquidityETH{value: address(this).balance}(address(this),balanceOf(address(this)),0,0,owner(),block.timestamp) (FireToken.sol#356)\n\t- IERC"
+    },
+    {
+      "contract": "FireToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "FireToken.sol:[234, 235, 236, 237] \u2014 Reentrancy in FireToken._transfer(address,address,uint256) (FireToken.sol#234-297):\n\tExternal calls:\n\t- IUniswapV2Pair(uniswapV2Pair).sync() (FireToken.sol#275)\n\t- swapTokensForEth(min(amount,min(contractTokenBalance,_maxTaxSwap))) (FireTok"
+    },
+    {
+      "contract": "FireToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tx-origin",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tx-origin",
+      "evidence": "FireToken.sol:[234, 235, 236, 237] \u2014 FireToken._transfer(address,address,uint256) (FireToken.sol#234-297) uses tx.origin for authorization: require(bool,string)(_holderLastTransferTimestamp[tx.origin] < block.number,Only one transfer per block allowed.) (FireToken.sol#245)"
+    },
+    {
+      "contract": "FireToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "FireToken.sol:[354, 355, 356, 357] \u2014 FireToken.openTrading() (FireToken.sol#354-360) ignores return value by uniswapV2Router.addLiquidityETH{value: address(this).balance}(address(this),balanceOf(address(this)),0,0,owner(),block.timestamp) (FireToken.sol#356)"
+    },
+    {
+      "contract": "lib/aave-v3-core/contracts/dependencies/openzeppelin/upgradeability/InitializableUpgradeabilityProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "controlled-delegatecall",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "controlled-delegatecall",
+      "evidence": "lib/aave-v3-core/contracts/dependencies/openzeppelin/upgradeability/InitializableUpgradeabilityProxy.sol:[20, 21, 22, 23] \u2014 InitializableUpgradeabilityProxy.initialize(address,bytes) (lib/aave-v3-core/contracts/dependencies/openzeppelin/upgradeability/InitializableUpgradeabilityProxy.sol#20-28) uses delegatecall to a input-controlled function id\n\t- (success,None"
+    },
+    {
+      "contract": "lib/aave-v3-core/contracts/protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-return",
+      "evidence": "lib/aave-v3-core/contracts/protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol:[56, 57, 58] \u2014 BaseImmutableAdminUpgradeabilityProxy.upgradeTo(address) (lib/aave-v3-core/contracts/protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol#56-58) calls BaseImmutableAdminUpgradeabilityProxy.ifAdmin() (lib/aave-v3-"
+    },
+    {
+      "contract": "lib/aave-v3-core/contracts/protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-return",
+      "evidence": "lib/aave-v3-core/contracts/protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol:[47, 48, 49] \u2014 BaseImmutableAdminUpgradeabilityProxy.implementation() (lib/aave-v3-core/contracts/protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol#47-49) calls BaseImmutableAdminUpgradeabilityProxy.ifAdmin() (lib/aave-v3-co"
+    },
+    {
+      "contract": "lib/aave-v3-core/contracts/protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-return",
+      "evidence": "lib/aave-v3-core/contracts/protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol:[27, 28, 29, 30] \u2014 BaseImmutableAdminUpgradeabilityProxy.ifAdmin() (lib/aave-v3-core/contracts/protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol#27-33) calls Proxy._fallback() (lib/aave-v3-core/contracts/dependencies/openzeppeli"
+    },
+    {
+      "contract": "lib/aave-v3-core/contracts/protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-return",
+      "evidence": "lib/aave-v3-core/contracts/protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol:[69, 70, 71, 72] \u2014 BaseImmutableAdminUpgradeabilityProxy.upgradeToAndCall(address,bytes) (lib/aave-v3-core/contracts/protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol#69-77) calls BaseImmutableAdminUpgradeabilityProxy.ifAdmin() "
+    },
+    {
+      "contract": "lib/aave-v3-core/contracts/protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-return",
+      "evidence": "lib/aave-v3-core/contracts/protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol:[39, 40, 41] \u2014 BaseImmutableAdminUpgradeabilityProxy.admin() (lib/aave-v3-core/contracts/protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol#39-41) calls BaseImmutableAdminUpgradeabilityProxy.ifAdmin() (lib/aave-v3-core/contra"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 5.162,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

@@ -1,0 +1,195 @@
+{
+  "unit_id": "matched-dl-kpk-arbitrum",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "lib/metamorpho-1.1/lib/openzeppelin-contracts/contracts/token/ERC20/extensions/ERC4626.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "lib/metamorpho-1.1/lib/openzeppelin-contracts/contracts/token/ERC20/extensions/ERC4626.sol:[243, 244, 245, 246] \u2014 ERC4626._deposit(address,address,uint256,uint256) (lib/metamorpho-1.1/lib/openzeppelin-contracts/contracts/token/ERC20/extensions/ERC4626.sol#243-255) uses arbitrary from in transferFrom: SafeERC20.safeTransferFrom(_asset,caller,address(thi"
+    },
+    {
+      "contract": "lib/metamorpho-1.1/lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "lib/metamorpho-1.1/lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[123, 124, 125, 126] \u2014 Math.mulDiv(uint256,uint256,uint256) (lib/metamorpho-1.1/lib/openzeppelin-contracts/contracts/utils/math/Math.sol#123-202) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (lib/metam"
+    },
+    {
+      "contract": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol:[117] \u2014 MetaMorphoV1_1._symbol (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#117) shadows:\n\t- ERC20._symbol (lib/metamorpho-1.1/lib/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol#42)"
+    },
+    {
+      "contract": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol:[114] \u2014 MetaMorphoV1_1._name (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#114) shadows:\n\t- EIP712._name (lib/metamorpho-1.1/lib/openzeppelin-contracts/contracts/utils/cryptography/EIP712.sol#49)\n\t- ERC20._name (lib/metamorpho-1.1/lib/openzeppelin-con"
+    },
+    {
+      "contract": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol:[99] \u2014 MetaMorphoV1_1.skimRecipient (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#99) is never initialized. It is used in:\n\t- MetaMorphoV1_1.setSkimRecipient(address) (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#234-240)\n\t- MetaMorphoV1_1.skim(address)"
+    },
+    {
+      "contract": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol:[102] \u2014 MetaMorphoV1_1.supplyQueue (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#102) is never initialized. It is used in:\n\t- MetaMorphoV1_1.supplyQueueLength() (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#477-479)\n\t- MetaMorphoV1_1._maxDeposit() (lib/m"
+    },
+    {
+      "contract": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol:[96] \u2014 MetaMorphoV1_1.feeRecipient (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#96) is never initialized. It is used in:\n\t- MetaMorphoV1_1.setFeeRecipient(address) (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#274-284)\n\t- MetaMorphoV1_1._accrueInterest"
+    },
+    {
+      "contract": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol:[72] \u2014 MetaMorphoV1_1.isAllocator (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#72) is never initialized. It is used in:\n\t- MetaMorphoV1_1.setIsAllocator(address,bool) (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#225-231)"
+    },
+    {
+      "contract": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol:[64] \u2014 MetaMorphoV1_1.DECIMALS_OFFSET (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#64) is never initialized. It is used in:\n\t- MetaMorphoV1_1._decimalsOffset() (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#615-617)"
+    },
+    {
+      "contract": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol:[93] \u2014 MetaMorphoV1_1.fee (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#93) is never initialized. It is used in:\n\t- MetaMorphoV1_1.setFee(uint256) (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#259-271)\n\t- MetaMorphoV1_1._accruedFeeAndAssets() (lib/metam"
+    },
+    {
+      "contract": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol:[59] \u2014 MetaMorphoV1_1.MORPHO (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#59) is never initialized. It is used in:\n\t- MetaMorphoV1_1._maxDeposit() (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#635-649)\n\t- MetaMorphoV1_1._marketParams(Id) (lib/metamorph"
+    },
+    {
+      "contract": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol:[69] \u2014 MetaMorphoV1_1.curator (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#69) is never initialized. It is used in:\n\t- MetaMorphoV1_1.setCurator(address) (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#216-222)"
+    },
+    {
+      "contract": "lib/metamorpho-1.1/lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/metamorpho-1.1/lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[123, 124, 125, 126] \u2014 Math.mulDiv(uint256,uint256,uint256) (lib/metamorpho-1.1/lib/openzeppelin-contracts/contracts/utils/math/Math.sol#123-202) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (lib/metamorpho-1.1/lib/op"
+    },
+    {
+      "contract": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol:[931] \u2014 MetaMorphoV1_1._accruedFeeAndAssets().realTotalAssets (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#931) is a local variable never initialized"
+    },
+    {
+      "contract": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol:[830, 831, 832, 833] \u2014 MetaMorphoV1_1._withdrawMorpho(uint256) (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#830-851) ignores return value by MORPHO.withdraw(marketParams,toWithdraw,0,address(this),address(this)) (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#842-844)"
+    },
+    {
+      "contract": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol:[798, 799, 800, 801] \u2014 MetaMorphoV1_1._supplyMorpho(uint256) (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#798-827) ignores return value by MORPHO.supply(marketParams,toSupply,0,address(this),) (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#818-820)"
+    },
+    {
+      "contract": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol:[635, 636, 637, 638] \u2014 MetaMorphoV1_1._maxDeposit() (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#635-649) ignores return value by (totalSupplyAssets,totalSupplyShares,None,None) = MORPHO.expectedMarketBalances(_marketParams(id)) (lib/metamorpho-1.1/src/MetaMorphoV1"
+    },
+    {
+      "contract": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/metamorpho-1.1/src/MetaMorphoV1_1.sol:[855, 856, 857, 858] \u2014 MetaMorphoV1_1._simulateWithdrawMorpho(uint256) (lib/metamorpho-1.1/src/MetaMorphoV1_1.sol#855-881) ignores return value by (totalSupplyAssets,totalSupplyShares,totalBorrowAssets,None) = MORPHO.expectedMarketBalances(marketParams) (lib/meta"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 2.041,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

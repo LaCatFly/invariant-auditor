@@ -1,0 +1,95 @@
+{
+  "unit_id": "2026-06-novabox_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/NovaBox.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/NovaBox.sol:[352, 353, 354, 355] \u2014 Reentrancy in NovaBox.depositTokens(address,uint256) (src/c0/NovaBox.sol#352-390):\n\tExternal calls:\n\t- updateAccount(msg.sender) (src/c0/NovaBox.sol#353)\n\t\t- tokenReward.transfer(account,owingToken) (src/c0/NovaBox.sol#228)\n\t- amount = toke"
+    },
+    {
+      "contract": "src/c0/NovaBox.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/NovaBox.sol:[321, 322, 323, 324] \u2014 Reentrancy in NovaBox.withdrawEth(uint256) (src/c0/NovaBox.sol#321-349):\n\tExternal calls:\n\t- updateAccount(sender) (src/c0/NovaBox.sol#325)\n\t\t- tokenReward.transfer(account,owingToken) (src/c0/NovaBox.sol#228)\n\tExternal calls sending eth:\n\t"
+    },
+    {
+      "contract": "src/c0/NovaBox.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/NovaBox.sol:[272, 273, 274, 275] \u2014 Reentrancy in NovaBox.fallback() (src/c0/NovaBox.sol#272-318):\n\tExternal calls:\n\t- updateAccount(sender) (src/c0/NovaBox.sol#288)\n\t\t- tokenReward.transfer(account,owingToken) (src/c0/NovaBox.sol#228)\n\tExternal calls sending eth:\n\t- updateAc"
+    },
+    {
+      "contract": "src/c0/NovaBox.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/NovaBox.sol:[393, 394, 395, 396] \u2014 Reentrancy in NovaBox.withdrawTokens(uint256,address,uint256) (src/c0/NovaBox.sol#393-423):\n\tExternal calls:\n\t- updateAccount(sender) (src/c0/NovaBox.sol#395)\n\t\t- tokenReward.transfer(account,owingToken) (src/c0/NovaBox.sol#228)\n\tExternal c"
+    },
+    {
+      "contract": "src/c0/NovaBox.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/NovaBox.sol:[212, 213, 214, 215] \u2014 Reentrancy in NovaBox.updateAccount(address) (src/c0/NovaBox.sol#212-238):\n\tExternal calls:\n\t- tokenReward.transfer(account,owingToken) (src/c0/NovaBox.sol#228)\n\tExternal calls sending eth:\n\t- account.transfer(owingEth) (src/c0/NovaBox.sol#"
+    },
+    {
+      "contract": "src/c0/NovaBox.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/NovaBox.sol:[352, 353, 354, 355] \u2014 NovaBox.depositTokens(address,uint256) (src/c0/NovaBox.sol#352-390) ignores return value by tokenReward.transfer(randomAddr,_1percent) (src/c0/NovaBox.sol#376)"
+    },
+    {
+      "contract": "src/c0/NovaBox.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/NovaBox.sol:[212, 213, 214, 215] \u2014 NovaBox.updateAccount(address) (src/c0/NovaBox.sol#212-238) ignores return value by tokenReward.transfer(account,owingToken) (src/c0/NovaBox.sol#228)"
+    },
+    {
+      "contract": "src/c0/NovaBox.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/NovaBox.sol:[393, 394, 395, 396] \u2014 NovaBox.withdrawTokens(uint256,address,uint256) (src/c0/NovaBox.sol#393-423) ignores return value by tokenReward.transfer(randomAddr,_1percent) (src/c0/NovaBox.sol#421)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 4.647,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

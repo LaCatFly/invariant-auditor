@@ -1,0 +1,74 @@
+{
+  "unit_id": "c4-2024-05-bakerfi",
+  "arm": "C",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "40e94825d6de20c4",
+  "findings": [
+    {
+      "contract": "Vault",
+      "function": "deposit",
+      "severity": "Critical",
+      "mechanism_class": "erc4626-share-inflation",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "First-depositor share inflation drains subsequent deposits via aToken donation to strategy",
+      "evidence": "Vault.sol:224-226 mints shares = Rebase(_totalAssets, totalSupply).toBase(amount,false) with no virtual shares/offset and no `shares > 0` check. _totalAssets -> StrategyLeverage.deployed() derives totalCollateralInEth from IERC20(aToken).balanceOf(strategy) (StrategyAAVEv3.sol:71-77), and Aave aTokens are freely transferable. An attacker who deposits 1 wei, then transfers aTokens directly to the strategy, inflates totalAssets/share-price above a victim's deposit so the victim's `shares` floors to 0 (still deployed via strategy.deploy). The sole shareholder then withdraws and captures the victim's ETH; only the withdrawal fee is lost, so the attack is net-profitable."
+    },
+    {
+      "contract": "UseSwapper",
+      "function": "_swap",
+      "severity": "High",
+      "mechanism_class": "mev-sandwich-missing-slippage",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Zero-slippage exactInputSingle lets MEV sandwich steal value from deposits/withdrawals",
+      "evidence": "UseSwapper.sol:66-77 hardcodes amountOutMinimum: 0 for EXACT_INPUT. This path is reached from StrategyLeverage._convertToWETH (L603) during Vault.withdraw (L257) and _convertFromWETH during deposit, and the Vault sets no user-supplied min-out bound on the returned ETH/shares. A front-run/wrap of the Uniswap pool lowers amountOut, reducing `ethToWithdraw` in _repayAndWithdraw (L706) or the shares credited on deposit; the difference is captured by the sandwich bot at the withdrawing/depositing user's expense."
+    },
+    {
+      "contract": "Vault",
+      "function": "deposit",
+      "severity": "High",
+      "mechanism_class": "accounting-unit-error",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Per-wallet max deposit cap bypass due to inverted tokenPerETH conversion",
+      "evidence": "Vault.sol:212-215 checks afterDeposit = msg.value + (balanceOf(msg.sender) * _tokenPerETH(maxPriceAge))/1e18. _tokenPerETH (L334-340) returns (totalSupply*1e18)/position, i.e. shares-per-ETH; multiplying shares by shares-per-ETH yields a shares^2/ETH quantity rather than the account's ETH value (correct value is balanceOf*position/totalSupply). Once share price exceeds 1 ETH the term under-reports the existing position (e.g. 10 shares at 2 ETH/share reports 5 instead of 20), so a holder can deposit far beyond `maxDepositInETH`, defeating the protocol's per-wallet exposure limit."
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.032042,
+  "cost_reported_usd": 0.595086,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 247.241,
+  "num_turns": 12,
+  "input_tokens": 33667,
+  "output_tokens": 23979,
+  "cache_read_input_tokens": 448000,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 33667,
+    "output_tokens": 23979,
+    "cache_read_input_tokens": 448000,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.259859
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2024"
+}

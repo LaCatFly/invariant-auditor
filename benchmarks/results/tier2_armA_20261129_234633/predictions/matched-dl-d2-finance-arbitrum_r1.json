@@ -1,0 +1,55 @@
+{
+  "unit_id": "matched-dl-d2-finance-arbitrum",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "contracts/VaultV1Whitelisted.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "contracts/VaultV1Whitelisted.sol:[213, 214, 215, 216] \u2014 VaultV1Whitelisted.returnFunds(uint256) (contracts/VaultV1Whitelisted.sol#213-228) uses arbitrary from in transferFrom: IERC20(asset()).safeTransferFrom(trader,address(this),_amount) (contracts/VaultV1Whitelisted.sol#216)"
+    },
+    {
+      "contract": "node_modules/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "node_modules/@openzeppelin/contracts/utils/math/Math.sol:[55, 56, 57, 58] \u2014 Math.mulDiv(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#55-134) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (node_modules/@openzeppelin/co"
+    },
+    {
+      "contract": "node_modules/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "node_modules/@openzeppelin/contracts/utils/math/Math.sol:[55, 56, 57, 58] \u2014 Math.mulDiv(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#55-134) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (node_modules/@openzeppelin/contracts/utils/ma"
+    },
+    {
+      "contract": "contracts/VaultV1Whitelisted.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "contracts/VaultV1Whitelisted.sol:[213, 214, 215, 216] \u2014 Reentrancy in VaultV1Whitelisted.returnFunds(uint256) (contracts/VaultV1Whitelisted.sol#213-228):\n\tExternal calls:\n\t- IERC20(asset()).safeTransferFrom(trader,address(this),_amount) (contracts/VaultV1Whitelisted.sol#216)\n\tState variables wri"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.333,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

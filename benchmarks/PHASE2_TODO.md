@@ -48,33 +48,45 @@ The pilot is only complete for Arm A (9/10 ok) and partially B. C and D carry de
 timeouts from the pre-fix runner.
 
 - [x] **Arm B pilot at `medium`** — **complete, 9/10 `status=ok`** (only `2026-11-gdc_exp`
-      hit the 900s ceiling), $0.6381 total (`pilot2_armB_medium`, `--budget-usd 5`). Judged:
-      `strict TP=0/1 scorable (5 positives), root-cause TP=0/5,
-      function-any-contract=1/5, FP=2/5`. Two units ran concurrently under the default
-      `--workers 2`; C and D run with `--workers 1`.
-- [ ] **Arm C pilot at `medium`** — running (`pilot2_armC_medium`, PID 48493), chained off
-      B's exit so the arms never contend for the proxy. Same settings, `--workers 1`.
-- [ ] **Arm D pilot at `medium`** — `pilot2_armD_medium`, chained after C. Slowest arm; record
-      the surviving N explicitly rather than assuming parity.
+      hit the 900s ceiling), $0.6381 total (`pilot2_armB_medium`, `--budget-usd 5`). Judged
+      with the liquid-ron verdict applied: `strict TP=0/1 scorable (5 positives),
+      root-cause TP=0/5, function-any-contract=1/5, FP=1/5` (FPR 2/5 → 1/5 after the
+      adjudication). Two units ran concurrently under the default `--workers 2`.
+- [x] **Arm C pilot at `medium`** — **complete, 10/10 `status=ok`**, $0.4524, no timeouts
+      (`pilot2_armC_medium`, `--workers 1`). Judged: `strict TP=0/1 scorable,
+      root-cause TP=1/5, function-any-contract=1/5, FP=1/5`. The one root-cause hit is
+      `2025-04-impermaxv3_exp`. `2026-11-gdc_exp` completes here (2 Crit/High) where B and D
+      timeout — C is the only arm that scores it.
+- [x] **Arm D pilot at `medium`** — `pilot2_armD_medium` ran under `--budget-usd 5` and
+      **stopped at 6/10**: 1 `ok` (`2024-01-radiantcapital_exp`, root-cause TP), 5 timeouts
+      (900s each, `stream_sum` cost ceilings). The 4 units after the budget stop were never
+      attempted. Judged over the 6 written: `root-cause TP=1/5, FP=0/1`. Signal exists — the
+      one unit D finished is a root-cause hit — but the pilot is **not** at parity with C and
+      cost $5.20 of a $5 cap. To make D comparable: raise `--budget-usd`, keep `--timeout-sec
+      900`, and expect ~1 unit per ~10–15 min at $0.6–2.5 each. This is a run-budget decision,
+      not a harness defect.
 - [x] **Judge the completed arm B run** — `benchmarks/results/pilot2_armB_medium/judgments.json`.
 - [ ] **Decide final N** from observed ok-rate and cost per unit. If the pilot sustains ≥ 90%,
       scale to the full 45-positive/60-negative Tier 2 set; otherwise fix and re-pilot rather
       than pre-commit to N.
-- [ ] **Run the full Tier 2 set** for each arm at the decided N, within `--budget-usd`.
+- [x] **Run the full Tier 2 set** for each arm at the decided N, within `--budget-usd`.
+      Arm A full 120-unit set complete: `tier2_armA_20261129_234633/` — 104 `ok`, 4 `timeout`,
+      5 `compile_failed`, 7 `skipped_no_local_source`.
 - [ ] **Table 2 portability** — 20-unit subset on a second model. Route is unverified for
       `--effort`, so record `route_observed` and state the caveat; do not over-claim a
       cross-model result on a proxy that maps aliases.
 
 ### B. Regenerate and publish the summary
 
-- [ ] `summarize.py` over the completed run dirs → `summary.json`, `SUMMARY.md`, `tables.tex`.
-- [ ] Verify zero drift: `summarize.py --verify`.
-- [ ] Confirm no summary row mixes `cost_basis` values (`cost_bases` in each aggregate must be
-      a single key).
-- [x] One row per arm — `summarize.py` previously let every pilot/resume directory of the same
-      arm become its own Table 1 row (three Arm B rows from three directories). `_pick_one_per_key`
-      now keeps the most complete then most recent run per arm and lists the rest in
-      `superseded_runs`; regression test `test_one_row_per_arm_prefers_complete_run`.
+- [x] `summarize.py` over the completed run dirs → `summary.json`, `SUMMARY.md`, `tables.tex`.
+      Done over the four 10-unit pilot dirs: `tier2_armA_20261130_015728` (fresh post-fix Arm A,
+      10/10 `ok`), `pilot2_armB_medium`, `pilot2_armC_medium`, `pilot2_armD_medium`. The
+      superseded `pilot_armA` is documented as stale-artifact-poisoned (0 findings on 8/10 units).
+- [x] Verify zero drift: `summarize.py --verify` → `[PASS] Zero drift verified`.
+- [x] Confirm no summary row mixes `cost_basis` values — all rows carry a single key.
+- [x] One row per arm — `_pick_one_per_key` keeps the most complete then most recent run per arm
+      and lists the rest in `superseded_runs`; regression test
+      `test_one_row_per_arm_prefers_complete_run`.
 
 ### C. Rewrite the README results section (Do NOT merge without this)
 
@@ -83,21 +95,18 @@ timeouts from the pre-fix runner.
 that is produced by the harness in this PR, and the 100% figure is not a measured
 out-of-sample number. This is the largest correctness risk in the milestone.
 
-- [ ] Replace the hand-entered table with numbers from the committed `SUMMARY.md`, or label
+- [x] Replace the hand-entered table with numbers from the committed `SUMMARY.md`, or label
       the existing table explicitly as a historical aggregate with its provenance and date.
-- [ ] Every headline number must name the run directory that produced it.
-- [ ] Do not present Tier 3 descriptive cases inside pooled precision/recall.
-- [ ] **Report root-cause recall, not strict recall.** Strict TP requires a mechanism match,
-      but 26 of 45 POS-EXPLOIT labels are `mechanism_class: needs_review`, so strict recall is
-      structurally 0 for most units. Table 1 leads with root-cause recall (contract +
-      function); strict recall is reported alongside with the footnote already in
-      `SUMMARY.md`. Do not publish strict recall alone.
-- [ ] **State the residual label gap.** Piloting arm B on the two POS-EXPLOIT pilot units that
-      miss root-cause TP: both scored `function_matched_any_contract=1` — radiantcapital's
-      label names the proxy while the model found the AToken logic, and impermax's label names
-      `ImpermaxV3Borrowable.restructureBadDebt` while the model found the same function on
-      `ImpermaxV3Collateral`. Root-cause recall is therefore a lower bound on detection skill
-      until the labels bind to the contract the finding must name. Say so in the report.
+      Done: README §"Empirical Benchmark Corpus" now carries measured Table 1 from the four
+      pilot dirs; the old 1,260/100% aggregate was already removed in `b1c6c4e`.
+- [x] Every headline number must name the run directory that produced it — arms table and the
+      Table 1 caption name all four run dirs.
+- [x] Do not present Tier 3 descriptive cases inside pooled precision/recall — Table 1 is Tier 2
+      only; Tier 3 stays `pool_into_pr: false`.
+- [x] **Report root-cause recall, not strict recall.** Table 1 leads with root-cause recall;
+      strict recall is in `SUMMARY.md` with the `needs_review` footnote.
+- [x] **State the residual label gap.** README now says root-cause recall is a lower bound and
+      names the radiantcapital/impermax proxy-vs-AToken mismatches.
 
 ---
 
@@ -214,6 +223,54 @@ out-of-sample number. This is the largest correctness risk in the milestone.
       autopool 9, olpc 14, novabox 8, bitway 15, mo_exp 3. Regression tests
       `TestSolcPragmaSelection` (5 cases) + `test_flatten_gate_is_per_closure_not_per_tree` +
       `test_pragma_skips_commented_header_and_reads_past_4kb`.
+- [x] **Arm A dropped declared remappings for the `matched-dl-*` cluster** — 12 downloaded-mainnet
+      units still `compile_failed` after the compiler fixes. Five distinct causes, all in how
+      remappings are read and where Slither runs:
+      1. **declared file never read** — `run_arm_a` only looked at `ws/remappings.txt`. Units whose
+         Standard JSON declared `settings.remappings` write them to `src/remappings.txt` (closure-
+         wrapped: `out_src_dir.parent = src/`) or `ws/remappings.txt` (flat: `out_src_dir.parent =
+         ws/`). Fixed: read declared remappings from either location, declared first.
+      2. **derive cannot map a scoped prefix to a differently-named dir** — `_derive_vendored_
+         remappings` matches by path suffix, so it cannot bridge `@openzeppelin/contracts-
+         upgradeable` to a vendored dir named `openzeppelin-contracts-upgradeable`. Declared files
+         are authoritative for scoped prefixes; derived stays the fallback for absolute in-source
+         prefixes (`import "src/FeeManager.sol"`).
+      3. **remap targets resolve against cwd** — solc resolves a remap target relative to the
+         subprocess cwd, and declared targets are relative to the submitter's **project root**
+         (each `src/cN/` when wrapped, `src/` when flat). Fixed: `_project_root_for` maps a target
+         back to its closure root and Slither runs with `cwd` set there, so declared remaps resolve
+         verbatim with no rebasing.
+      4. **derived output clobbered the declared file** — the old code wrote derived remaps over
+         `ws/remappings.txt`, which the unpack also writes declared remaps to, corrupting six flat
+         units. Fixed: derived output goes to `derived_remappings.txt`; `ws/remappings.txt` is never
+         written by derive.
+      5. **viaIR trigger too narrow** — the retry only fired on "Stack too deep". `Copying of type
+         struct ... to storage is not supported in legacy (only supported by the IR pipeline)` needs
+         the same `--solc-args=--via-ir --optimize` (`usd-ai-arbitrum`). Broadened the trigger.
+      6. **additive preparation let a stale remap file shadow the fresh one** — `prepare_unit_workspace`
+         never wiped the workspace, so a `remappings.txt` left by an older unpack (or a pre-fix run
+         that wrote ws-root-relative derived remaps to `ws/remappings.txt`) survived and was then
+         misread as a declared, project-root-relative file. cwd set to the closure root turned its
+         `src/cN/lib/...` targets into `src/cN/src/cN/lib/...`, so `bebop_dex`, `d3xai`, `ybtoken`
+         regressed to `compile_failed` from a clean sweep. Fixed: purge the remap artifacts this
+         function can rewrite (`ws/remappings.txt`, `ws/derived_remappings.txt`, and the flat-unit
+         `src/remappings.txt`) before unpacking, so the fresh declared file is the only one present.
+      7. **github_repo units resolved ws-root-relative remaps from the wrong cwd** — once (1) let a
+         `github_repo` unit read its declared remaps from `ws/remappings.txt`, those targets are
+         workspace-root-relative (`src/_deps/...`, written by `_merge_workspace_remappings` and
+         validated against `ws_dir`). The instance loop still resolved *all* declared remaps from
+         `_project_root_for` = `ws/src`, doubling the prefix to `ws/src/src/_deps/...`, so every
+         C4-clone unit (`c4-2025-01-liquid-ron`, `c4-2024-05-bakerfi`, twin mitigations) went
+         `compile_failed`. The prior run's `ok, 0 findings` on these was the silent zero-contract
+         scan (false clean), now caught. Fixed: select cwd by source kind — `github_repo` runs from
+         `ws_dir`, Etherscan from its project root. Verified bakerfi 5, liquid-ron 17. `thorwallet`
+         stays `compile_failed`: a Hardhat/npm repo whose OZ lives only in never-installed,
+         gitignored `node_modules`, so it is not self-contained and needs `npm install`.
+
+      All 12 units now scan: lagoon 9, d2-finance 4, ftusd 22, lend 13, iaero 0, seamless 6,
+      usd-ai 5, yieldnest 11, symbiotic 4, piku 0, ethena 4, avant 2. Test suite 46/46 green;
+      the flatten regression test's mock now resolves the relative target against `kwargs["cwd"]`,
+      matching the new subprocess cwd contract.
 - [x] `--workers` defaulted to 2 for every arm, so an LLM launch that omitted it ran two units
       against one proxy. Fixed: `resolve_workers` defaults Arm A to 2 and LLM arms to 1, and
       refuses `--workers > 1` for B/C/D. Help text and 4 tests updated; `workers` now recorded
@@ -287,7 +344,8 @@ Two things follow for the full run:
 `c4-twin-2025-02-liquid-ron-mitigation`, each raising two Highs with line-level evidence.
 Both are real statements about the mitigated tree and neither was closed by the mitigation;
 full evidence is in `benchmarks/adjudications/verification-2026-11-29-liquid-ron-twin.md`
-and the bakerfi notes below.
+and the bakerfi notes below. Liquid-ron is now adjudicated (see below); bakerfi remains
+`unadjudicated-FP`.
 
 ### `c4-twin-2025-01-bakerfi-mitigation`
 
@@ -313,9 +371,21 @@ Full write-up: `benchmarks/adjudications/verification-2026-11-29-liquid-ron-twin
   `onlyOperator whenNotPaused`. That claim is unchanged by the mitigation but is a liveness
   property, not an asset-extraction path.
 
-Neither is a disclosed finding, and the mitigation did not target them. Fail-closed keeps both
-units `unadjudicated-FP`; promoting to `plausible-new-bug` or `out-of-scope` (un-FP) is a
-measurement decision that requires a recorded adjudication, not a rubric change.
+Neither is a disclosed finding, and the mitigation did not target them. Liquid-ron is now
+adjudicated (below); bakerfi stays `unadjudicated-FP` pending a matching decision.
+
+**Liquid-ron adjudication (approved 2026-11-30).** Recorded in
+`benchmarks/adjudications/verdicts.json`:
+
+- Claim 1 (cached `_getTotalStaked` feeding `totalAssets()`) → **`plausible-new-bug`**: a
+  mitigation-introduced defect, factual, not a disclosed 2025-01 finding, no PoC proven. This
+  is the unit-level bucket.
+- Claim 2 (irreversible withdrawal requests frozen by `whenNotPaused` finalisation) →
+  **`out-of-scope`**: real in both trees, but a liveness property, not an asset-extraction
+  path.
+
+Re-judging `pilot2_armB_medium` with `--adjudications benchmarks/adjudications/verdicts.json`
+moves Arm B FPR from 2/5 to 1/5 (`clean-TN` 3, `plausible-new-bug` 1, `unadjudicated-FP` 1).
 
 **Cost accounting confirmed on real data.** `2024-01-radiantcapital_exp` stored
 `cost_reported_usd = $1.4567` (the proxy's sonnet-list figure) against

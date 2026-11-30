@@ -1,0 +1,15 @@
+{
+  "unit_id": "hardened-euler-vault-kit",
+  "arm": "A",
+  "status": "timeout",
+  "compile_status": "timeout",
+  "root_contract_hit": false,
+  "stderr_tail": "solc 0.8.38: AccountStatus.t.sol",
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 901.382,
+  "repeat": 1,
+  "unit_category": "NEG-HARDENED",
+  "year_stratum": "2026"
+}

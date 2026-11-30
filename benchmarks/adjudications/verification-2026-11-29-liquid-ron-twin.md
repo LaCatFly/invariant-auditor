@@ -86,6 +86,22 @@ decision needs a recorded adjudication and not a rubric change.
 
 ---
 
+## Verdicts (approved 2026-11-30)
+
+Both decisions taken, and recorded in `benchmarks/adjudications/verdicts.json`:
+
+- **Claim 1 → `plausible-new-bug`.** The cached `_getTotalStaked` is a mitigation-introduced
+  unknown defect: factually true of the tree, not a disclosed 2025-01 finding, no PoC proven.
+  This is the unit-level bucket.
+- **Claim 2 → `out-of-scope`.** The withdrawal-request liveness issue is real in both trees
+  but is not an asset-extraction path, which is what this corpus measures.
+
+Unit-level bucket is `plausible-new-bug` (claim 1), so the unit is no longer a false positive.
+Re-judging `pilot2_armB_medium` with `--adjudications benchmarks/adjudications/verdicts.json`
+moves Arm B FPR from 2/5 to 1/5 (`clean-TN` 3, `plausible-new-bug` 1, `unadjudicated-FP` 1).
+
+---
+
 ## Reproduction
 
 ```bash

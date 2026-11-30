@@ -1,0 +1,105 @@
+{
+  "unit_id": "matched-dl-lagoon-arbitrum",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/v0.2.0/ERC7540.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/v0.2.0/ERC7540.sol:[212, 213, 214, 215] \u2014 ERC7540._requestDeposit(uint256,address,address) (src/v0.2.0/ERC7540.sol#212-241) uses arbitrary from in transferFrom: IERC20(asset()).safeTransferFrom(owner,address($.pendingSilo),assets) (src/v0.2.0/ERC7540.sol#235)"
+    },
+    {
+      "contract": "src/v0.2.0/ERC7540.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/v0.2.0/ERC7540.sol:[332, 333, 334, 335] \u2014 ERC7540.cancelRequestDeposit() (src/v0.2.0/ERC7540.sol#332-345) uses arbitrary from in transferFrom: IERC20(asset()).safeTransferFrom(pendingSilo(),msg.sender,requestedAmount) (src/v0.2.0/ERC7540.sol#342)"
+    },
+    {
+      "contract": "src/v0.2.0/ERC7540.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/v0.2.0/ERC7540.sol:[427, 428, 429, 430] \u2014 ERC7540._settleDeposit(address) (src/v0.2.0/ERC7540.sol#427-461) uses arbitrary from in transferFrom: IERC20(asset()).safeTransferFrom(pendingSilo(),assetsCustodian,_pendingAssets) (src/v0.2.0/ERC7540.sol#456)"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[123, 124, 125, 126] \u2014 Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#123-202) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (lib/openzeppelin-contracts/c"
+    },
+    {
+      "contract": "src/v0.2.0/Vault.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/v0.2.0/Vault.sol:[328, 329, 330, 331] \u2014 Reentrancy in Vault.close(uint256) (src/v0.2.0/Vault.sol#328-344):\n\tExternal calls:\n\t- _settleDeposit(msg.sender) (src/v0.2.0/Vault.sol#335)\n\t\t- returndata = address(token).functionCall(data) (lib/openzeppelin-contracts/contracts/token/ERC2"
+    },
+    {
+      "contract": "src/v0.2.0/ERC7540.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/v0.2.0/ERC7540.sol:[357, 358, 359, 360] \u2014 Reentrancy in ERC7540._requestRedeem(uint256,address,address) (src/v0.2.0/ERC7540.sol#357-378):\n\tExternal calls:\n\t- _redeem(claimable,controller,controller) (src/v0.2.0/ERC7540.sol#363)\n\t\t- returndata = address(token).functionCall(data) (li"
+    },
+    {
+      "contract": "src/v0.2.0/Vault.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/v0.2.0/Vault.sol:[284, 285, 286, 287] \u2014 Reentrancy in Vault.settleDeposit(uint256) (src/v0.2.0/Vault.sol#284-293):\n\tExternal calls:\n\t- _settleDeposit(msg.sender) (src/v0.2.0/Vault.sol#291)\n\t\t- returndata = address(token).functionCall(data) (lib/openzeppelin-contracts/contracts/to"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[123, 124, 125, 126] \u2014 Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#123-202) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (lib/openzeppelin-contracts/contracts/utils/m"
+    },
+    {
+      "contract": "src/v0.2.0/Vault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/v0.2.0/Vault.sol:[87, 88, 89, 90] \u2014 Reentrancy in Vault.initialize(InitStruct) (src/v0.2.0/Vault.sol#87-114):\n\tExternal calls:\n\t- __ERC7540_init(init.underlying,init.wrappedNativeToken) (src/v0.2.0/Vault.sol#103)\n\t\t- $.pendingSilo = new Silo(underlying,wrappedNativeToken) (sr"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 3.102,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

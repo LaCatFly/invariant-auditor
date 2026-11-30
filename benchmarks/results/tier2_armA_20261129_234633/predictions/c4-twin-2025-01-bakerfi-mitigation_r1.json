@@ -1,0 +1,45 @@
+{
+  "unit_id": "c4-twin-2025-01-bakerfi-mitigation",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/contracts/oracles/PythOracle.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "pyth-unchecked-publishtime",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "pyth-unchecked-publishtime",
+      "evidence": "src/contracts/oracles/PythOracle.sol:[53, 54, 55, 56] \u2014 Pyth price publishTime field is not checked in PythOracle._getPriceInternal(IOracle.PriceOptions) (src/contracts/oracles/PythOracle.sol#53-79)\n\t- price = _pyth.getPriceUnsafe(_priceID) (src/contracts/oracles/PythOracle.sol#56-58)"
+    },
+    {
+      "contract": "src/contracts/oracles/ChainLinkExRateOracle.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/oracles/ChainLinkExRateOracle.sol:[37, 38, 39, 40] \u2014 ChainLinkExRateOracle.getRatio() (src/contracts/oracles/ChainLinkExRateOracle.sol#37-45) ignores return value by (None,answer,startedAt,updatedAt,None) = _ratioFeed.latestRoundData() (src/contracts/oracles/ChainLinkExRateOracle.sol#38)"
+    },
+    {
+      "contract": "src/contracts/oracles/ChainLinkOracle.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/oracles/ChainLinkOracle.sol:[60, 61, 62, 63] \u2014 ChainLinkOracle.getLatestPrice() (src/contracts/oracles/ChainLinkOracle.sol#60-67) ignores return value by (None,answer,startedAt,updatedAt,None) = _priceFeed.latestRoundData() (src/contracts/oracles/ChainLinkOracle.sol#61)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 13.516,
+  "repeat": 1,
+  "unit_category": "NEG-TWIN",
+  "year_stratum": "2025"
+}

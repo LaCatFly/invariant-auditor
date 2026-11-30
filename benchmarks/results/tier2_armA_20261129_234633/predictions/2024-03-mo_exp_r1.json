@@ -1,0 +1,45 @@
+{
+  "unit_id": "2024-03-mo_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/contracts/uniswap/UniswapV2Router.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/uniswap/UniswapV2Router.sol:[83, 84, 85, 86] \u2014 UniswapV2Router._swap(uint256[],address[],address) (src/c0/contracts/uniswap/UniswapV2Router.sol#83-97) ignores return value by (token0,None) = UniswapV2Library.sortTokens(input,output) (src/c0/contracts/uniswap/UniswapV2Router.sol#86)"
+    },
+    {
+      "contract": "src/c0/contracts/uniswap/libraries/UniswapV2Library.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/uniswap/libraries/UniswapV2Library.sol:[36, 37, 38, 39] \u2014 UniswapV2Library.getReserves(address,address,address) (src/c0/contracts/uniswap/libraries/UniswapV2Library.sol#36-44) ignores return value by (reserve0,reserve1,None) = IUniswapV2Pair(pairFor(factory,tokenA,tokenB)).getReserves() (src/c0/co"
+    },
+    {
+      "contract": "src/c0/contracts/uniswap/UniswapV2Router.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/uniswap/UniswapV2Router.sol:[33, 34, 35, 36] \u2014 UniswapV2Router._addLiquidity(address,address,uint256,uint256,uint256,uint256) (src/c0/contracts/uniswap/UniswapV2Router.sol#33-60) ignores return value by IUniswapV2Factory(factory).createPair(tokenA,tokenB,address(this)) (src/c0/contracts"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 2.784,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

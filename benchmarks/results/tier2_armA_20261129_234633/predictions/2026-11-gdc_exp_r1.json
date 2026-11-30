@@ -1,0 +1,235 @@
+{
+  "unit_id": "2026-11-gdc_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/c0/GDCToken.sol:[691, 692, 693, 694] \u2014 GDCToken._distributeSellTax(address,uint256,uint256,bool) (src/c0/GDCToken.sol#691-754) sends eth to arbitrary user\n\tDangerous calls:\n\t- IGDCMain(main).onSellRewards{value: refBNB + nodeBNB}(seller,refBNB,nodeBNB) (src/c0/GDCToken.sol#740)"
+    },
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/c0/GDCToken.sol:[841, 842, 843, 844] \u2014 GDCToken._sendBNB(address,uint256) (src/c0/GDCToken.sol#841-849) sends eth to arbitrary user\n\tDangerous calls:\n\t- (ok,None) = address(to).call{gas: BNB_PAYOUT_GAS,value: amount}() (src/c0/GDCToken.sol#843)\n\t- (fallbackOk,None) = address(com"
+    },
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/GDCToken.sol:[604, 605, 606, 607] \u2014 Reentrancy in GDCToken._transfer(address,address,uint256) (src/c0/GDCToken.sol#604-675):\n\tExternal calls:\n\t- _tryAutomaticDailyDeflation(from) (src/c0/GDCToken.sol#627)\n\t\t- this.executeAutomaticDailyDeflation(operator) (src/c0/GDCToken.sol#"
+    },
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/GDCToken.sol:[691, 692, 693, 694] \u2014 Reentrancy in GDCToken._distributeSellTax(address,uint256,uint256,bool) (src/c0/GDCToken.sol#691-754):\n\tExternal calls:\n\t- bnbGot = _swapGdcForEth(swapTotal) (src/c0/GDCToken.sol#715)\n\t\t- IUniswapV2Router02(ROUTER).swapExactTokensForETHSupp"
+    },
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/GDCToken.sol:[857, 858, 859, 860] \u2014 GDCToken.initializeLiquidity(uint256) (src/c0/GDCToken.sol#857-871) ignores return value by IUniswapV2Pair(pair).transfer(DEAD,minted) (src/c0/GDCToken.sol#868)"
+    },
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/GDCToken.sol:[835, 836, 837, 838] \u2014 GDCToken._lockLp(uint256,address) (src/c0/GDCToken.sol#835-839) ignores return value by IUniswapV2Pair(pair).transfer(DEAD,minted) (src/c0/GDCToken.sol#837)"
+    },
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/GDCToken.sol:[691, 692, 693, 694] \u2014 GDCToken._distributeSellTax(address,uint256,uint256,bool) (src/c0/GDCToken.sol#691-754) performs a multiplication on the result of a division:\n\t- refGW = (depositGW * REFERRAL_RATIO) / 100 (src/c0/GDCToken.sol#707)\n\t- refBNB = (bnbGot * ref"
+    },
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/GDCToken.sol:[825, 826, 827, 828] \u2014 GDCToken._addLiquidityEth(uint256,uint256) (src/c0/GDCToken.sol#825-833) uses a dangerous strict equality:\n\t- ethAmount == 0 || gdcAmount == 0 (src/c0/GDCToken.sol#826)"
+    },
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/GDCToken.sol:[537, 538, 539, 540] \u2014 GDCToken._enforceActorAndBlock(address) (src/c0/GDCToken.sol#537-547) uses a dangerous strict equality:\n\t- _hasTraded[tx.origin] && lastTradeBlock[tx.origin] == block.number (src/c0/GDCToken.sol#541)"
+    },
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/GDCToken.sol:[835, 836, 837, 838] \u2014 GDCToken._lockLp(uint256,address) (src/c0/GDCToken.sol#835-839) uses a dangerous strict equality:\n\t- minted == 0 (src/c0/GDCToken.sol#836)"
+    },
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/GDCToken.sol:[841, 842, 843, 844] \u2014 GDCToken._sendBNB(address,uint256) (src/c0/GDCToken.sol#841-849) uses a dangerous strict equality:\n\t- amount == 0 || to == address(0) (src/c0/GDCToken.sol#842)"
+    },
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/GDCToken.sol:[550, 551, 552, 553] \u2014 GDCToken._depositedInBlock(address) (src/c0/GDCToken.sol#550-557) uses a dangerous strict equality:\n\t- ok && data.length == 32 && abi.decode(data,(uint256)) == block.number (src/c0/GDCToken.sol#556)"
+    },
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/GDCToken.sol:[438, 439, 440, 441] \u2014 Reentrancy in GDCToken._executeDailyDeflation(address) (src/c0/GDCToken.sol#438-479):\n\tExternal calls:\n\t- IUniswapV2Pair(pair).sync() (src/c0/GDCToken.sol#474)\n\t- IGDCMain(receiver).onDailyDeflation(deflationCount,rewardAmount) (src/c0/GDCT"
+    },
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/GDCToken.sol:[604, 605, 606, 607] \u2014 Reentrancy in GDCToken._transfer(address,address,uint256) (src/c0/GDCToken.sol#604-675):\n\tExternal calls:\n\t- _tryAutomaticDailyDeflation(from) (src/c0/GDCToken.sol#627)\n\t\t- this.executeAutomaticDailyDeflation(operator) (src/c0/GDCToken.sol#"
+    },
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tx-origin",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tx-origin",
+      "evidence": "src/c0/GDCToken.sol:[537, 538, 539, 540] \u2014 GDCToken._enforceActorAndBlock(address) (src/c0/GDCToken.sol#537-547) uses tx.origin for authorization: actor != tx.origin (src/c0/GDCToken.sol#540)"
+    },
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tx-origin",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tx-origin",
+      "evidence": "src/c0/GDCToken.sol:[604, 605, 606, 607] \u2014 GDCToken._transfer(address,address,uint256) (src/c0/GDCToken.sol#604-675) uses tx.origin for authorization: amount == BIND_AMOUNT && from == tx.origin && to != pair && to != address(this) && _isValidReferrer(to) (src/c0/GDCToken.sol#631-635"
+    },
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/GDCToken.sol:[758, 759, 760, 761] \u2014 GDCToken._applySellExtraDeflation(address,uint256) (src/c0/GDCToken.sol#758-779) ignores return value by (r0,r1,None) = IUniswapV2Pair(pair).getReserves() (src/c0/GDCToken.sol#760)"
+    },
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/GDCToken.sol:[438, 439, 440, 441] \u2014 GDCToken._executeDailyDeflation(address) (src/c0/GDCToken.sol#438-479) ignores return value by (r0,r1,None) = IUniswapV2Pair(pair).getReserves() (src/c0/GDCToken.sol#449)"
+    },
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/GDCToken.sol:[805, 806, 807, 808] \u2014 GDCToken._mainPoolGdcReserve() (src/c0/GDCToken.sol#805-810) ignores return value by (r0,r1,None) = IUniswapV2Pair(pair).getReserves() (src/c0/GDCToken.sol#806)"
+    },
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/GDCToken.sol:[857, 858, 859, 860] \u2014 GDCToken.initializeLiquidity(uint256) (src/c0/GDCToken.sol#857-871) ignores return value by IUniswapV2Router02(ROUTER).addLiquidityETH{value: msg.value}(address(this),gdcAmount,0,0,address(this),block.timestamp) (src/c0/GDCToken.sol#864-866"
+    },
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/GDCToken.sol:[580, 581, 582, 583] \u2014 GDCToken.maxSellAmount() (src/c0/GDCToken.sol#580-584) ignores return value by (reserve0,reserve1,None) = IUniswapV2Pair(pair).getReserves() (src/c0/GDCToken.sol#581)"
+    },
+    {
+      "contract": "src/c0/GDCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/GDCToken.sol:[825, 826, 827, 828] \u2014 GDCToken._addLiquidityEth(uint256,uint256) (src/c0/GDCToken.sol#825-833) ignores return value by (None,amountETH,None) = IUniswapV2Router02(ROUTER).addLiquidityETH{value: ethAmount}(address(this),gdcAmount,0,0,address(this),block.timestamp)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 5.469,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

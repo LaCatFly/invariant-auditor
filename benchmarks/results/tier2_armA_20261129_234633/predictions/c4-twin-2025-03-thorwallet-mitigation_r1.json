@@ -1,0 +1,33 @@
+{
+  "unit_id": "c4-twin-2025-03-thorwallet-mitigation",
+  "arm": "A",
+  "status": "compile_failed",
+  "compile_status": "compile_failed",
+  "root_contract_hit": false,
+  "slither_exit": 1,
+  "slither_groups": [
+    {
+      "solc": "0.8.38",
+      "target": "src/contracts/MergeTgt.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/contracts/Titn.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    }
+  ],
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.354,
+  "repeat": 1,
+  "unit_category": "NEG-TWIN",
+  "year_stratum": "2025"
+}

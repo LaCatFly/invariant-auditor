@@ -1,0 +1,85 @@
+{
+  "unit_id": "matched-dl-noon-eth",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/c1/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/c1/@openzeppelin/contracts/utils/math/Math.sol:[144, 145, 146, 147] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/c1/@openzeppelin/contracts/utils/math/Math.sol#144-223) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (src/c1/@openzeppelin/contracts/uti"
+    },
+    {
+      "contract": "src/c1/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c1/@openzeppelin/contracts/utils/math/Math.sol:[144, 145, 146, 147] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/c1/@openzeppelin/contracts/utils/math/Math.sol#144-223) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/c1/@openzeppelin/contracts/utils/math/Math.sol"
+    },
+    {
+      "contract": "src/c1/contracts/lzv2-upgradeable/oft-upgradeable/OFTCoreUpgradeable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c1/contracts/lzv2-upgradeable/oft-upgradeable/OFTCoreUpgradeable.sol:[342, 343, 344] \u2014 OFTCoreUpgradeable._removeDust(uint256) (src/c1/contracts/lzv2-upgradeable/oft-upgradeable/OFTCoreUpgradeable.sol#342-344) performs a multiplication on the result of a division:\n\t- (_amountLD / decimalConversionRate) * decimalConversionRate"
+    },
+    {
+      "contract": "src/c1/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c1/@openzeppelin/contracts/utils/math/Math.sol:[243, 244, 245, 246] \u2014 Math.invMod(uint256,uint256) (src/c1/@openzeppelin/contracts/utils/math/Math.sol#243-289) performs a multiplication on the result of a division:\n\t- quotient = gcd / remainder (src/c1/@openzeppelin/contracts/utils/math/Math.sol#265)\n\t- (gcd,"
+    },
+    {
+      "contract": "src/c1/contracts/USNUpgradeableHyperlane.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c1/contracts/USNUpgradeableHyperlane.sol:[68, 69, 70, 71] \u2014 Reentrancy in USNUpgradeableHyperlane.initialize(string,string,address) (src/c1/contracts/USNUpgradeableHyperlane.sol#68-75):\n\tExternal calls:\n\t- __OFT_init(name,symbol,_owner) (src/c1/contracts/USNUpgradeableHyperlane.sol#72)\n\t\t- endpoint."
+    },
+    {
+      "contract": "src/c1/contracts/lzv2-upgradeable/oft-upgradeable/OFTCoreUpgradeable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c1/contracts/lzv2-upgradeable/oft-upgradeable/OFTCoreUpgradeable.sol:[229, 230, 231, 232] \u2014 OFTCoreUpgradeable._buildMsgAndOptions(SendParam,uint256) (src/c1/contracts/lzv2-upgradeable/oft-upgradeable/OFTCoreUpgradeable.sol#229-252) ignores return value by IOAppMsgInspector($.msgInspector).inspect(message,options) (src/c1/contract"
+    },
+    {
+      "contract": "src/c1/contracts/USNUpgradeableHyperlane.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c1/contracts/USNUpgradeableHyperlane.sol:[146, 147, 148, 149] \u2014 USNUpgradeableHyperlane.sendTokensViaHyperlane(uint32,bytes32,uint256) (src/c1/contracts/USNUpgradeableHyperlane.sol#146-179) ignores return value by mailbox.dispatch{value: requiredFee}(_destinationDomain,remoteToken,messageBody) (src/c1/c"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 3.284,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

@@ -1,0 +1,155 @@
+{
+  "unit_id": "2026-06-olpc_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "flat/Flattened_c0.sol:[1461, 1462, 1463, 1464] \u2014 OLPCToken.burnSwap() (flat/Flattened_c0.sol#1461-1484) performs a multiplication on the result of a division:\n\t- balance = (balance * deflationRate) / BASE_PERCENT (flat/Flattened_c0.sol#1471)\n\t- distributeBalance = (shareRate * balance) / "
+    },
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "flat/Flattened_c0.sol:[1693, 1694, 1695, 1696] \u2014 OLPCToken.setIsBurnSwap(bool) (flat/Flattened_c0.sol#1693-1699) performs a multiplication on the result of a division:\n\t- lastBurnSwapPairTime = (block.timestamp / COOLDOWN) * COOLDOWN (flat/Flattened_c0.sol#1696)"
+    },
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "flat/Flattened_c0.sol:[1487, 1488, 1489] \u2014 OLPCToken._hour4Start(uint256) (flat/Flattened_c0.sol#1487-1489) performs a multiplication on the result of a division:\n\t- (ts / WINDOW_TIME) * WINDOW_TIME (flat/Flattened_c0.sol#1488)"
+    },
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c0.sol:[1533, 1534, 1535, 1536] \u2014 OLPCToken.updateHourlyLow(uint256) (flat/Flattened_c0.sol#1533-1554) uses a dangerous strict equality:\n\t- curHour == lastPriceHourStart (flat/Flattened_c0.sol#1536)"
+    },
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "flat/Flattened_c0.sol:[1344, 1345, 1346, 1347] \u2014 OLPCToken.approveToken(address[],address,uint256) (flat/Flattened_c0.sol#1344-1352) ignores return value by ERC20(token[i]).approve(spender,amount) (flat/Flattened_c0.sol#1350)"
+    },
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "flat/Flattened_c0.sol:[1500, 1501, 1502, 1503] \u2014 OLPCToken.getCurrentPrice(address,address) (flat/Flattened_c0.sol#1500-1519) ignores return value by (r0,r1,None) = IPancakePair(pair).getReserves() (flat/Flattened_c0.sol#1508)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "flat/Flattened_c1.sol:[1188, 1189, 1190, 1191] \u2014 Reentrancy in LABUBUToken.receive() (flat/Flattened_c1.sol#1188-1225):\n\tExternal calls:\n\t- _settle(value) (flat/Flattened_c1.sol#1222)\n\t\t- IBusiness(businessAddress).buyToken{value: remain}(sender,(value * 70) / 100,value) (flat/Flattened_c"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "flat/Flattened_c1.sol:[1430, 1431, 1432, 1433] \u2014 LABUBUToken.burnSwap() (flat/Flattened_c1.sol#1430-1449) performs a multiplication on the result of a division:\n\t- lastBurnSwapPairTime = (block.timestamp / COOLDOWN) * COOLDOWN (flat/Flattened_c1.sol#1437)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "flat/Flattened_c1.sol:[1452, 1453, 1454] \u2014 LABUBUToken._hour4Start(uint256) (flat/Flattened_c1.sol#1452-1454) performs a multiplication on the result of a division:\n\t- (ts / WINDOW_TIME) * WINDOW_TIME (flat/Flattened_c1.sol#1453)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "flat/Flattened_c1.sol:[1640, 1641, 1642, 1643] \u2014 LABUBUToken.setIsBurnSwap(bool) (flat/Flattened_c1.sol#1640-1646) performs a multiplication on the result of a division:\n\t- lastBurnSwapPairTime = (block.timestamp / COOLDOWN) * COOLDOWN (flat/Flattened_c1.sol#1643)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c1.sol:[1468, 1469, 1470, 1471] \u2014 LABUBUToken.updateHourlyLow(uint256) (flat/Flattened_c1.sol#1468-1489) uses a dangerous strict equality:\n\t- curHour == lastPriceHourStart (flat/Flattened_c1.sol#1471)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c1.sol:[1351, 1352, 1353, 1354] \u2014 LABUBUToken._inviterSettle(address,uint256) (flat/Flattened_c1.sol#1351-1426) uses a dangerous strict equality:\n\t- lpAmount == 0 || (reserveBnb * lpAmount) / totalSupply < MIN_PARENT_VALUE (flat/Flattened_c1.sol#1380-1381)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "flat/Flattened_c1.sol:[1351, 1352, 1353, 1354] \u2014 LABUBUToken._inviterSettle(address,uint256) (flat/Flattened_c1.sol#1351-1426) ignores return value by (reserve0,reserve1,None) = IPancakePair(swapPair_).getReserves() (flat/Flattened_c1.sol#1363-1364)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "flat/Flattened_c1.sol:[1179, 1180, 1181, 1182] \u2014 LABUBUToken.approveToken(address[],address,uint256) (flat/Flattened_c1.sol#1179-1187) ignores return value by ERC20(token[i]).approve(spender,amount) (flat/Flattened_c1.sol#1185)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 3.416,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

@@ -1,0 +1,65 @@
+{
+  "unit_id": "hardened-safe-smart-account",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/contracts/handler/CompatibilityFallbackHandler.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/handler/CompatibilityFallbackHandler.sol:[92, 93, 94, 95] \u2014 CompatibilityFallbackHandler.getModules() (src/contracts/handler/CompatibilityFallbackHandler.sol#92-97) ignores return value by (array,None) = safe.getModulesPaginated(SENTINEL_MODULES,10) (src/contracts/handler/CompatibilityFallbackHandle"
+    },
+    {
+      "contract": "src/contracts/proxies/SafeProxy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/contracts/proxies/SafeProxy.sol:[18, 19, 20, 21] \u2014 Contract locking ether found:\n\tContract SafeProxy (src/contracts/proxies/SafeProxy.sol#18-72) has payable functions:\n\t - SafeProxy.fallback() (src/contracts/proxies/SafeProxy.sol#33-71)\n\tBut does not have a function to withdraw the ether"
+    },
+    {
+      "contract": "src/contracts/libraries/SafeStorage.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/contracts/libraries/SafeStorage.sol:[20] \u2014 SafeStorage.nonce (src/contracts/libraries/SafeStorage.sol#20) is never initialized. It is used in:"
+    },
+    {
+      "contract": "src/contracts/Safe.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/contracts/Safe.sol:[217, 218, 219, 220] \u2014 Safe.handlePayment(uint256,uint256,uint256,address,address) (src/contracts/Safe.sol#217-235) sends eth to arbitrary user\n\tDangerous calls:\n\t- (refundSuccess,None) = receiver.call{value: payment}() (src/contracts/Safe.sol#229)"
+    },
+    {
+      "contract": "src/contracts/handler/extensible/ExtensibleBase.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/handler/extensible/ExtensibleBase.sol:[45, 46, 47, 48] \u2014 ExtensibleBase._setSafeMethod(ISafe,bytes4,bytes32) (src/contracts/handler/extensible/ExtensibleBase.sol#45-60) ignores return value by (None,newHandler) = MarshalLib.decode(newMethod) (src/contracts/handler/extensible/ExtensibleBase.sol#49"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 12.403,
+  "repeat": 1,
+  "unit_category": "NEG-HARDENED",
+  "year_stratum": "2025"
+}

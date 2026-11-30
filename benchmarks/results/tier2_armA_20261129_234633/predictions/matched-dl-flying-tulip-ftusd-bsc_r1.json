@@ -1,0 +1,235 @@
+{
+  "unit_id": "matched-dl-flying-tulip-ftusd-bsc",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol:[558, 559, 560, 561] \u2014 MultiCollateralDeltaNeutralStakingStrategy.execute(address,uint256,bytes) (contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol#558-581) sends eth to arbitrary user\n\tDangerous calls:\n\t- (success,result) = to.call{value: value"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[204, 205, 206, 207] \u2014 Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#204-275) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (lib/openzeppelin-contracts/c"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[204, 205, 206, 207] \u2014 Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#204-275) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (lib/openzeppelin-contracts/contracts/utils/m"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[315, 316, 317, 318] \u2014 Math.invMod(uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#315-361) performs a multiplication on the result of a division:\n\t- quotient = gcd / remainder (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#3"
+    },
+    {
+      "contract": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol:[354, 355, 356, 357] \u2014 MultiCollateralDeltaNeutralStakingStrategy.previewCloseFromCollateral(address,uint256) (contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol#354-368) uses a dangerous strict equality:\n\t- debtCurrent == 0 (contracts/strategies"
+    },
+    {
+      "contract": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol:[851, 852, 853, 854] \u2014 MultiCollateralDeltaNeutralStakingStrategy._assetToUsd(address,uint256) (contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol#851-856) uses a dangerous strict equality:\n\t- amount == 0 (contracts/strategies/MultiCollateralDelt"
+    },
+    {
+      "contract": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol:[798, 799, 800, 801] \u2014 MultiCollateralDeltaNeutralStakingStrategy._previewDebtNow(uint256) (contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol#798-808) uses a dangerous strict equality:\n\t- borrowsNow == 0 (contracts/strategies/MultiCollateralDelt"
+    },
+    {
+      "contract": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol:[858, 859, 860, 861] \u2014 MultiCollateralDeltaNeutralStakingStrategy._usdToAsset(address,uint256) (contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol#858-863) uses a dangerous strict equality:\n\t- usdWad == 0 (contracts/strategies/MultiCollateralDelt"
+    },
+    {
+      "contract": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol:[307, 308, 309, 310] \u2014 MultiCollateralDeltaNeutralStakingStrategy.previewTargetBorrowCurrent() (contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol#307-312) uses a dangerous strict equality:\n\t- targetLeverageBps <= BPS || collateralUSDWad == 0 (co"
+    },
+    {
+      "contract": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol:[810, 811, 812, 813] \u2014 MultiCollateralDeltaNeutralStakingStrategy._previewBorrowsNow(address) (contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol#810-825) uses a dangerous strict equality:\n\t- lastAccrual == 0 || block.timestamp == lastAccrual (co"
+    },
+    {
+      "contract": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol:[761, 762, 763, 764] \u2014 MultiCollateralDeltaNeutralStakingStrategy._stakingYieldLiquidity() (contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol#761-775) uses a dangerous strict equality:\n\t- stakingBalance == 0 (contracts/strategies/MultiCollateral"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol:[157, 158, 159, 160] \u2014 ERC1967Utils.upgradeBeaconToAndCall(address,bytes) (lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol#157-166) ignores return value by Address.functionDelegateCall(IBeacon(newBeacon).implementation(),data) (lib/openzeppeli"
+    },
+    {
+      "contract": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol:[810, 811, 812, 813] \u2014 MultiCollateralDeltaNeutralStakingStrategy._previewBorrowsNow(address) (contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol#810-825) ignores return value by (None,cash,borrows,None,None,None,lastAccrual,None) = pm.astate(ass"
+    },
+    {
+      "contract": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol:[777, 778, 779, 780] \u2014 MultiCollateralDeltaNeutralStakingStrategy._realizedFtBalance() (contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol#777-784) ignores return value by (pmFtAvail,None) = pm.getBalance(address(this),ft) (contracts/strategies/M"
+    },
+    {
+      "contract": "contracts/strategies/MultiCollateralWithdrawalPreview.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "contracts/strategies/MultiCollateralWithdrawalPreview.sol:[53, 54, 55, 56] \u2014 MultiCollateralWithdrawalPreview._canWithdrawFromPm(IPositionsManager,address,address,uint256) (contracts/strategies/MultiCollateralWithdrawalPreview.sol#53-101) ignores return value by (avail,None) = pm.getBalance(account,asset) (contracts"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol:[67, 68, 69, 70] \u2014 ERC1967Utils.upgradeToAndCall(address,bytes) (lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol#67-76) ignores return value by Address.functionDelegateCall(newImplementation,data) (lib/openzeppelin-contracts/contracts/prox"
+    },
+    {
+      "contract": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol:[761, 762, 763, 764] \u2014 MultiCollateralDeltaNeutralStakingStrategy._stakingYieldLiquidity() (contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol#761-775) ignores return value by (pmStakingAvail,None) = pm.getBalance(address(this),stakingAsset) (con"
+    },
+    {
+      "contract": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol:[839, 840, 841, 842] \u2014 MultiCollateralDeltaNeutralStakingStrategy._checkpointAsset(address) (contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol#839-849) ignores return value by (avail,None) = pm.getBalance(address(this),asset) (contracts/strategi"
+    },
+    {
+      "contract": "contracts/strategies/MultiCollateralWithdrawalPreview.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "contracts/strategies/MultiCollateralWithdrawalPreview.sol:[20, 21, 22, 23] \u2014 MultiCollateralWithdrawalPreview.previewMaxWithdraw(IPositionsManager,address,address) (contracts/strategies/MultiCollateralWithdrawalPreview.sol#20-51) ignores return value by (None,cash,None,None,None,None,None,None) = pm.astate(asset) (c"
+    },
+    {
+      "contract": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol:[786, 787, 788, 789] \u2014 MultiCollateralDeltaNeutralStakingStrategy._previewStoredDebt(uint256) (contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol#786-796) ignores return value by (None,None,borrows,None,None,None,None,None) = pm.astate(borrowAsse"
+    },
+    {
+      "contract": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol:[250, 251, 252, 253] \u2014 MultiCollateralDeltaNeutralStakingStrategy.valueOfCapital(address) (contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol#250-254) ignores return value by (pmCollateralAvail,None) = pm.getBalance(address(this),collateralAsset)"
+    },
+    {
+      "contract": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol:[709, 710, 711, 712] \u2014 MultiCollateralDeltaNeutralStakingStrategy._validateCloseOrder(IMultiCollateralLeverageRfqEngineLike.LeveragedOrder) (contracts/strategies/MultiCollateralDeltaNeutralStakingStrategy.sol#709-726) ignores return value by (stakingBal,None) = p"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 4.856,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2026"
+}

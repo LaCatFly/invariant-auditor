@@ -1,0 +1,185 @@
+{
+  "unit_id": "matched-dl-arrakis-modular-arbitrum",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "lib/solady/src/auth/Ownable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "lib/solady/src/auth/Ownable.sol:[14, 15, 16, 17] \u2014 Contract locking ether found:\n\tContract Ownable (lib/solady/src/auth/Ownable.sol#14-278) has payable functions:\n\t - Ownable.transferOwnership(address) (lib/solady/src/auth/Ownable.sol#174-183)\n\t - Ownable.renounceOwnership() (lib/solady/src"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/governance/TimelockController.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "lib/openzeppelin-contracts/contracts/governance/TimelockController.sol:[353, 354, 355, 356] \u2014 TimelockController._execute(address,uint256,bytes) (lib/openzeppelin-contracts/contracts/governance/TimelockController.sol#353-356) sends eth to arbitrary user\n\tDangerous calls:\n\t- (success,None) = target.call{value: value}(data) (lib/openz"
+    },
+    {
+      "contract": "src/utils/NFTSVG.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "encode-packed-collision",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "encode-packed-collision",
+      "evidence": "src/utils/NFTSVG.sol:[110, 111, 112, 113] \u2014 NFTSVG._generateName(SVGParams) (src/utils/NFTSVG.sol#110-128) calls abi.encodePacked() with multiple dynamic arguments:\n\t- string(abi.encodePacked(Arrakis ,params_.symbol0,/,params_.symbol1,: ,s1,s2)) (src/utils/NFTSVG.sol#117-127)"
+    },
+    {
+      "contract": "src/ArrakisMetaVaultFactory.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "encode-packed-collision",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "encode-packed-collision",
+      "evidence": "src/ArrakisMetaVaultFactory.sol:[432, 433, 434, 435] \u2014 ArrakisMetaVaultFactory._initManagement(address,bytes) (src/ArrakisMetaVaultFactory.sol#432-457) calls abi.encodePacked() with multiple dynamic arguments:\n\t- data = abi.encodePacked(abi.encodeWithSelector(selector,vault_),data_) (src/Arraki"
+    },
+    {
+      "contract": "src/utils/NFTSVG.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "encode-packed-collision",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "encode-packed-collision",
+      "evidence": "src/utils/NFTSVG.sol:[132, 133, 134, 135] \u2014 NFTSVG._generateDescription(SVGParams) (src/utils/NFTSVG.sol#132-161) calls abi.encodePacked() with multiple dynamic arguments:\n\t- string(abi.encodePacked(\u26a0\ufe0f DO NOT TRANSFER TO UNTRUSTED PARTIES.,\\n\\nThis NFT gives ownership of an Arrakis M"
+    },
+    {
+      "contract": "lib/solady/src/utils/Base64.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "lib/solady/src/utils/Base64.sol:[13, 14, 15, 16] \u2014 Base64.encode(bytes,bool,bool) (lib/solady/src/utils/Base64.sol#13-68) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - mstore(uint256,uint256)(0x3f,ghijklmnopqrstuvwxyz0123456789-_ ^ ! fileSafe * 0x0670) (lib/sola"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[55, 56, 57, 58] \u2014 Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#55-134) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (lib/openzeppelin-contracts/co"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[55, 56, 57, 58] \u2014 Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#55-134) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (lib/openzeppelin-contracts/contracts/utils/ma"
+    },
+    {
+      "contract": "lib/solady/src/utils/Base64.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/solady/src/utils/Base64.sol:[13, 14, 15, 16] \u2014 Base64.encode(bytes,bool,bool) (lib/solady/src/utils/Base64.sol#13-68) performs a multiplication on the result of a division:\n\t- o_encode_asm_0 = 2 / dataLength_encode_asm_0 % 3 (lib/solady/src/utils/Base64.sol#59)\n\t- o_encode_asm_0 = ! ! n"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/governance/TimelockController.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "lib/openzeppelin-contracts/contracts/governance/TimelockController.sol:[161, 162, 163] \u2014 TimelockController.isOperationDone(bytes32) (lib/openzeppelin-contracts/contracts/governance/TimelockController.sol#161-163) uses a dangerous strict equality:\n\t- getTimestamp(id) == _DONE_TIMESTAMP (lib/openzeppelin-contracts/contracts/gove"
+    },
+    {
+      "contract": "src/PrivateVaultNFT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/PrivateVaultNFT.sol:[17, 18, 19, 20] \u2014 Contract locking ether found:\n\tContract PrivateVaultNFT (src/PrivateVaultNFT.sol#17-96) has payable functions:\n\t - Ownable.transferOwnership(address) (lib/solady/src/auth/Ownable.sol#174-183)\n\t - Ownable.renounceOwnership() (lib/solady/src/"
+    },
+    {
+      "contract": "src/RenderController.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/RenderController.sol:[12, 13, 14, 15] \u2014 Contract locking ether found:\n\tContract RenderController (src/RenderController.sol#12-47) has payable functions:\n\t - Ownable.transferOwnership(address) (lib/solady/src/auth/Ownable.sol#174-183)\n\t - Ownable.renounceOwnership() (lib/solady/sr"
+    },
+    {
+      "contract": "src/RenderController.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/RenderController.sol:[32] \u2014 RenderController.setRenderer(address)._isNftSvg (src/RenderController.sol#32) is a local variable never initialized"
+    },
+    {
+      "contract": "src/ArrakisMetaVaultFactory.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/ArrakisMetaVaultFactory.sol:[214, 215, 216, 217] \u2014 ArrakisMetaVaultFactory.deployPrivateVault(bytes32,address,address,address,address,bytes,bytes) (src/ArrakisMetaVaultFactory.sol#214-271) ignores return value by _privateVaults.add(vault) (src/ArrakisMetaVaultFactory.sol#246)"
+    },
+    {
+      "contract": "src/ArrakisMetaVaultFactory.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/ArrakisMetaVaultFactory.sol:[275, 276, 277, 278] \u2014 ArrakisMetaVaultFactory.whitelistDeployer(address[]) (src/ArrakisMetaVaultFactory.sol#275-293) ignores return value by _deployers.add(deployer) (src/ArrakisMetaVaultFactory.sol#289)"
+    },
+    {
+      "contract": "src/ArrakisMetaVaultFactory.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/ArrakisMetaVaultFactory.sol:[297, 298, 299, 300] \u2014 ArrakisMetaVaultFactory.blacklistDeployer(address[]) (src/ArrakisMetaVaultFactory.sol#297-314) ignores return value by _deployers.remove(deployer) (src/ArrakisMetaVaultFactory.sol#310)"
+    },
+    {
+      "contract": "src/ArrakisMetaVaultFactory.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/ArrakisMetaVaultFactory.sol:[121, 122, 123, 124] \u2014 ArrakisMetaVaultFactory.deployPublicVault(bytes32,address,address,address,address,bytes,bytes) (src/ArrakisMetaVaultFactory.sol#121-202) ignores return value by _publicVaults.add(vault) (src/ArrakisMetaVaultFactory.sol#171)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 6.095,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

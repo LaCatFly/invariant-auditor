@@ -1,0 +1,85 @@
+{
+  "unit_id": "2026-09-mus_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/MUSystem.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/c0/MUSystem.sol:[329, 330, 331, 332] \u2014 MUSystem.transferFee() (src/c0/MUSystem.sol#329-336) sends eth to arbitrary user\n\tDangerous calls:\n\t- creatorOwner.transfer(CurrentPackFee) (src/c0/MUSystem.sol#333)"
+    },
+    {
+      "contract": "src/c0/MUSystem.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/MUSystem.sol:[338, 339, 340, 341] \u2014 MUSystem.deposit() (src/c0/MUSystem.sol#338-461) uses a dangerous strict equality:\n\t- d.userBuyTokenPackNum == d.currentPackNumber - 1 (src/c0/MUSystem.sol#351)"
+    },
+    {
+      "contract": "src/c0/MUSystem.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/MUSystem.sol:[464, 465, 466, 467] \u2014 MUSystem.withdraw(uint256,uint256,bool) (src/c0/MUSystem.sol#464-747) uses a dangerous strict equality:\n\t- w.currentPackNumber == w.userBuyFirstPack (src/c0/MUSystem.sol#503)"
+    },
+    {
+      "contract": "src/c0/MUSystem.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/MUSystem.sol:[260, 261, 262, 263] \u2014 MUSystem.aboutUser() (src/c0/MUSystem.sol#260-297) uses a dangerous strict equality:\n\t- users[msg.sender].UserBuyDate > CurrentPackStartDate && users[msg.sender].UserBuyTokenPackNum == CurrentPackNumber (src/c0/MUSystem.sol#261)"
+    },
+    {
+      "contract": "src/c0/MUSystem.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/MUSystem.sol:[749, 750, 751, 752] \u2014 MUSystem.transfer(address,address,uint256,bool,uint256,uint256) (src/c0/MUSystem.sol#749-763) uses a dangerous strict equality:\n\t- _rttcp == true (src/c0/MUSystem.sol#752)"
+    },
+    {
+      "contract": "src/c0/MUSystem.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/MUSystem.sol:[339] \u2014 MUSystem.deposit().d (src/c0/MUSystem.sol#339) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/MUSystem.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/MUSystem.sol:[467] \u2014 MUSystem.withdraw(uint256,uint256,bool).w (src/c0/MUSystem.sol#467) is a local variable never initialized"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 38.173,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

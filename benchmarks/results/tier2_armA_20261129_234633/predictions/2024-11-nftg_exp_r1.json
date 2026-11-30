@@ -1,0 +1,235 @@
+{
+  "unit_id": "2024-11-nftg_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "weak-prng",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "weak-prng",
+      "evidence": "flat/Flattened_c1.sol:[912, 913, 914, 915] \u2014 DPPVault._twapUpdate() (flat/Flattened_c1.sol#912-919) uses a weak PRNG: \"blockTimestamp = uint32(block.timestamp % 2 ** 32) (flat/Flattened_c1.sol#913)\""
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "weak-prng",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "weak-prng",
+      "evidence": "flat/Flattened_c1.sol:[1267, 1268, 1269, 1270] \u2014 DPP.init(address,address,address,address,uint256,address,uint256,uint256,bool) (flat/Flattened_c1.sol#1267-1298) uses a weak PRNG: \"_BLOCK_TIMESTAMP_LAST_ = uint32(block.timestamp % 2 ** 32) (flat/Flattened_c1.sol#1295)\""
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "flat/Flattened_c1.sol:[1129, 1130, 1131, 1132] \u2014 Reentrancy in DPPTrader.flashLoan(uint256,uint256,address,bytes) (flat/Flattened_c1.sol#1129-1211):\n\tExternal call allowing reentrancy:\n\t- _transferQuoteOut(_MAINTAINER_,mtFee_scope_0) (flat/Flattened_c1.sol#1191)\n\t\t- _QUOTE_TOKEN_.safeTran"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "flat/Flattened_c1.sol:[1091, 1092, 1093, 1094] \u2014 Reentrancy in DPPTrader.sellQuote(address) (flat/Flattened_c1.sol#1091-1127):\n\tExternal call allowing reentrancy:\n\t- _transferBaseOut(_MAINTAINER_,mtFee) (flat/Flattened_c1.sol#1107)\n\t\t- _BASE_TOKEN_.safeTransfer(to,amount) (flat/Flattened_"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "flat/Flattened_c1.sol:[1056, 1057, 1058, 1059] \u2014 Reentrancy in DPPTrader.sellBase(address) (flat/Flattened_c1.sol#1056-1089):\n\tExternal call allowing reentrancy:\n\t- _transferQuoteOut(to,receiveQuoteAmount) (flat/Flattened_c1.sol#1068)\n\t\t- _QUOTE_TOKEN_.safeTransfer(to,amount) (flat/Flatte"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "flat/Flattened_c1.sol:[369, 370, 371, 372] \u2014 DODOMath._SolveQuadraticFunctionForTrade(uint256,uint256,uint256,uint256,uint256) (flat/Flattened_c1.sol#369-447) performs a multiplication on the result of a division:\n\t- part2 = k.mul(V0).div(V1).mul(V0).add(i.mul(delta)) (flat/Flattened_"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "flat/Flattened_c1.sol:[313, 314, 315, 316] \u2014 DODOMath._SolveQuadraticFunctionForTarget(uint256,uint256,uint256,uint256) (flat/Flattened_c1.sol#313-342) performs a multiplication on the result of a division:\n\t- sqrt = ki.div(V1).mul(delta).add(DecimalMath.ONE2).sqrt() (flat/Flattened_c"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "flat/Flattened_c1.sol:[1129, 1130, 1131, 1132] \u2014 Reentrancy in DPPTrader.flashLoan(uint256,uint256,address,bytes) (flat/Flattened_c1.sol#1129-1211):\n\tExternal calls:\n\t- _transferBaseOut(assetTo,baseAmount) (flat/Flattened_c1.sol#1135)\n\t\t- _BASE_TOKEN_.safeTransfer(to,amount) (flat/Flatten"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "flat/Flattened_c1.sol:[1091, 1092, 1093, 1094] \u2014 Reentrancy in DPPTrader.sellQuote(address) (flat/Flattened_c1.sol#1091-1127):\n\tExternal calls:\n\t- _transferBaseOut(to,receiveBaseAmount) (flat/Flattened_c1.sol#1106)\n\t\t- _BASE_TOKEN_.safeTransfer(to,amount) (flat/Flattened_c1.sol#1011)\n\t\t- "
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "flat/Flattened_c1.sol:[980, 981, 982, 983] \u2014 Reentrancy in DPPVault.reset(address,uint256,uint256,uint256,uint256,uint256,uint256,uint256) (flat/Flattened_c1.sol#980-1005):\n\tExternal calls:\n\t- _transferBaseOut(assetTo,baseOutAmount) (flat/Flattened_c1.sol#1000)\n\t\t- _BASE_TOKEN_.safeTr"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "flat/Flattened_c1.sol:[1056, 1057, 1058, 1059] \u2014 Reentrancy in DPPTrader.sellBase(address) (flat/Flattened_c1.sol#1056-1089):\n\tExternal calls:\n\t- _transferQuoteOut(to,receiveQuoteAmount) (flat/Flattened_c1.sol#1068)\n\t\t- _QUOTE_TOKEN_.safeTransfer(to,amount) (flat/Flattened_c1.sol#1017)\n\t\t"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "weak-prng",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "weak-prng",
+      "evidence": "flat/Flattened_c2.sol:[1267, 1268, 1269, 1270] \u2014 DPP.init(address,address,address,address,uint256,address,uint256,uint256,bool) (flat/Flattened_c2.sol#1267-1298) uses a weak PRNG: \"_BLOCK_TIMESTAMP_LAST_ = uint32(block.timestamp % 2 ** 32) (flat/Flattened_c2.sol#1295)\""
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "weak-prng",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "weak-prng",
+      "evidence": "flat/Flattened_c2.sol:[912, 913, 914, 915] \u2014 DPPVault._twapUpdate() (flat/Flattened_c2.sol#912-919) uses a weak PRNG: \"blockTimestamp = uint32(block.timestamp % 2 ** 32) (flat/Flattened_c2.sol#913)\""
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "flat/Flattened_c2.sol:[1091, 1092, 1093, 1094] \u2014 Reentrancy in DPPTrader.sellQuote(address) (flat/Flattened_c2.sol#1091-1127):\n\tExternal call allowing reentrancy:\n\t- _transferBaseOut(_MAINTAINER_,mtFee) (flat/Flattened_c2.sol#1107)\n\t\t- _BASE_TOKEN_.safeTransfer(to,amount) (flat/Flattened_"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "flat/Flattened_c2.sol:[1129, 1130, 1131, 1132] \u2014 Reentrancy in DPPTrader.flashLoan(uint256,uint256,address,bytes) (flat/Flattened_c2.sol#1129-1211):\n\tExternal call allowing reentrancy:\n\t- _transferQuoteOut(_MAINTAINER_,mtFee_scope_0) (flat/Flattened_c2.sol#1191)\n\t\t- _QUOTE_TOKEN_.safeTran"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "flat/Flattened_c2.sol:[1056, 1057, 1058, 1059] \u2014 Reentrancy in DPPTrader.sellBase(address) (flat/Flattened_c2.sol#1056-1089):\n\tExternal call allowing reentrancy:\n\t- _transferQuoteOut(to,receiveQuoteAmount) (flat/Flattened_c2.sol#1068)\n\t\t- _QUOTE_TOKEN_.safeTransfer(to,amount) (flat/Flatte"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "flat/Flattened_c2.sol:[369, 370, 371, 372] \u2014 DODOMath._SolveQuadraticFunctionForTrade(uint256,uint256,uint256,uint256,uint256) (flat/Flattened_c2.sol#369-447) performs a multiplication on the result of a division:\n\t- temp = delta.mul(V1).div(V0).mul(i).div(V0) (flat/Flattened_c2.sol#3"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "flat/Flattened_c2.sol:[313, 314, 315, 316] \u2014 DODOMath._SolveQuadraticFunctionForTarget(uint256,uint256,uint256,uint256) (flat/Flattened_c2.sol#313-342) performs a multiplication on the result of a division:\n\t- sqrt = ki.div(V1).mul(delta).add(DecimalMath.ONE2).sqrt() (flat/Flattened_c"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "flat/Flattened_c2.sol:[1056, 1057, 1058, 1059] \u2014 Reentrancy in DPPTrader.sellBase(address) (flat/Flattened_c2.sol#1056-1089):\n\tExternal calls:\n\t- _transferQuoteOut(to,receiveQuoteAmount) (flat/Flattened_c2.sol#1068)\n\t\t- _QUOTE_TOKEN_.safeTransfer(to,amount) (flat/Flattened_c2.sol#1017)\n\t\t"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "flat/Flattened_c2.sol:[1091, 1092, 1093, 1094] \u2014 Reentrancy in DPPTrader.sellQuote(address) (flat/Flattened_c2.sol#1091-1127):\n\tExternal calls:\n\t- _transferBaseOut(to,receiveBaseAmount) (flat/Flattened_c2.sol#1106)\n\t\t- _BASE_TOKEN_.safeTransfer(to,amount) (flat/Flattened_c2.sol#1011)\n\t\t- "
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "flat/Flattened_c2.sol:[1129, 1130, 1131, 1132] \u2014 Reentrancy in DPPTrader.flashLoan(uint256,uint256,address,bytes) (flat/Flattened_c2.sol#1129-1211):\n\tExternal calls:\n\t- _transferBaseOut(assetTo,baseAmount) (flat/Flattened_c2.sol#1135)\n\t\t- _BASE_TOKEN_.safeTransfer(to,amount) (flat/Flatten"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "flat/Flattened_c2.sol:[980, 981, 982, 983] \u2014 Reentrancy in DPPVault.reset(address,uint256,uint256,uint256,uint256,uint256,uint256,uint256) (flat/Flattened_c2.sol#980-1005):\n\tExternal calls:\n\t- _transferBaseOut(assetTo,baseOutAmount) (flat/Flattened_c2.sol#1000)\n\t\t- _BASE_TOKEN_.safeTr"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 5.361,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

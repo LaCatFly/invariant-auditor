@@ -1,0 +1,55 @@
+{
+  "unit_id": "2026-10-x7finance_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/X7Pioneer.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/X7Pioneer.sol:[1397, 1398, 1399, 1400] \u2014 Reentrancy in X7Pioneer.unlockTransfer(uint256) (src/X7Pioneer.sol#1397-1405):\n\tExternal calls:\n\t- (ok,None) = transferUnlockFeeDestination.call{value: msg.value}() (src/X7Pioneer.sol#1401)\n\tState variables written after the call(s):\n\t- tra"
+    },
+    {
+      "contract": "src/X7Pioneer.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/X7Pioneer.sol:[1331] \u2014 X7Pioneer.receivedAirdrop (src/X7Pioneer.sol#1331) is never initialized. It is used in:\n\t- X7Pioneer.airdropTokens(address[]) (src/X7Pioneer.sol#1381-1389)"
+    },
+    {
+      "contract": "src/X7Pioneer.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/X7Pioneer.sol:[1412] \u2014 X7Pioneer.claimRewards(uint256[]).claimable (src/X7Pioneer.sol#1412) is a local variable never initialized"
+    },
+    {
+      "contract": "src/X7Pioneer.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/X7Pioneer.sol:[1448] \u2014 X7Pioneer.unclaimedRewards(uint256[]).claimable (src/X7Pioneer.sol#1448) is a local variable never initialized"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 3.712,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}
