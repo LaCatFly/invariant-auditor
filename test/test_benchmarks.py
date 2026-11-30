@@ -1272,6 +1272,82 @@ class TestEnvelopeUsageWins(unittest.TestCase):
         self.assertAlmostEqual(rec["cost_reported_usd"], 0.9992094, places=6)
 
 
+class TestKilledStreamReportsExitReason(unittest.TestCase):
+    """A killed stream delivers no result envelope; its error_subtype must be the watchdog's
+    verdict (idle vs hard ceiling), not whichever progress event was last on the wire."""
+
+    def test_killed_stream_reports_idle_timeout_not_progress_subtype(self):
+        events = [
+            {"type": "assistant", "message": {"model": "deepseek/deepseek-v4-flash",
+                                              "usage": {"input_tokens": 900_000, "output_tokens": 0}}},
+            {"type": "system", "subtype": "thinking_tokens"},
+        ]
+        stream_usage = {"input_tokens": 900_000, "output_tokens": 0,
+                        "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(run_eval, "_iter_stream_events",
+                                  return_value=(events, stream_usage, "idle_timeout")), \
+                mock.patch.object(run_eval.subprocess, "Popen", return_value=_FakeProc()):
+            rec = run_eval.run_llm_arm(
+                {"unit_id": "u-killed"}, Path(tmp), arm="D", runner="claude",
+                model="sonnet", provider_flag=None, no_profile=True, effort="medium",
+            )
+
+        self.assertEqual(rec["status"], "timeout")
+        self.assertEqual(rec["error_subtype"], "idle_timeout")
+        self.assertNotIn("thinking_tokens", str(rec.get("parse_error") or ""))
+
+    def test_killed_stream_reports_hard_timeout_not_task_notification(self):
+        events = [
+            {"type": "assistant", "message": {"model": "deepseek/deepseek-v4-flash",
+                                              "usage": {"input_tokens": 400_000, "output_tokens": 120}}},
+            {"type": "system", "subtype": "task_notification"},
+        ]
+        stream_usage = {"input_tokens": 400_000, "output_tokens": 120,
+                        "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(run_eval, "_iter_stream_events",
+                                  return_value=(events, stream_usage, "hard_timeout")), \
+                mock.patch.object(run_eval.subprocess, "Popen", return_value=_FakeProc()):
+            rec = run_eval.run_llm_arm(
+                {"unit_id": "u-killed2"}, Path(tmp), arm="D", runner="claude",
+                model="sonnet", provider_flag=None, no_profile=True, effort="medium",
+            )
+
+        self.assertEqual(rec["status"], "timeout")
+        self.assertEqual(rec["error_subtype"], "hard_timeout")
+
+    def test_completed_run_still_reports_its_envelope_subtype(self):
+        # A live run's envelope subtype must not be overwritten by the `result` exit reason.
+        findings_json = json.dumps({"findings": [], "unconfirmed_findings": []})
+        events = [{"type": "result", "subtype": "error_max_turns", "is_error": True,
+                   "result": findings_json, "num_turns": 9}]
+        stream_usage = {"input_tokens": 10, "output_tokens": 1,
+                        "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(run_eval, "_iter_stream_events",
+                                  return_value=(events, stream_usage, "result")), \
+                mock.patch.object(run_eval.subprocess, "Popen", return_value=_FakeProc()):
+            rec = run_eval.run_llm_arm(
+                {"unit_id": "u-max-turns"}, Path(tmp), arm="B", runner="claude",
+                model="sonnet", provider_flag=None, no_profile=True, effort="medium",
+            )
+
+        # A live run's envelope subtype must survive; the `result` exit reason is not a timeout
+        # and must not overwrite it.
+        self.assertEqual(rec["status"], "runner_error")
+        self.assertEqual(rec["error_subtype"], "error_max_turns")
+
+    def test_progress_event_never_becomes_a_parse_error(self):
+        killed = "\n".join([
+            json.dumps({"type": "assistant", "message": {"model": "deepseek/deepseek-v4-flash"}}),
+            json.dumps({"type": "system", "subtype": "thinking_tokens"}),
+        ])
+        parsed = run_eval.extract_json_from_llm_output(killed)
+        self.assertEqual(parsed["parse_error"], "stream_ended_without_result")
+        self.assertNotIn("error_subtype", parsed)
+
+
 class TestWorkerIsolation(unittest.TestCase):
     """LLM arms share one proxy, so they must never run two units at once."""
 

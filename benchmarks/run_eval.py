@@ -785,24 +785,29 @@ def extract_json_from_llm_output(raw_text: str) -> Dict[str, Any]:
     token_usage: Optional[Dict[str, Any]] = None
     inner_text = raw_text.strip()
 
-    # Reverse-scan lines to find the JSON envelope emitted by `claude --output-format json`
+    # Reverse-scan lines to find the JSON envelope emitted by `claude --output-format json`.
+    # A stream-json run also emits progress events that carry a `subtype` (`thinking_tokens`,
+    # `task_notification`); a killed run has no result envelope, so a flat "any object with a
+    # subtype" match returns a progress event and reports it as the reason the unit died.
+    # Tier the scan: a result envelope wins; a bare subtype-bearing progress event is only a
+    # last resort, and never a parse_error.
     outer: Optional[Dict[str, Any]] = None
+    progress_event: Optional[Dict[str, Any]] = None
     for line in reversed(raw_text.splitlines()):
         st = line.strip()
         if not st.startswith("{"):
             continue
         try:
             cand = json.loads(st)
-            if isinstance(cand, dict) and (
-                "findings" in cand
-                or cand.get("type") == "result"
-                or "result" in cand
-                or "subtype" in cand
-            ):
-                outer = cand
-                break
         except Exception:
             continue
+        if not isinstance(cand, dict):
+            continue
+        if "findings" in cand or cand.get("type") == "result" or "result" in cand:
+            outer = cand
+            break
+        if progress_event is None and "subtype" in cand:
+            progress_event = cand
 
     if outer is None:
         try:
@@ -811,6 +816,15 @@ def extract_json_from_llm_output(raw_text: str) -> Dict[str, Any]:
                 outer = cand
         except Exception:
             outer = None
+
+    if outer is None and progress_event is not None:
+        # No result envelope and no parseable payload: the run died mid-stream. Report the
+        # watchdog's verdict, not the progress event that happened to be on the wire last.
+        return {
+            "findings": [],
+            "unconfirmed_findings": [],
+            "parse_error": "stream_ended_without_result",
+        }
 
     if isinstance(outer, dict):
         if "findings" in outer:
@@ -1893,7 +1907,10 @@ def run_llm_arm(
         "output_tokens": usage_for_cost["output_tokens"],
         "cache_read_input_tokens": usage_for_cost["cache_read_input_tokens"],
         "cache_creation_input_tokens": usage_for_cost["cache_creation_input_tokens"],
-        "error_subtype": parsed.get("error_subtype") or (exit_reason if timed_out else None),
+        # The watchdog's verdict is authoritative on a kill: a killed stream never delivers a
+        # result envelope, so any subtype in `parsed` came from a progress event and must not
+        # outrank the reason the process was stopped.
+        "error_subtype": exit_reason if timed_out else parsed.get("error_subtype"),
         "token_usage": {**token_usage, **usage_for_cost},
         "route": route,
         "parse_error": _sanitize_paths(str(raw_err)) if raw_err else None,

@@ -178,23 +178,21 @@ out-of-sample number. This is the largest correctness risk in the milestone.
 
 ## Defects found and left open
 
-- [ ] **`error_subtype` reports a progress event instead of the timeout cause.** On a killed
-      unit the runner records `error_subtype: thinking_tokens` (or `task_notification`) and
-      loses the real exit reason. Two faults compound:
-      1. `extract_json_from_llm_output` reverse-scans for the last JSON object carrying a
-         `"subtype"` key (`run_eval.py:796-803`). A stream-json run emits progress events like
+- [x] **`error_subtype` reports a progress event instead of the timeout cause.** On a killed
+      unit the runner recorded `error_subtype: thinking_tokens` (or `task_notification`) and
+      lost the real exit reason. Two faults compounded:
+      1. `extract_json_from_llm_output` reverse-scanned for the last JSON object carrying a
+         `"subtype"` key. A stream-json run emits progress events like
          `{"type":"system","subtype":"thinking_tokens"}` before the result envelope; when the
-         process is killed no envelope arrives, so the progress event wins and is returned as
+         process is killed no envelope arrives, so the progress event won and was returned as
          `parse_error: cli_thinking_tokens`.
-      2. `run_eval.py:1896` then prefers it over the watchdog's verdict:
-         `parsed.get("error_subtype") or (exit_reason if timed_out else None)`.
-      Effect: a hard-ceiling kill and an idle-ceiling kill are indistinguishable in the record,
-      which is exactly the fact that separates "model stalled" from "run was slow". Needs the
-      exit reason to take precedence on a timeout, plus a regression test feeding a killed
-      stream whose last line is a progress event.
-      Why it matters: this is what made the first timeout diagnosis wrong. It read
-      `thinking_tokens` as "the backend stalled mid-thought" when the record had simply lost
-      the true cause.
+      2. The record then preferred it over the watchdog's verdict.
+      Fixed: the scan is tiered (a `result` envelope always wins, a progress event is only a
+      fallback and never becomes a `parse_error`; a stream with neither reports
+      `stream_ended_without_result`), and on a timeout the watchdog's `exit_reason` takes
+      precedence (`idle_timeout` vs `hard_timeout`). Regression tests in
+      `TestKilledStreamReportsExitReason`. No published table was affected — `status=timeout`
+      derives from `timed_out`, never from `error_subtype`.
 
 - [x] **Arm A stale-artifact reads** — Arm A treated the presence of `slither_raw.json`
       as success, so a unit whose Slither crashed read a *previous* run's document and
