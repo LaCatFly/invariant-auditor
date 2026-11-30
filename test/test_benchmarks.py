@@ -771,6 +771,11 @@ class TestRunEvalWorkspaceAndBlinding(unittest.TestCase):
         self.assertAlmostEqual(sn, 1.061887, places=6)
         self.assertAlmostEqual(ds, 0.041015, places=6)
 
+        # A specific model id must win over any shorter key it contains; pricing glm-5.3-flash at
+        # the sonnet default would overstate a Table 2 run by ~20x.
+        glm = run_eval.estimate_cost_usd("z-ai/glm-5.3-flash", 1_000_000, 1_000_000)
+        self.assertAlmostEqual(glm, 0.65, places=6)
+
     def test_route_facts_and_capability_declaration(self):
         events = [
             {"type": "assistant", "message": {"model": "deepseek/deepseek-v4-flash"}},

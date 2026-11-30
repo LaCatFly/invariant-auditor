@@ -1973,6 +1973,10 @@ _PRICE_PER_MTOK = {
     "sonnet": (3.0, 15.0),
     "haiku": (1.0, 5.0),
     "fable": (3.0, 15.0),
+    # Specific ids must precede any shorter key that is their substring: the lookup takes the
+    # first match, so a bare "glm-5" entry would shadow "glm-5.3-flash" if it came first.
+    "glm-5.3-flash": (0.15, 0.50),
+    "mimo-v2.6-flash": (0.14, 0.28),
     "deepseek": (0.28, 0.42),
 }
 _DEFAULT_PRICE = (3.0, 15.0)
