@@ -1,0 +1,43 @@
+{
+  "unit_id": "matched-dl-aerodrome-slipstream-base",
+  "arm": "B",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": "-c",
+  "no_profile": true,
+  "model": "z-ai/glm-5.3-flash",
+  "prompt_sha256": "23de139d9c2bbaf9",
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.058405,
+  "cost_reported_usd": 2.228382,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 890.742,
+  "num_turns": 34,
+  "input_tokens": 146958,
+  "output_tokens": 33784,
+  "cache_read_input_tokens": 1297984,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 146958,
+    "output_tokens": 33784,
+    "cache_read_input_tokens": 1297984,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "z-ai/glm-5.3-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.293934
+  },
+  "route": {
+    "served_model": "z-ai/glm-5.3-flash",
+    "canonical_model": "z-ai/glm-5.3-flash",
+    "served_by_anthropic": null,
+    "cost_basis": "unknown",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

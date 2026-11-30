@@ -1,0 +1,43 @@
+{
+  "unit_id": "2024-01-radiantcapital_exp",
+  "arm": "B",
+  "status": "runner_error",
+  "runner": "claude",
+  "provider_flag": "-c",
+  "no_profile": true,
+  "model": "z-ai/glm-5.3-flash",
+  "prompt_sha256": "23de139d9c2bbaf9",
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.059326,
+  "cost_reported_usd": 2.113642,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 304.52,
+  "num_turns": 41,
+  "input_tokens": 141084,
+  "output_tokens": 16334,
+  "cache_read_input_tokens": 1999744,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": "error_max_turns",
+  "token_usage": {
+    "input_tokens": 141084,
+    "output_tokens": 16334,
+    "cache_read_input_tokens": 1999744,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "z-ai/glm-5.3-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.393637
+  },
+  "route": {
+    "served_model": "z-ai/glm-5.3-flash",
+    "canonical_model": "z-ai/glm-5.3-flash",
+    "served_by_anthropic": null,
+    "cost_basis": "unknown",
+    "per_turn_effort_active": null
+  },
+  "parse_error": "cli_error_max_turns",
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

@@ -1,0 +1,54 @@
+{
+  "unit_id": "2024-12-labubu_exp",
+  "arm": "B",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": "-c",
+  "no_profile": true,
+  "model": "z-ai/glm-5.3-flash",
+  "prompt_sha256": "23de139d9c2bbaf9",
+  "findings": [
+    {
+      "contract": "LABUBU",
+      "function": "_transfer (via transfer/transferFrom)",
+      "severity": "Critical",
+      "mechanism_class": "double_credit_on_self_transfer",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Self-transfer of full balance doubles the sender's balance (infinite mint)",
+      "evidence": "src/c0/LABUBU.sol:119-141: when sender == recipient, both balances are cached before mutation. With balance B and amount B: newSenderBalance = SafeMath.sub(B,B) = 0, and since 0 != B the sender slot is written to 0 (L126-129); then newRecipientBalance = recipientBalance.add(B) = 2B using the stale pre-transfer recipientBalance, so the same slot is overwritten to 2B (L131-134). The dust reset (L136-138) doesn't fire because the final balance is 2B != 0. Net effect: a single transfer(sender, sender, balanceOf(sender)) call doubles the caller's token balance, and repeating it mints unbounded LABUBU with totalSupply never changing, breaking the ERC20 conservation invariant. An attacker can mint arbitrary supply and dump it into the LABUBU PancakeV3Pair (0x93D619623abc60A22Ee71a15dB62EedE3EF4dD5a) to extract the pool's other-side reserves; _burn has the same stale-read pattern (L158-166) but burn cannot self-credit."
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.006439,
+  "cost_reported_usd": 0.239558,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 51.282,
+  "num_turns": 5,
+  "input_tokens": 27299,
+  "output_tokens": 2991,
+  "cache_read_input_tokens": 56576,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 27299,
+    "output_tokens": 2991,
+    "cache_read_input_tokens": 56576,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "z-ai/glm-5.3-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.024341
+  },
+  "route": {
+    "served_model": "z-ai/glm-5.3-flash",
+    "canonical_model": "z-ai/glm-5.3-flash",
+    "served_by_anthropic": null,
+    "cost_basis": "unknown",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

@@ -126,9 +126,14 @@ timeouts from the pre-fix runner.
 - [x] **Run the full Tier 2 set** for each arm at the decided N, within `--budget-usd`.
       Arm A full 120-unit set complete: `tier2_armA_20261129_234633/` — 104 `ok`, 4 `timeout`,
       5 `compile_failed`, 7 `skipped_no_local_source`.
-- [ ] **Table 2 portability** — 20-unit subset on a second model. Route is unverified for
-      `--effort`, so record `route_observed` and state the caveat; do not over-claim a
-      cross-model result on a proxy that maps aliases.
+- [x] **Table 2 portability** — 20-unit subset run on `z-ai/glm-5.3-flash` (Arm B) and Slither
+      (Arm A): `tier2_armB_20261130_050341/`, `tier2_armA_20261130_043100/`. Result is a
+      **coverage collapse**: glm completed only 6/20 units at the pilot budget (10 `timeout`,
+      4 `runner_error`), so recall rests on 6 units and the cross-model paired test shares just
+      1 unit with the deepseek pilot — no valid paired comparison. Recorded in README Table 2
+      with the `route_observed: null` / effort-unverified caveat. Do not present this as a
+      model ranking; it is a fixed-budget coverage finding. Raising `--timeout-sec`/`--max-turns`
+      for glm was declined (hours of spend for a number still incomparable to deepseek).
 
 ### B. Regenerate and publish the summary
 
