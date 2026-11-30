@@ -1107,7 +1107,7 @@ class TestSummarizeStatsAndTables(unittest.TestCase):
             self.assertEqual(cmp["n_shared"], 2)
             self.assertEqual(cmp["a_only_correct"] + cmp["b_only_correct"], 0)
             self.assertIn("Cross-Model Paired McNemar", md)
-            self.assertIn("| `D` | `deepseek` | `frontier` |", md)
+            self.assertIn("| `D` | `deepseek` | 2 | `frontier` |", md)
 
     def test_cost_split_separates_measured_from_ceiling(self):
         """A timeout's stream-sum cost must not carry a table's headline mean cost."""

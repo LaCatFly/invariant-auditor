@@ -127,6 +127,15 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
         f"{r['unit_id']}__r{r.get('repeat', 1)}": (bool(r["root_cause_tp"]) if r["is_positive"] else not bool(r["fp"]))
         for r in recs
     }
+    # A unit that never produced a scan (timeout, runner_error, compile failure) scores zero
+    # findings. On a negative that reads as a correct TN and on a positive as a miss, but it is
+    # not evidence the arm looked. Keeping the ok-subset separately lets the paired cross-model
+    # test pair only on units both models actually scanned, instead of counting mutual silence
+    # as agreement.
+    unit_scanned = {
+        f"{r['unit_id']}__r{r.get('repeat', 1)}": (r.get("prediction_status") in (None, "ok"))
+        for r in recs
+    }
 
     # The declared alias is not the model that answered: behind a proxy, `--model sonnet` can be
     # served by a cheaper backend. Record what actually answered so a table row cannot claim a
@@ -187,13 +196,20 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
         "post_cutoff": {"tp": post_k, "n": post_n, "recall": round(post_k / post_n, 6) if post_n else None},
         "cohens_kappa": judgments.get("cohens_kappa"),
         "unit_outcomes": unit_outcomes,
+        "unit_scanned": unit_scanned,
     }
 
 
-def _paired_mcnemar(run_a: Dict[str, Any], run_b: Dict[str, Any]) -> Dict[str, Any]:
+def _paired_mcnemar(run_a: Dict[str, Any], run_b: Dict[str, Any], scanned_only: bool = False) -> Dict[str, Any]:
     oa = run_a.get("unit_outcomes") or {}
     ob = run_b.get("unit_outcomes") or {}
     shared = sorted(set(oa.keys()) & set(ob.keys()))
+    if scanned_only:
+        # A unit neither run actually scanned cannot testify that the two models agree. Pairing
+        # on uncovered units counts mutual silence as concordance and drives p toward 1.
+        sa = run_a.get("unit_scanned") or {}
+        sb = run_b.get("unit_scanned") or {}
+        shared = [k for k in shared if sa.get(k) and sb.get(k)]
     b = sum(1 for k in shared if oa[k] and not ob[k])  # A correct, B wrong
     c = sum(1 for k in shared if not oa[k] and ob[k])  # A wrong, B correct
     return {
@@ -235,13 +251,17 @@ def _cross_model_pairs(runs: List[Dict[str, Any]]) -> Dict[str, Any]:
         for i in range(len(models)):
             for j in range(i + 1, len(models)):
                 a_model, b_model = models[i], models[j]
-                stat = _paired_mcnemar(reps[a_model], reps[b_model])
+                stat = _paired_mcnemar(reps[a_model], reps[b_model], scanned_only=True)
                 if stat["n_shared"] == 0:
                     continue
+                a_scanned = sum(1 for v in (reps[a_model].get("unit_scanned") or {}).values() if v)
+                b_scanned = sum(1 for v in (reps[b_model].get("unit_scanned") or {}).values() if v)
                 pairs[f"arm_{arm}__{a_model}_vs_{b_model}"] = {
                     "arm": arm,
                     "model_a": a_model,
                     "model_b": b_model,
+                    "model_a_scanned": a_scanned,
+                    "model_b_scanned": b_scanned,
                     **stat,
                 }
     return pairs
@@ -420,26 +440,31 @@ def render_summary_md(summary: Dict[str, Any]) -> str:
             [
                 "## Cross-Model Paired McNemar (same arm, two served models)",
                 "",
-                "The same arm scored by two different backends on the units both covered. "
-                "A unit scored by only one model is excluded (unpaired), so `Shared Units` "
-                "is the effective denominator. `A-only` / `B-only` are the discordant units "
-                "where exactly one model was correct — the units that actually moved.",
+                "The same arm scored by two different backends, paired only on units **both** "
+                "runs actually scanned (`status == ok`). A unit that timed out or errored on "
+                "either side is excluded: it produced zero findings, which would otherwise read "
+                "as a correct true-negative (or a miss) and count mutual silence as agreement. "
+                "`Shared Units` is therefore the coverage intersection, the only denominator on "
+                "which a cross-model correctness claim is valid.",
                 "",
-                "| Comparison | model A | model B | Shared Units | A-only correct | B-only correct | Two-sided p |",
-                "|---|---|---|---:|---:|---:|---:|",
+                "| Comparison | model A | A scanned | model B | B scanned | Shared Units | A-only correct | B-only correct | Two-sided p |",
+                "|---|---|---:|---|---:|---:|---:|---:|---:|",
             ]
         )
         for label, m in sorted(summary["cross_model_pairs"].items()):
             lines.append(
-                f"| `{m['arm']}` | `{m['model_a']}` | `{m['model_b']}` | {m['n_shared']} | "
+                f"| `{m['arm']}` | `{m['model_a']}` | {m.get('model_a_scanned', '—')} | "
+                f"`{m['model_b']}` | {m.get('model_b_scanned', '—')} | {m['n_shared']} | "
                 f"{m['a_only_correct']} | {m['b_only_correct']} | `{m['p_value']:.4g}` |"
             )
         lines.append("")
         lines.append(
-            "_A large p-value here means the arm's correctness did not significantly differ "
-            "between the two backends on the shared units — i.e. the paired ordering is stable "
-            "across models. It does not prove the models are equal; with few shared units the "
-            "test is underpowered. Report `Shared Units` alongside any headline claim._"
+            "_`A/B scanned` are each model's own scanned-unit count; `Shared Units` is the "
+            "intersection. When `Shared Units` is far below either scanned count the two runs "
+            "cover mostly different units and the paired test has little to say — report the "
+            "coverage gap, not the p-value. A large p-value on a healthy intersection means "
+            "correctness did not differ between backends on the units both handled; it does not "
+            "prove the models are equal._"
         )
         lines.append("")
     return "\n".join(lines)
