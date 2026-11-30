@@ -329,24 +329,65 @@ EXCLUDED_REPO_DIRS = {
 }
 
 
-def _extract_sponsor_repo_from_readme(readme_text: str) -> Tuple[Optional[str], Optional[str]]:
-    """Extract (owner/repo, branch) sponsor link from a Code4rena mitigation README."""
-    pattern = re.compile(
-        r"https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)(?:/tree/([^\s\)\]'\"<>#]+))?"
-    )
-    fallback_repo: Optional[str] = None
-    for m in pattern.finditer(readme_text or ""):
-        owner, repo, branch = m.group(1), m.group(2), m.group(3)
+_README_GH_LINK_RE = re.compile(
+    r"https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)(?:/tree/([^\s\)\]'\"<>#]+))?"
+)
+# A scope-style heading is where a C4 README names the code under review, as opposed to the
+# "known issues" prose above it which name third-party dependencies that must not be audited.
+_README_SCOPE_HEADING_RE = re.compile(
+    r"^[ \t]*#{1,6}[ \t]*[^\n]*\b(scope|source code|repositories?|repository)\b",
+    re.IGNORECASE | re.MULTILINE,
+)
+_MAX_SPONSOR_CANDIDATES = 5
+
+
+def _normalize_repo_token(token: str) -> str:
+    """Strip prose punctuation a URL absorbed when it ran into a sentence, and a `.git` suffix."""
+    token = token.rstrip(".,;:!?")
+    if token.endswith(".git"):
+        token = token[:-4]
+    return token
+
+
+def _extract_sponsor_candidates(readme_text: str) -> List[Tuple[str, Optional[str], bool]]:
+    """Rank (owner/repo, branch, in_scope) sponsor links in a Code4rena README.
+
+    Links under a scope-style heading come first because the prose above it names dependency
+    repositories the README explicitly declares out of scope. `in_scope` lets the caller refuse
+    to audit a dependency when none of the actual target repos contains source.
+    """
+    text = readme_text or ""
+    scope_match = _README_SCOPE_HEADING_RE.search(text)
+    scope_offset = scope_match.start() if scope_match else None
+    ranked: List[Tuple[bool, str, Optional[str]]] = []
+    for m in _README_GH_LINK_RE.finditer(text):
+        owner = m.group(1)
         if owner.lower() == "code-423n4":
             continue
-        if repo.endswith(".git"):
-            repo = repo[:-4]
-        slug = f"{owner}/{repo}"
-        if branch:
-            return slug, branch.rstrip("/")
-        if fallback_repo is None:
-            fallback_repo = slug
-    return fallback_repo, None
+        repo = _normalize_repo_token(m.group(2))
+        if not repo:
+            continue
+        branch = m.group(3).rstrip("/") if m.group(3) else None
+        in_scope = scope_offset is not None and m.start() >= scope_offset
+        ranked.append((in_scope, f"{owner}/{repo}", branch))
+
+    ordered = [r for r in ranked if r[0]] + [r for r in ranked if not r[0]]
+    merged: Dict[str, Tuple[Optional[str], bool]] = {}
+    for in_scope, slug, branch in ordered:
+        if slug not in merged:
+            merged[slug] = (branch, in_scope)
+        elif merged[slug][0] is None and branch:
+            merged[slug] = (branch, merged[slug][1])
+    return [(slug, branch, in_scope) for slug, (branch, in_scope) in merged.items()]
+
+
+def _extract_sponsor_repo_from_readme(readme_text: str) -> Tuple[Optional[str], Optional[str]]:
+    """Extract the best-guess (owner/repo, branch) sponsor link from a Code4rena README."""
+    candidates = _extract_sponsor_candidates(readme_text)
+    if not candidates:
+        return None, None
+    slug, branch, _ = candidates[0]
+    return slug, branch
 
 
 def _collect_non_excluded_sols(root_dir: Path) -> List[Path]:
@@ -792,15 +833,30 @@ def _materialize_github_repo(
     sols = _collect_non_excluded_sols(source_root)
     if not sols and (clone_dir / "README.md").is_file():
         readme_text = (clone_dir / "README.md").read_text(encoding="utf-8", errors="replace")
-        sponsor_repo, sponsor_branch = _extract_sponsor_repo_from_readme(readme_text)
-        if sponsor_repo:
-            sponsor_dir = cache_dir / "repos" / f"{unit['unit_id']}__sponsor"
+        candidates = _extract_sponsor_candidates(readme_text)[:_MAX_SPONSOR_CANDIDATES]
+        last_reason: Optional[str] = None
+        for idx, (sponsor_repo, sponsor_branch, in_scope) in enumerate(candidates):
+            if not in_scope and any(c[2] for c in candidates):
+                # The scope section names real target repos and none of them had source; auditing
+                # a dependency the README declares out of scope would score the wrong codebase.
+                continue
+            sponsor_dir = cache_dir / "repos" / f"{unit['unit_id']}__sponsor{'' if idx == 0 else f'_{idx}'}"
             spon_ok, spon_reason = _shallow_clone_repo(sponsor_repo, sponsor_dir, sponsor_branch)
-            if spon_ok:
-                source_root = sponsor_dir
-                sols = _collect_non_excluded_sols(source_root)
-            else:
-                unit["_source_error"] = spon_reason
+            if not spon_ok:
+                last_reason = spon_reason
+                continue
+            cand_sols = _collect_non_excluded_sols(sponsor_dir)
+            if not cand_sols:
+                # A README names repos that are spec books, Rust modules, or otherwise source-less;
+                # a clone that yields no `.sol` cannot score the unit, so try the next candidate.
+                last_reason = "sponsor_no_solidity"
+                continue
+            source_root = sponsor_dir
+            sols = cand_sols
+            break
+        else:
+            if last_reason and last_reason != "sponsor_no_solidity":
+                unit["_source_error"] = last_reason
 
     src_dir = ws_dir / "src"
     copied: List[str] = []

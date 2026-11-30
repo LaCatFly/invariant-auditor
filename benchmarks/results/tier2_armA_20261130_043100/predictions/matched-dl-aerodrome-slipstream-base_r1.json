@@ -1,0 +1,225 @@
+{
+  "unit_id": "matched-dl-aerodrome-slipstream-base",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "contracts/core/libraries/FullMath.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "contracts/core/libraries/FullMath.sol:[14, 15, 16, 17] \u2014 FullMath.mulDiv(uint256,uint256,uint256) (contracts/core/libraries/FullMath.sol#14-102) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inv = (3 * denominator) ^ 2 (contracts/core/libraries/FullMath.sol#83)"
+    },
+    {
+      "contract": "contracts/core/libraries/Tick.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "contracts/core/libraries/Tick.sol:[56, 57, 58, 59] \u2014 Tick.tickSpacingToMaxLiquidityPerTick(int24) (contracts/core/libraries/Tick.sol#56-61) performs a multiplication on the result of a division:\n\t- minTick = (TickMath.MIN_TICK / tickSpacing) * tickSpacing (contracts/core/libraries/Tick.sol#57"
+    },
+    {
+      "contract": "contracts/core/libraries/TickMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "contracts/core/libraries/TickMath.sol:[23, 24, 25, 26] \u2014 TickMath.getSqrtRatioAtTick(int24) (contracts/core/libraries/TickMath.sol#23-54) performs a multiplication on the result of a division:\n\t- ratio = (ratio * 0xfff97272373d413259a46990580e213a) >> 128 (contracts/core/libraries/TickMath.sol#28"
+    },
+    {
+      "contract": "contracts/core/libraries/FullMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "contracts/core/libraries/FullMath.sol:[14, 15, 16, 17] \u2014 FullMath.mulDiv(uint256,uint256,uint256) (contracts/core/libraries/FullMath.sol#14-102) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (contracts/core/libraries/FullMath.sol#63)\n\t- inv *= 2 - deno"
+    },
+    {
+      "contract": "contracts/core/libraries/Oracle.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "contracts/core/libraries/Oracle.sol:[235, 236, 237, 238] \u2014 Oracle.observeSingle(Oracle.Observation[65535],uint32,uint32,int24,uint16,uint128,uint16) (contracts/core/libraries/Oracle.sol#235-278) performs a multiplication on the result of a division:\n\t- (beforeOrAt.tickCumulative + ((atOrAfter.tickC"
+    },
+    {
+      "contract": "contracts/core/CLPool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "contracts/core/CLPool.sol:[998, 999, 1000, 1001] \u2014 CLPool.calculateFees(uint256,uint128,uint128) (contracts/core/CLPool.sol#998-1019) uses a dangerous strict equality:\n\t- _liquidity == _stakedLiquidity (contracts/core/CLPool.sol#1004)"
+    },
+    {
+      "contract": "contracts/core/CLPool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "contracts/core/CLPool.sol:[679, 680, 681, 682] \u2014 CLPool.swap(address,bool,int256,uint160,bytes) (contracts/core/CLPool.sol#679-871) uses a dangerous strict equality:\n\t- state.sqrtPriceX96 == step.sqrtPriceNextX96 (contracts/core/CLPool.sol#772)"
+    },
+    {
+      "contract": "contracts/core/CLPool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "contracts/core/CLPool.sol:[679, 680, 681, 682] \u2014 Reentrancy in CLPool.swap(address,bool,int256,uint160,bytes) (contracts/core/CLPool.sol#679-871):\n\tExternal calls:\n\t- TransferHelper.safeTransfer(token1,recipient,uint256(- amount1)) (contracts/core/CLPool.sol#856)\n\t- ICLSwapCallback(msg.se"
+    },
+    {
+      "contract": "contracts/core/CLFactory.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "contracts/core/CLFactory.sol:[67, 68, 69, 70] \u2014 Reentrancy in CLFactory.createPool(address,address,int24,uint160) (contracts/core/CLFactory.sol#67-95):\n\tExternal calls:\n\t- CLPool(pool).initialize({_factory:address(this),_token0:token0,_token1:token1,_tickSpacing:tickSpacing,_factoryRegis"
+    },
+    {
+      "contract": "contracts/core/CLPool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "contracts/core/CLPool.sol:[1022, 1023, 1024, 1025] \u2014 Reentrancy in CLPool.collectFees() (contracts/core/CLPool.sol#1022-1037):\n\tExternal calls:\n\t- TransferHelper.safeTransfer(token0,msg.sender,-- amount0) (contracts/core/CLPool.sol#1028)\n\tState variables written after the call(s):\n\t- gaugeFee"
+    },
+    {
+      "contract": "contracts/core/CLPool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "contracts/core/CLPool.sol:[471] \u2014 CLPool.mint(address,int24,int24,uint128,bytes).balance0Before (contracts/core/CLPool.sol#471) is a local variable never initialized"
+    },
+    {
+      "contract": "contracts/core/libraries/SqrtPriceMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "contracts/core/libraries/SqrtPriceMath.sol:[49] \u2014 SqrtPriceMath.getNextSqrtPriceFromAmount0RoundingUp(uint160,uint128,uint256,bool).product_scope_0 (contracts/core/libraries/SqrtPriceMath.sol#49) is a local variable never initialized"
+    },
+    {
+      "contract": "contracts/core/libraries/Position.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "contracts/core/libraries/Position.sol:[61] \u2014 Position.update(Position.Info,int128,uint256,uint256,bool).tokensOwed0 (contracts/core/libraries/Position.sol#61) is a local variable never initialized"
+    },
+    {
+      "contract": "contracts/core/libraries/Position.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "contracts/core/libraries/Position.sol:[62] \u2014 Position.update(Position.Info,int128,uint256,uint256,bool).tokensOwed1 (contracts/core/libraries/Position.sol#62) is a local variable never initialized"
+    },
+    {
+      "contract": "contracts/core/CLPool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "contracts/core/CLPool.sol:[393] \u2014 CLPool._updatePosition(address,int24,int24,int128,int24).flippedLower (contracts/core/CLPool.sol#393) is a local variable never initialized"
+    },
+    {
+      "contract": "contracts/core/CLPool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "contracts/core/CLPool.sol:[472] \u2014 CLPool.mint(address,int24,int24,uint128,bytes).balance1Before (contracts/core/CLPool.sol#472) is a local variable never initialized"
+    },
+    {
+      "contract": "contracts/core/CLPool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "contracts/core/CLPool.sol:[394] \u2014 CLPool._updatePosition(address,int24,int24,int128,int24).flippedUpper (contracts/core/CLPool.sol#394) is a local variable never initialized"
+    },
+    {
+      "contract": "contracts/core/CLPool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "contracts/core/CLPool.sol:[726] \u2014 CLPool.swap(address,bool,int256,uint160,bytes).step (contracts/core/CLPool.sol#726) is a local variable never initialized"
+    },
+    {
+      "contract": "contracts/core/libraries/SqrtPriceMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "contracts/core/libraries/SqrtPriceMath.sol:[38] \u2014 SqrtPriceMath.getNextSqrtPriceFromAmount0RoundingUp(uint160,uint128,uint256,bool).product (contracts/core/libraries/SqrtPriceMath.sol#38) is a local variable never initialized"
+    },
+    {
+      "contract": "contracts/core/CLPool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "contracts/core/CLPool.sol:[288, 289, 290, 291] \u2014 CLPool.observe(uint32[]) (contracts/core/CLPool.sol#288-297) ignores return value by observations.observe(_blockTimestamp(),secondsAgos,slot0.tick,slot0.observationIndex,liquidity,slot0.observationCardinality) (contracts/core/CLPool.sol#294"
+    },
+    {
+      "contract": "contracts/core/CLPool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "contracts/core/CLPool.sol:[141, 142, 143, 144] \u2014 CLPool.onlyGaugeFactory() (contracts/core/CLPool.sol#141-145) ignores return value by (None,gaugeFactory) = IFactoryRegistry(factoryRegistry).factoriesToPoolFactory(address(factory)) (contracts/core/CLPool.sol#142)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 5.389,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

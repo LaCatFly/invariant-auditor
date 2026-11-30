@@ -1,0 +1,385 @@
+{
+  "unit_id": "c4-2024-05-bakerfi",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/_npm/@openzeppelin/contracts-upgradeable/utils/math/MathUpgradeable.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/_npm/@openzeppelin/contracts-upgradeable/utils/math/MathUpgradeable.sol:[55, 56, 57, 58] \u2014 MathUpgradeable.mulDiv(uint256,uint256,uint256) (src/_npm/@openzeppelin/contracts-upgradeable/utils/math/MathUpgradeable.sol#55-134) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 "
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts-upgradeable/utils/math/MathUpgradeable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/_npm/@openzeppelin/contracts-upgradeable/utils/math/MathUpgradeable.sol:[55, 56, 57, 58] \u2014 MathUpgradeable.mulDiv(uint256,uint256,uint256) (src/_npm/@openzeppelin/contracts-upgradeable/utils/math/MathUpgradeable.sol#55-134) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/_npm/@openz"
+    },
+    {
+      "contract": "src/contracts/libraries/RebaseLibrary.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/contracts/libraries/RebaseLibrary.sol:[32, 33, 34, 35] \u2014 RebaseLibrary.toBase(Rebase,uint256,bool) (src/contracts/libraries/RebaseLibrary.sol#32-45) performs a multiplication on the result of a division:\n\t- base = (elastic * total.base) / total.elastic (src/contracts/libraries/RebaseLibrary.sol#4"
+    },
+    {
+      "contract": "src/contracts/libraries/RebaseLibrary.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/contracts/libraries/RebaseLibrary.sol:[48, 49, 50, 51] \u2014 RebaseLibrary.toElastic(Rebase,uint256,bool) (src/contracts/libraries/RebaseLibrary.sol#48-61) performs a multiplication on the result of a division:\n\t- elastic = (base * total.elastic) / total.base (src/contracts/libraries/RebaseLibrary.so"
+    },
+    {
+      "contract": "src/contracts/core/Vault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/contracts/core/Vault.sol:[243, 244, 245, 246] \u2014 Reentrancy in Vault.withdraw(uint256) (src/contracts/core/Vault.sol#243-269):\n\tExternal calls:\n\t- amount = _strategy.undeploy(withdrawAmount) (src/contracts/core/Vault.sol#257)\n\tState variables written after the call(s):\n\t- _burn(msg.sender"
+    },
+    {
+      "contract": "src/contracts/core/Vault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/contracts/core/Vault.sol:[190, 191, 192, 193] \u2014 Reentrancy in Vault.deposit(address) (src/contracts/core/Vault.sol#190-227):\n\tExternal calls:\n\t- result = (address(_strategy)).functionCallWithValue(abi.encodeWithSignature(deploy()),msg.value) (src/contracts/core/Vault.sol#218-221)\n\tState "
+    },
+    {
+      "contract": "src/contracts/oracles/PythOracle.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "pyth-unchecked-confidence",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "pyth-unchecked-confidence",
+      "evidence": "src/contracts/oracles/PythOracle.sol:[38, 39, 40, 41] \u2014 Pyth price conf field is not checked in PythOracle._getPriceInternal(uint256) (src/contracts/oracles/PythOracle.sol#38-53)\n\t- price = _pyth.getPriceNoOlderThan(_priceID,age) (src/contracts/oracles/PythOracle.sol#39-41)"
+    },
+    {
+      "contract": "src/contracts/oracles/PythOracle.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "pyth-unchecked-publishtime",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "pyth-unchecked-publishtime",
+      "evidence": "src/contracts/oracles/PythOracle.sol:[38, 39, 40, 41] \u2014 Pyth price publishTime field is not checked in PythOracle._getPriceInternal(uint256) (src/contracts/oracles/PythOracle.sol#38-53)\n\t- price = _pyth.getPriceUnsafe(_priceID) (src/contracts/oracles/PythOracle.sol#39-41)"
+    },
+    {
+      "contract": "src/contracts/core/strategies/StrategyLeverage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/contracts/core/strategies/StrategyLeverage.sol:[377, 378, 379, 380] \u2014 StrategyLeverage.harvest() (src/contracts/core/strategies/StrategyLeverage.sol#377-419) uses a dangerous strict equality:\n\t- newDeployedAmount > deployedAmount && deltaDebt == 0 (src/contracts/core/strategies/StrategyLeverage.sol#408)"
+    },
+    {
+      "contract": "src/contracts/core/hooks/UseSwapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/contracts/core/hooks/UseSwapper.sol:[57, 58, 59, 60] \u2014 UseSwapper._swap(ISwapHandler.SwapParams) (src/contracts/core/hooks/UseSwapper.sol#57-101) uses a dangerous strict equality:\n\t- fee == 0 (src/contracts/core/hooks/UseSwapper.sol#63)"
+    },
+    {
+      "contract": "src/contracts/core/hooks/UseLeverage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/contracts/core/hooks/UseLeverage.sol:[47, 48, 49, 50] \u2014 UseLeverage.calcDeltaPosition(uint256,uint256,uint256) (src/contracts/core/hooks/UseLeverage.sol#47-59) uses a dangerous strict equality:\n\t- percentageToBurn == 0 || percentageToBurn > PERCENTAGE_PRECISION (src/contracts/core/hooks/UseLever"
+    },
+    {
+      "contract": "src/contracts/core/strategies/StrategyLeverage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/contracts/core/strategies/StrategyLeverage.sol:[190, 191, 192, 193] \u2014 StrategyLeverage.getPosition(uint256) (src/contracts/core/strategies/StrategyLeverage.sol#190-201) uses a dangerous strict equality:\n\t- totalCollateralInEth == 0 (src/contracts/core/strategies/StrategyLeverage.sol#196)"
+    },
+    {
+      "contract": "src/contracts/core/strategies/StrategyLeverage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/core/strategies/StrategyLeverage.sol:[542, 543, 544, 545] \u2014 StrategyLeverage._payDebt(uint256,uint256) (src/contracts/core/strategies/StrategyLeverage.sol#542-568) ignores return value by (amountIn,None,None,None) = uniQuoter().quoteExactOutputSingle(IQuoterV2.QuoteExactOutputSingleParams(ierc20A(),"
+    },
+    {
+      "contract": "src/contracts/core/strategies/StrategyLeverage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/core/strategies/StrategyLeverage.sol:[236, 237, 238, 239] \u2014 StrategyLeverage.deploy() (src/contracts/core/strategies/StrategyLeverage.sol#236-266) ignores return value by address(wETHA()).functionCallWithValue(abi.encodeWithSignature(deposit()),msg.value) (src/contracts/core/strategies/StrategyLever"
+    },
+    {
+      "contract": "src/contracts/oracles/EthOracle.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/oracles/EthOracle.sol:[30, 31, 32, 33] \u2014 ETHOracle.getLatestPrice() (src/contracts/oracles/EthOracle.sol#30-37) ignores return value by (None,answer,startedAt,updatedAt,None) = _ethPriceFeed.latestRoundData() (src/contracts/oracles/EthOracle.sol#31)"
+    },
+    {
+      "contract": "src/contracts/oracles/WstETHToETHOracle.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/oracles/WstETHToETHOracle.sol:[32, 33, 34, 35] \u2014 WstETHToETHOracle.getLatestPrice() (src/contracts/oracles/WstETHToETHOracle.sol#32-38) ignores return value by (None,answer,startedAt,updatedAt,None) = _stETHToETHPriceFeed.latestRoundData() (src/contracts/oracles/WstETHToETHOracle.sol#33)"
+    },
+    {
+      "contract": "src/contracts/oracles/WstETHToETHOracleETH.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/oracles/WstETHToETHOracleETH.sol:[32, 33, 34, 35] \u2014 WstETHToETHOracleETH.getLatestPrice() (src/contracts/oracles/WstETHToETHOracleETH.sol#32-40) ignores return value by (None,answer,startedAt,updatedAt,None) = _stETHToETHPriceFeed.latestRoundData() (src/contracts/oracles/WstETHToETHOracleETH"
+    },
+    {
+      "contract": "src/contracts/oracles/cbETHToETHOracle.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/oracles/cbETHToETHOracle.sol:[30, 31, 32, 33] \u2014 CbETHToETHOracle.getLatestPrice() (src/contracts/oracles/cbETHToETHOracle.sol#30-38) ignores return value by (None,answer,startedAt,updatedAt,None) = _stCbETHToETHPriceFeed.latestRoundData() (src/contracts/oracles/cbETHToETHOracle.sol#31)"
+    },
+    {
+      "contract": "src/contracts/core/flashloan/BalancerFlashLender.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/contracts/core/flashloan/BalancerFlashLender.sol:[98, 99, 100, 101] \u2014 BalancerFlashLender.receiveFlashLoan(address[],uint256[],uint256[],bytes) (src/contracts/core/flashloan/BalancerFlashLender.sol#98-133) uses arbitrary from in transferFrom: IERC20(asset).safeTransferFrom(address(borrower),address(_balancerV"
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/_npm/@openzeppelin/contracts/utils/math/Math.sol:[55, 56, 57, 58] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/_npm/@openzeppelin/contracts/utils/math/Math.sol#55-134) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (src/_npm/@openzeppelin/contracts/"
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/_npm/@openzeppelin/contracts/utils/math/Math.sol:[55, 56, 57, 58] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/_npm/@openzeppelin/contracts/utils/math/Math.sol#55-134) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/_npm/@openzeppelin/contracts/utils/math/Math."
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/_npm/@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol:[51, 52, 53, 54] \u2014 ERC20Votes.CLOCK_MODE() (src/_npm/@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol#51-55) uses a dangerous strict equality:\n\t- require(bool,string)(clock() == block.number,ERC20Votes: broken clock mode) (src/_npm/@openzeppelin/"
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/_npm/@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol:[252, 253, 254, 255] \u2014 ERC20Votes._writeCheckpoint(ERC20Votes.Checkpoint[],function(uint256,uint256) returns(uint256),uint256) (src/_npm/@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol#252-271) uses a dangerous strict equality:\n\t- pos > 0 && oldCkpt"
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/governance/TimelockController.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/_npm/@openzeppelin/contracts/governance/TimelockController.sol:[353, 354, 355, 356] \u2014 TimelockController._execute(address,uint256,bytes) (src/_npm/@openzeppelin/contracts/governance/TimelockController.sol#353-356) sends eth to arbitrary user\n\tDangerous calls:\n\t- (success,None) = target.call{value: value}(data) (src/_npm/@ope"
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/governance/Governor.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/_npm/@openzeppelin/contracts/governance/Governor.sol:[593, 594, 595, 596] \u2014 Governor.relay(address,uint256,bytes) (src/_npm/@openzeppelin/contracts/governance/Governor.sol#593-596) sends eth to arbitrary user\n\tDangerous calls:\n\t- (success,returndata) = target.call{value: value}(data) (src/_npm/@openzeppelin/contrac"
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/governance/Governor.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/_npm/@openzeppelin/contracts/governance/Governor.sol:[363, 364, 365, 366] \u2014 Governor._execute(uint256,address[],uint256[],bytes[],bytes32) (src/_npm/@openzeppelin/contracts/governance/Governor.sol#363-375) sends eth to arbitrary user\n\tDangerous calls:\n\t- (success,returndata) = targets[i].call{value: values[i]}(call"
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/governance/Governor.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/_npm/@openzeppelin/contracts/governance/Governor.sol:[50] \u2014 Governor._name (src/_npm/@openzeppelin/contracts/governance/Governor.sol#50) shadows:\n\t- EIP712._name (src/_npm/@openzeppelin/contracts/utils/cryptography/EIP712.sol#50)"
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/governance/TimelockController.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/_npm/@openzeppelin/contracts/governance/TimelockController.sol:[161, 162, 163] \u2014 TimelockController.isOperationDone(bytes32) (src/_npm/@openzeppelin/contracts/governance/TimelockController.sol#161-163) uses a dangerous strict equality:\n\t- getTimestamp(id) == _DONE_TIMESTAMP (src/_npm/@openzeppelin/contracts/governance/T"
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/governance/Governor.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/_npm/@openzeppelin/contracts/governance/Governor.sol:[163, 164, 165, 166] \u2014 Governor.state(uint256) (src/_npm/@openzeppelin/contracts/governance/Governor.sol#163-197) uses a dangerous strict equality:\n\t- snapshot == 0 (src/_npm/@openzeppelin/contracts/governance/Governor.sol#176)"
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/utils/Checkpoints.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/_npm/@openzeppelin/contracts/utils/Checkpoints.sol:[130, 131, 132, 133] \u2014 Checkpoints._insert(Checkpoints.Checkpoint[],uint32,uint224) (src/_npm/@openzeppelin/contracts/utils/Checkpoints.sol#130-151) uses a dangerous strict equality:\n\t- last._blockNumber == key (src/_npm/@openzeppelin/contracts/utils/Checkpoints."
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/governance/Governor.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_npm/@openzeppelin/contracts/governance/Governor.sol:[363, 364, 365, 366] \u2014 Governor._execute(uint256,address[],uint256[],bytes[],bytes32) (src/_npm/@openzeppelin/contracts/governance/Governor.sol#363-375) ignores return value by Address.verifyCallResult(success,returndata,errorMessage) (src/_npm/@openzeppelin/cont"
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/governance/extensions/GovernorVotesQuorumFraction.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_npm/@openzeppelin/contracts/governance/extensions/GovernorVotesQuorumFraction.sol:[101, 102, 103, 104] \u2014 GovernorVotesQuorumFraction._updateQuorumNumerator(uint256) (src/_npm/@openzeppelin/contracts/governance/extensions/GovernorVotesQuorumFraction.sol#101-120) ignores return value by _quorumNumeratorHistory.push(SafeCast.toUint32(clock()),Saf"
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/governance/Governor.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_npm/@openzeppelin/contracts/governance/Governor.sol:[593, 594, 595, 596] \u2014 Governor.relay(address,uint256,bytes) (src/_npm/@openzeppelin/contracts/governance/Governor.sol#593-596) ignores return value by Address.verifyCallResult(success,returndata,Governor: relay reverted without message) (src/_npm/@openzeppelin/c"
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-return",
+      "evidence": "src/_npm/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol:[84, 85, 86, 87] \u2014 TransparentUpgradeableProxy._fallback() (src/_npm/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol#84-107) calls Proxy._fallback() (src/_npm/@openzeppelin/contracts/proxy/Proxy.sol#58-61) which halt the execution re"
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-return",
+      "evidence": "src/_npm/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol:[73, 74, 75, 76] \u2014 TransparentUpgradeableProxy.ifAdmin() (src/_npm/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol#73-79) calls TransparentUpgradeableProxy._fallback() (src/_npm/@openzeppelin/contracts/proxy/transparent/TransparentUp"
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/proxy/ERC1967/ERC1967Upgrade.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_npm/@openzeppelin/contracts/proxy/ERC1967/ERC1967Upgrade.sol:[150, 151, 152, 153] \u2014 ERC1967Upgrade._upgradeBeaconToAndCall(address,bytes,bool) (src/_npm/@openzeppelin/contracts/proxy/ERC1967/ERC1967Upgrade.sol#150-156) ignores return value by Address.functionDelegateCall(IBeacon(newBeacon).implementation(),data) (src/_npm/"
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/proxy/ERC1967/ERC1967Upgrade.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_npm/@openzeppelin/contracts/proxy/ERC1967/ERC1967Upgrade.sol:[59, 60, 61, 62] \u2014 ERC1967Upgrade._upgradeToAndCall(address,bytes,bool) (src/_npm/@openzeppelin/contracts/proxy/ERC1967/ERC1967Upgrade.sol#59-64) ignores return value by Address.functionDelegateCall(newImplementation,data) (src/_npm/@openzeppelin/contracts/pr"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 19.132,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2024"
+}

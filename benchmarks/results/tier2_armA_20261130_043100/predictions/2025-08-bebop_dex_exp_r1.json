@@ -1,0 +1,85 @@
+{
+  "unit_id": "2025-08-bebop_dex_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/c0/src/JamBalanceManager.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/c0/src/JamBalanceManager.sol:[52, 53, 54, 55] \u2014 JamBalanceManager.transferTokens(address[],uint256[],address,address) (src/c0/src/JamBalanceManager.sol#52-65) uses arbitrary from in transferFrom: IERC20(tokens[i]).safeTransferFrom(sender,receiver,amounts[i]) (src/c0/src/JamBalanceManager"
+    },
+    {
+      "contract": "src/c0/src/base/JamTransfer.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/c0/src/base/JamTransfer.sol:[60, 61, 62, 63] \u2014 JamTransfer.transferNativeFromContract(address,uint256) (src/c0/src/base/JamTransfer.sol#60-63) sends eth to arbitrary user\n\tDangerous calls:\n\t- (sent,None) = address(receiver).call{value: amount}() (src/c0/src/base/JamTransfer.sol#61)"
+    },
+    {
+      "contract": "src/c0/src/base/JamTransfer.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c0/src/base/JamTransfer.sol:[30, 31, 32, 33] \u2014 Reentrancy in JamTransfer.transferTokensFromContract(address[],uint256[],uint256[],address,uint256,bool) (src/c0/src/base/JamTransfer.sol#30-55):\n\tExternal call allowing reentrancy:\n\t- amounts[i] -= distributeFees(partnerInfo,tokens[i],amou"
+    },
+    {
+      "contract": "src/c0/src/base/JamValidation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/src/base/JamValidation.sol:[64] \u2014 JamValidation.validateSignature(address,bytes32,bytes).r (src/c0/src/base/JamValidation.sol#64) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/src/base/JamValidation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/src/base/JamValidation.sol:[66] \u2014 JamValidation.validateSignature(address,bytes32,bytes).v (src/c0/src/base/JamValidation.sol#66) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/src/base/JamTransfer.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/src/base/JamTransfer.sol:[73] \u2014 JamTransfer.calculateNewAmounts(uint256,JamOrder[]).fullAmount (src/c0/src/base/JamTransfer.sol#73) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/src/base/JamValidation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/src/base/JamValidation.sol:[65] \u2014 JamValidation.validateSignature(address,bytes32,bytes).s (src/c0/src/base/JamValidation.sol#65) is a local variable never initialized"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 6.311,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

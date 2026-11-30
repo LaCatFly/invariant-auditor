@@ -1,0 +1,195 @@
+{
+  "unit_id": "c4-2025-02-initia-cosmos",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol:[467, 468, 469, 470] \u2014 ERC20Wrapper._handleFailedIbcTransfer(uint64) (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#467-496) ignores return value by ERC20(localToken).transfer(callback.sender,localAmount) (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#4"
+    },
+    {
+      "contract": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol:[98, 99, 100, 101] \u2014 ERC20Wrapper.toLocal(address,string,uint256,uint8) (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#98-156) ignores return value by ERC20(localToken).transfer(receiver,localAmount) (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#146)"
+    },
+    {
+      "contract": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol:[167, 168, 169, 170] \u2014 ERC20Wrapper.toRemote(address,string,uint256) (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#167-225) ignores return value by ERC20(remoteToken).transfer(receiver,remoteAmount) (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#214)"
+    },
+    {
+      "contract": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol:[98, 99, 100, 101] \u2014 ERC20Wrapper.toLocal(address,string,uint256,uint8) (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#98-156) uses a dangerous strict equality:\n\t- remoteAmount == 0 (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#115)"
+    },
+    {
+      "contract": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol:[250, 251, 252, 253] \u2014 ERC20Wrapper.toRemoteAndOPWithdraw(string,string,uint256,uint64) (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#250-273) uses a dangerous strict equality:\n\t- remoteAmount == 0 (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#263)"
+    },
+    {
+      "contract": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol:[779, 780, 781, 782] \u2014 ERC20Wrapper.areStringsEqual(string,string) (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#779-786) uses a dangerous strict equality:\n\t- keccak256(bytes)(abi.encodePacked(_s1)) == keccak256(bytes)(abi.encodePacked(_s2)) (src/x/evm/cont"
+    },
+    {
+      "contract": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol:[663, 664, 665, 666] \u2014 ERC20Wrapper._convertDecimal(uint256,uint8,uint8) (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#663-678) uses a dangerous strict equality:\n\t- require(bool,string)(amount % factor == 0,dust amount should be zero) (src/x/evm/contracts/e"
+    },
+    {
+      "contract": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol:[352, 353, 354, 355] \u2014 ERC20Wrapper.toRemoteAndIBCTransfer(string,uint256,string,string,uint256,string,uint64) (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#352-406) uses a dangerous strict equality:\n\t- remoteAmount == 0 (src/x/evm/contracts/erc20_wrapper/E"
+    },
+    {
+      "contract": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol:[533, 534, 535, 536] \u2014 Reentrancy in ERC20Wrapper._ensureLocalTokenExists(string,address,uint8) (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#533-552):\n\tExternal calls:\n\t- localToken = factory.createERC20WithSalt(string.concat(NAME_PREFIX,IERC20(remoteToken"
+    },
+    {
+      "contract": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol:[467, 468, 469, 470] \u2014 Reentrancy in ERC20Wrapper._handleFailedIbcTransfer(uint64) (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#467-496):\n\tExternal calls:\n\t- ERC20(callback.remoteToken).burn(callback.remoteAmount) (src/x/evm/contracts/erc20_wrapper/ERC20Wr"
+    },
+    {
+      "contract": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol:[504, 505, 506, 507] \u2014 Reentrancy in ERC20Wrapper._ensureRemoteTokenExists(string,address) (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#504-524):\n\tExternal calls:\n\t- remoteToken = factory.createERC20WithSalt(string.concat(NAME_PREFIX,IERC20(localToken).nam"
+    },
+    {
+      "contract": "src/x/evm/contracts/erc20_registry/ERC20Registry.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/x/evm/contracts/erc20_registry/ERC20Registry.sol:[16, 17, 18, 19] \u2014 ERC20Registry.register_erc20_store(address) (src/x/evm/contracts/erc20_registry/ERC20Registry.sol#16-22) ignores return value by ERC20_REGISTRY_CONTRACT.register_erc20_store(account) (src/x/evm/contracts/erc20_registry/ERC20Registry.sol#18)"
+    },
+    {
+      "contract": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol:[250, 251, 252, 253] \u2014 ERC20Wrapper.toRemoteAndOPWithdraw(string,string,uint256,uint64) (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#250-273) ignores return value by COSMOS_CONTRACT.execute_cosmos(message,gasLimit) (src/x/evm/contracts/erc20_wrapper/ERC20W"
+    },
+    {
+      "contract": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol:[352, 353, 354, 355] \u2014 ERC20Wrapper.toRemoteAndIBCTransfer(string,uint256,string,string,uint256,string,uint64) (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#352-406) ignores return value by COSMOS_CONTRACT.execute_cosmos(message,gasLimit) (src/x/evm/contrac"
+    },
+    {
+      "contract": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol:[167, 168, 169, 170] \u2014 ERC20Wrapper.toRemote(address,string,uint256) (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#167-225) ignores return value by ERC20(localToken).burnFrom(msg.sender,localAmount) (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#190)"
+    },
+    {
+      "contract": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol:[98, 99, 100, 101] \u2014 ERC20Wrapper.toLocal(address,string,uint256,uint8) (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#98-156) ignores return value by ERC20(remoteToken).burnFrom(msg.sender,remoteAmount) (src/x/evm/contracts/erc20_wrapper/ERC20Wrapper.sol#"
+    },
+    {
+      "contract": "src/x/evm/contracts/erc20_registry/ERC20Registry.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/x/evm/contracts/erc20_registry/ERC20Registry.sol:[10, 11, 12, 13] \u2014 ERC20Registry.register_erc20() (src/x/evm/contracts/erc20_registry/ERC20Registry.sol#10-14) ignores return value by ERC20_REGISTRY_CONTRACT.register_erc20() (src/x/evm/contracts/erc20_registry/ERC20Registry.sol#11)"
+    },
+    {
+      "contract": "src/x/evm/contracts/erc20_factory/ERC20Factory.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/x/evm/contracts/erc20_factory/ERC20Factory.sol:[103, 104, 105, 106] \u2014 ERC20Factory._handlePostCreation(address) (src/x/evm/contracts/erc20_factory/ERC20Factory.sol#103-111) ignores return value by ERC20_REGISTRY_CONTRACT.register_erc20_from_factory(erc20Addr) (src/x/evm/contracts/erc20_factory/ERC20Factory.so"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 6.322,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2025"
+}

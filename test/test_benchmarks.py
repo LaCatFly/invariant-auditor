@@ -510,6 +510,39 @@ class TestRunEvalWorkspaceAndBlinding(unittest.TestCase):
             ("OwlOfMoistness/liquid_ron", "ca4-mitigation"),
         )
 
+    def test_sponsor_candidates_skip_prose_links_before_scope(self):
+        # The "known issues" prose names a dependency that is explicitly out of scope, and the
+        # period after `cosmos-sdk` in that sentence used to be absorbed into the repo slug, so
+        # the clone failed and the unit scored `skipped_clone_failed` instead of being audited.
+        initia_readme = """
+        ## Automated Findings / Publicly Known Issues
+
+        - Already known issue in cosmos-sdk is not target of this audit.
+        - Panics from https://github.com/cosmos/cosmos-sdk are normally okay to ignore.
+
+        # Scope
+
+        ## Files in scope
+
+        - Source code location: https://github.com/initia-labs/initia/
+        - Source code location: https://github.com/initia-labs/miniwasm
+        - Source code location: https://github.com/initia-labs/minievm
+        """
+        candidates = run_eval._extract_sponsor_candidates(initia_readme)
+        self.assertEqual(
+            [(slug, branch) for slug, branch, _ in candidates[:3]],
+            [
+                ("initia-labs/initia", None),
+                ("initia-labs/miniwasm", None),
+                ("initia-labs/minievm", None),
+            ],
+        )
+        # The cosmos-sdk dependency is declared out of scope above the Scope heading; it may be a
+        # last-resort fallback but must never outrank a real target repo.
+        cosmos = [c for c in candidates if c[0].startswith("cosmos/cosmos-sdk")]
+        self.assertEqual(len(cosmos), 1)
+        self.assertFalse(cosmos[0][2])
+
         sample_home_paths = "/" + "Users/alice/work/out and /" + "home/bob/ws"
         self.assertEqual(
             run_eval._sanitize_paths(sample_home_paths),
