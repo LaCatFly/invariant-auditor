@@ -1323,6 +1323,26 @@ class TestKilledStreamReportsExitReason(unittest.TestCase):
     """A killed stream delivers no result envelope; its error_subtype must be the watchdog's
     verdict (idle vs hard ceiling), not whichever progress event was last on the wire."""
 
+    def test_stream_usage_is_cumulative_max_not_sum(self):
+        """Assistant events carry cumulative session usage; merging must take the max, not add.
+
+        Summing successive cumulative snapshots squares the count: two small turns become a
+        multi-million-token cost ceiling that trips --budget-usd long before real spend.
+        """
+        lines = [
+            json.dumps({"type": "assistant", "message": {"usage": {"input_tokens": 100, "output_tokens": 10}}}),
+            json.dumps({"type": "assistant", "message": {"usage": {"input_tokens": 400, "output_tokens": 50}}}),
+            json.dumps({"type": "assistant", "message": {"usage": {"input_tokens": 900, "output_tokens": 80}}}),
+        ]
+        proc = mock.Mock()
+        proc.stdout = iter([line + "\n" for line in lines])
+        proc.wait.return_value = 0
+
+        _, usage, _ = run_eval._iter_stream_events(proc, idle_timeout=30, hard_timeout=60)
+
+        self.assertEqual(usage["input_tokens"], 900)
+        self.assertEqual(usage["output_tokens"], 80)
+
     def test_killed_stream_reports_idle_timeout_not_progress_subtype(self):
         events = [
             {"type": "assistant", "message": {"model": "deepseek/deepseek-v4-flash",

@@ -111,18 +111,28 @@ timeouts from the pre-fix runner.
       over-counts tokens by ~8×. The budget cap therefore fired on a number roughly 8× the
       truth, and D stopped at 6/10 having really spent ~$0.60 of its $5. Recorded `cost_usd`
       for any timeout unit is an upper ceiling, not a measurement.
+- [x] **Stop the stream-sum from squaring cumulative usage.** `_iter_stream_events` added every
+      assistant event's usage, but those events carry *cumulative* session totals, so N turns
+      multiplied the count by ~N: the Arm D pilot's 8.6M input tokens against 115 output tokens
+      is a squared cumulative read, not a real session. Merged with `max` per field instead, so a
+      killed unit's ceiling is the last snapshot rather than a sum of snapshots. Defaults raised
+      in the same pass (`--timeout-sec` 300→1800, `--idle-timeout-sec` 120→150, `--budget-usd`
+      10→25) so the still-honest ceiling no longer trips the cap mid-run.
 - [ ] **Re-run D, now that the two failure modes are separable.** The idle kills need a backend
       that does not hang at 150 s, not a longer timeout; the hard kills need a lower turn count
       or a faster served model. Do not bump `--timeout-sec` blindly and do not change the route
       for its own sake — it is configured and healthy. The `error_subtype` precedence fix is
-      landed, so a re-run now records which ceiling fired (`idle_timeout` vs `hard_timeout`);
-      budget against `proxy_request_logs` rather than the stream sum. Real cost is near
-      $0.10/unit, not $0.60.
+      landed, so a re-run now records which ceiling fired (`idle_timeout` vs `hard_timeout`).
+      The cumulative-usage fix above removes the ~8× over-count, but a timeout unit still has no
+      result envelope, so its cost stays a last-snapshot ceiling, not a measurement; budget
+      against `proxy_request_logs` and reprice with `recost.py`. Real cost is near $0.10/unit,
+      not $0.60.
 
 - [x] **Judge the completed arm B run** — `benchmarks/results/pilot2_armB_medium/judgments.json`.
-- [ ] **Decide final N** from observed ok-rate and cost per unit. If the pilot sustains ≥ 90%,
-      scale to the full 45-positive/60-negative Tier 2 set; otherwise fix and re-pilot rather
-      than pre-commit to N.
+- [ ] **Decide final N** from observed ok-rate and cost per unit. The full Tier 2 manifest is
+      **120 units** (`benchmarks/tier2_manifest.json`): 45 POS-EXPLOIT + 15 POS-AUDIT + 60 NEG,
+      of which 105 are scored positives/negatives and 15 POS-AUDIT are audit-only. If the pilot
+      sustains ≥ 90% ok, scale to all 120; otherwise fix and re-pilot rather than pre-commit to N.
 - [x] **Run the full Tier 2 set** for each arm at the decided N, within `--budget-usd`.
       Arm A full 120-unit set complete: `tier2_armA_20261129_234633/` — 104 `ok`, 4 `timeout`,
       5 `compile_failed`, 7 `skipped_no_local_source`.

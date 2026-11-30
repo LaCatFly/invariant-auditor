@@ -2067,7 +2067,9 @@ def _iter_stream_events(proc: subprocess.Popen, idle_timeout: float, hard_timeou
     """Read stream-json events from a live process, enforcing idle and hard ceilings.
 
     A reader thread feeds a queue so the watchdog can fire even when the child emits nothing.
-    Usage is summed across assistant events, so a killed unit still reports real token counts.
+    Assistant events report *cumulative* session usage, not a per-turn delta, so the fields are
+    merged with `max` rather than summed: summing turns squares the count and inflates a killed
+    unit's cost ceiling by orders of magnitude.
     """
     events: List[Dict[str, Any]] = []
     usage = {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
@@ -2115,7 +2117,7 @@ def _iter_stream_events(proc: subprocess.Popen, idle_timeout: float, hard_timeou
             msg_usage = (ev.get("message") or {}).get("usage") or ev.get("usage") or {}
             if isinstance(msg_usage, dict):
                 for key in usage:
-                    usage[key] += int(msg_usage.get(key) or 0)
+                    usage[key] = max(usage[key], int(msg_usage.get(key) or 0))
         if ev.get("type") == "result":
             exit_reason = "result"
     try:
@@ -2353,7 +2355,7 @@ def main() -> None:
     parser.add_argument("--model", default=None, help="Explicit model alias/ID passed to CLI harness (e.g. sonnet, opus)")
     parser.add_argument("--effort", default="medium", choices=["low", "medium", "high", "max"], help="Reasoning effort level passed symmetrically across LLM arms (default: medium; 'low' under-reasons and burns turns on max-turns errors)")
     parser.add_argument("--model-cutoff", default=None, help="Recorded training cutoff (YYYY-MM) for stratification")
-    parser.add_argument("--budget-usd", type=float, default=10.0, help="Hard cumulative spend cap in USD")
+    parser.add_argument("--budget-usd", type=float, default=25.0, help="Hard cumulative spend cap in USD")
     parser.add_argument("--max-turns", type=int, default=None, help="Override per-arm Claude CLI max turns")
     parser.add_argument("--resume", default=None, help="Existing run_id under benchmarks/results/ to resume")
     parser.add_argument("--max-units", type=int, default=None, help="Optional unit cap")
@@ -2361,9 +2363,13 @@ def main() -> None:
                         help="Restrict to this unit_id (repeatable); applied after tier/pilot selection")
     parser.add_argument("--dry-run", action="store_true", help="Materialize workspaces without executing paid LLM calls")
     parser.add_argument("--workers", type=int, default=None, help="Concurrent workers; default 2 for Arm A, 1 for LLM arms so they never contend for one proxy")
-    parser.add_argument("--timeout-sec", type=int, default=300, help="Hard per-unit ceiling in seconds")
     parser.add_argument(
-        "--idle-timeout-sec", type=int, default=120, help="Kill a unit after this long with no streamed event"
+        "--timeout-sec", type=int, default=1800,
+        help="Hard per-unit ceiling in seconds; Arm D compiles a Foundry PoC and needs headroom past 900s",
+    )
+    parser.add_argument(
+        "--idle-timeout-sec", type=int, default=150,
+        help="Kill a unit after this long with no streamed event; 150s tolerates a long single-turn think",
     )
     args = parser.parse_args()
 
