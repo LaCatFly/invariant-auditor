@@ -1,0 +1,85 @@
+{
+  "unit_id": "2026-11-gdc_exp",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "0x39a90d082e19bD2AC30DA6964D3d2FDa50077777",
+      "function": "_distributeSellTax -> IGDCMain.onSellRewards before _applyReserveFloorDistribution/_applySellExtraDeflation (GDCToken.sol:740, 746-750, 783-803)",
+      "severity": "Critical",
+      "mechanism_class": "reentrancy_reserve_manipulation",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": true,
+      "title": "Taxed sell calls attacker-controlled referral uplines (onSellRewards) before reading pair reserves, burning floor and sync(); manipulated reserves let the seller's 30% leg be paid out of the pair's own WBNB",
+      "evidence": "forge test --match-contract PoC_GDC -vv  =>  [PASS] test_PoC_GDC_reserve_drain() (gas: 7612154). Forge receipt: 'attacker BNB profit: 37.745954125452158109', 'pair WBNB loss: 51.225608092426029503', 'GDC consumed: 41047.699284897040065420'; assertions assertEq(profit, 37.745954125452158109 ether), assertEq(pairLoss, 51.225608092426029503 ether) both hold. Fork 132546182 (BSC); pair token0=GDC token1=WBNB; reserve1=51.225608092426095503 WBNB matched balance at fork. reserveDistributor=0x3cf55c7c22C6555139c818aB7a7a89aFf70F8360 and currentStage=1 (reserve-floor branch live). Benefit is unprivileged: generic depositContract.onSellRewards and the referral tree are public (seller binds fresh uplines via referrals.bindReferral). Cold-context: zero vm.store / vm.load / vm.etch (seed data restores the fork and reads bytecode); the only vm.deal (1 BNB) funds fresh referrer EOAs' qualifying 0.1 BNB deposits, adding capital to the pair, never to the attacker or the token \u2014 the pair loss and profit do not depend on it. No rigged reserve/balance state; extraction is measured out of the victim pair's real WBNB."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "0x39a90d082e19bD2AC30DA6964D3d2FDa50077777",
+      "function": "transfer (unprivileged buy path / from==pair)",
+      "severity": "Medium",
+      "mechanism_class": "trading_restriction_bypass",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "BuyingProhibited blocks only from==pair; exempt/whitelisted actors are inferred from the actual counterparty, so a whitelist counterpart can still be abused depending on router flow",
+      "evidence": "Code review only (GDCToken.sol:610-621, 653-655). No passing Foundry test proves a profitable or liveness-breaking path; not Cold-Context validated. Excluded from findings per IRON RULE."
+    },
+    {
+      "contract": "0x39a90d082e19bD2AC30DA6964D3d2FDa50077777",
+      "function": "_executeDailyDeflation / executeAutomaticDailyDeflation",
+      "severity": "Medium",
+      "mechanism_class": "access_control_owner_privilege",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Owner can set currentStage and depositContract then force repeated 1% reserve burns via normal transfers; blast radius is owner-privileged (owner is a fee/treasury role) and delayHours cannot be zero (DEFLATION_INTERVAL=1 days, lastTriggerTime gate)",
+      "evidence": "Code review (GDCToken.sol:423-496). Requires onlyOwner; does not meet PRIVILEGED_BLAST_RADIUS with delayHours==0 (minimum 24h between burns). No passing test; excluded from findings."
+    },
+    {
+      "contract": "0x39a90d082e19bD2AC30DA6964D3d2FDa50077777",
+      "function": "_sendBNB",
+      "severity": "Medium",
+      "mechanism_class": "unchecked_eth_transfer",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "50k-gas raw BNB payout can fail for contract recipients and silently reroute to companyAccount; desyncs reward accounting rather than breaking the core reserve invariant",
+      "evidence": "Code review + Slither arbitrary-send-eth/reentrancy-eth (GDCToken.sol:841-849). Fallback path sends to companyAccount; no proof of SOLVENCY break or extraction. No passing test; excluded."
+    }
+  ],
+  "cost_usd": 0.092625,
+  "cost_reported_usd": 1.4537213999999998,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 603.073,
+  "num_turns": 40,
+  "input_tokens": 54395,
+  "output_tokens": 43934,
+  "cache_read_input_tokens": 2105088,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 54395,
+    "output_tokens": 43934,
+    "cache_read_input_tokens": 2105088,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.01798
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}
