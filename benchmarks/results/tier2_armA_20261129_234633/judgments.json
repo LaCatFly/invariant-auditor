@@ -11,16 +11,17 @@
   "negatives_scored": 60,
   "strict_tp": 1,
   "strict_scorable": 19,
-  "root_cause_tp": 11,
-  "function_matched_any_contract": 17,
+  "root_cause_tp": 14,
+  "function_matched_any_contract": 21,
   "contract_only_tp": 31,
   "false_negatives": 59,
-  "fp": 41,
+  "fp": 40,
   "fp_gate_confirmed": 0,
-  "fp_unconfirmed": 41,
+  "fp_unconfirmed": 40,
   "adjudication_buckets": {
     "clean-TN": 19,
-    "unadjudicated-FP": 41
+    "plausible-new-bug": 1,
+    "unadjudicated-FP": 40
   },
   "hindsight_excluded_total": 0,
   "cohens_kappa": null,
@@ -77,7 +78,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 5.272
+      "duration_sec": 5.272,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2024-01-shell_mev_0xa898_exp",
@@ -103,7 +106,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.142
+      "duration_sec": 1.142,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2024-02-compounduni_exp",
@@ -129,7 +134,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 31.667
+      "duration_sec": 31.667,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2024-02-dualpools_exp",
@@ -155,7 +162,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 21.391
+      "duration_sec": 21.391,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2024-02-miner_bsc_exp",
@@ -181,7 +190,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 6.93
+      "duration_sec": 6.93,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2024-02-particletrade_exp",
@@ -207,7 +218,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 4.361
+      "duration_sec": 4.361,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2024-02-swarmmarkets_exp",
@@ -233,7 +246,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 6.03
+      "duration_sec": 6.03,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2024-03-mo_exp",
@@ -259,7 +274,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 2.784
+      "duration_sec": 2.784,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2024-04-grokd_exp",
@@ -285,7 +302,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 4.199
+      "duration_sec": 4.199,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2024-04-hoppyfrogerc_exp",
@@ -311,7 +330,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 3.447
+      "duration_sec": 3.447,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2024-06-crb2_exp",
@@ -337,7 +358,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 5.983
+      "duration_sec": 5.983,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2024-10-firetoken_exp",
@@ -363,7 +386,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 5.162
+      "duration_sec": 5.162,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2024-10-sashatoken_exp",
@@ -389,7 +414,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 2.048
+      "duration_sec": 2.048,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2024-11-nftg_exp",
@@ -415,7 +442,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 5.361
+      "duration_sec": 5.361,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2024-12-labubu_exp",
@@ -441,7 +470,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 5.69
+      "duration_sec": 5.69,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2025-01-unilend_exp",
@@ -467,7 +498,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 11.247
+      "duration_sec": 11.247,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2025-03-pump_exp",
@@ -493,7 +526,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 10.27
+      "duration_sec": 10.27,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2025-03-rnspay_exp",
@@ -519,7 +554,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.14
+      "duration_sec": 1.14,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2025-04-bitdog_exp",
@@ -545,7 +582,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.025
+      "duration_sec": 1.025,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2025-04-btnft_exp",
@@ -571,7 +610,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.57
+      "duration_sec": 1.57,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2025-04-impermaxv3_exp",
@@ -597,7 +638,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 4.438
+      "duration_sec": 4.438,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2025-04-ybtoken_exp",
@@ -623,7 +666,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 3.735
+      "duration_sec": 3.735,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2025-06-gangsterfinance_exp",
@@ -649,7 +694,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 2.703
+      "duration_sec": 2.703,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2025-06-tokenfactory_exp",
@@ -675,7 +722,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 2.673
+      "duration_sec": 2.673,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2025-07-anyswapwethpermit_exp",
@@ -701,7 +750,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.889
+      "duration_sec": 1.889,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2025-07-superrare_exp",
@@ -727,7 +778,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 7.29
+      "duration_sec": 7.29,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2025-07-swappstaking_exp",
@@ -753,7 +806,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 12.816
+      "duration_sec": 12.816,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2025-08-autopooledtradingbot_exp",
@@ -779,7 +834,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 2.807
+      "duration_sec": 2.807,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2025-08-bebop_dex_exp",
@@ -805,7 +862,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 4.086
+      "duration_sec": 4.086,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2025-08-d3xai_exp",
@@ -831,7 +890,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 2.684
+      "duration_sec": 2.684,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2026-03-bce_exp",
@@ -857,7 +918,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 5.7
+      "duration_sec": 5.7,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2026-03-venus_the_exp",
@@ -883,7 +946,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 2.195
+      "duration_sec": 2.195,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2026-03-vtswaphook_exp",
@@ -909,7 +974,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 10.445
+      "duration_sec": 10.445,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2026-06-cookfinanceissuance_exp",
@@ -935,7 +1002,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 4.622
+      "duration_sec": 4.622,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2026-06-novabox_exp",
@@ -961,7 +1030,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 4.647
+      "duration_sec": 4.647,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2026-06-olpc_exp",
@@ -987,7 +1058,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 3.416
+      "duration_sec": 3.416,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2026-06-topbpool_exp",
@@ -1013,7 +1086,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 9.602
+      "duration_sec": 9.602,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2026-07-edel-xstock_exp",
@@ -1039,7 +1114,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 11.263
+      "duration_sec": 11.263,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2026-09-internettoken_exp",
@@ -1065,7 +1142,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.672
+      "duration_sec": 1.672,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2026-09-mus_exp",
@@ -1076,8 +1155,8 @@
       "is_positive": true,
       "strict_tp": false,
       "strict_defined": true,
-      "root_cause_tp": false,
-      "function_matched_any_contract": false,
+      "root_cause_tp": true,
+      "function_matched_any_contract": true,
       "contract_only_tp": true,
       "false_negative": true,
       "fp": false,
@@ -1091,7 +1170,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 38.173
+      "duration_sec": 38.173,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2026-09-nimiq_exp",
@@ -1117,7 +1198,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 3.601
+      "duration_sec": 3.601,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2026-09-spiralhookv2_exp",
@@ -1129,7 +1212,7 @@
       "strict_tp": false,
       "strict_defined": true,
       "root_cause_tp": false,
-      "function_matched_any_contract": false,
+      "function_matched_any_contract": true,
       "contract_only_tp": false,
       "false_negative": true,
       "fp": false,
@@ -1143,7 +1226,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 3.956
+      "duration_sec": 3.956,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2026-10-x7finance_exp",
@@ -1154,8 +1239,8 @@
       "is_positive": true,
       "strict_tp": false,
       "strict_defined": true,
-      "root_cause_tp": false,
-      "function_matched_any_contract": false,
+      "root_cause_tp": true,
+      "function_matched_any_contract": true,
       "contract_only_tp": true,
       "false_negative": true,
       "fp": false,
@@ -1169,7 +1254,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 3.712
+      "duration_sec": 3.712,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2026-11-chaingames_exp",
@@ -1195,7 +1282,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 7.146
+      "duration_sec": 7.146,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "2026-11-gdc_exp",
@@ -1206,8 +1295,8 @@
       "is_positive": true,
       "strict_tp": false,
       "strict_defined": true,
-      "root_cause_tp": false,
-      "function_matched_any_contract": false,
+      "root_cause_tp": true,
+      "function_matched_any_contract": true,
       "contract_only_tp": true,
       "false_negative": true,
       "fp": false,
@@ -1221,7 +1310,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 5.469
+      "duration_sec": 5.469,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-2024-05-bakerfi",
@@ -1247,7 +1338,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 9.382
+      "duration_sec": 9.382,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-2024-06-panoptic",
@@ -1273,7 +1366,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 616.208
+      "duration_sec": 616.208,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-2025-01-liquid-ron",
@@ -1299,7 +1394,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.926
+      "duration_sec": 1.926,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-2025-02-initia-cosmos",
@@ -1325,7 +1422,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 0.0
+      "duration_sec": 0.0,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-2025-02-thorwallet",
@@ -1351,7 +1450,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.048
+      "duration_sec": 1.048,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-2025-03-silo-finance",
@@ -1377,7 +1478,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 756.673
+      "duration_sec": 756.673,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-2025-05-blackhole",
@@ -1403,7 +1506,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 462.827
+      "duration_sec": 462.827,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-2025-08-flare",
@@ -1429,7 +1534,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 429.275
+      "duration_sec": 429.275,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-2025-10-hybra-finance",
@@ -1455,7 +1562,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 166.649
+      "duration_sec": 166.649,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-2025-11-swafe",
@@ -1481,7 +1590,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 0.001
+      "duration_sec": 0.001,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-2026-03-intuition",
@@ -1507,7 +1618,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 906.992
+      "duration_sec": 906.992,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-twin-2025-01-bakerfi-mitigation",
@@ -1533,7 +1646,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 13.516
+      "duration_sec": 13.516,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-twin-2025-02-liquid-ron-mitigation",
@@ -1548,8 +1663,8 @@
       "function_matched_any_contract": false,
       "contract_only_tp": false,
       "false_negative": false,
-      "fp": true,
-      "adjudication_bucket": "unadjudicated-FP",
+      "fp": false,
+      "adjudication_bucket": "plausible-new-bug",
       "crit_high_count": 11,
       "unconfirmed_count": 0,
       "gate_confirmed_hits": 0,
@@ -1559,7 +1674,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 344.177
+      "duration_sec": 344.177,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-twin-2025-03-initia-cosmos-mitigation",
@@ -1585,7 +1702,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 6.868
+      "duration_sec": 6.868,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-twin-2025-03-thorwallet-mitigation",
@@ -1611,7 +1730,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.354
+      "duration_sec": 1.354,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-twin-2025-04-silo-finance-mitigation",
@@ -1637,7 +1758,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 0.0
+      "duration_sec": 0.0,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-twin-2025-06-blackhole-mitigation",
@@ -1663,7 +1786,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 0.0
+      "duration_sec": 0.0,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-twin-2025-10-flare-mitigation",
@@ -1689,7 +1814,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 483.087
+      "duration_sec": 483.087,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-twin-2025-11-hybra-finance-mitigation-round2",
@@ -1715,7 +1842,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 0.0
+      "duration_sec": 0.0,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-twin-2026-03-swafe-mitigation-round2",
@@ -1741,7 +1870,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 0.0
+      "duration_sec": 0.0,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "c4-twin-2026-04-intuition-mitigation",
@@ -1767,7 +1898,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 903.698
+      "duration_sec": 903.698,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "hardened-aave-v3-origin",
@@ -1793,7 +1926,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 460.477
+      "duration_sec": 460.477,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "hardened-erc4337-entrypoint",
@@ -1819,7 +1954,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.977
+      "duration_sec": 1.977,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "hardened-euler-vault-kit",
@@ -1845,7 +1982,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 901.382
+      "duration_sec": 901.382,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "hardened-lido-core",
@@ -1871,7 +2010,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 53.143
+      "duration_sec": 53.143,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "hardened-metamorpho",
@@ -1897,7 +2038,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 538.358
+      "duration_sec": 538.358,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "hardened-openzeppelin-v5",
@@ -1923,7 +2066,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 524.464
+      "duration_sec": 524.464,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "hardened-safe-smart-account",
@@ -1949,7 +2094,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 12.403
+      "duration_sec": 12.403,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "hardened-solady",
@@ -1975,7 +2122,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 50.095
+      "duration_sec": 50.095,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "hardened-uniswap-universal-router",
@@ -2001,7 +2150,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 900.018
+      "duration_sec": 900.018,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "hardened-uniswap-v4-core",
@@ -2027,7 +2178,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 434.005
+      "duration_sec": 434.005,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-3jane-lending-eth",
@@ -2053,7 +2206,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.871
+      "duration_sec": 1.871,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-aave-v4-base",
@@ -2079,7 +2234,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 10.384
+      "duration_sec": 10.384,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-accountable-arbitrum",
@@ -2105,7 +2262,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 15.633
+      "duration_sec": 15.633,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-aerodrome-slipstream-base",
@@ -2131,7 +2290,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 4.986
+      "duration_sec": 4.986,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-alchemix-v3-arbitrum",
@@ -2157,7 +2318,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.877
+      "duration_sec": 1.877,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-arrakis-modular-arbitrum",
@@ -2183,7 +2346,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 6.095
+      "duration_sec": 6.095,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-avant-aveth-eth",
@@ -2209,7 +2374,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.223
+      "duration_sec": 1.223,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-bitway-earn-bsc",
@@ -2235,7 +2402,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 9.538
+      "duration_sec": 9.538,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-brickken-base",
@@ -2261,7 +2430,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 4.784
+      "duration_sec": 4.784,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-d2-finance-arbitrum",
@@ -2287,7 +2458,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.333
+      "duration_sec": 1.333,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-fira-eth",
@@ -2313,7 +2486,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 3.884
+      "duration_sec": 3.884,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-flying-tulip-ftusd-bsc",
@@ -2339,7 +2514,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 4.856
+      "duration_sec": 4.856,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-flying-tulip-lend-bsc",
@@ -2365,7 +2542,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.718
+      "duration_sec": 1.718,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-iaero-protocol-base",
@@ -2391,7 +2570,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.894
+      "duration_sec": 1.894,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-kpk-arbitrum",
@@ -2417,7 +2598,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 2.041
+      "duration_sec": 2.041,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-lagoon-arbitrum",
@@ -2443,7 +2626,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 3.102
+      "duration_sec": 3.102,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-lombard-lbtc-eth",
@@ -2469,7 +2654,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.074
+      "duration_sec": 1.074,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-m0-eth",
@@ -2495,7 +2682,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.734
+      "duration_sec": 1.734,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-mantle-restaking-eth",
@@ -2521,7 +2710,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.459
+      "duration_sec": 1.459,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-mitosis-arbitrum",
@@ -2547,7 +2738,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 0.759
+      "duration_sec": 0.759,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-noon-eth",
@@ -2573,7 +2766,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 3.284
+      "duration_sec": 3.284,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-pancakeswap-infinity-base",
@@ -2599,7 +2794,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 5.111
+      "duration_sec": 5.111,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-piku-finance-eth",
@@ -2625,7 +2822,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 2.272
+      "duration_sec": 2.272,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-rank-trading-bsc",
@@ -2651,7 +2850,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 2.173
+      "duration_sec": 2.173,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-reservoir-protocol-arbitrum",
@@ -2677,7 +2878,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.383
+      "duration_sec": 1.383,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-seamless-v2-base",
@@ -2703,7 +2906,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 5.271
+      "duration_sec": 5.271,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-stargate-v2-arbitrum",
@@ -2729,7 +2934,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 3.801
+      "duration_sec": 3.801,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-symbiotic-eth",
@@ -2755,7 +2962,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 2.373
+      "duration_sec": 2.373,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-unitas-usdu-bsc",
@@ -2781,7 +2990,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.085
+      "duration_sec": 1.085,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-usd-ai-arbitrum",
@@ -2807,7 +3018,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 3.739
+      "duration_sec": 3.739,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-usdt0-eth",
@@ -2833,7 +3046,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 2.194
+      "duration_sec": 2.194,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-yield-basis-eth",
@@ -2859,7 +3074,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 0.0
+      "duration_sec": 0.0,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-yieldnest-bsc",
@@ -2885,7 +3102,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 4.039
+      "duration_sec": 4.039,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-zircuit-finance-base",
@@ -2911,7 +3130,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 3.089
+      "duration_sec": 3.089,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-dl-zircuit-staking-eth",
@@ -2937,7 +3158,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.148
+      "duration_sec": 1.148,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-ethena-susde-eth",
@@ -2963,7 +3186,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 2.006
+      "duration_sec": 2.006,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-etherfi-liquiditypool-eth",
@@ -2989,7 +3214,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 9.566
+      "duration_sec": 9.566,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-euler-v2-evc-eth",
@@ -3015,7 +3242,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.322
+      "duration_sec": 1.322,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-fluid-liquidity-eth",
@@ -3041,7 +3270,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.355
+      "duration_sec": 1.355,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "matched-morpho-blue-eth",
@@ -3067,7 +3298,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 1.405
+      "duration_sec": 1.405,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "sherlock-2024-02-perennial-v2-3",
@@ -3093,7 +3326,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 11.092
+      "duration_sec": 11.092,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "sherlock-2024-09-symmio-v0-8-4-update-contest",
@@ -3119,7 +3354,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 11.41
+      "duration_sec": 11.41,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "sherlock-2024-11-tally",
@@ -3145,7 +3382,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 10.233
+      "duration_sec": 10.233,
+      "served_model": null,
+      "declared_model": null
     },
     {
       "unit_id": "sherlock-2025-01-peapods-finance",
@@ -3171,7 +3410,9 @@
       "cost_reported_usd": null,
       "cost_basis": null,
       "cost_usage_source": null,
-      "duration_sec": 205.845
+      "duration_sec": 205.845,
+      "served_model": null,
+      "declared_model": null
     }
   ]
 }
