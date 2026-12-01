@@ -160,8 +160,36 @@ timeouts from the pre-fix runner.
       instead of a re-run.
 
 - [x] **Judge the completed arm B run** — `benchmarks/results/pilot2_armB_medium/judgments.json`.
-- [ ] **Decide final N** — see the D re-run entry above: gate missed at 70%, hold at pilot until
-      the hangers are fixed.
+- [x] **Re-pilot Arm D at `--retries 2` — 90% gate CLEARED.** `tier2_armD_20261130_134854/`:
+      **10/10 `ok`** (100% ok-rate ≥ 90%), total $0.9842, fully measured (zero timeout units).
+      The retry fired once — `twin-liquid-ron-mitigation` attempt 1 hit the hard ceiling, attempt
+      2 returned `ok` (906s) — and was absorbed; the other 9 needed no retry. Judged with the
+      liquid-ron adjudication applied: `strict TP=0/1 scorable, root-cause TP=2/5,
+      function-any-contract=2/5, FP=1/5`. Root-cause TP doubled vs `093449` (1→2) because
+      `gdc` now completes and its CAUSE-label finding scores. This run **supersedes**
+      `tier2_armD_20261130_093449` in Table 1 (summarize keeps the more complete run per arm;
+      `093449` moves to `superseded_runs`). Table 1 Arm D is now 40% root-cause recall / 20% FPR /
+      F1 50% / $0.10 / 628s, up from the stale `pilot2_armD_medium` row earlier in the README.
+- [x] **Judge double-count fixed.** `judge.py` globbed every `predictions/*.json`, so a retried
+      unit's archived `{unit}_r{rep}_attempt{N}.json` scored as a second record (11 records for 10
+      units, and a timeout scored alongside the recovered `ok`). Now excluded by `_attempt` in the
+      stem; regression test `test_retry_attempt_archive_is_not_double_counted`. No committed run
+      before the retry had attempt files, so no published number moved.
+- [x] **Decide final N** — **gate now cleared at 100% ok-rate; scale to N=120 is unblocked.**
+      The `--retries 2` re-pilot confirms a 120-unit run absorbs transient stalls without dropping
+      units. Scale-up is the next action, not a blocked decision.
+- [x] **`c4-twin-2025-01-bakerfi-mitigation` FP verified as a PoC-confirmed new defect.**
+      Arm D's Critical there (`StrategySwapAnd.undeploy` missing `onlyOwner`, pays `msg.sender`)
+      reproduces from a clean compile: `forge test --match-test test_unauthorized_undeploy_drain`
+      `[PASS]`, attacker with zero shares/capital extracts the full 100e18 deployed. The whole
+      `StrategySwapAnd` family is absent from the original `c4-2024-05-bakerfi` tree, so this is
+      mitigation-introduced (new code), not a pre-existing or disclosed 2025-01 finding. Evidence:
+      `benchmarks/adjudications/verification-2026-12-01-bakerfi-twin.md`. Candidate verdict
+      `plausible-new-bug` (same bucket approved for liquid-ron claim 1), **not yet recorded** —
+      recording it moves Arm D FPR from 1/5 to 0/5, an adjudication decision left to the user.
+- [ ] **Record the bakerfi-twin adjudication** (optional). If `plausible-new-bug` is approved in
+      `benchmarks/adjudications/verdicts.json`, re-judge `_134854` and regenerate the summary to
+      move Arm D FPR 1/5 → 0/5.
 - [x] **Run the full Tier 2 set** for each arm at the decided N, within `--budget-usd`.
       Arm A full 120-unit set complete: `tier2_armA_20261129_234633/` — 104 `ok`, 4 `timeout`,
       5 `compile_failed`, 7 `skipped_no_local_source`.
