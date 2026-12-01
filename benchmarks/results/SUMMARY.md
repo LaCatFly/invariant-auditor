@@ -5,9 +5,9 @@
 | Arm | Model | Root-Cause Recall (95% CI) | Strict Recall (95% CI) | FPR (95% CI) | 1:1 F1 | Bayes Prec @5% | Mean Cost | Mean Time |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | Arm A | `slither` | 0.0% [0.0–43.4%] | 0.0% [0.0–79.3%] | 60.0% [23.1–88.2%] | 0.0% | 0.0% | $0.00 | 125.3s |
-| Arm B | `sonnet`§ served `deepseek/deepseek-v4-flash` | 0.0% [0.0–43.4%]‡(1) | 0.0% [0.0–79.3%] | 20.0% [3.6–62.4%] | 0.0% | 0.0% | $0.06†(1) | 486.5s |
-| Arm C | `sonnet`§ served `deepseek/deepseek-v4-flash` | 20.0% [3.6–62.4%] | 0.0% [0.0–79.3%] | 20.0% [3.6–62.4%] | 28.6% | 5.0% | $0.05 | 451.6s |
-| Arm D | `sonnet`§ served `deepseek/deepseek-v4-flash` | 40.0% [11.8–76.9%] | 0.0% [0.0–79.3%] | 20.0% [3.6–62.4%] | 50.0% | 9.5% | $0.10 | 627.7s |
+| Arm B | `sonnet`§ served `deepseek/deepseek-v4-flash` | 0.0% [0.0–43.4%]‡(1) | 0.0% [0.0–79.3%] | 0.0% [0.0–43.4%] | 0.0% | 0.0% | $0.06†(1) | 486.5s |
+| Arm C | `sonnet`§ served `deepseek/deepseek-v4-flash` | 40.0% [11.8–76.9%] | 0.0% [0.0–79.3%] | 0.0% [0.0–43.4%] | 57.1% | 100.0% | $0.05 | 451.6s |
+| Arm D | `sonnet`§ served `deepseek/deepseek-v4-flash` | 40.0% [11.8–76.9%] | 0.0% [0.0–79.3%] | 0.0% [0.0–43.4%] | 57.1% | 100.0% | $0.10 | 627.7s |
 
 _A model cell marked `§` means the run was launched under one alias but the proxy served a different backend (`served_models` in `summary.json` names it). The results belong to the served model, not the declared alias; published attribution must use the served model._
 
@@ -21,7 +21,7 @@ _A recall cell marked `‡(n)` includes `n` units whose run produced no scan (`c
 
 | Arm | Model | Root-Cause Recall (95% CI) | Strict Recall (95% CI) | FPR (95% CI) | 1:1 F1 | Bayes Prec @5% | Mean Cost | Mean Time |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| Arm A | `slither` | 0.0% [0.0–27.8%] | 0.0% [0.0–56.1%] | 100.0% [72.2–100.0%] | 0.0% | 0.0% | $0.00 | 17.1s |
+| Arm A | `slither` | 10.0% [1.8–40.4%] | 0.0% [0.0–56.1%] | 80.0% [49.0–94.3%] | 10.5% | 0.7% | $0.00 | 17.1s |
 | Arm B | `z-ai/glm-5.3-flash` | 30.0% [10.8–60.3%]‡(14) | 33.3% [6.1–79.2%] | 0.0% [0.0–27.8%] | 46.2% | 100.0% | $0.08†(10) | 691.1s |
 
 _Root-cause recall = Crit/High on the labeled root contract and function; the highest bar the labels substantiate. Strict recall is measured only over the units whose label defines a mechanism (`strict_defined`) — `mechanism_class: needs_review` units have no defined mechanism, so strict TP is undefined for them, not zero. Denominator shown is that scorable subset; do not report strict recall over all positives._
@@ -34,9 +34,9 @@ _A recall cell marked `‡(n)` includes `n` units whose run produced no scan (`c
 
 | Comparison | Shared Units | A-only | B-only | Two-sided p |
 |---|---:|---:|---:|---:|
-| `arm_A_vs_D` | 10 | 1 | 5 | `0.2188` |
+| `arm_A_vs_D` | 10 | 0 | 5 | `0.0625` |
 | `arm_B_vs_D` | 10 | 0 | 2 | `0.5` |
-| `arm_C_vs_D` | 10 | 0 | 1 | `1` |
+| `arm_C_vs_D` | 10 | 0 | 0 | `1` |
 
 ## Cross-Model Paired McNemar (same arm, two served models)
 

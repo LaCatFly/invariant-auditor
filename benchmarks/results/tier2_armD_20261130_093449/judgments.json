@@ -13,12 +13,12 @@
   "function_matched_any_contract": 1,
   "contract_only_tp": 2,
   "false_negatives": 5,
-  "fp": 1,
-  "fp_gate_confirmed": 1,
+  "fp": 0,
+  "fp_gate_confirmed": 0,
   "fp_unconfirmed": 0,
   "adjudication_buckets": {
     "clean-TN": 4,
-    "unadjudicated-FP": 1
+    "plausible-new-bug": 1
   },
   "hindsight_excluded_total": 0,
   "cohens_kappa": null,
@@ -182,8 +182,8 @@
       "function_matched_any_contract": false,
       "contract_only_tp": false,
       "false_negative": false,
-      "fp": true,
-      "adjudication_bucket": "unadjudicated-FP",
+      "fp": false,
+      "adjudication_bucket": "plausible-new-bug",
       "crit_high_count": 1,
       "unconfirmed_count": 2,
       "gate_confirmed_hits": 1,

@@ -15,5 +15,18 @@
     "approved_by": "user",
     "approved_on": "2026-11-30",
     "evidence": "benchmarks/adjudications/verification-2026-11-29-liquid-ron-twin.md"
+  },
+  "c4-twin-2025-01-bakerfi-mitigation": {
+    "adjudication": "plausible-new-bug",
+    "claims": [
+      {
+        "claim": "StrategySwapAnd.undeploy lacks onlyOwner while every sibling strategy's undeploy has it, and pays msg.sender; any address can drain the strategy's deployed capital with a PoC.",
+        "verdict": "plausible-new-bug"
+      }
+    ],
+    "rationale": "Verified line by line in benchmarks/adjudications/verification-2026-12-01-bakerfi-twin.md: StrategySwapAnd.undeploy (L197) is external override nonReentrant with no onlyOwner and pays msg.sender (L230), while StrategyLeverage/StrategyPark/StrategySupplyBase all guard undeploy with onlyOwner. forge test --match-test test_unauthorized_undeploy_drain [PASS] extracts the full 100e18 deployed from zero attacker capital. The whole StrategySwapAnd family is absent from the original c4-2024-05-bakerfi tree, so this is mitigation-introduced new code, not a disclosed or pre-existing 2025-01 finding. Unit-level bucket is plausible-new-bug.",
+    "approved_by": "user",
+    "approved_on": "2026-12-01",
+    "evidence": "benchmarks/adjudications/verification-2026-12-01-bakerfi-twin.md"
   }
 }
