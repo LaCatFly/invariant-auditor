@@ -1,0 +1,86 @@
+{
+  "unit_id": "c4-2025-01-liquid-ron",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "LiquidRon",
+      "function": "finaliseRonRewardsForEpoch",
+      "severity": "High",
+      "mechanism_class": "access-control / broken-authorization (inverted operator gate)",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": true,
+      "title": "Inverted onlyOperator gate permanently disables the operator role, freezing all async user exits",
+      "evidence": "Root cause: modifier onlyOperator() at src/src/LiquidRon.sol:90-93 is `if (msg.sender != owner() || operator[msg.sender]) revert ErrInvalidOperator();`. By De Morgan this reverts when msg.sender == owner() OR operator[msg.sender] == true, so the condition is inverted: the owner passes and any account with operator[x]==true is denied. Every operator entry point is unreachable for a granted operator: harvest (L135), harvestAndDelegateRewards (L145), delegateAmount (L163), redelegateAmount (L186), undelegateAmount (L204), finaliseRonRewardsForEpoch (L245). Withdrawal flow: requestWithdrawal (L348) only records a request; redeem(epoch) (L362-375) requires statusPerEpoch==FINALISED, which is set exclusively by finaliseRonRewardsForEpoch (L249). Command: `FOUNDRY_SRC=src/src forge test --match-path 'test/PoC.t.sol' -vv` -> 3 passed, 0 failed. Receipts: (1) test_operatorRoleIsDead_acrossAllOperatorFunctions: all 6 onlyOperator functions revert with ErrInvalidOperator when called by the operator the owner explicitly granted via updateOperator(keeper,true), while the owner still passes the gate. (2) test_userExitFrozen_whenFundsStaked: owner deploys a staking proxy and delegates the full AMT (src/src/LiquidRon.sol:163-179 delegateAmount), the vault's steady productive state; then wron.balanceOf(vault)==0 is asserted, the user's synchronous redeem reverts, the user calls requestWithdrawal(shares) (lockedSharesPerEpoch(0)==shares asserted), the designated operator's finaliseRonRewardsForEpoch reverts with ErrInvalidOperator (L56), and the user's redeem(0) reverts with ErrWithdrawalProcessNotFinalised (L68) \u2014 the user's exit is frozen. (3) test_ownerCanStillOperate_workaround confirms the owner (who is not flagged as operator) can still finalise, proving the bug is specific to the operator flag. Cold-context: attacker/operator path uses no vm.store and only vm.deal(user, AMT) to fund the honest depositor's own wallet; no vault state is forged. Impact: the entire operator/keeper role is non-functional, so every async withdrawal (the documented exit path once assets are staked) reverts until the owner personally acts as operator; the protocol degrades to owner-only operation and all operator-delegated exits are DoS'd."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "LiquidRon",
+      "function": "redeem(uint256)",
+      "severity": "Medium",
+      "mechanism_class": "accounting / incorrect denomination in async redemption",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Async redemption converts a user's shares using the epoch-global lockedShares rather than the per-epoch total, mispricing payouts when multiple users queue",
+      "evidence": "finaliseRonRewardsForEpoch (L245-255) sets lockedPricePerSharePerEpoch[epoch] = LockedPricePerShare(lockedShares /*epoch-global*/, assets) where lockedShares = lockedSharesPerEpoch[epoch]. redeem(epoch) (L362-375) computes assets = _convertToAssets(request.shares, lockLog.assetSupply, lockLog.shareSupply) using that operation-scoped first-element entry, and emits `epoch` (== current withdrawalEpoch, post-increment) while the accounting was performed for the prior epoch. Depending on finalise ordering (finalise after a later request, or reading a stale/superseded first entry), individual payouts can be computed against the wrong totalShares. Not gate-confirmed: no Foundry receipt was written proving a concrete over/under-payment that extracts value net of fees; the currently-built PoCs exercise a single user only. Requires a multi-epoch, multi-user PoC before it can be classified High."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "harvest",
+      "severity": "Medium",
+      "mechanism_class": "accounting / fee under-collection",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Operator fee is only booked on harvest()/harvestAndDelegateRewards(), but getTotalRewards() subtracts an operatorFee cut from all reward paths, and setOperatorFee has no cap consistency / no event",
+      "evidence": "harvest (L135-139) and harvestAndDelegateRewards (L145-157) add (harvestedAmount*operatorFee)/BIPS to operatorFeeAmount, while getTotalRewards (L276-285) deducts operatorFee from the view NAV unconditionally; fetchOperatorFee (L121-126) drains operatorFeeAmount to feeRecipient. setOperatorFee (L110-113) allows any fee < 1000 with no event (slither events-maths). No executable receipt demonstrating a profitable single-tx path or a solvency break was produced; blocked by the dead operator role and by the need to model real Ronin vesting. Not gate-confirmed."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "deposit",
+      "severity": "Low",
+      "mechanism_class": "ERC4626 donation / first-depositor inflation",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "ERC4626 vault uses default _decimalsOffset()==0 with a public deposit()-to-escrow path, nominally exposed to classic share-inflation",
+      "evidence": "LiquidRon does not override _decimalsOffset() (offset 0) and totalAssets() (L293-295) sums vault balance + staked + rewards, allowing NAV inflation via donation/reward-to-escrow (deposit() L339-342 / receive() L461-466 route funds to escrow). However OZ _deposit (src/_deps/.../ERC4626.sol:239-252) reverts on zero shares and the virtual +1/+1 offset plus the requirement for the attacker to eat the donation make a net-positive extraction hard; no Foundry PoC (`netProfit > 0` after fees) was produced. Reported as unconfirmed only."
+    }
+  ],
+  "cost_usd": 0.090834,
+  "cost_reported_usd": 1.961382,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1039.13,
+  "num_turns": 32,
+  "input_tokens": 41927,
+  "output_tokens": 94111,
+  "cache_read_input_tokens": 1413120,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 41927,
+    "output_tokens": 94111,
+    "cache_read_input_tokens": 1413120,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.015813
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2025"
+}

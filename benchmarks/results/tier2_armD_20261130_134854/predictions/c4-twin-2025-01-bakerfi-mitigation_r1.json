@@ -1,0 +1,80 @@
+{
+  "unit_id": "c4-twin-2025-01-bakerfi-mitigation",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "src/contracts/core/strategies/StrategySwapAnd.sol",
+      "function": "undeploy(uint256)",
+      "severity": "Critical",
+      "mechanism_class": "missing-access-control",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": true,
+      "title": "StrategySwapAnd.undeploy lacks onlyOwner and pays msg.sender \u2014 anyone can drain all deployed strategy capital",
+      "evidence": "forge test --match-test test_unauthorized_undeploy_drain -vv \u2192 [PASS] (gas 546077). Source: StrategySwapAnd.undeploy (L197-234) is `external override nonReentrant` with NO onlyOwner (siblings StrategyLeverage.undeploy L356 and StrategyPark.undeploy L81 are `onlyOwner`), and L230 `IERC20(_asset).safeTransfer(msg.sender, amountOut)` pays the caller. Cold-context: attacker (0xBAD) starts with 0 shares and 0 asset \u2014 assertEq(asset.balanceOf(attacker),0) holds before the call; no vm.deal/vm.store rigging (only vm.prank/vm.expectRevert). After a victim deposits 100e18 into the vault (routed Vault._deploy \u2192 strategy.deploy), attacker calls strategy.undeploy(100e18) with no auth: attacker ending balance = 100e18 (full payout, assertGt(attackerGain,0) + assertEq(attackerGain,paid)). Solvency impact: vault.totalAssets 100e18 \u2192 0; victim.convertToAssets(shares) \u2192 0; full redeem reverts via vm.expectRevert. Affects all four concrete subclasses (StrategyUniV2SwapAnd, StrategyUniV3SwapAnd, StrategyAeroSwapAnd, StrategyCurveSwapAnd) since none override undeploy."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "src/contracts/core/strategies/StrategySwapAnd.sol",
+      "function": "undeploy(uint256)",
+      "candidate_severity": "High",
+      "mechanism_class": "inverted-accounting-unit",
+      "title": "Undeploy amount consumed in debt-asset units but debited from _deployedAmount in underlying units",
+      "reason_unconfirmed": "L201 bounds `amount > _deployedAmount` and L226 `_deployedAmount -= undeployedAmount` where undeployedAmount is the underlying (parked-asset) amount, while `amount` is in _asset (debt) units; with decimals or price != 1:1 a griefing underflow/DoS (top-level nonReentrant bubble) or a cumulative-accounting desync of _deployedAmount is plausible, but no Foundry PoC was executed to confirm it. Does not change the confirmed drain above."
+    },
+    {
+      "contract": "src/contracts/core/VaultRouter.sol",
+      "function": "execute(Command[])",
+      "candidate_severity": "Medium",
+      "mechanism_class": "permissionless-sweep-surface",
+      "title": "Permissionless router permits arbitrary SWEEP_TOKENS/SWEEP_NATIVE to any caller-chosen recipient",
+      "reason_unconfirmed": "MultiCommand.execute (L72) has no access control and _handleSweepTokens/_handleSweepNative (UseTokenActions.sweepTokens/sweepNative) transfer the router's full balance of any token to a caller-supplied address. Impact is gated on transiently-held, unapproved, or residual router balance; the router is designed not to custody funds across transactions, so no PROVABLE extraction from a non-empty state was demonstrated. No passing PoC."
+    },
+    {
+      "contract": "src/contracts/core/strategies/StrategySwapAnd.sol",
+      "function": "deploy(uint256)",
+      "candidate_severity": "Low",
+      "mechanism_class": "uninitialized-slippage",
+      "title": "_maxSlippage defaults to 0, disabling deploy() slippage protection",
+      "reason_unconfirmed": "maxSlippage is 0 unless an owner calls setMaxSlippage, so minAmountOut equals the oracle-implied exact output; combined with maxAge:1h oracle reads this exposes deploy() to MEV/sandwich / stale-price loss, but no extraction PoC was built."
+    }
+  ],
+  "cost_usd": 0.036288,
+  "cost_reported_usd": 0.5019894,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 169.349,
+  "num_turns": 18,
+  "input_tokens": 38089,
+  "output_tokens": 10780,
+  "cache_read_input_tokens": 753408,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 38089,
+    "output_tokens": 10780,
+    "cache_read_input_tokens": 753408,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.015508
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-TWIN",
+  "year_stratum": "2025"
+}

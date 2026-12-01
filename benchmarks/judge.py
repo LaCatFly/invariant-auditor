@@ -299,7 +299,10 @@ def judge_results_dir(
     spotcheck_seed: int = 20261128,
 ) -> Tuple[Dict[str, Any], str]:
     preds_dir = results_dir / "predictions"
-    pred_files = sorted(preds_dir.glob("*.json"))
+    # A retried unit archives each failed attempt as `{unit}_r{rep}_attempt{N}.json` and writes the
+    # final result to `{unit}_r{rep}.json`. Only the final result is the unit's prediction; scoring
+    # the attempt archive too would double-count a unit and score a timeout as a second record.
+    pred_files = sorted(p for p in preds_dir.glob("*.json") if "_attempt" not in p.stem)
     scored: List[Dict[str, Any]] = []
     kappa_pairs: List[Tuple[bool, bool]] = []
     disagreements: List[Dict[str, Any]] = []

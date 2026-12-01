@@ -1065,6 +1065,35 @@ class TestJudgeScoringAndKappa(unittest.TestCase):
         self.assertTrue(s["root_cause_tp"])
         self.assertFalse(s["strict_tp"])
 
+    def test_retry_attempt_archive_is_not_double_counted(self):
+        """A retried unit archives each failed attempt as `{unit}_r{rep}_attempt{N}.json` and the
+        final result as `{unit}_r{rep}.json`. Only the final result is the unit's prediction;
+        scoring the attempt archive too would score one unit twice and count a timeout as a
+        second record."""
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            preds = t / "predictions"
+            preds.mkdir()
+            labels = t / "labels"
+            labels.mkdir()
+            (labels / "u1.json").write_text(json.dumps(
+                {"unit_id": "u1", "category": "POS-EXPLOIT", "root_contract_name": "Vault",
+                 "root_function": "withdraw", "mechanism_class": "access_control"}
+            ), encoding="utf-8")
+            final = {"unit_id": "u1", "repeat": 1, "status": "ok",
+                     "findings": [{"contract": "Vault", "function": "withdraw",
+                                   "severity": "Critical", "mechanism_class": "access_control"}]}
+            attempt = {"unit_id": "u1", "repeat": 1, "status": "timeout", "findings": []}
+            (preds / "u1_r1.json").write_text(json.dumps(final), encoding="utf-8")
+            (preds / "u1_r1_attempt1.json").write_text(json.dumps(attempt), encoding="utf-8")
+
+            summary, _ = judge.judge_results_dir(t, labels, {})
+
+        self.assertEqual(summary["total_scored"], 1)
+        self.assertEqual(summary["positives_scored"], 1)
+        self.assertEqual(summary["root_cause_tp"], 1)
+
+
 
 class TestSummarizeStatsAndTables(unittest.TestCase):
     def test_wilson_mcnemar_bayes_and_table_generation(self):

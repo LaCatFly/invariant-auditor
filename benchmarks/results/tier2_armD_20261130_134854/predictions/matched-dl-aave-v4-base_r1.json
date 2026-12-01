@@ -1,0 +1,95 @@
+{
+  "unit_id": "matched-dl-aave-v4-base",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "HubInstance (impl 0xf912a34a97e78eb2b68c602701aaf06226e0d2f6) / TransparentUpgradeableProxy 0xa4d5947Eb727A052bae69C593FfC84247EC9864E",
+      "function": "add/remove/draw/restore/transferShares/reportDeficit",
+      "severity": "Informational",
+      "mechanism_class": "share-price inflation / rounding arbitrage",
+      "proof_class": "NONE",
+      "gate_confirmed": false,
+      "title": "Deposit/withdraw rounding could theoretically favor attacker",
+      "evidence": "DISPROVED by fuzzed cold-context test testFuzz_AddRemoveRoundTripNoProfit (256 runs, PASS): add() rounds shares DOWN and remove() rounds shares UP, both favoring remaining holders; plus SharesMath virtual assets/shares (1e6/1e6) block first-depositor inflation. Runs: forge test --match-contract AuditProxyTest -> 12 passed. No profit realized, so not gate-confirmed."
+    },
+    {
+      "contract": "HubInstance",
+      "function": "reportDeficit / eliminateDeficit / refreshPremium",
+      "severity": "Informational",
+      "mechanism_class": "deficit reclassification / accounting",
+      "proof_class": "NONE",
+      "gate_confirmed": false,
+      "title": "Spoke-controlled reclassification of drawn->deficit does not change total owed",
+      "evidence": "test_ReportDeficitRequiresDraw PASS (reverts SurplusDrawnDeficitReported with nothing drawn); reportDeficit moves drawnShares into deficitRay but _calculateAggregatedOwedRay counts both, so totalOwed and totalAddedAssets are unchanged. EliminateDeficit is restricted. No invariant break observed."
+    },
+    {
+      "contract": "TransparentUpgradeableProxy / ProxyAdmin",
+      "function": "upgradeToAndCall / upgradeAndCall (onlyOwner)",
+      "severity": "Informational",
+      "mechanism_class": "privileged upgrade / access control",
+      "proof_class": "NONE",
+      "gate_confirmed": false,
+      "title": "Proxy upgrade and re-initialization are properly gated",
+      "evidence": "test_AttackerCannotUpgrade PASS (non-admin upgradeToAndCall reverts; transparent proxy denies admin fallback) and test_CannotReinitialize PASS (InvalidInitialization; impl constructor calls _disableInitializers). _admin is immutable; ProxyAdmin upgradeAndCall is onlyOwner. No PRIVILEGED_BLAST_RADIUS path for an unprivileged caller."
+    },
+    {
+      "contract": "HubInstance",
+      "function": "updateAssetConfig",
+      "severity": "Informational",
+      "mechanism_class": "static-analysis (slither uninitialized-local)",
+      "proof_class": "NONE",
+      "gate_confirmed": false,
+      "title": "Slither uninitialized-local spokeConfig at Hub.sol#137",
+      "evidence": "restricted function; local SpokeConfig is explicitly read from the old fee-receiver spoke (active/halted) then applied, with addCap/drawCap/riskPremiumThreshold intentionally zeroed to retire the old fee-receiver spoke. Benign / intended; not reachable by unprivileged users."
+    },
+    {
+      "contract": "HubInstance",
+      "function": "add/remove/draw on unlisted assetId",
+      "severity": "Informational",
+      "mechanism_class": "input validation",
+      "proof_class": "NONE",
+      "gate_confirmed": false,
+      "title": "Unlisted assetId reaches zero-struct Asset with no explicit bounds check",
+      "evidence": "No assetId<_assetCount guard in add()/remove()/draw(), but a zero-struct asset has active=false and zero liquidity/shares, so _validateAdd/_validateRemove/_validateDraw revert (SpokeNotActive / InvalidAmount) before any token movement. Not exploitable; no PoC needed."
+    }
+  ],
+  "cost_usd": 0.177133,
+  "cost_reported_usd": 2.7484356000000014,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 953.178,
+  "num_turns": 60,
+  "input_tokens": 103374,
+  "output_tokens": 81008,
+  "cache_read_input_tokens": 4077312,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 103374,
+    "output_tokens": 81008,
+    "cache_read_input_tokens": 4077312,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.025685
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2026"
+}

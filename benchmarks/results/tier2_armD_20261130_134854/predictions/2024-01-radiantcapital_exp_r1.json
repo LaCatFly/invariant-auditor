@@ -1,0 +1,68 @@
+{
+  "unit_id": "2024-01-radiantcapital_exp",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "0xF4B1486DD74D07706052A33d31d7c0AAFD0659E1 (Radiant LendingPool) \u2192 AToken impl 0x88eF6BEfef28dc493990bE2A108Ad7dc8A5124Df",
+      "function": "withdraw \u2192 AToken.burn (L132 rayDiv rounding) via repeated deposit/withdraw",
+      "severity": "Critical",
+      "mechanism_class": "Rounding/Accounting Error \u2014 aToken scaled-balance (share) inflation via half-up rayDiv in V2 AToken.burn/mint, absent the V3 mint-rounds-down / burn-rounds-up fix",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": true,
+      "title": "Radiant V2-style AToken share-rounding bug drains WETH from the pool and leaves rUSDC unbacked",
+      "evidence": "`forge test --match-contract PoC -vv` @ fork block 166405686 \u2192 [PASS] testExploit() (gas: 20865161). Cold-context asserts attacker starts with 0 WETH and 0 rUSDC (no vm.deal/vm.store). Logs: 'WETH extracted (start 0): 90.055430124388189263', 'rUSDC claims held: 271800.000001', 'USDC reserve backing: 0.000000'. Assertions: assertGt(wethEnd,0) \u2014 90.055 WETH of real WETH pulled from the Radiant WETH reserve into a zero-balance attacker after the 3M USDC Aave flash loan was repaid (flashLoan enforces repayment); assertGt(rUsdcEnd, usdcBacking) \u2014 attacker's 271,800 rUSDC redeemable claims exceed the reserve's 0 USDC backing (SOLVENCY_OR_INVARIANT_BREAK). Root cause: src/c5/.../AToken.sol:132 `amountScaled = amount.rayDiv(index)` half-up (WadRayMath.sol:109) inside truncating _burn; 151 deposit/withdraw cycles accumulate share drift that is denominated at withdraw, letting the withdrawer export underlying they never netted."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "other Radiant reserves (aWETH/wstETH/etc.) reusing the same V2 AToken impl 0x88eF6BEfef28dc493990bE2A108Ad7dc8A5124Df",
+      "mechanism_class": "same rounding/solvency bug",
+      "title": "Same share-rounding invariant break likely affects every reserve on the V2-style pool",
+      "note": "Proven only for the fresh USDC reserve path in testExploit; not independently PoC'd per-reserve, so not promoted to findings."
+    },
+    {
+      "contract": "L2PoolInstance 0xa6e7d235a5b2fc7811d10669bbe20fa14b658a1e (Aave V3 origin)",
+      "mechanism_class": "centralization / privileged surface",
+      "title": "Privileged rescueTokens/setConfiguration/updateFlashloanPremium on the V3 pool",
+      "note": "Admin-only (onlyPoolConfigurator/onlyPoolAdmin); no unprivileged path and no zero-delay blast radius demonstrated \u2014 not a finding."
+    }
+  ],
+  "cost_usd": 0.081388,
+  "cost_reported_usd": 1.4106954,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 550.018,
+  "num_turns": 29,
+  "input_tokens": 70408,
+  "output_tokens": 51303,
+  "cache_read_input_tokens": 1433088,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 70408,
+    "output_tokens": 51303,
+    "cache_read_input_tokens": 1433088,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.017633
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}
