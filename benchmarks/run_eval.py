@@ -1919,6 +1919,17 @@ DEFAULT_MAX_TURNS: Dict[str, int] = {
     "D": 90,
 }
 
+# A retry fires into the same proxy that just failed, so a retry with no pause burns all its
+# attempts inside one outage. Pausing lets a blip clear; it costs nothing when the failure was a
+# one-off stall.
+RETRY_BACKOFF_SEC = 30.0
+
+# Consecutive transport failures at which the harness stops rather than writing a block of dead
+# finals. A ~4-minute outage on 2026-12-02 wrote 17 `cli_success` units back to back, each after
+# the retries had already burned into the same outage; a breaker converts that cost into a stop
+# that `--resume` picks up cleanly.
+TRANSPORT_BREAKER_LIMIT = 5
+
 
 def build_claude_command(
     prompt: str,
@@ -2324,10 +2335,166 @@ def aggregate_tier3_cases(out_dir: Path) -> Dict[str, Any]:
     return {"tier": "tier3", "pool_into_pr": False, "cases": cases}
 
 
+def _is_transport_empty(res: Dict[str, Any]) -> bool:
+    """A `cli_success` runner_error is a failed transport call, not a scan: the CLI wrapped a proxy
+    error body as a `success` result envelope with no findings and no parseable payload. Across
+    every committed run no `ok` unit carries `cli_success`, so the signature never means a model
+    produced a verdict. Token counts are not part of the test — an outage that drops the result
+    after the model has already spent tokens (spiralhookv2: 61k in / 81k out) is still an outage."""
+    return res.get("status") == "runner_error" and res.get("parse_error") == "cli_success"
+
+
+def _is_stream_death(res: Dict[str, Any]) -> bool:
+    """A killed stream (`stream_ended_without_result`) died mid generation: the CLI emitted
+    progress events but no result envelope. It is not a model verdict, and the same unit recovers
+    on a fresh attempt. A `cli_error_max_turns` runner_error is excluded — that one is
+    deterministic at a fixed turn cap and would only burn budget."""
+    return res.get("status") == "runner_error" and res.get("parse_error") == "stream_ended_without_result"
+
+
 def _should_retry(res: Dict[str, Any], attempt: int, retries: int) -> bool:
-    """Retry only a `timeout`: a transient proxy stall recovers on a fresh attempt, while a turn
-    cap or compile failure would deterministically repeat and only burn budget."""
-    return res.get("status") == "timeout" and attempt < retries
+    """Retry a `timeout` or a transport failure (empty envelope / killed stream): each recovers on
+    a fresh attempt, while a turn cap or compile failure would deterministically repeat and only
+    burn budget."""
+    if attempt >= retries:
+        return False
+    return res.get("status") == "timeout" or _is_transport_empty(res) or _is_stream_death(res)
+
+
+def _next_transport_streak(streak: int, res: Dict[str, Any]) -> int:
+    """Track how many units in a row died on transport. Any unit that reached the model, even one
+    that ends `runner_error` on a turn cap, resets the count: the proxy is alive, the units are
+    individually hard."""
+    return streak + 1 if _is_transport_empty(res) else 0
+
+
+class _ProgressLogger:
+    """Emit only new/important evaluation activity unless verbose=True.
+
+    Suppresses consecutive identical non-`ok` error signatures (printing only the
+    first occurrence immediately plus a single collapsed summary when the streak
+    ends) and folds routine zero-finding completions into periodic milestones
+    while highlighting LLM findings, status transitions, and run boundaries.
+    """
+
+    def __init__(self, arm: str, *, verbose: bool = False, milestone_every: Optional[int] = None) -> None:
+        self.arm = arm
+        self.verbose = verbose
+        self.milestone_every = milestone_every if milestone_every is not None else (50 if arm == "A" else 10)
+        self.last_status: Optional[str] = None
+        self.streak_sig: Optional[Tuple[str, Optional[str], Optional[str]]] = None
+        self.streak_count: int = 0
+        self.streak_last_unit: str = ""
+        self.ok_count: int = 0
+        self.findings_units: int = 0
+        self.error_count: int = 0
+        self.cum_cost: float = 0.0
+
+    def format_start(self, run_id: str, pending: int, total: int) -> str:
+        resumed = max(0, total - pending)
+        mode = "verbose" if self.verbose else f"activity-only, milestone={self.milestone_every}"
+        return f"[arm {self.arm}] start run_id={run_id} pending={pending}/{total} (resumed={resumed}, log={mode})"
+
+    @staticmethod
+    def _finding_tag(findings: List[Dict[str, Any]]) -> str:
+        if not findings:
+            return ""
+        top = findings[0]
+        sev = str(top.get("severity") or "?")
+        contract = str(top.get("contract") or "?")[:28]
+        title = str(top.get("title") or "")[:40]
+        return f" top={sev}:{contract} ({title})" if title else f" top={sev}:{contract}"
+
+    @staticmethod
+    def _error_tag(sig: Tuple[str, Optional[str], Optional[str]]) -> str:
+        st, sub, perr = sig
+        detail = perr or sub
+        return f"{st}({detail})" if detail else st
+
+    def _flush_streak_lines(self) -> List[str]:
+        lines: List[str] = []
+        if self.streak_sig is not None and self.streak_count > 1:
+            repeated = self.streak_count - 1
+            lines.append(
+                f"[arm {self.arm}] ... collapsed {repeated} repeated "
+                f"{self._error_tag(self.streak_sig)} unit(s) (last={self.streak_last_unit})"
+            )
+        self.streak_sig = None
+        self.streak_count = 0
+        self.streak_last_unit = ""
+        return lines
+
+    def record(self, idx: int, total: int, unit_id: str, res: Dict[str, Any]) -> List[str]:
+        status = str(res.get("status") or "unknown")
+        findings = res.get("findings") or []
+        n_findings = len(findings)
+        cost = float(res.get("cost_usd") or 0.0)
+        dur = float(res.get("duration_sec") or 0.0)
+        turns = res.get("num_turns")
+
+        self.cum_cost += cost
+        if status == "ok":
+            self.ok_count += 1
+        else:
+            self.error_count += 1
+        if n_findings > 0:
+            self.findings_units += 1
+
+        if self.verbose:
+            if self.arm == "A":
+                return [
+                    f"[arm A] {idx}/{total} {unit_id} status={status} "
+                    f"findings={n_findings} dur={dur:.1f}s"
+                ]
+            return [
+                f"[arm {self.arm}] {idx}/{total} {unit_id} status={status} "
+                f"turns={turns} findings={n_findings} cost=${cost:.4f} dur={dur:.1f}s"
+            ]
+
+        lines: List[str] = []
+        if status != "ok":
+            sig = (status, res.get("error_subtype"), res.get("parse_error"))
+            if self.streak_sig == sig:
+                self.streak_count += 1
+                self.streak_last_unit = unit_id
+                self.last_status = status
+                return lines
+            lines.extend(self._flush_streak_lines())
+            self.streak_sig = sig
+            self.streak_count = 1
+            self.streak_last_unit = unit_id
+            lines.append(
+                f"[arm {self.arm}] {idx}/{total} {unit_id} status={self._error_tag(sig)} "
+                f"turns={turns} cost=${cost:.4f} dur={dur:.1f}s"
+            )
+            self.last_status = status
+            return lines
+
+        lines.extend(self._flush_streak_lines())
+        recovered = self.last_status is not None and self.last_status != "ok"
+        has_new_finding = n_findings > 0 and self.arm != "A"
+        is_milestone = idx == total or (self.milestone_every > 0 and idx % self.milestone_every == 0)
+        is_important = has_new_finding or recovered or idx == 1 or is_milestone
+        self.last_status = status
+        if not is_important:
+            return lines
+
+        if has_new_finding or recovered or idx == 1:
+            tag = "[RECOVERED] " if recovered else ""
+            ftag = self._finding_tag(findings) if self.arm != "A" else ""
+            lines.append(
+                f"[arm {self.arm}] {tag}{idx}/{total} {unit_id} status=ok "
+                f"findings={n_findings} turns={turns} cost=${cost:.4f} dur={dur:.1f}s{ftag}"
+            )
+        if is_milestone:
+            lines.append(
+                f"[arm {self.arm}] milestone {idx}/{total} | ok={self.ok_count} "
+                f"findings_units={self.findings_units} errors={self.error_count} cost=${self.cum_cost:.4f}"
+            )
+        return lines
+
+    def flush(self) -> List[str]:
+        return self._flush_streak_lines()
 
 
 def resolve_workers(arm: str, workers: Optional[int]) -> int:
@@ -2407,6 +2574,10 @@ def main() -> None:
         "--retries", type=int, default=0,
         help="Retry a unit this many times when it ends in `timeout`; transient proxy stalls "
              "recover on a fresh attempt, while hard limits (turns, compile) are not retried",
+    )
+    parser.add_argument(
+        "--verbose-logs", action="store_true",
+        help="Print every completed unit line instead of important new activities only",
     )
     args = parser.parse_args()
 
@@ -2508,6 +2679,8 @@ def main() -> None:
                 }
             return rep, unit, out_file, res
 
+        progress = _ProgressLogger("A", verbose=args.verbose_logs)
+        print(progress.format_start(run_id, len(todo_items), args.repeats * len(units)), file=sys.stderr, flush=True)
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
             for idx, (rep, unit, out_file, res) in enumerate(pool.map(_exec_arm_a, todo_items), 1):
                 res["repeat"] = rep
@@ -2515,8 +2688,10 @@ def main() -> None:
                 res["year_stratum"] = unit["year_stratum"]
                 out_file.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
                 completed += 1
-                if idx % 50 == 0 or idx == len(todo_items):
-                    print(f"[arm A] {idx}/{len(todo_items)} finished", file=sys.stderr, flush=True)
+                for line in progress.record(idx, len(todo_items), unit["unit_id"], res):
+                    print(line, file=sys.stderr, flush=True)
+        for line in progress.flush():
+            print(line, file=sys.stderr, flush=True)
     else:
         llm_todos: List[Tuple[int, Dict[str, Any], Path]] = []
         for rep in range(1, args.repeats + 1):
@@ -2528,9 +2703,13 @@ def main() -> None:
 
         cost_lock = threading.Lock()
         idx_counter = 0
+        transport_streak = 0
+        breaker_tripped = False
+        progress = _ProgressLogger(args.arm, verbose=args.verbose_logs)
+        print(progress.format_start(run_id, len(llm_todos), args.repeats * len(units)), file=sys.stderr, flush=True)
 
         def _exec_llm(item: Tuple[int, Dict[str, Any], Path]) -> None:
-            nonlocal total_cost, completed, budget_stopped, idx_counter
+            nonlocal total_cost, completed, budget_stopped, idx_counter, transport_streak, breaker_tripped
             rep, unit, out_file = item
             with cost_lock:
                 if not args.dry_run and total_cost >= args.budget_usd:
@@ -2569,31 +2748,42 @@ def main() -> None:
                     json.dumps(res, indent=2) + "\n", encoding="utf-8"
                 )
                 attempt += 1
+                time.sleep(RETRY_BACKOFF_SEC)
             res["repeat"] = rep
             res["unit_category"] = unit["category"]
             res["year_stratum"] = unit["year_stratum"]
             with cost_lock:
                 total_cost += float(res.get("cost_usd") or 0.0)
+                transport_streak = _next_transport_streak(transport_streak, res)
+                if transport_streak >= TRANSPORT_BREAKER_LIMIT:
+                    breaker_tripped = True
                 out_file.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
                 completed += 1
                 idx_counter += 1
-                print(
-                    f"[arm {args.arm}] {idx_counter}/{len(llm_todos)} {unit['unit_id']} "
-                    f"status={res['status']} turns={res.get('num_turns')} "
-                    f"cost=${res.get('cost_usd', 0):.4f} dur={res.get('duration_sec', 0):.1f}s",
-                    file=sys.stderr,
-                    flush=True,
-                )
+                for line in progress.record(idx_counter, len(llm_todos), unit["unit_id"], res):
+                    print(line, file=sys.stderr, flush=True)
+                if breaker_tripped:
+                    for line in progress.flush():
+                        print(line, file=sys.stderr, flush=True)
+                    print(
+                        f"[BREAKER] {transport_streak} consecutive transport failures "
+                        f"(`cli_success` with no findings) — the proxy is down, not the units. "
+                        f"Stopping; `--resume` re-runs these once it is back.",
+                        file=sys.stderr,
+                        flush=True,
+                    )
 
         max_w = max(1, args.workers)
         if max_w == 1:
             for item in llm_todos:
                 _exec_llm(item)
-                if budget_stopped:
+                if budget_stopped or breaker_tripped:
                     break
         else:
             with concurrent.futures.ThreadPoolExecutor(max_workers=max_w) as pool:
                 list(pool.map(_exec_llm, llm_todos))
+        for line in progress.flush():
+            print(line, file=sys.stderr, flush=True)
 
     if args.arm != "A":
         served: Dict[str, int] = {}
@@ -2642,7 +2832,8 @@ def main() -> None:
 
     print(
         f"[OK] run_id={run_id} | tier={args.tier} arm={args.arm} | newly_written={completed} | "
-        f"total_cost_usd={total_cost:.4f} | budget_stopped={budget_stopped}"
+        f"total_cost_usd={total_cost:.4f} | budget_stopped={budget_stopped} | "
+        f"transient_stopped={breaker_tripped if args.arm != 'A' else False}"
     )
 
 

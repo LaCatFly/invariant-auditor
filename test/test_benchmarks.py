@@ -1424,6 +1424,84 @@ class TestKilledStreamReportsExitReason(unittest.TestCase):
         for st in ("ok", "runner_error", "refused", "compile_failed"):
             self.assertFalse(run_eval._should_retry({"status": st}, attempt=0, retries=3))
 
+    def test_transport_empty_envelope_is_retried(self):
+        """`cli_success` is the CLI wrapping a proxy error body as a `success` result, never a scan.
+        It must retry whether or not the outage has already let the model spend tokens; a genuine
+        turn-cap runner_error did produce a verdict and must not."""
+        dead = {
+            "status": "runner_error",
+            "parse_error": "cli_success",
+            "route": {"served_model": "<synthetic>"},
+            "num_turns": 1,
+            "input_tokens": 0,
+            "output_tokens": 0,
+        }
+        self.assertTrue(run_eval._is_transport_empty(dead))
+        self.assertTrue(run_eval._should_retry(dead, attempt=0, retries=2))
+        self.assertFalse(run_eval._should_retry(dead, attempt=2, retries=2))
+
+        # The outage dropped the envelope after the model had already worked: spiralhookv2 spent
+        # 61k in / 81k out and still wrote no findings. Same dead transport, tokens or not.
+        spent_then_dropped = {
+            "status": "runner_error",
+            "parse_error": "cli_success",
+            "route": {"served_model": "<synthetic>"},
+            "num_turns": 27,
+            "input_tokens": 61636,
+            "output_tokens": 81505,
+        }
+        self.assertTrue(run_eval._is_transport_empty(spent_then_dropped))
+        self.assertTrue(run_eval._should_retry(spent_then_dropped, attempt=0, retries=2))
+
+        turn_cap = {
+            "status": "runner_error",
+            "parse_error": "cli_error_max_turns",
+            "route": {"served_model": "deepseek/deepseek-v4-flash"},
+            "num_turns": 91,
+            "input_tokens": 90000,
+            "output_tokens": 4000,
+        }
+        self.assertFalse(run_eval._is_transport_empty(turn_cap))
+        self.assertFalse(run_eval._should_retry(turn_cap, attempt=0, retries=2))
+
+    def test_transport_breaker_counts_only_transport_failures(self):
+        """The breaker exists so a proxy outage stops the run instead of writing a block of dead
+        finals. Only consecutive `cli_success` failures count; a unit that reached the model and
+        failed on its own resets the streak."""
+        dead = {"status": "runner_error", "parse_error": "cli_success"}
+        streak = 0
+        for _ in range(run_eval.TRANSPORT_BREAKER_LIMIT):
+            streak = run_eval._next_transport_streak(streak, dead)
+        self.assertEqual(streak, run_eval.TRANSPORT_BREAKER_LIMIT)
+
+        turn_cap = {"status": "runner_error", "parse_error": "cli_error_max_turns"}
+        self.assertEqual(run_eval._next_transport_streak(streak, turn_cap), 0)
+        self.assertEqual(run_eval._next_transport_streak(0, {"status": "ok"}), 0)
+        self.assertEqual(run_eval._next_transport_streak(0, {"status": "timeout"}), 0)
+
+    def test_killed_stream_is_retried_but_turn_cap_is_not(self):
+        """A stream that died before its result envelope is transport failure and retries; a turn
+        cap at a fixed `--max-turns` is deterministic and must not."""
+        death = {
+            "status": "runner_error",
+            "parse_error": "stream_ended_without_result",
+            "route": {"served_model": "deepseek/deepseek-v4-flash"},
+            "input_tokens": 68781,
+            "output_tokens": 1,
+        }
+        self.assertTrue(run_eval._is_stream_death(death))
+        self.assertTrue(run_eval._should_retry(death, attempt=0, retries=2))
+        self.assertFalse(run_eval._should_retry(death, attempt=2, retries=2))
+
+        capped = {
+            "status": "runner_error",
+            "parse_error": "cli_error_max_turns",
+            "num_turns": 91,
+        }
+        self.assertFalse(run_eval._is_stream_death(capped))
+        self.assertFalse(run_eval._should_retry(capped, attempt=0, retries=2))
+
+
     def test_killed_stream_reports_idle_timeout_not_progress_subtype(self):
         events = [
             {"type": "assistant", "message": {"model": "deepseek/deepseek-v4-flash",
@@ -1831,6 +1909,58 @@ class TestSolcPragmaSelection(unittest.TestCase):
         self.assertTrue(run_eval._version_satisfies("0.8.20", ">=0.8.0 <0.9.0"))
         self.assertFalse(run_eval._version_satisfies("0.9.1", ">=0.8.0 <0.9.0"))
         self.assertTrue(run_eval._version_satisfies("0.7.6", "^0.7.0 || ^0.8.0"))
+
+
+class TestProgressLogger(unittest.TestCase):
+    def test_progress_logger_suppresses_repetition_and_highlights_important_events(self):
+        logger = run_eval._ProgressLogger("D", verbose=False, milestone_every=5)
+        self.assertIn("pending=15/20 (resumed=5", logger.format_start("run1", 15, 20))
+
+        dead = {"status": "runner_error", "parse_error": "cli_success", "num_turns": 1, "cost_usd": 0.0, "duration_sec": 0.6}
+        emitted: list[str] = []
+        # 10 consecutive identical transport errors -> only first emits immediately; 9 collapse on recovery.
+        for i in range(1, 11):
+            emitted.extend(logger.record(i, 15, f"u{i}", dead))
+        self.assertEqual(len(emitted), 1)
+        self.assertIn("status=runner_error(cli_success)", emitted[0])
+
+        # Routine zero-finding ok triggers recovery + collapsed error line.
+        rec_lines = logger.record(11, 15, "u11", {"status": "ok", "findings": [], "num_turns": 20, "cost_usd": 0.05, "duration_sec": 120.0})
+        self.assertEqual(len(rec_lines), 2)
+        self.assertIn("collapsed 9 repeated runner_error(cli_success)", rec_lines[0])
+        self.assertIn("[RECOVERED]", rec_lines[1])
+
+        # Routine zero-finding ok between milestones stays silent.
+        self.assertEqual(
+            logger.record(12, 15, "u12", {"status": "ok", "findings": [], "num_turns": 15, "cost_usd": 0.04, "duration_sec": 90.0}),
+            [],
+        )
+
+        # Unit with findings emits immediately even between milestones.
+        find_lines = logger.record(
+            13,
+            15,
+            "u13",
+            {
+                "status": "ok",
+                "findings": [{"severity": "Critical", "contract": "Vault", "title": "Reentrancy drain"}],
+                "num_turns": 30,
+                "cost_usd": 0.09,
+                "duration_sec": 300.0,
+            },
+        )
+        self.assertEqual(len(find_lines), 1)
+        self.assertIn("findings=1", find_lines[0])
+        self.assertIn("top=Critical:Vault", find_lines[0])
+
+        # Milestone line emits at idx % 5 == 0.
+        mile_lines = logger.record(15, 15, "u15", {"status": "ok", "findings": [], "num_turns": 18, "cost_usd": 0.05, "duration_sec": 100.0})
+        self.assertTrue(any("milestone 15/15" in ln for ln in mile_lines))
+
+        # Verbose mode prints every unit line unconditionally.
+        v_logger = run_eval._ProgressLogger("D", verbose=True)
+        for i in range(1, 4):
+            self.assertEqual(len(v_logger.record(i, 3, f"v{i}", dead)), 1)
 
 
 if __name__ == "__main__":
