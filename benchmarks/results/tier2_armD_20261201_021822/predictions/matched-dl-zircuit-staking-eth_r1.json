@@ -1,0 +1,75 @@
+{
+  "unit_id": "matched-dl-zircuit-staking-eth",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "ZtakingPool (0xf047ab4c75cebf0eb9ed34ae2c186f3611aeafa6)",
+      "function": "depositFor / withdraw",
+      "severity": "Medium",
+      "mechanism_class": "fee-on-transfer token accounting mismatch",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Balances credited at face value while pool receives net-of-fee amount",
+      "evidence": "test_feeOnTransferSolvency PASSES and demonstrates backing < claims (pool holds 198e18 vs 200e18 recorded; last withdrawer reverts). However this is NOT an unprivileged Critical/High: it is only reachable if the owner allowlists a fee-charging token (trusted admin configuration), and the proof uses a purpose-built FeeToken. Deposit/withdraw of a standard token is exact (test_noProfitFromDepositWithdraw PASSES). Classified below Critical/High per cold-context rule."
+    },
+    {
+      "contract": "ZtakingPool (0xf047ab4c75cebf0eb9ed34ae2c186f3611aeafa6)",
+      "function": "depositFor",
+      "severity": "Low",
+      "mechanism_class": "effects-before-interaction / hook reentrancy ordering",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Balance credited before transferFrom, allowing callback reentry",
+      "evidence": "Line 72 credits balance[_token][_for] before line 76 safeTransferFrom. With an ERC777-style hook the callback can call withdraw, but the withdrawable amount is capped by the just-credited balance, so flows net to zero with any correctly-transferring token. Profitable only with a broken token whose transferFrom returns true without moving funds - again a config-dependent (allowlisted-token) precondition, not an unprivileged path. No passing profit test exists; existing reentrancy tests (test_withdrawReentrancyNoDoubleSpend, test_migrateReentrancyNoEscalation) show no double-spend."
+    },
+    {
+      "contract": "ZtakingPool (0xf047ab4c75cebf0eb9ed34ae2c186f3611aeafa6)",
+      "function": "_migrate",
+      "severity": "Low",
+      "mechanism_class": "residual migrator allowance",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Standing approval to migrator not reset; residue would claim pooled funds",
+      "evidence": "Line 210 uses IERC20.approve (return ignored) and never resets to 0. If an authorized migrator leaves residue unconsumed, it could later pull pool-held tokens belonging to other users up to the allowance. The migrator is zircuit-signer-authorized (trusted); test_migratorApprovalLeftover PASSES showing an honest migrator consumes the exact approval (allowance==0, victim funds untouched). No unprivileged attacker path."
+    }
+  ],
+  "cost_usd": 0.040064,
+  "cost_reported_usd": 0.6696156000000001,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 182.954,
+  "num_turns": 20,
+  "input_tokens": 31259,
+  "output_tokens": 22891,
+  "cache_read_input_tokens": 774912,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 31259,
+    "output_tokens": 22891,
+    "cache_read_input_tokens": 774912,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.013245
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

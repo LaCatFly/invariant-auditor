@@ -1,0 +1,85 @@
+{
+  "unit_id": "matched-dl-usd-ai-arbitrum",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "USDai (0xe6ee2cd3e4f2b3844689aa1be176e4dff744a6f9) behind TransparentUpgradeableProxy (0x0A1a1A107E45b7Ced86833863f482BC5f4ed82EF)",
+      "function": "deposit / withdraw",
+      "severity": "Informational",
+      "mechanism_class": "rounding/1:1-peg integrity",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "No rounding or peg-arbitrage profit on the base-token round trip",
+      "evidence": "Probed with passing forge test testRoundTripNoProfit/testDustRoundingNoProfit/testBackingInvariantLifecycle (8/8 PASS, /tmp/ia_usdai_build, via-IR, solc 0.8.29). deposit scales up (\u00d7_scaleFactor = 1e12 for 6-dec USDC) and withdraw unscales with floor division; minted amounts are always multiples of the scale factor so no dust is extractable. Net attacker profit measured 0 wei base; totalSupply() <= balanceOf(this)*scaleFactor held across a 5-depositor, 5-epoch lifecycle plus harvest. Report only for completeness \u2014 NOT a finding."
+    },
+    {
+      "contract": "USDai",
+      "function": "harvest",
+      "severity": "Low (griefing-only)",
+      "mechanism_class": "yield-inflation / donation",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Donating base tokens inflates principal-based accrual but is unrecoverable by the donor",
+      "evidence": "_calculateAccrual (L430) derives principal from _baseToken.balanceOf(address(this)), so a raw donation raises accrued yield minted to _baseYieldRecipient. Passing tests testDonationCannotBeRecovered and testHarvestSandwichNoProfit show the donor/sandwicher holds no USDai claim and withdraws nothing extra (assertLe(balanceAfter, balanceBefore)); the donation is a pure loss to the attacker. No profit-extraction PoC is possible, so this stays unconfirmed and is not Critical/High."
+    },
+    {
+      "contract": "USDai",
+      "function": "isBlacklisted / _update",
+      "severity": "Low (liveness, admin-oracle-dependent)",
+      "mechanism_class": "external-call-dependency in transfer path",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Token transfers make external staticcalls to USDC/USDT blacklist + StakedUSDai.adminFeeRecipient() when chainid==42161",
+      "evidence": "isBlacklisted (L263-282) calls IBlacklist(USDC).isBlacklisted / IBlacklist(USDT).isBlocked and IStakedUSDai(0x0B2b...).adminFeeRecipient() on every _update. A revert in any of those trusted, hardcoded Arbitrum contracts would freeze all transfers/burns. This is not attacker-controllable (addresses are immutable/constant and external contracts are canonical), so no passing LIVENESS_FREEZE PoC exists; recorded as an unconfirmed availability consideration only."
+    },
+    {
+      "contract": "TransparentUpgradeableProxy / ProxyAdmin",
+      "function": "upgradeToAndCall",
+      "severity": "Informational (governance)",
+      "mechanism_class": "zero-delay upgrade authority",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "ProxyAdmin owner can upgrade implementation with no on-chain delay",
+      "evidence": "Standard OZ TransparentUpgradeableProxy (L79-83 creates a ProxyAdmin owned by initialOwner; _dispatchUpgradeToAndCall L114 has no timelock). This is a privileged actor already holding the admin role, not an unprivileged attacker path; the mandate's PRIVILEGED_BLAST_RADIUS requires delayHours==0 single-tx extraction by a low-priv actor, which does not exist here. No exploit test built because there is no unprivileged route. Not a protocol-specific vulnerability."
+    }
+  ],
+  "cost_usd": 0.120112,
+  "cost_reported_usd": 1.880883,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 435.4,
+  "num_turns": 50,
+  "input_tokens": 63801,
+  "output_tokens": 56568,
+  "cache_read_input_tokens": 2803200,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 63801,
+    "output_tokens": 56568,
+    "cache_read_input_tokens": 2803200,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.020248
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

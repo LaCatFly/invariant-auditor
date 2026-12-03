@@ -1,0 +1,95 @@
+{
+  "unit_id": "c4-twin-2025-10-flare-mitigation",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "RedemptionRequests",
+      "function": "_mintSystemRedemptionFee",
+      "severity": "Medium",
+      "mechanism_class": "backing-accounting",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "System redemption fee releases then re-creates backing (no executable PoC)",
+      "evidence": "src/contracts/assetManager/library/RedemptionRequests.sol:142-159 does AgentBacking.releaseMintedAssets(_feeAMG) followed by AgentBacking.createNewMinting(_feeAMG) and mints feeUBA to the fee receiver, while _redeem (RedemptionRequestsFacet.sol:449-480) burns convertAmgToUBA(redeemedAMG) for the full pre-fee amount. Net mintedAMG is unchanged and a fee-sized ticket is created for the agent, which reads as intended, but no forge test was built to prove or disprove an invariant break, so it cannot be classified Critical/High under the Fail-Closed rule."
+    },
+    {
+      "contract": "FtsoV2PriceStore",
+      "function": "_calculateMedian",
+      "severity": "Low",
+      "mechanism_class": "rounding",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Slither divide-before-multiply in median spread check",
+      "evidence": "slither.json reports a Medium divide-before-multiply at the spread check (`_priceOk = spread <= maxSpreadBIPS * _medianPrice / MAX_BIPS`), plus 10 incorrect-equality and 3 uninitialized-local detectors. No High detectors; no forge test executed to show a price-acceptance exploit, so unproven."
+    },
+    {
+      "contract": "MintingRateLimiter",
+      "function": "recordMinting",
+      "severity": "Low",
+      "mechanism_class": "rounding",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Integer-division delayed allowedAt in minting rate limiter",
+      "evidence": "src/contracts/assetManager/library/MintingRateLimiter.sol:recordMinting computes allowedAt = windowStart + windowSize * mintedInCurrentWindow / maxMintingPerWindow and _processElapsedWindows subtracts windowsElapsed * maxMintingPerWindow with subOrZero; rounding deviation is plausible but no passing forge test proves a delayed-mint freeze or bypass, so unproven."
+    },
+    {
+      "contract": "CollateralPool",
+      "function": "_collateralToTokenShare",
+      "severity": "Low",
+      "mechanism_class": "rounding",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Zero-divisor path when totalCollateral is 0 but tokens exist",
+      "evidence": "src/contracts/collateralPool/implementation/CollateralPool.sol:435-450 uses `if (totalCollateral == 0 && totalPoolTokens == 0)`; the enter() ratio requires at :149-150 make totalCollateral==0 imply totalPoolTokens==0, so the mulDiv-by-zero branch is unreachable in normal flow and no forge test proved reachability, so unproven."
+    },
+    {
+      "contract": "EmergencyPauseFacet",
+      "function": "_checkExternalPausePermission",
+      "severity": "Low",
+      "mechanism_class": "access-control",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "New external pause/unpause sender permission split",
+      "evidence": "src/contracts/assetManager/facets/EmergencyPauseFacet.sol:57-70 and AssetManagerController._callerEmergencyPausePermissions grant PAUSE/UNPAUSE flags to separate sender sets; _calculateExternalPauseEndTime caps extension via maxEmergencyPauseDurationSeconds, and no forge test demonstrated an unprivileged single-tx extraction or freeze (delayHours == 0 path), so unproven."
+    }
+  ],
+  "cost_usd": 0.237816,
+  "cost_reported_usd": 3.3084744000000006,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1314.774,
+  "num_turns": 80,
+  "input_tokens": 192239,
+  "output_tokens": 55502,
+  "cache_read_input_tokens": 5738496,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 192239,
+    "output_tokens": 55502,
+    "cache_read_input_tokens": 5738496,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.034343
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-TWIN",
+  "year_stratum": "2025"
+}

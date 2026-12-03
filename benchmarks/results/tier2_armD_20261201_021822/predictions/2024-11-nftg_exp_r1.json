@@ -1,0 +1,76 @@
+{
+  "unit_id": "2024-11-nftg_exp",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "DPP (0x6098A5638d8D7e9Ed2f952d35B2b67c34EC6B476)",
+      "function": "flashLoan(uint256,uint256,address,bytes)",
+      "severity": "High",
+      "mechanism_class": "flash-loan-funded-value-extraction",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": true,
+      "title": "Zero-capital profit extraction rooted at DPP.flashLoan via attacker-controlled DPPFlashLoanCall callback",
+      "evidence": "cmd: cd <workspace> && BSC_RPC=https://bsc-mainnet.public.blastapi.io forge test --match-contract PoC -vv  (fork_block 44348366, bsc=56). RESULT: [PASS] testProfitExtraction (gas 1111496); [PASS] testFlashLoanAloneNoProfit (gas 686659). Receipt: attacker profit (from 0-balance sink 0xBEEF01) = 10044.490614704315622688 USDT; DPP USDT start == end == 238245.237332681525224269 (lender ledger whole); Target1 0x5fbBb391d54f4FB1d1CF18310c93d400BC80042E USDT 10055.198000000000000000 -> 10.707385295684377312 (drained). Attacker bootstraps 825.5555 USDT via DPP.flashLoan (zero own capital), and inside the DPPFlashLoanCall callback loops 11x {transfer ~76.5 USDT to Target1; Target1.call(PresaleWithUSDT(uint256,address)=0x85d07203, 2125*1e13*3600, attacker)}, receiving 989.6357 USDT per iteration, repays DPP in full, forwards net to EOA. Negative control (same flash loan, no victim call) yields exactly 0 profit, proving the value is routed out through the unguarded external callback and lands on Target1's PresaleWithUSDT payout logic (unverified source) rather than any DPP accounting defect. Cold-context: no vm.deal / vm.store / vm.prank; profit sink asserted == 0 pre-attack. Historical attack tx 0xbd330fd17d0f825042474843a223547132a49abb0746a7e762a0b15cf4bd28f6 shows identical USDT net flow (Target1 -10044.49, AttackerEOA +10044.49, DPP 0)."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "Target1 / PresaleWithUSDT (0x5fbBb391d54f4FB1d1CF18310c93d400BC80042E)",
+      "function": "PresaleWithUSDT(uint256,address) [selector 0x85d07203]",
+      "severity": "High",
+      "mechanism_class": "payout-pricing-invariant-break",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Presale deposit/payout mismatch pays ~12.9x input per iteration (root cause of the drained value)",
+      "evidence": "True value sink: Target1 pays 989.6357 USDT out for ~76.5 USDT in per PresaleWithUSDT call. Source is NOT provided (manifest: role=primary_target, files=[], total_files=0; verified=false) => Gate 1 blocker per audit policy against speculative bytecode reversing, so the source-level defect (share/price or accounting invariant) cannot be attributed or remediated without verified code. Reachability and profit are already gate-confirmed via the DPP.flashLoan PoC above; the source-level root cause remains unconfirmed."
+    },
+    {
+      "contract": "DPPTrader",
+      "function": "querySellBase / querySellQuote (tx.origin fee keying)",
+      "severity": "High",
+      "mechanism_class": "fee-bypass-tx-origin",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "Market-maker fee rate keyed on tx.origin instead of the actual trader",
+      "evidence": "sellBase (DPPTrader.sol:36) and sellQuote (:72) pass tx.origin into querySellBase/querySellQuote, which call _MT_FEE_RATE_MODEL_.getFeeRate(trader) with that value, and flashLoan uses tx.origin at :129/:158. A contract-mediated trade is priced at the EOA's (tx.origin) fee tier, so a trader can route through a helper to obtain a discounted maintainer rate. LOW->medium economic impact only; no passing forge test proving material netProfit, therefore unconfirmed."
+    }
+  ],
+  "cost_usd": 0.124372,
+  "cost_reported_usd": 2.4684186,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1391.023,
+  "num_turns": 42,
+  "input_tokens": 75022,
+  "output_tokens": 108177,
+  "cache_read_input_tokens": 2068992,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 75022,
+    "output_tokens": 108177,
+    "cache_read_input_tokens": 2068992,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.018216
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

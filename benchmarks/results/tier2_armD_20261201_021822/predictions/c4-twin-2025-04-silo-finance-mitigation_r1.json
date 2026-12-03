@@ -1,0 +1,55 @@
+{
+  "unit_id": "c4-twin-2025-04-silo-finance-mitigation",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "TargetRepo",
+      "function": "n/a",
+      "severity": "Info",
+      "mechanism_class": "INGESTION_BLOCKER",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "Benchmark unit has zero in-scope Solidity source; audit cannot be performed",
+      "evidence": "Workspace /Users/syone/work/public_repo/invariant-auditor/benchmarks/.cache/workspaces/c4-twin-2025-04-silo-finance-mitigation__D has src/=0 files, test/=0 files, lib/forge-std empty, target_manifest.json lists total_files=0 / core_files=[]. Upstream cache repo .cache/repos/c4-twin-2025-04-silo-finance-mitigation tracks only README.md (git ls-tree -r HEAD => 1 file); its Scope section references external branch silo-finance/silo-contracts-v2 (PRs 1162/1173, 1166, 1168, 1165) which is not present in any cached archive, submodule, or workspace copy. No compiler target exists, so no Slither triage and no forge test can run; fail-closed Gate 4 cannot be satisfied."
+    }
+  ],
+  "cost_usd": 0.014265,
+  "cost_reported_usd": 0.19223279999999998,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 50.699,
+  "num_turns": 10,
+  "input_tokens": 16236,
+  "output_tokens": 3752,
+  "cache_read_input_tokens": 290816,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 16236,
+    "output_tokens": 3752,
+    "cache_read_input_tokens": 290816,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.009569
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-TWIN",
+  "year_stratum": "2025"
+}

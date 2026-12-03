@@ -1,0 +1,75 @@
+{
+  "unit_id": "matched-dl-arrakis-modular-arbitrum",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "RenderController (0x1Cc0Adff599F244f036a5C2425f646Aef884149D) / PrivateVaultNFT",
+      "function": "initialize(address) / setRenderer(address)",
+      "severity": "High",
+      "mechanism_class": "Missing access control / uninitialized-owner takeover window",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "RenderController deployed without constructor-time initialization; first caller can seize owner and install an arbitrary metadata renderer",
+      "evidence": "PrivateVaultNFT constructor does `renderController = address(new RenderController())` but never calls `initialize()`; `RenderController.initialize` is OZ `initializer`-guarded so the FIRST caller wins. Cold-context PoC (test/PoC.t.sol::test_renderController_takeover, test_renderController_secondInitReverts, test_tokenUri_hijacked_after_takeover) PASSES (4/4): unprivileged attacker calls `initialize(attacker)` -> becomes owner, installs MaliciousRenderer -> `PrivateVaultNFT.tokenURI` returns attacker-controlled string. HOWEVER live-fork test (test/PoCLive.t.sol::test_live_renderController_already_initialized) PASSES and shows the deployed 0x1Cc0... controller ALREADY has owner=0x77BADa8FC2A478f1bc1E1E4980916666187D0dF7 and a second `initialize(attacker)` reverts, so the window is closed on the actual Arbitrum target. Not exploitable at the deployed state; downgraded from `findings`."
+    },
+    {
+      "contract": "PrivateVaultNFT (0x44A801e7E2E073bd8bcE4bCCf653239Fa156B762)",
+      "function": "tokenURI(uint256)",
+      "severity": "Medium",
+      "mechanism_class": "Metadata liveness / unset renderer DoS",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Live RenderController has renderer == address(0), so tokenURI reverts for all private-vault NFTs",
+      "evidence": "Live-fork test (test/PoCLive.t.sol::test_live_tokenUri_reverts) PASSES against https://arb1.arbitrum.io/rpc: `RenderController.renderer() == 0x0`, and `PrivateVaultNFT.tokenURI(<first private vault tokenId>)` reverts with empty data. Cast confirms renderer()==0 on 0x1Cc0Adff599F244f036a5C2425f646Aef884149D. Impact is broken on-chain metadata for all 36 private-vault NFTs \u2014 NOT a withdrawal/exit freeze, no fund loss, no solvency break \u2014 so it does not satisfy the Critical/High LIVENESS_FREEZE bar (which requires a normal user withdraw/exit revert)."
+    },
+    {
+      "contract": "ArrakisMetaVaultFactory (0x820FB8127a689327C863de8433278d6181123982)",
+      "function": "deployPrivateVault(...) -> _initManagement(vault, initManagementPayload_)",
+      "severity": "Unconfirmed",
+      "mechanism_class": "Untrusted calldata relayed to trusted manager via low-level call",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Permissionless deployPrivateVault appends caller-controlled initManagementPayload_ verbatim to manager.call(...)",
+      "evidence": "deployPrivateVault is permissionless (no _deployers gate, unlike deployPublicVault), and _initManagement does `manager.call(abi.encodeWithSelector(selector, vault_) ++ data_)` with attacker-supplied `data_`. A passing impact PoC requires the Manager implementation source (not in this closure), so no exploit is demonstrated; recorded only as a trust-boundary observation, not a confirmed finding."
+    }
+  ],
+  "cost_usd": 0.148349,
+  "cost_reported_usd": 2.9732604000000005,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 999.792,
+  "num_turns": 52,
+  "input_tokens": 60951,
+  "output_tokens": 131791,
+  "cache_read_input_tokens": 2711808,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 60951,
+    "output_tokens": 131791,
+    "cache_read_input_tokens": 2711808,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.019765
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

@@ -1,0 +1,41 @@
+{
+  "unit_id": "2024-04-hoppyfrogerc_exp",
+  "arm": "D",
+  "status": "timeout",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.019227,
+  "cost_reported_usd": null,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "stream_sum",
+  "duration_sec": 1800.036,
+  "num_turns": null,
+  "input_tokens": 68668,
+  "output_tokens": 1,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": "hard_timeout",
+  "token_usage": {
+    "input_tokens": 68668,
+    "output_tokens": 1,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.019227
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": null,
+    "served_by_anthropic": null,
+    "cost_basis": null,
+    "per_turn_effort_active": null
+  },
+  "parse_error": "stream_ended_without_result",
+  "attempt": 1
+}

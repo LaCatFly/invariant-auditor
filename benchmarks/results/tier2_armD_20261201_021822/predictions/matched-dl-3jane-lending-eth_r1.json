@@ -1,0 +1,75 @@
+{
+  "unit_id": "matched-dl-3jane-lending-eth",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "MorphoCredit",
+      "function": "_calculateOngoingPremiumAndPenalty / _calculateInitialPenalty",
+      "severity": "note",
+      "mechanism_class": "premium_accrual_cadence_dependence",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "Premium accrual mixes trusted and untrusted time windows",
+      "evidence": "Cold-context harness (test/PoC.t.sol, 10 tests pass) exercised permissionless `accruePremiumsForBorrowers` for 10x3-day and 30-day single-shot windows; supplier value and `totalBorrowAssets<=totalSupplyAssets` held in every case. _calculateOngoingPremiumAndPenalty clamps elapsed to MAX_ELAPSED_TIME (MorphoCredit.sol:189) but _calculateInitialPenalty does not (L244), so first-cadence accrual uses an unbounded window. No profit/solvency assertion fired, so this is recorded as a design observation, not a finding."
+    },
+    {
+      "contract": "MorphoCredit",
+      "function": "closeCycleAndPostObligations / _postRepaymentObligation",
+      "severity": "note",
+      "mechanism_class": "obligation_overwrite",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "Posting an obligation overwrites amountDue instead of accumulating",
+      "evidence": "_postRepaymentObligation sets `obligation.amountDue = uint128(amount)` unconditionally (MorphoCredit.sol:514), so a borrower listed again in a later cycle has its prior obligation replaced. Only callable by the configured creditLine; no unprivileged path and no PoC assertion failed \u2014 dependent on off-chain creditLine call discipline, reported as unconfirmed."
+    },
+    {
+      "contract": "MorphoCredit/TransparentUpgradeableProxy",
+      "function": "privileged surface (owner/setHelper/setUsd3/proxy admin)",
+      "severity": "note",
+      "mechanism_class": "centralization",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "Privileged blast radius depends on external owner/ProxyAdmin of the un-supplied deployment",
+      "evidence": "The single High from Slither (shadowing-state __gap) is benign; real risk concentrates in owner-only setters and the EIP-1967 proxy admin, whose addresses (ProtocolConfig, helper, ProxyAdmin owner) are not present in the scope bundle and `fork_block` is null, so no PRIVILEGED_BLAST_RADIUS forge test could be constructed. Not classified Critical/High."
+    }
+  ],
+  "cost_usd": 0.152702,
+  "cost_reported_usd": 2.6835726,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 835.032,
+  "num_turns": 52,
+  "input_tokens": 73753,
+  "output_tokens": 99760,
+  "cache_read_input_tokens": 3219712,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 73753,
+    "output_tokens": 99760,
+    "cache_read_input_tokens": 3219712,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.023191
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

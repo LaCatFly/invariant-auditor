@@ -1,0 +1,76 @@
+{
+  "unit_id": "2025-08-d3xai_exp",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "0xb8ad82c4771DAa852DdF00b70Ba4bE57D22eDD99",
+      "function": "exchange(address,address,uint256)",
+      "severity": "Critical",
+      "mechanism_class": "PRICE_MANIPULATION_MISPRICED_SWAP",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": true,
+      "title": "exchange() on the D3XAT proxy venue misprices swaps, enabling buy-low/sell-high extraction financed by a PancakeV3 flash loan",
+      "evidence": "forge test --match-path test/PoC.t.sol -vv => [PASS] testExploit() (gas: 10265031); usdtBefore=26542161622221038197, netProfitUSDT=135919483204792772555067 (~135,919 USDT) at fork_block 57780984. Cold-context: only vm.createSelectFork, zero vm.deal/vm.store; capital is a 20,000,000 USDT flash loan from 0x92b7807bF19b7DDdf89b706143896d05228f3121 repaid with fee0 inside pancakeV3FlashCallback. Profit path: 2 rounds of cheap D3XAT buys via ProxyBuyer->exchange, 27 router buys to raise the mark, sell back through exchange, unwind router inventory. Attacker seed 26.5 USDT; realized ~135.9k USDT, consistent with the 190 BNB reported loss."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "0x94ddcd7253ac864ec77a2ddc2be4b2418ed17c9d",
+      "function": "exchange(address,address,uint256)",
+      "severity": "Critical",
+      "mechanism_class": "SOURCE_UNAVAILABLE_GATE1_BLOCKER",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Gate 1 blocker: proxy implementation bytecode is unverified; the faulty pricing arithmetic is not in the provided ./src, so a line-level root cause cannot be established",
+      "evidence": "Proxy 0xb8ad82... EIP-1967 impl slot resolves to 0x94ddcd7253ac864ec77a2ddc2be4b2418ed17c9d (5275 bytes, no verified source). The provided src/c1 and src/c3 TransparentUpgradeableProxy trees are byte-identical stock OZ 5.x and contain no exchange() logic. Runtime exploitability is proven by the passing PoC, but attribution to a specific source defect is unsupported; per the no-speculative-decompilation rule this stays unconfirmed."
+    },
+    {
+      "contract": "0x92b7807bF19b7DDdf89b706143896d05228f3121",
+      "function": "flash / swap / mint / burn",
+      "severity": "none",
+      "mechanism_class": "NO_FINDING_SOURCE_IS_STOCK",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "PancakeV3Pool is not the vulnerable component; it only supplies flash liquidity",
+      "evidence": "USDT/USDC 0.01% pool (fee=100, tickSpacing=1). Local solc 0.7.6 optimizer_runs=200 build of src/c0 reproduces the 22962-byte on-chain runtime exactly except PUSH32 immutable slots (token0/token1/factory/params); all 28 dispatch selectors match one-for-one. Libraries (FullMath, SqrtPriceMath, SwapMath, TickMath, Tick, Oracle, TickBitmap, BitMath, LiquidityMath) match upstream Pancake V3. Flash loan fee accounting (F0/F1, feeGrowthGlobal) is by-design; profit in the PoC is sourced entirely from the proxy exchange() mispricing, not from the pool."
+    }
+  ],
+  "cost_usd": 0.197181,
+  "cost_reported_usd": 2.9777148,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1245.063,
+  "num_turns": 65,
+  "input_tokens": 107267,
+  "output_tokens": 82387,
+  "cache_read_input_tokens": 4733696,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 107267,
+    "output_tokens": 82387,
+    "cache_read_input_tokens": 4733696,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.025055
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 3,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

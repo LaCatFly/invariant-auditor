@@ -1,0 +1,78 @@
+{
+  "unit_id": "matched-dl-aave-v4-base",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "HubInstance (0xf912a34a97e78eb2b68c602701aaf06226e0d2f6) / Hub.sol",
+      "function": "refreshPremium / _applyPremiumDelta",
+      "candidate_severity": "High",
+      "mechanism_class": "premium-share-value-neutrality / phantom-value inflation of LP claims",
+      "proof_class": "PROFIT_EXTRACTION (conditional)",
+      "gate_confirmed": false,
+      "title": "Premium-share inflation via refreshPremium requires an admin-registered spoke with riskPremiumThreshold == MAX",
+      "why_downgraded": "RIGGED PRIVILEGE, not an unprivileged path. The break only fires for a spoke the admin first registers via the restricted addSpoke with the type(uint24).max 'no-limit' sentinel. An unprivileged EOA can never reach it: every zero-config entry point reverts. With the default safe config riskPremiumThreshold == 0 the attack reverts. So it fails the cold-context gate and is reported here, not in findings.",
+      "evidence": "Ran with the REAL Aave V4 HubInstance behind a proxy-delegatecall (manifest fork_block is null, so no live fork state is available; protocol deployed locally). No vm.deal/vm.store \u2014 attacker capital comes only from the mock token's mint(). POSITIVE: `forge test --match-test test_PremiumInflationDrainsHonestLP -vv` PASSES only because admin pre-registered attacker with type(uint24).max threshold; spoke injects premiumShares=1e32 with offsetRayDelta = shares*drawnIndex (value 0 at t0: getAssetPremiumRay==0 asserted), warp 365d -> getAssetPremiumRay==5e33 phantom ray, attacker claim 4.995e24 vs 1e21 deposit, remove() returns 1.001e24 (full liquidity) for a 1e21 deposit. NEGATIVE DISCRIMINATORS THAT FAIL THE GATE: `forge test --match-contract ThresholdDiscriminate` test_StrictThresholdBlocksPremiumInflation PASSES (riskPremiumThreshold==0 -> refreshPremium reverts InvalidPremiumChange: premiumShares 1e32 > drawnShares(0)*0); `forge test --match-contract UnprivilegedSurface` all 5 PASS (unregistered add/refreshPremium/draw/remove/addSpoke all revert SpokeNotActive / AccessManagedUnauthorized). Full suite: 13 passed, 0 failed. Final disposition: unconfirmable as an unprivileged Critical/High; it is a trusted-spoke configuration concern (do not grant MAX riskPremiumThreshold to untrusted spokes), not a permissionless exploit."
+    },
+    {
+      "contract": "HubInstance / ProxyAdmin / TransparentUpgradeableProxy",
+      "function": "addAsset, addSpoke, sweep, reclaim, mintFeeShares, transferOwnership, upgradeAndCall",
+      "candidate_severity": "High",
+      "mechanism_class": "access-control / privileged surface",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "All privileged/admin functions are correctly gated; no zero-delay unprivileged path found",
+      "why_downgraded": "No candidate reached the PoC gate. Every restricted function (addAsset/addSpoke/updateAssetConfig/setInterestRateData/mintFeeShares/eliminateDeficit) is behind OZ AccessManaged `restricted`; sweep/reclaim additionally require caller == asset.reinvestmentController (unset by default, and updateAssetConfig forbids swept>0 while controller is 0). The proxy is unmodified OZ TransparentUpgradeableProxy v5.5.0 with an immutable admin + ProxyAdmin.onlyOwner; ProxyAdmin ownership is not obtainable permissionlessly.",
+      "evidence": "`forge test --match-contract UnprivilegedSurface -vv` -> 5/5 PASS: unregistered callers revert on add, refreshPremium, draw, remove, addSpoke (SpokeNotActive / AccessManagedUnauthorized). `forge test --match-test testRestrictedFunctionsRevert` PASS (mintFeeShares/updateAssetConfig revert AccessManagedUnauthorized). Prior independent harness `.pocroot/test/Audit.t.sol` -> 21/21 PASS incl. test_AttackerCannotUpgrade, test_CannotReinitialize, test_AttackerCannotSweepReclaim. No passing forge test establishes an unprivileged blast-radius path, so this cannot be reported as High."
+    },
+    {
+      "contract": "HubInstance / AssetLogic / WadRayMath / SharesMath / Premium",
+      "function": "add/remove/draw/restore/reportDeficit/accrue/getUnrealizedFees",
+      "candidate_severity": "High",
+      "mechanism_class": "rounding-error / solvency (reservoir vs claims)",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Rounding is consistently protocol-favorable; no solvency/dust-share-inflation break found",
+      "why_downgraded": "No candidate survived. Share conversions round down on deposits/mints-out and up on withdrawals/shares-in; VIRTUAL_ASSETS/VIRTUAL_SHARES (1e6) mitigate the classic first-depositor inflation attack; withdraw is capped by real liquidity (`amount <= liquidity`) and token balance. Static triage produced ZERO High/Medium Slither findings (124 informational only; detectors divide-before-multiply/reentrancy-* were all no-impact on the accounting path).",
+      "evidence": "`slither . --filter-paths 'lib|test'` -> 0 High, 0 Medium, 124 informational. `forge test --match-test testShareInflationSandwichNoProfit` PASS (dust depositor cannot profit past minted 1 wei; victim not diluted). `forge test --match-test testCoreSolvencyInvariant` PASS (liquidity >= totalAddedAssets). `forge test --match-test testInterestAccrualKeepsClaimsCovered` PASS (claims <= liquidity + receivables, no free value). `forge test --match-test 'testCannotOverWithdraw|test_PremiumInflationNoTimeNoProfit'` PASS (no over-withdraw; no t0 free value). Prior harness testFuzz_AddRemoveRoundTripNoProfit (256+ runs) PASS at bound [1e6,1e30]."
+    }
+  ],
+  "cost_usd": 0.168755,
+  "cost_reported_usd": 2.7302603999999997,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 678.034,
+  "num_turns": 57,
+  "input_tokens": 96352,
+  "output_tokens": 87826,
+  "cache_read_input_tokens": 3746048,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 96352,
+    "output_tokens": 87826,
+    "cache_read_input_tokens": 3746048,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.025021
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2026"
+}

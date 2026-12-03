@@ -1,0 +1,75 @@
+{
+  "unit_id": "matched-dl-flying-tulip-lend-bsc",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "ftYieldWrapper (proxy impl 0x316002e482af5e621f9d6de2e30b360954354349)",
+      "function": "setStrategy / confirmStrategy (self-registration)",
+      "severity": "Low",
+      "mechanism_class": "privileged-misconfiguration-dos",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Wrapper can be registered as its own strategy, making valueOfCapital() recurse and revert",
+      "evidence": "forge test --match-contract PoC5SelfStrategy: PASS test_SelfRegistrationBricksValuation. Wrapper's auto token() getter passes setStrategy's token check; with strategyDelayConfig==0 (live value confirmed 0) strategyManager + treasury confirm in same block. Result: valueOfCapital() self-recurse reverts. Downgraded: requires TWO privileged roles (strategyManager AND treasury), not an unprivileged path; and it is a valuation/DoS revert rather than backing<claims or value extraction. Does not meet the fail-closed Critical/High gate."
+    },
+    {
+      "contract": "ftYieldWrapper",
+      "function": "withdrawUnderlying",
+      "severity": "Low",
+      "mechanism_class": "share-vs-token-accounting-asymmetry",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "withdrawUnderlying decrements `remaining` by shares (`toExit`) while transferring `got` position tokens; lossy exit silently shortchanges caller",
+      "evidence": "Code at ftYieldWrapper.sol:792 `remaining -= toExit;` then transfers `got` (line 793). A lossy strategy (got<toExit) would debit the request by shares but deliver fewer tokens. Downgraded: function is onlyPutManagerOrDepositor (depositor = PositionsManager), so no unprivileged attacker path; invariant fuzz testFuzz_BackingInvariant and PoC2/PoC3 show backing>=claims holds and the path is role-gated."
+    },
+    {
+      "contract": "ftYieldWrapper",
+      "function": "deploy / forceWithdrawToWrapper",
+      "severity": "Info",
+      "mechanism_class": "accounting-counter-drift",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "`deployed` / `deployedToStrategy` counters can drift above real position on lossy or over-returning strategies",
+      "evidence": "deploy() increments `deployed`; withdraw paths clamp reductions to `received`, so on strategy loss the counter stays high. Counter is informational only (gates removeStrategy), not used in value/mint math; no backing<claims break observed in testFuzz_BackingInvariant (256 runs). Not an unprivileged Critical/High."
+    }
+  ],
+  "cost_usd": 0.15944,
+  "cost_reported_usd": 2.931881999999999,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 883.33,
+  "num_turns": 55,
+  "input_tokens": 68229,
+  "output_tokens": 116533,
+  "cache_read_input_tokens": 3264000,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 68229,
+    "output_tokens": 116533,
+    "cache_read_input_tokens": 3264000,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.02207
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2026"
+}

@@ -1,0 +1,75 @@
+{
+  "unit_id": "matched-dl-unitas-usdu-bsc",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "USDu (0xeA953eA6634d55dAC6697C436B1e81A679Db5882)",
+      "function": "setMinter(address) / mint(address,uint256)",
+      "severity": "informational-centralization",
+      "mechanism_class": "privileged-mint-authority",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Owner can appoint itself minter and mint unbounded unbacked supply in a single zero-delay tx",
+      "evidence": "forge test --match-test test_ownerUnilateralMintInflatesSupply PASSED: owner setMinter(self)+mint(alice,1_000_000e18) increases totalSupply by exactly 1_000_000e18 with no cap and no collateral/backing check. This is the contract's declared design ('Only a single approved minter can mint'), so it is a trust-model/centralization property, not an unprivileged exploit; a compromised owner/minter key yields an unbacked-mint blast radius. No attacker-controlled path exists (test_outsiderCannotMint, test_outsiderCannotSetMinter both PASS via OnlyMinter / 'caller is not the owner'). Downgraded per Iron Rule: no unprivileged PROFIT_EXTRACTION / SOLVENCY_OR_INVARIANT_BREAK / LIVENESS_FREEZE receipt."
+    },
+    {
+      "contract": "USDu (0xeA953eA6634d55dAC6697C436B1e81A679Db5882)",
+      "function": "setMinter(address)",
+      "severity": "low",
+      "mechanism_class": "missing-zero-address-check",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "setMinter accepts address(0), halting all minting until owner re-sets it",
+      "evidence": "Slither missing-zero-check on setMinter (src/contracts/USDu.sol#23). forge test --match-test test_ownerCanBrickMintingByZeroMinter PASSED: after setMinter(address(0)), mint reverts with OnlyMinter because msg.sender can never equal address(0). Owner-recoverable (unbounded re-set, no delay), so it is a self-inflicted admin foot-gun, not a user-facing withdrawal freeze; transfers/burns remain fully functional. Not a Critical/High."
+    },
+    {
+      "contract": "src/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "mulDiv(uint256,uint256,uint256)",
+      "severity": "false-positive",
+      "mechanism_class": "bitwise-xor-in-hensen-seed",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Slither 'incorrect-exp' High on Math.mulDiv is the canonical OZ v4.9.0 Newton-Raphson seed",
+      "evidence": "src/@openzeppelin/contracts/utils/math/Math.sol#116 uses `uint256 inverse = (3 * denominator) ^ 2;` \u2014 the documented Remco Bloemen / Uniswap mulDiv Hensel-lifting seed, byte-identical to upstream OpenZeppelin v4.9.0 (verified against on-chain Etherscan bundle: zero diff across all 21 sources). VerifiedFalsePositive; mulDiv is not on USDu's mint/redeem path anyway."
+    }
+  ],
+  "cost_usd": 0.044325,
+  "cost_reported_usd": 0.6902904,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 213.762,
+  "num_turns": 27,
+  "input_tokens": 30820,
+  "output_tokens": 20512,
+  "cache_read_input_tokens": 967168,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 30820,
+    "output_tokens": 20512,
+    "cache_read_input_tokens": 967168,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.012678
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

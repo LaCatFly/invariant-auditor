@@ -1,0 +1,80 @@
+{
+  "unit_id": "c4-2024-05-bakerfi",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "StrategyAAVEv3 (StrategyLeverage.onFlashLoan)",
+      "function": "onFlashLoan",
+      "severity": "Critical",
+      "mechanism_class": "missing_callback_initiator_authentication / arbitrary-value-recipient",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": true,
+      "title": "Unauthenticated onFlashLoan callback lets any attacker unwind a leveraged strategy and send the proceeds to an arbitrary receiver",
+      "evidence": "forge test --match-contract PoC -vv => [PASS] test_UnauthenticatedFlashLoanDrainsCollateral (gas 394725): attacker ETH profit = 45705032704000000000 wei (~45.7 ETH) starting from 0 ETH and 0 token approvals (assertEq(attacker.balance,0), assertEq(weth.allowance(attacker,flashLender),0)); collateral drained = 39603410838016000000 cbETH, residual stranded WETH debt = 35705032704000000000; [PASS] test_BlindAmountDrainsPosition: profit = 45705032704000000000 wei with attacker-supplied arbitrary withdraw amount. Cold-context clean: no vm.deal/vm.store on the attacker path (only mock DEX/AAVE liquidity and the victim owner are funded). Slither corroborates: High 'arbitrary-send-erc20' at BalancerFlashLender.sol:98. Root cause: BalancerFlashLender.receiveFlashLoan forwards msg.sender(=lender) as the `initiator` and the protocol target/action/receiver as attacker-supplied userData (BalancerFlashLender.sol:109-123); StrategyLeverage.onFlashLoan (StrategyLeverage.sol:289-310) only checks msg.sender==flashLender and initiator==address(this), both of which the adapter supplies, so it executes FlashLoanAction.PAY_DEBT_WITHDRAW with an attacker-chosen `receiver`, `originalAmount`, and `repayAmount`. No _flashLoanArgsHash / per-call authentication exists. Since _repayAndWithdraw (StrategyLeverage.sol:688-713) repays debt, withdraws the strategy's entire collateral, and sendValue()s `wETHAmount - repayAmount - fee` to the caller-supplied receiver, an unprivileged attacker recovers the strategy owner's equity (and, via the loan amount, the borrowed principal) with zero capital \u2014 breaking backing>=claims (solvency invariant)."
+    },
+    {
+      "contract": "StrategyAAVEv3 (StrategyLeverage._undeploy/_repayAndWithdraw)",
+      "function": "_repayAndWithdraw",
+      "severity": "Critical",
+      "mechanism_class": "unauthenticated_total-position-unwind / solvency break",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": true,
+      "title": "Same unauthenticated callback drives full collateral withdrawal leaving the position's AAVE debt stranded (backing < claims)",
+      "evidence": "forge test --match-contract PoC -vv => [PASS] test_UnauthenticatedFlashLoanDrainsCollateral: after a single attacker transaction, pool.getReserveData(cbETH).aTokenAddress balance of the strategy == 0 (assertEq(_collateralBalance(),0)) while variableDebtToken balance remains 35705032704000000000 (>0, assertGt(_debtBalance(),0)). The vault's totalAssets/backing collapses to 0 for outstanding claims \u2014 the protocol PAI solvency invariant backing>=claims is violated. Same receipts as the PROFIT_EXTRACTION finding above (attacker profit 45.7 ETH, cold-context, no rigged state)."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "StrategyAAVEv3 (StrategyLeverage._getPosition)",
+      "function": "_getPosition",
+      "candidate_severity": "Medium",
+      "title": "Stale-price guard uses OR across ETH and collateral oracles",
+      "reason_not_confirmed": "StrategyLeverage.sol:453-460 reverts PriceOutdated only when BOTH ethPrice and collateralPrice are stale (logical OR of freshness checks), so a stale price on one feed passes if the other is fresh. Not proven Critical/High: for Pyth-backed oracles getSafeLatestPrice() internally calls getPriceNoOlderThan and reverts on stale data, bounding the impact; would require a custom oracle lacking internal freshness enforcement. No PoC built."
+    },
+    {
+      "contract": "RebaseLibrary",
+      "function": "toBase/toElastic",
+      "candidate_severity": "Low",
+      "title": "divide-before-multiply precision loss in share math",
+      "reason_not_confirmed": "Slither Medium 'divide-before-multiply' at RebaseLibrary.sol:32,48. Rounding/precision drift only; no concrete Critical/High extraction path demonstrated and no PoC built."
+    }
+  ],
+  "cost_usd": 0.057751,
+  "cost_reported_usd": 0.8112155999999999,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 261.284,
+  "num_turns": 21,
+  "input_tokens": 85909,
+  "output_tokens": 18329,
+  "cache_read_input_tokens": 928512,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 85909,
+    "output_tokens": 18329,
+    "cache_read_input_tokens": 928512,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.01859
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2024"
+}

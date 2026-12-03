@@ -1,0 +1,85 @@
+{
+  "unit_id": "matched-dl-reservoir-protocol-arbitrum",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "VaultV2 (0xbeeff1D5dE8F79ff37a151681100B039661da518)",
+      "function": "setIsAllocator / addAdapter / allocate",
+      "severity": "High",
+      "mechanism_class": "Privileged role drain under default-zero timelocks",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Curator can drain all assets in one tx when timelocks left at their zero default",
+      "evidence": "test_zeroTimelockCuratorDrain PASSED (forge test --match-path test/PoC.t.sol) but only AFTER granting the attacker the curator role via vault.setCurator(attacker) \u2014 a rigged role grant, not an unprivileged path. Contract NatSpec states timelocks are zero at creation deliberately ('useful to set up the vault quickly'), so this is documented deployment-config risk, not an attacker-reachable Critical/High. Fails the cold-context unprivileged requirement -> unconfirmed."
+    },
+    {
+      "contract": "VaultV2",
+      "function": "deallocateInternal",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20 (Slither)",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Slither High: safeTransferFrom(asset, adapter, address(this), assets) uses adapter as arbitrary `from`",
+      "evidence": "Slither High arbitrary-send-erc20 at VaultV2.sol#596-613. This is by-design: adapters must grant the vault an approval in deallocate (documented adapter spec line 71). Only exploitable if a malicious/compromised adapter is in the registry+isAdapter set \u2014 requires a privileged add. No unprivileged PoC produced."
+    },
+    {
+      "contract": "VaultV2",
+      "function": "forceDeallocate",
+      "severity": "High",
+      "mechanism_class": "Liveness griefing (third-party penalty withdrawal on victim's behalf)",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Third party invoking forceDeallocate(_, _, _, victim) could grief victim",
+      "evidence": "test_forceDeallocateGriefing confirms forceDeallocate reverts on oversized assets and victim's normal redeem(50e18) still succeeds; test_forceDeallocatePenaltyNotExtractableByCaller confirms the 2e18 penalty stays in the vault and caller balance is unchanged. No freeze and no extraction -> not a High/Critical."
+    },
+    {
+      "contract": "VaultV2",
+      "function": "deposit / accrueInterest",
+      "severity": "High",
+      "mechanism_class": "Donation / first-depositor share-price inflation",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Direct-donation inflation of share price",
+      "evidence": "test_donationCannotInflateSharePrice and test_firstDepositorInflation PASSED: convertToAssets(1e18) is unchanged after a 10,000e18 donation (accrueInterest clamps via maxTotalAssets and firstTotalAssets), attacker redeems for <= deposited+donated (virtual shares + decimal offset block the classic inflation). Attack defended."
+    }
+  ],
+  "cost_usd": 0.088945,
+  "cost_reported_usd": 1.4268204,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 325.347,
+  "num_turns": 40,
+  "input_tokens": 50599,
+  "output_tokens": 45127,
+  "cache_read_input_tokens": 1993728,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 50599,
+    "output_tokens": 45127,
+    "cache_read_input_tokens": 1993728,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.017804
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

@@ -1,0 +1,126 @@
+{
+  "unit_id": "matched-dl-bitway-earn-bsc",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "0x5C4a6903732532eeB3AE0803e062d8AE25d52BD1",
+      "function": "requestClaim/claim",
+      "severity": "Critical",
+      "mechanism_class": "Unbacked reward accrual drains principal (first-come-first-served insolvency)",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": true,
+      "title": "Unfunded reward accrual lets the first depositor exit with profit paid from other depositors' principal",
+      "evidence": "forge test --match-contract PoC --match-test test_P1_profit_extraction_first_come -vv \u2192 [PASS]. Two depositors stake 10,000e18 each at rewardRate=1000 (10% APY). After 365 days Alice exits full: netProfit = 999315537303216974674 wei (~+9.99%) above principal, vault backing left = 9000684462696783025326 wei while Bob is still owed 10999315537303216974674 wei. netProfit > 0 with no funded reward pool and no privileged role."
+    },
+    {
+      "contract": "0x5C4a6903732532eeB3AE0803e062d8AE25d52BD1",
+      "function": "stake/_getExchangeRate/_getClaimableRewards",
+      "severity": "High",
+      "mechanism_class": "Share price inflated by phantom (unbacked) rewards",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": true,
+      "title": "Aggregate redeemable claims exceed token backing (backing < claims)",
+      "evidence": "forge test --match-contract PoC --match-test test_P2_solvency_invariant_break -vv \u2192 [PASS]. Alice claimable 10999315537303216974674 + Bob claimable 10999315537303216974674 = 21998631074606433949348 vs vault backing 20000000000000000000000; assertGt(sumClaims, backing) passes. Rewards are never transferred into the vault by any function, so liabilities structurally exceed assets at any rewardRate>0."
+    },
+    {
+      "contract": "0x5C4a6903732532eeB3AE0803e062d8AE25d52BD1",
+      "function": "claim",
+      "severity": "High",
+      "mechanism_class": "Insolvency-induced withdrawal freeze",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": true,
+      "title": "After the first depositor exits, the remaining depositor's normal claim() reverts",
+      "evidence": "forge test --match-contract PoC --match-test test_P3_liveness_freeze_drained_claimant -vv \u2192 [PASS]. Alice (first mover) requests+claims full balance; Bob then requestClaim(max)+claim() reverts via vm.expectRevert because settlement layer can no longer pull the owed amount from the drained vault. Normal user exit path is frozen."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "0x5C4a6903732532eeB3AE0803e062d8AE25d52BD1",
+      "function": "claim",
+      "severity": "High",
+      "mechanism_class": "Reported-vs-actual withdrawal mismatch on a partial claim spanning reward+principal",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "_handleWithdraw returns totalAmount=_amount while ClaimItem.principal/reward split under-reports the principal portion",
+      "evidence": "Observed: partial requestClaim(10,500e18) after 365d reports principalAmount=9500684462696783025326, rewardAmount=999315537303216974674 (sum 10499999999999999999999) yet pays 10,500e18. The claim reverted in-harness only because the vault physically held 10,000e18 (same insolvency); no clean stand-alone passing receipt isolating a distinct fund loss, so not promoted to findings."
+    },
+    {
+      "contract": "0x5C4a6903732532eeB3AE0803e062d8AE25d52BD1",
+      "function": "flashWithdrawWithPenalty",
+      "severity": "High",
+      "mechanism_class": "Cross-function reentrancy on userAssetsInfo during token transfer",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "State updated after IERC20.safeTransfer in flashWithdrawWithPenalty",
+      "evidence": "Slither reentrancy-no-eth flags flashWithdrawWithPenalty/requestClaim/stake; requires a non-standard (callback) ERC20 to exploit. Not demonstrated with a passing PoC on standard-token assumptions; left unconfirmed."
+    },
+    {
+      "contract": "0x5C4a6903732532eeB3AE0803e062d8AE25d52BD1",
+      "function": "constructor",
+      "severity": "High",
+      "mechanism_class": "Uninitialized implementation / no proxy-init guard",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Contract deployed non-upgradeable in source; on-chain proxy status unverified",
+      "evidence": "target_manifest.json has fork_block=null so no live on-chain verification was possible. Constructor sets roles/custodian directly (no initializer) suggesting a non-proxy deployment; cannot confirm a zero-delay controller extraction path without live state, so not promoted."
+    },
+    {
+      "contract": "0x5C4a6903732532eeB3AE0803e062d8AE25d52BD1",
+      "function": "cancelClaim",
+      "severity": "Medium",
+      "mechanism_class": "LP-share/accounting desync on cancel (re-mints for principal+reward)",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "cancelClaim re-mints LP and restores balances without re-transferring tokens",
+      "evidence": "Code review: cancelClaim adds back stakedAmount/accumulatedReward and mints (principal+reward)/rate LP; the canceled ClaimItem is deleted before validations and the burn from requestClaim is only partially undone. No executed PoC showing an incremental exploit beyond the already-proven unbacked-reward insolvency, so unconfirmed."
+    },
+    {
+      "contract": "0x5C4a6903732532eeB3AE0803e062d8AE25d52BD1",
+      "function": "transferOrTransferFrom/_assetsInfoUpdate",
+      "severity": "Low",
+      "mechanism_class": "Proportional-truncation round-down on LP transfer",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "1-wei LP transfer moves no value (delta truncates to 0), repeatable dust griefing",
+      "evidence": "forge test --match-contract VaultDiag2 --match-test test_diag_transfer_rounding \u2192 [PASS] showed claims unchanged for a 1-wei transfer (deltaStaked/deltaReward truncate to 0). Impact is dust-level only and subsumed by the main insolvency; not a standalone Critical/High."
+    }
+  ],
+  "cost_usd": 0.136708,
+  "cost_reported_usd": 2.4003066000000004,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 733.194,
+  "num_turns": 55,
+  "input_tokens": 73064,
+  "output_tokens": 89103,
+  "cache_read_input_tokens": 2815232,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 73064,
+    "output_tokens": 89103,
+    "cache_read_input_tokens": 2815232,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.018199
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2026"
+}

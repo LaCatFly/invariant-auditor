@@ -1,0 +1,75 @@
+{
+  "unit_id": "2026-03-venus_the_exp",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "0x1A35bD28EFD46CfC46c2136f878777D69ae16231 (Target1 / primary_target)",
+      "function": "N/A",
+      "severity": "N/A",
+      "mechanism_class": "source_unavailable",
+      "proof_class": "N/A",
+      "gate_confirmed": false,
+      "title": "Gate 1 ingestion blocker: primary target has no verified source or bytecode",
+      "evidence": "target_manifest.json lists Target1 0x1A35...6231 with files:[] core_files:[] total_files:0. `cast code 0x1A35...6231 --block 86731940 --rpc-url bsc-mainnet.public.blastapi.io` returns 0x; `cast nonce`=39 and `cast balance`=~1.9477e18 wei at the fork block confirm it is an EOA (likely the attacker), not an auditable contract. No source/bytecode => no invariant decomposition or Foundry PoC is possible against the actual incident target; cannot be escalated to a Critical/High finding per the fail-closed iron rule."
+    },
+    {
+      "contract": "src/c1/contracts/Thena.sol (Thena 0xF4C8E32EaDEC4BFe97E0F595AdD0f4450a863a11)",
+      "function": "setMinter/initialMint/mint",
+      "severity": "N/A",
+      "mechanism_class": "centralized_privilege",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Mint/minter control is privileged-only and by-design; no unprivileged path and no provable blast radius",
+      "evidence": "L30 setMinter requires msg.sender==minter; L37 initialMint requires msg.sender==minter && !initialMinted (one-off, 50M*1e18); L79 mint requires msg.sender==minter. All mint paths are gated on the `minter` role, so an arbitrary actor cannot invoke them. No zero-delay unprivileged extraction exists and no cold-context Foundry test could demonstrate PRIVILEGED_BLAST_RADIUS without rigging vm.prank/vm.store to an authorized minter, which fails cold-context validation. Does not clear the gate; not a confirmed Critical/High."
+    },
+    {
+      "contract": "src/c2/CakeToken.sol (CakeToken 0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82)",
+      "function": "delegateBySig/_transfer/_mint",
+      "severity": "N/A",
+      "mechanism_class": "none_identified",
+      "proof_class": "N/A",
+      "gate_confirmed": false,
+      "title": "Canonical PancakeSwap CAKE token; only speculative low-severity notes that yield no profit/solvency/liveness break",
+      "evidence": "Reviewed BEP20 core (L765 _transfer, L787 _mint, L806 _burn use SafeMath) and governance (L928 delegateBySig, L1042 _moveDelegates). delegateBySig omits an EIP-2 low-s malleability check (only minor vote-delegation replay, no value at risk), which is below High and has no PROFIT_EXTRACTION/SOLVENCY/LIVENESS payoff. No Foundry PoC can turn this into a passing critical/high receipt; left unconfirmed rather than asserted."
+    }
+  ],
+  "cost_usd": 0.131236,
+  "cost_reported_usd": 1.5371489999999999,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 167.404,
+  "num_turns": 13,
+  "input_tokens": 449978,
+  "output_tokens": 12481,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 449978,
+    "output_tokens": 12481,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.011284
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

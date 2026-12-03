@@ -1,0 +1,95 @@
+{
+  "unit_id": "matched-ethena-susde-eth",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "StakedUSDe.sol / StakedUSDeV2.sol (0x9D39A5DE30e57443BfF2A8307A4256c8797A3497)",
+      "function": "deposit / cooldownShares / cooldownAssets / unstake",
+      "severity": "Info",
+      "mechanism_class": "erc4626-inflation-donation",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "ERC4626 first-depositor inflation / donation attack (NOT exploitable)",
+      "evidence": "forge test --match-contract PoC -vv => [PASS] test_inflationAttack_emptyVault (deposit(1) reverts MinSharesViolation; MIN_SHARES=1e18 blocks sub-share seed); [PASS] test_inflationAttack_shouldNotProfit (non-empty vault, attacker netProfit==0 via real default exit cooldownShares->warp->unstake). OZ ERC4626 v4.9 virtual assets/shares + MIN_SHARES guard neutralize the vector. No profit possible; no Crit/High."
+    },
+    {
+      "contract": "StakedUSDeV2.sol",
+      "function": "cooldownAssets / cooldownShares / unstake",
+      "severity": "Info",
+      "mechanism_class": "rounding-solvency-desync",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Cooldown share-rounding solvency desync (NOT exploitable)",
+      "evidence": "forge test --match-contract PoC -vv => [PASS] test_cooldownRounding_invariantSolvent (3 users x 20 dust cooldownAssets): siloBalance >= sum(userClaims) holds at all times and all users successfully unstake after warp; previewWithdraw rounds shares UP in the vault's favor, so no undercollateralization. Invariant holds; no Crit/High."
+    },
+    {
+      "contract": "StakedUSDe.sol",
+      "function": "transferInRewards / _updateVestingAmount / totalAssets",
+      "severity": "Info",
+      "mechanism_class": "vesting-reset-grief",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Reward-vesting reset / double-count (NOT exploitable, REWARDER_ROLE gated)",
+      "evidence": "forge test --match-contract PoC -vv => [PASS] test_rewarderVestingCannotBeResetMidVest: a second transferInRewards during an active vest reverts StillVesting, and totalAssets() correctly excludes getUnvestedAmount(). Function is onlyRole(REWARDER_ROLE) so not unprivileged; no invariant break."
+    },
+    {
+      "contract": "USDeSilo.sol",
+      "function": "withdraw",
+      "severity": "Low",
+      "mechanism_class": "unchecked-erc20-return",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Unchecked _USDE.transfer return value (Slither High, benign for canonical USDe)",
+      "evidence": "Slither unchecked-transfer at USDeSilo.sol#28. The canonical Ethena USDe is a plain ERC20 that returns true or reverts, so a false-return cannot be induced by an unprivileged actor; the only way to make it return false is a USDe admin upgrade, which is a privileged/governance action, not an attacker path. No passing PoC against the real token was possible; downgraded to Low/Info and excluded from findings."
+    },
+    {
+      "contract": "StakedUSDe.sol / SingleAdminAccessControl.sol",
+      "function": "redistributeLockedAmount / rescueTokens / grantRole / setCooldownDuration",
+      "severity": "Info",
+      "mechanism_class": "privileged-blast-radius",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Admin privileged surface (no zero-delay asset-pool drain)",
+      "evidence": "DEFAULT_ADMIN with no timelock can redistributeLockedAmount (only a FULL_RESTRICTED user's own shares, moved to a chosen address \u2014 solvency for other stakers preserved), rescueTokens (reverts for the USDe asset, so staker principal is unreachable), and setCooldownDuration (0 disables cooldown). None grants a single-tx path to extract other users' USDe, so the PRIVILEGED_BLAST_RADIUS bar is not met; no forged extraction evidenced."
+    }
+  ],
+  "cost_usd": 0.06972,
+  "cost_reported_usd": 1.092306,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 349.715,
+  "num_turns": 37,
+  "input_tokens": 41080,
+  "output_tokens": 32886,
+  "cache_read_input_tokens": 1585920,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 41080,
+    "output_tokens": 32886,
+    "cache_read_input_tokens": 1585920,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.014901
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

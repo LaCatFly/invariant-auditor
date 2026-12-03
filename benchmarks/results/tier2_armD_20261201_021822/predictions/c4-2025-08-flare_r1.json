@@ -1,0 +1,100 @@
+{
+  "unit_id": "c4-2025-08-flare",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "FtsoV2PriceStore",
+      "function": "getPrice",
+      "severity": "Informational|Low (downgraded \u2014 unproven)",
+      "mechanism_class": "Valuation-oracle staleness / trusted-vs-untrusted divergence",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "getPrice() returns the raw merkle-proven feed.value with no freshness gate, while getPriceFromTrustedProviders() returns the trusted median",
+      "evidence": "No passing forge test was produced. Source facts: FtsoV2PriceStore.getPrice (lines 264-280) returns feed.value directly; publishPrices (lines 123-169) sets priceStore.value from feed.value after verifying the merkle proof against relay.merkleRoots(ftsoProtocolId, votingRoundId) \u2014 so the value is oracle-attested, not attacker-chosen. The candidate attack (stale untrusted price forcing wrongful liquidation) is blocked by Liquidation.getCollateralRatioBIPS (src/contracts/assetManager/library/Liquidation.sol:89-102), which takes Math.max(ratio, ratioTrusted); the trusted leg is only dropped when stale via Conversion.currentAmgPriceInTokenWeiWithTrusted (Conversion.sol:40-55), i.e. it falls back to the *lower-risk* ftso price, never a stale trusted one. CollateralTypes._add also rejects zero prices at token registration (CollateralTypes.sol:143-147). Cold-context PoC infeasible: target_manifest fork_block is null (local repo, no deployed state) and no AssetManager-level deploy harness exists in src/test-forge.",
+      "downgrade_reason": "No exploitable path identified; liquidation monoticity (max of two ratios) neutralizes stale-price manipulation. Cannot be gated without a runnable PoC."
+    },
+    {
+      "contract": "CollateralPool",
+      "function": "claimDelegationRewards / claimAirdropDistribution",
+      "severity": "Informational (downgraded \u2014 access-gated)",
+      "mechanism_class": "Caller-supplied external contract inflating totalCollateral",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "totalCollateral is incremented from a caller-supplied external contract (reward manager / distribution) with onlyAgent",
+      "evidence": "No passing forge test. Code: CollateralPool.sol:821-858 measures claimed as wNat.balanceOf delta (balanceBefore/balanceAfter) and adds it to totalCollateral + updateCollateral. Shipped MaliciousRewardManager.sol / MaliciousDistributionToDelegators.sol return a fabricated amount but transfer no WNat, so the measured delta is 0 \u2014 the mocks confirm the guard works, not that it fails. Caller is restricted to the agent vault (onlyAgent); increasing totalCollateral only increases pool backing and existing holders' natShare proportionally (natShare = totalCollateral * tokenShare / totalSupply), so no dilution/profit path for a non-privileged actor. No cold-context PoC constructed.",
+      "downgrade_reason": "onlyAgent + measured-balance-delta makes this non-exploitable by an unprivileged actor; mocks already demonstrate the mitigation."
+    },
+    {
+      "contract": "CollateralPoolToken",
+      "function": "timelockedBalanceOf / _beforeTokenTransfer",
+      "severity": "Low (downgraded \u2014 unproven liveness)",
+      "mechanism_class": "Unbounded per-account timelock-queue iteration",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "timelockedBalanceOf loops over the account's entire timelock queue; a long queue can OOG exit/burn paths",
+      "evidence": "No passing forge test. Code: CollateralPoolToken.sol:169-196 iterates timelocks.start..end unbounded; _beforeTokenTransfer (lines 198-219) calls cleanupExpiredTimelocks(_from, 10) then nonTimelockedBalanceOf. Queues grow only via mint() into msg.sender (enter()), gated by MIN_NAT_TO_ENTER and timelock duration from assetManager.getCollateralPoolTokenTimelockSeconds(). Any freeze is self-inflicted on the depositor's own account (only they can grow it) and cleanupExpiredTimelocks is permissionless and externally callable with an arbitrary cap, so no protocol-wide or third-party freeze is demonstrated. Not High without a passing PoC.",
+      "downgrade_reason": "Self-griefing only; permissionless cleanup exists; no third-party freeze path."
+    },
+    {
+      "contract": "AssetManager (diamond) / AssetManagerController",
+      "function": "diamondCut / upgradeTo / upgradeToAndCall",
+      "severity": "Informational (downgraded \u2014 governance-gated)",
+      "mechanism_class": "Privileged upgrade / delegatecall blast radius",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Diamond facet replacement and AssetManagerController UUPS upgrades are powerful but timelocked/governance-only",
+      "evidence": "No passing forge test. AssetManagerDiamondCutFacet.diamondCut is onlyGovernanceWithTimelockAtLeast(settings.diamondCutMinTimelockSeconds) and delegates to LibDiamond.initializeDiamondCut (LibDiamond.sol:158-177). AssetManagerController.upgradeTo/upgradeToAndCall are onlyGovernance + onlyProxy wrappers that call _upgradeToAndCallUUPS directly, never reaching the assert(false) _authorizeUpgrade \u2014 intentional and safe (verified against vendored OZ UUPS). These are governance capabilities, not unprivileged vulnerabilities; no delayHours==0 single-tx path was found.",
+      "downgrade_reason": "All privileged entry points require timelocked or production-mode governance; no zero-delay unprivileged path."
+    },
+    {
+      "contract": "GovernedBase",
+      "function": "onlyGovernance / executeGovernanceCall / switchToProductionMode",
+      "severity": "Informational (downgraded \u2014 governance-gated)",
+      "mechanism_class": "Governance initialisation / timelock bypass surface",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Pre-production-mode onlyGovernance executes immediately (no timelock) until switchToProductionMode",
+      "evidence": "No passing forge test. GovernedBase.sol:27-34, 145-175: _timeToExecute() returns true when !productionMode, so onlyGovernance is immediate pre-production. This is documented intended behaviour for initial setup; switchToProductionMode is onlyImmediateGovernance and one-shot (AlreadyInProductionMode). Exploiting it requires controlling initial governance before production mode, which is a deployment-runbook property outside the auditable runtime surface. No PoC.",
+      "downgrade_reason": "Deployment-time trust assumption, not a runtime unprivileged vulnerability."
+    }
+  ],
+  "cost_usd": 0.222681,
+  "cost_reported_usd": 3.1192560000000014,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 884.862,
+  "num_turns": 76,
+  "input_tokens": 191402,
+  "output_tokens": 53339,
+  "cache_read_input_tokens": 5238784,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 191402,
+    "output_tokens": 53339,
+    "cache_read_input_tokens": 5238784,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.036515
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 2,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2025"
+}

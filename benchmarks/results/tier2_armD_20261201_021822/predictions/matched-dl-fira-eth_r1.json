@@ -1,0 +1,95 @@
+{
+  "unit_id": "matched-dl-fira-eth",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "USDCFW (0x62F5366C9E21A95326C461a098a408e034e017b3)",
+      "function": "FWBase.redeem(..., burnFromInternalBalance=true) / USDCFW._redeem",
+      "severity": "unconfirmed",
+      "mechanism_class": "MissingCallerAuthorization",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Anyone can burn FW shares held by the FW contract and redeem their backing to themselves",
+      "evidence": "Mechanism is real: FWBase.redeem L135-139 burns address(this) balance when burnFromInternalBalance=true with NO ownership check on the redeemer, and proceeds to _redeem(receiver,...) to an arbitrary receiver. Local harness test 'Diag.test_burnFromInternalBalance_steal' (PASS) showed an unprivileged caller extracting 1000e6 USDC after a deposit was directed to receiver=fwContract. NOT a Critical/High and NOT reportable: the theft is only possible against FW shares the CONTRACT ITSELF holds. No protocol flow (deposit/redeem/rehypothecate) leaves FW shares in the contract, so an attacker cannot create or inflate that balance; the proof required an artificial deposit with receiver=the contract. mocks-normal SOLIDITY: `forge test --match-contract Diag -vv` (all pass). Invariant counterpart `Adv.test_burnInternal_cannot_touch_third_party` (PASS) confirms a third party's shares cannot be burned (contract holds 0 -> reverts). Downgraded to informational/defense-in-depth: a stray FW balance sent to the contract is stealable by any caller."
+    },
+    {
+      "contract": "USDCFW (0x62F5366C9E21A95326C461a098a408e034e017b3)",
+      "function": "_redeemAssets / _redeemVaultShares / _rehypothecateShortfall (external vault calls)",
+      "severity": "unconfirmed",
+      "mechanism_class": "Reentrancy",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Reentrancy into idleAssets/vaultShares via untrusted Sisu vault withdraw/deposit callbacks",
+      "evidence": "Slither flags cross-function reentrancy in _redeem, _redeemAssets, _redeemVaultShares, _rehypothecateShortfall where vault.withdraw/deposit execute before idleAssets/vaultShares reconciliation. Halting: deposit()/redeem()/triggerRehypothecation()/forceRehypothecation() are all `nonReentrant`, and `vault` is an immutable set at construction (trusted Sisu ERC-4626). No unprivileged path exists against a standard, non-reentrant vault. Stateful fuzz `Stateful.test_stateful_solvency` (256 runs, PASS) and `Fuzz.testFuzz_rehyp_solvency` maintain claimable<=backing and tracked<=real across random deposit/redeem/rebalance interleavings. Cannot be promoted without proof that the live Sisu vault itself reenters \u2014 out of the audited source scope."
+    },
+    {
+      "contract": "USDCFW",
+      "function": "_deposit(tokenIn=vault) using vault.convertToAssets spot price",
+      "severity": "unconfirmed",
+      "mechanism_class": "SpotValuationManipulation",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Vault-share deposits valued at spot convertToAssets (first-depositor / share-inflation class)",
+      "evidence": "Mint math trusts convertToAssets(amountDeposited) at deposit time. Tested both classic attacks and neither succeeds: `Diag.test_inflation_donation` and `Adv.test_donation_ignored` (PASS) show that direct USDC donations to the FW contract do NOT move exchangeRate (accounting relies on tracked idleAssets/vaultShares, not balanceOf), and the attacker recovers only their own dust on redeem; `Adv.testFuzz_redeem_vaultshares_fairness` proves vault-share redemption never pays out more value than deposited across mixed idle/vault pools. share price manipulation is defeated by the tracked-state design; residual risk only if the external vault's own convertToAssets is manipulable, which is a dependency property not shown here."
+    },
+    {
+      "contract": "USDCFW",
+      "function": "_redeemAssets / deposit (underflow guards)",
+      "severity": "unconfirmed",
+      "mechanism_class": "DenialOfService",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Deposits revert (FWFullWipeout) once pool underlying is below the new deposit; redeems capped to available liquidity underpay silently",
+      "evidence": "In _deposit, when supply>0 and totalBefore==0 it reverts FWFullWipeout, so after any realized vault loss new deposits are blocked; in _redeemAssets output is capped to idleAssets+maxWithdrawable (code comment admits 'can cause loss if minAmount out is not specified'). These are documented design tradeoffs (favor liveness of exits over exactness), not an attacker-triggerable freeze with no privileged loss. `Stateful.test_liveness_all_exit` (PASS) confirms all users exit exactly under a standard liquid vault. No fail-closed PoC produced an unprivileged freeze; downgraded."
+    },
+    {
+      "contract": "USDCFW",
+      "function": "setPauser / pause / pauseRedemptions",
+      "severity": "unconfirmed",
+      "mechanism_class": "CentralizationRisk",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Owner/pauser can freeze deposits and redemptions",
+      "evidence": "pauseRedemptions() and pause() (pauser, set by owner) can halt all exits; pauseRedemptions is not gated by the timelock present elsewhere in the lending market. This is a trusted-role power, not an unprivileged exploit; excluded from findings per IRON RULE (requires compromised/privileged key, no cold-context attacker path)."
+    }
+  ],
+  "cost_usd": 0.168615,
+  "cost_reported_usd": 2.6769042,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 656.725,
+  "num_turns": 61,
+  "input_tokens": 93764,
+  "output_tokens": 82887,
+  "cache_read_input_tokens": 3841024,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 93764,
+    "output_tokens": 82887,
+    "cache_read_input_tokens": 3841024,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.022906
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2026"
+}

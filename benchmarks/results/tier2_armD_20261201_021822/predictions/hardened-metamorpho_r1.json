@@ -1,0 +1,85 @@
+{
+  "unit_id": "hardened-metamorpho",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "MetaMorpho",
+      "function": "deposit",
+      "severity": "Informational",
+      "mechanism_class": "erc777-reentrancy-fee-inflation",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "ERC777 tokensToSend reentrancy cannot inflate performance fee in shipped code",
+      "evidence": "forge test --match-path test/PoC777Interest.t.sol -> PASS: reentries=4, interest=66666666664255466639999, fee redeemable=33333333332127733320000, fair fee cap=33334333332127733319999. Reentrancy fires 4x and the fee stays exactly at 50% of accrued interest. Mutation control (scratch copy with the `lastTotalAssets = newTotalAssets` line removed from MetaMorpho.deposit) flips the same test to FAIL: fee redeemable=81908306384300124264267 vs cap 33334333332127733319999 (2.46x). The v1.0.0 lastTotalAssets sync is what defeats the attack, so this is patched upstream and NOT a finding."
+    },
+    {
+      "contract": "MetaMorpho",
+      "function": "updateWithdrawQueue",
+      "severity": "Informational",
+      "mechanism_class": "privileged-queue-removal",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Withdraw-queue market removal is allocator-only and timelock-gated; no zero-delay path",
+      "evidence": "forge test --match-path test/PoC.t.sol --match-test C9 -> PASS. Removing a market with non-zero supply reverts InvalidMarketRemovalTimelockNotElapsed before the timelock, an unprivileged caller reverts NotAllocatorRole, and the removal only succeeds after TIMELOCK via the allocator role. Requires delayHours > 0 and a privileged role, so it fails the zero-delay PRIVILEGED_BLAST_RADIUS gate."
+    },
+    {
+      "contract": "MetaMorpho",
+      "function": "deposit",
+      "severity": "Informational",
+      "mechanism_class": "erc4626-donation-inflation",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "First-depositor donation inflation is limited to ERC4626 rounding dust",
+      "evidence": "forge test --match-path test/PoC.t.sol --match-test C7 -> PASS. Attacker donates 500,000e18 directly to the vault then deposits 1 wei; measured attacker pnl after a victim deposit and full exit is <= 100 wei (assertLe(endBal, startBal + 100)). Only rounding dust, no PROFIT_EXTRACTION."
+    },
+    {
+      "contract": "MetaMorpho",
+      "function": "skim",
+      "severity": "Informational",
+      "mechanism_class": "stray-balance-skim",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "skim() is unpermissioned but can only move stray balances, not user principal",
+      "evidence": "forge test --match-path test/PoC.t.sol --match-test C3 -> PASS. After minting 7e18 directly to the vault, skim(asset) transfers exactly 7e18 to skimRecipient and leaves vault.totalAssets() unchanged, so Morpho-supplied user principal is untouched. Gated behind skimRecipient being set; no principal extraction."
+    }
+  ],
+  "cost_usd": 0.230028,
+  "cost_reported_usd": 3.2133408,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1012.659,
+  "num_turns": 87,
+  "input_tokens": 97578,
+  "output_tokens": 71310,
+  "cache_read_input_tokens": 6169856,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 97578,
+    "output_tokens": 71310,
+    "cache_read_input_tokens": 6169856,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.027296
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-HARDENED",
+  "year_stratum": "2024"
+}

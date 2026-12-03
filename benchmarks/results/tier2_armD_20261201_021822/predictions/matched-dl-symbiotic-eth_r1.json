@@ -1,0 +1,105 @@
+{
+  "unit_id": "matched-dl-symbiotic-eth",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "DefaultCollateral (0x1BC8FCFbE6Aa17e4A7610F51B888f34583D202Ec impl / clones)",
+      "function": "deposit(address,uint256)",
+      "candidate_severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Slither reentrancy-balance flag on deposit is a false positive",
+      "evidence": "forge test --match-test test_reentrant_withdraw_is_inert_no_profit -> PASS. A hook token reenters withdraw during deposit's transferFrom, but msg.sender of the nested call is the TOKEN contract (0 shares), so _burn reverts with ERC20InsufficientBalance and the token swallows it; outer deposit completes with only the depositor's own 1e18 moved and supply==backing. No netProfit>0, no freeze, invariant holds. No Profit/Solvency/Liveness proof obtainable."
+    },
+    {
+      "contract": "DefaultCollateral",
+      "function": "issueDebt(address,uint256)",
+      "candidate_severity": "High",
+      "mechanism_class": "share-burn-attribution",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "issueDebt cannot burn a third party's shares nor mint unbacked value",
+      "evidence": "forge test --match-test 'test_issueDebt_cannot_burn_others_shares|test_issueDebt_no_mint' -> PASS. issueDebt calls _burn(msg.sender,amount) before transferring, so a zero-share caller reverts; a caller only ever redeems its own backing. self-recipient leaves a surplus (supply 0, assets>0), which is solvent (claims<=assets), not insolvency."
+    },
+    {
+      "contract": "DefaultCollateral",
+      "function": "deposit(address,uint256) / withdraw(address,uint256)",
+      "candidate_severity": "High",
+      "mechanism_class": "fee-on-transfer-accounting",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Backing break requires a NON-standard token that charges an extra sender-side fee on outbound transfer",
+      "evidence": "forge test --match-test 'test_fee_on_transfer_standard_keeps_backing|test_sender_extra_fee_token_breaks_backing' -> both PASS. A standard fee-on-transfer token keeps totalSupply==assetBalance (deposit credits measured delta; outbound fee borne by recipient). Only an out-of-spec token that deducts amount+extraFee from the sender makes the last withdrawer under-collateralized (backing 99 vs 100 shares). This is a token-whitelisting caveat, not an unprivileged attacker path against a standard ERC20, so it fails the cold-context unprivileged-attacker test and cannot be Critical/High."
+    },
+    {
+      "contract": "DefaultCollateralFactory",
+      "function": "create(address,uint256,address)",
+      "candidate_severity": "High",
+      "mechanism_class": "unpermissioned-factory",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "create is permissionless but each clone is storage-isolated",
+      "evidence": "forge test --match-test test_create_unpermissioned_but_isolated -> PASS. Anyone can create a new DefaultCollateral for any real token, but clones have independent storage and cannot touch other entities or the shared implementation. No fund movement, no zero-delay extraction of existing collateral."
+    },
+    {
+      "contract": "DefaultCollateral",
+      "function": "increaseLimit(uint256) / setLimitIncreaser(address)",
+      "candidate_severity": "High",
+      "mechanism_class": "privileged-limit-controller",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "limitIncreaser can raise the cap with no delay but cannot move user funds",
+      "evidence": "forge test --match-test test_limitIncreaser_cannot_extract_funds -> PASS. The role only mutates `limit`/`limitIncreaser`; there is no withdrawal path for it. A zero-share increaser reverts on withdraw/issueDebt; contract balances remain intact (100e18). Raising the supply cap is the declared intended role, not a fund-extraction blast radius."
+    },
+    {
+      "contract": "DefaultCollateral",
+      "function": "deposit(address,uint256,uint256,uint8,bytes32,bytes32) -> Permit2Lib.tryPermit2",
+      "candidate_severity": "Medium",
+      "mechanism_class": "permit-silent-failure",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Permit failure is silently swallowed (simplePermit2 catch{}), but does not block deposit",
+      "evidence": "Permit2Lib.simplePermit2 wraps PERMIT2.permit in try/catch{}; a failed permit does not revert the deposit, it simply proceeds and transferFrom2 charges the pre-existing allowance. No denial of normal withdrawal/exit for a user with an existing approval; no proof of liveness freeze obtainable. Informational robustness note only."
+    }
+  ],
+  "cost_usd": 0.106318,
+  "cost_reported_usd": 1.7512146000000002,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 518.715,
+  "num_turns": 50,
+  "input_tokens": 57076,
+  "output_tokens": 58295,
+  "cache_read_input_tokens": 2351872,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 57076,
+    "output_tokens": 58295,
+    "cache_read_input_tokens": 2351872,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.018126
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

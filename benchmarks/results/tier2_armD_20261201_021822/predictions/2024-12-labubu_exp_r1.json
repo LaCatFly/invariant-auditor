@@ -1,0 +1,102 @@
+{
+  "unit_id": "2024-12-labubu_exp",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "LABUBU (0x2ff960f1d9af1a6368c2866f79080c1e0b253997)",
+      "function": "_transfer",
+      "severity": "Critical",
+      "mechanism_class": "Unbacked balance mint / balance-invariant break ('death dust' resurrection) reached through public transfer()/transferFrom()",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": true,
+      "title": "Injected _transfer re-credits 16 to any account that drains to zero, letting a zero-cost attacker keep free tokens after fully liquidating its position and inflating held supply without backing",
+      "evidence": "forge test --match-path test/PoC.t.sol -vv => PASS test_profitExtraction_zeroCostResidual (attacker start 0; receives 12 via honest transfer; sends the FULL 12 back out; residual = 16; assertGt(netProfit,0) and assertEq(residual,16) hold). Cold-context: attacker addressed via vm.prank only, no vm.deal/vm.store/vm.mockCall. Test deploys the exact audited src/c0/LABUBU.sol locally against solc 0.8.28; fork_block 44751944 archive state was unreachable (public BSC RPCs return 'missing trie node'/'block not found' and the configured RPC is Ethereum mainnet), so this is source-level execution of the deployed logic rather than fork-idempotent replay. Root cause src/c0/LABUBU.sol:136-138 (and mirrored in _burn src/c0/LABUBU.sol:162-164)."
+    },
+    {
+      "contract": "LABUBU (0x2ff960f1d9af1a6368c2866f79080c1e0b253997)",
+      "function": "_transfer / _burn",
+      "severity": "Critical",
+      "mechanism_class": "Solvency accounting invariant break: sum(balances) > totalSupply, unbounded/unbacked, plus maxSupply never enforced",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": true,
+      "title": "sum(token.balanceOf) permanently exceeds totalSupply and grows without bound while totalSupply stays fixed; _maxSupply is never checked anywhere",
+      "evidence": "forge test --match-path test/PoC.t.sol -vv => PASS test_invariant_sumBalancesExceedSupply (totalSupply 1600000000000000000 vs sum(balances) 1600000000000000016; assertGt(sum,totalSupply) holds); PASS test_invariant_unboundedUnbackedMint (32 full-balance ping-pong drains between two attacker accounts mint 512 unbacked units while totalSupply is unchanged, assertEq(totalSupply,supplyBefore) and assertGe(minted,496) hold, and held supply can exceed maxSupply=1.6e18); PASS test_invariant_burnResurrectsBalance (burning a full 12 shaves totalSupply by 12 yet the burner still holds 16, assertEq(burnerBal,16)). No vm.deal/vm.store/rigged state. Deployed locally from exact audited source (fork archive at 44751944 unavailable; see finding 1 evidence). Root cause src/c0/LABUBU.sol:136-138, 162-164; _maxSupply declared at src/c0/LABUBU.sol:57 but never read in any state-changing path."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "LABUBU (0x2ff960f1d9af1a6368c2866f79080c1e0b253997)",
+      "function": "constructor / getOwner",
+      "severity": "High",
+      "proof_class": "none",
+      "gate_confirmed": false,
+      "title": "Ownership is permanently renounced: _owner is hard-set to address(0) at construction (LABUBU.sol:64) and there is no setter, so getOwner() always returns 0",
+      "note": "Observable and confirmed by a view read, but it is not an extraction/solvency/liveness/privilege blast-radius condition in the prescribed sense (no funds path), so it is not elevated to findings under the iron rule. No PoC gate class applies."
+    },
+    {
+      "contract": "LABUBU (0x2ff960f1d9af1a6368c2866f79080c1e0b253997)",
+      "function": "decimals / maxSupply",
+      "severity": "High",
+      "proof_class": "none",
+      "gate_confirmed": false,
+      "title": "Metadata inconsistency: decimals()=8 while supply literals are written as 1.6e18, and maxSupply() is a dead read-only cap that no code path enforces",
+      "note": "The non-enforcement of maxSupply is subsumed by the confirmed SOLVENCY finding; the 8-decimal vs 1.6e18 display mismatch is a display/interface risk only and produces no executable profit or insolvency receipt on its own."
+    },
+    {
+      "contract": "LABUBU (0x2ff960f1d9af1a6368c2866f79080c1e0b253997)",
+      "function": "SafeMath.mul",
+      "severity": "Medium",
+      "proof_class": "none",
+      "gate_confirmed": false,
+      "title": "SafeMath.mul overflow guard `require(c >= a)` is weaker than canonical mulmod-based checks and only sound for one operand being small; not reachable with an exploit here because no code path multiplies attacker-controlled balances",
+      "note": "Dead/defensive concern only; no function uses .mul on balances, so no profit/insolvency/blast-radius receipt is constructible."
+    },
+    {
+      "contract": "PancakeV3Pool (0xe70294c3D81ea914A883ad84fD80473C048C028C)",
+      "function": "swap / flash / collectProtocol",
+      "severity": "Low",
+      "proof_class": "none",
+      "gate_confirmed": false,
+      "title": "Related-contract (standard PancakeSwap V3 0.7.6) reviewed by signature only; no target-specific deviation identified and no fork PoC possible because 0.7.6 pool source has an unresolved import and archive state at fork_block is unavailable",
+      "note": "Out of primary scope (related_contract). The LABUBU defect is token-intrinsic and does not depend on pool behavior."
+    }
+  ],
+  "cost_usd": 0.051274,
+  "cost_reported_usd": 0.8759580000000001,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 485.862,
+  "num_turns": 24,
+  "input_tokens": 44562,
+  "output_tokens": 31104,
+  "cache_read_input_tokens": 919040,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 44562,
+    "output_tokens": 31104,
+    "cache_read_input_tokens": 919040,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.01336
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}
