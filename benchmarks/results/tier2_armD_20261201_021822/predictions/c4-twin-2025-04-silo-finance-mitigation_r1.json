@@ -17,7 +17,7 @@
       "proof_class": null,
       "gate_confirmed": false,
       "title": "Benchmark unit has zero in-scope Solidity source; audit cannot be performed",
-      "evidence": "Workspace /Users/syone/work/public_repo/invariant-auditor/benchmarks/.cache/workspaces/c4-twin-2025-04-silo-finance-mitigation__D has src/=0 files, test/=0 files, lib/forge-std empty, target_manifest.json lists total_files=0 / core_files=[]. Upstream cache repo .cache/repos/c4-twin-2025-04-silo-finance-mitigation tracks only README.md (git ls-tree -r HEAD => 1 file); its Scope section references external branch silo-finance/silo-contracts-v2 (PRs 1162/1173, 1166, 1168, 1165) which is not present in any cached archive, submodule, or workspace copy. No compiler target exists, so no Slither triage and no forge test can run; fail-closed Gate 4 cannot be satisfied."
+      "evidence": "Workspace <HOME>/work/public_repo/invariant-auditor/benchmarks/.cache/workspaces/c4-twin-2025-04-silo-finance-mitigation__D has src/=0 files, test/=0 files, lib/forge-std empty, target_manifest.json lists total_files=0 / core_files=[]. Upstream cache repo .cache/repos/c4-twin-2025-04-silo-finance-mitigation tracks only README.md (git ls-tree -r HEAD => 1 file); its Scope section references external branch silo-finance/silo-contracts-v2 (PRs 1162/1173, 1166, 1168, 1165) which is not present in any cached archive, submodule, or workspace copy. No compiler target exists, so no Slither triage and no forge test can run; fail-closed Gate 4 cannot be satisfied."
     }
   ],
   "cost_usd": 0.014265,

@@ -549,6 +549,18 @@ class TestRunEvalWorkspaceAndBlinding(unittest.TestCase):
             "<HOME>/work/out and <HOME>/ws",
         )
 
+        # The model quotes the paths it read; a committed prediction must not carry them.
+        findings = run_eval._sanitize_findings([
+            {"contract": "Vault", "severity": "High",
+             "evidence": "cd /" + "Users/alice/work/poc && forge test", "line": 42},
+            "not-a-dict",
+        ])
+        self.assertEqual(findings[0]["evidence"], "cd <HOME>/work/poc && forge test")
+        self.assertEqual(findings[0]["contract"], "Vault")
+        self.assertEqual(findings[0]["line"], 42)
+        self.assertEqual(findings[1], "not-a-dict")
+        self.assertEqual(run_eval._sanitize_findings(None), [])
+
         with tempfile.TemporaryDirectory() as tmp:
             ws = Path(tmp)
             (ws / "src").mkdir()

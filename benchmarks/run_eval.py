@@ -39,6 +39,17 @@ def _sanitize_paths(text: str) -> str:
     out = text.replace(str(REPO_ROOT), "<REPO_ROOT>").replace(str(Path.home()), "<HOME>")
     return re.sub(r"/(Users|home)/[a-zA-Z0-9_.-]+", "<HOME>", out)
 
+
+def _sanitize_findings(findings: Any) -> List[Dict[str, Any]]:
+    """Redact machine paths in finding text — committed predictions are public and the model quotes the paths it read."""
+    if not isinstance(findings, list):
+        return []
+    return [
+        {k: (_sanitize_paths(v) if isinstance(v, str) else v) for k, v in f.items()}
+        if isinstance(f, dict) else f
+        for f in findings
+    ]
+
 _TURN_GUIDANCE = (
     " Read `target_summary.md` first: it indexes every core contract's functions with line numbers. "
     "Then read target code with offset/limit slices of at most 400 lines per Read (never read a whole "
@@ -2290,8 +2301,8 @@ def run_llm_arm(
         "no_profile": no_profile,
         "model": model or "default",
         "prompt_sha256": prompt_hash,
-        "findings": parsed.get("findings") or [],
-        "unconfirmed_findings": parsed.get("unconfirmed_findings") or [],
+        "findings": _sanitize_findings(parsed.get("findings") or []),
+        "unconfirmed_findings": _sanitize_findings(parsed.get("unconfirmed_findings") or []),
         "cost_usd": (reported_cost if reported_cost > 0 else cost_from_usage) if billed else cost_from_usage,
         "cost_reported_usd": reported_cost or None,
         "cost_basis": "billed" if billed else "estimated_at_served_model_rates",
