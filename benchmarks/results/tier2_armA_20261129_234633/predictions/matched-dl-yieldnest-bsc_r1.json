@@ -1,0 +1,125 @@
+{
+  "unit_id": "matched-dl-yieldnest-bsc",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "lib/openzeppelin-contracts-upgradeable/contracts/governance/TimelockControllerUpgradeable.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "lib/openzeppelin-contracts-upgradeable/contracts/governance/TimelockControllerUpgradeable.sol:[434, 435, 436, 437] \u2014 TimelockControllerUpgradeable._execute(address,uint256,bytes) (lib/openzeppelin-contracts-upgradeable/contracts/governance/TimelockControllerUpgradeable.sol#434-437) sends eth to arbitrary user\n\tDangerous calls:\n\t- (success,returndata) = ta"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/governance/TimelockController.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "lib/openzeppelin-contracts/contracts/governance/TimelockController.sol:[412, 413, 414, 415] \u2014 TimelockController._execute(address,uint256,bytes) (lib/openzeppelin-contracts/contracts/governance/TimelockController.sol#412-415) sends eth to arbitrary user\n\tDangerous calls:\n\t- (success,returndata) = target.call{value: value}(data) (lib"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[123, 124, 125, 126] \u2014 Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#123-202) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (lib/openzeppelin-contracts/c"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/proxy/transparent/TransparentUpgradeableProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-return",
+      "evidence": "lib/openzeppelin-contracts/contracts/proxy/transparent/TransparentUpgradeableProxy.sol:[93, 94, 95, 96] \u2014 TransparentUpgradeableProxy._fallback() (lib/openzeppelin-contracts/contracts/proxy/transparent/TransparentUpgradeableProxy.sol#93-103) calls Proxy._fallback() (lib/openzeppelin-contracts/contracts/proxy/Proxy.sol#58-60) which halt the exec"
+    },
+    {
+      "contract": "src/SingleVault.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/SingleVault.sol:[19] \u2014 SingleVault.ERC4626StorageLocation (src/SingleVault.sol#19) shadows:\n\t- ERC4626Upgradeable.ERC4626StorageLocation (lib/openzeppelin-contracts-upgradeable/contracts/token/ERC20/extensions/ERC4626Upgradeable.sol#61)"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[123, 124, 125, 126] \u2014 Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#123-202) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (lib/openzeppelin-contracts/contracts/utils/m"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/governance/TimelockController.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "lib/openzeppelin-contracts/contracts/governance/TimelockController.sol:[207, 208, 209, 210] \u2014 TimelockController.getOperationState(bytes32) (lib/openzeppelin-contracts/contracts/governance/TimelockController.sol#207-218) uses a dangerous strict equality:\n\t- timestamp == 0 (lib/openzeppelin-contracts/contracts/governance/TimelockCont"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/governance/TimelockController.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/openzeppelin-contracts/contracts/governance/TimelockController.sol:[412, 413, 414, 415] \u2014 TimelockController._execute(address,uint256,bytes) (lib/openzeppelin-contracts/contracts/governance/TimelockController.sol#412-415) ignores return value by Address.verifyCallResult(success,returndata) (lib/openzeppelin-contracts/contracts/g"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol:[83, 84, 85, 86] \u2014 ERC1967Utils.upgradeToAndCall(address,bytes) (lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol#83-92) ignores return value by Address.functionDelegateCall(newImplementation,data) (lib/openzeppelin-contracts/contracts/prox"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol:[173, 174, 175, 176] \u2014 ERC1967Utils.upgradeBeaconToAndCall(address,bytes) (lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol#173-182) ignores return value by Address.functionDelegateCall(IBeacon(newBeacon).implementation(),data) (lib/openzeppeli"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts-upgradeable/contracts/governance/TimelockControllerUpgradeable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/openzeppelin-contracts-upgradeable/contracts/governance/TimelockControllerUpgradeable.sol:[434, 435, 436, 437] \u2014 TimelockControllerUpgradeable._execute(address,uint256,bytes) (lib/openzeppelin-contracts-upgradeable/contracts/governance/TimelockControllerUpgradeable.sol#434-437) ignores return value by Address.verifyCallResult(success,returndata) (lib/"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 4.039,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

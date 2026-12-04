@@ -1,0 +1,75 @@
+{
+  "unit_id": "2024-05-redkeyscoin_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/RedKeysGame.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "weak-prng",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "weak-prng",
+      "evidence": "src/c0/RedKeysGame.sol:[165, 166, 167, 168] \u2014 RedKeysGame.playGame(uint16,uint16,uint256) (src/c0/RedKeysGame.sol#165-208) uses a weak PRNG: \"_betResult = uint16(randomNumber()) % ratio (src/c0/RedKeysGame.sol#182)\""
+    },
+    {
+      "contract": "src/c0/RedKeysGame.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/RedKeysGame.sol:[246, 247, 248, 249] \u2014 RedKeysGame.removeMarketingFees() (src/c0/RedKeysGame.sol#246-252) ignores return value by redKeysToken.transfer(marketingWallet,marketingFeeTotal) (src/c0/RedKeysGame.sol#249)"
+    },
+    {
+      "contract": "src/c0/RedKeysGame.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/RedKeysGame.sol:[165, 166, 167, 168] \u2014 RedKeysGame.playGame(uint16,uint16,uint256) (src/c0/RedKeysGame.sol#165-208) ignores return value by redKeysToken.transferFrom(msg.sender,address(this),amount) (src/c0/RedKeysGame.sol#177)"
+    },
+    {
+      "contract": "src/c0/RedKeysGame.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/RedKeysGame.sol:[210, 211, 212, 213] \u2014 RedKeysGame.randomNumber() (src/c0/RedKeysGame.sol#210-229) performs a multiplication on the result of a division:\n\t- (seed - ((seed / 1000) * 1000)) (src/c0/RedKeysGame.sol#228)"
+    },
+    {
+      "contract": "src/c0/RedKeysGame.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/RedKeysGame.sol:[165, 166, 167, 168] \u2014 RedKeysGame.playGame(uint16,uint16,uint256) (src/c0/RedKeysGame.sol#165-208) uses a dangerous strict equality:\n\t- choice == _betResult (src/c0/RedKeysGame.sol#195)"
+    },
+    {
+      "contract": "src/c0/RedKeysGame.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/RedKeysGame.sol:[246, 247, 248, 249] \u2014 Reentrancy in RedKeysGame.removeMarketingFees() (src/c0/RedKeysGame.sol#246-252):\n\tExternal calls:\n\t- redKeysToken.transfer(marketingWallet,marketingFeeTotal) (src/c0/RedKeysGame.sol#249)\n\tState variables written after the call(s):\n\t- marke"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.848,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

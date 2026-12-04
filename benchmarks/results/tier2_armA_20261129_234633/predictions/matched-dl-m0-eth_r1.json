@@ -1,0 +1,135 @@
+{
+  "unit_id": "matched-dl-m0-eth",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "lib/protocol/src/MinterGateway.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/protocol/src/MinterGateway.sol:[957, 958, 959, 960] \u2014 MinterGateway._getMissedCollateralUpdateParameters(uint40,uint40,uint32) (lib/protocol/src/MinterGateway.sol#957-979) performs a multiplication on the result of a division:\n\t- missedIntervals_ = timeElapsed_ / updateInterval_ (lib/protocol/"
+    },
+    {
+      "contract": "lib/protocol/src/libs/ContinuousIndexingMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/protocol/src/libs/ContinuousIndexingMath.sol:[127, 128, 129, 130] \u2014 ContinuousIndexingMath.exponent(uint72) (lib/protocol/src/libs/ContinuousIndexingMath.sol#127-146) performs a multiplication on the result of a division:\n\t- additiveTerms = 84e27 + (9e3 * x2) + ((x2 / 2e11) * (x2 / 1e11)) (lib/protocol/src/"
+    },
+    {
+      "contract": "lib/protocol/src/MinterGateway.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "lib/protocol/src/MinterGateway.sol:[792, 793, 794, 795] \u2014 MinterGateway._imposePenaltyIfUndercollateralized(address,uint40) (lib/protocol/src/MinterGateway.sol#792-840) uses a dangerous strict equality:\n\t- principalOfActiveOwedM_ == 0 (lib/protocol/src/MinterGateway.sol#795)"
+    },
+    {
+      "contract": "lib/protocol/src/MinterGateway.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "lib/protocol/src/MinterGateway.sol:[762, 763, 764, 765] \u2014 MinterGateway._imposePenaltyIfMissedCollateralUpdates(address) (lib/protocol/src/MinterGateway.sol#762-785) uses a dangerous strict equality:\n\t- missedIntervals_ == 0 (lib/protocol/src/MinterGateway.sol#775)"
+    },
+    {
+      "contract": "lib/protocol/src/MinterGateway.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "lib/protocol/src/MinterGateway.sol:[730, 731, 732, 733] \u2014 MinterGateway._imposePenalty(address,uint152) (lib/protocol/src/MinterGateway.sol#730-756) uses a dangerous strict equality:\n\t- principalOfPenaltyBase_ == 0 (lib/protocol/src/MinterGateway.sol#731)"
+    },
+    {
+      "contract": "lib/protocol/src/abstract/ContinuousIndexing.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "lib/protocol/src/abstract/ContinuousIndexing.sol:[36, 37, 38, 39] \u2014 ContinuousIndexing.updateIndex() (lib/protocol/src/abstract/ContinuousIndexing.sol#36-49) uses a dangerous strict equality:\n\t- latestUpdateTimestamp == block.timestamp && _latestRate == rate_ (lib/protocol/src/abstract/ContinuousIndexing.so"
+    },
+    {
+      "contract": "lib/protocol/src/MinterGateway.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "lib/protocol/src/MinterGateway.sol:[341, 342, 343, 344] \u2014 MinterGateway.burnM(address,uint256,uint256) (lib/protocol/src/MinterGateway.sol#341-377) uses a dangerous strict equality:\n\t- maxPrincipalAmount_ == 0 || maxAmount_ == 0 (lib/protocol/src/MinterGateway.sol#346)"
+    },
+    {
+      "contract": "lib/protocol/src/MinterGateway.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "lib/protocol/src/MinterGateway.sol:[271, 272, 273, 274] \u2014 Reentrancy in MinterGateway.mintM(uint256) (lib/protocol/src/MinterGateway.sol#271-329):\n\tExternal calls:\n\t- IMToken(mToken).mint(destination_,amount_) (lib/protocol/src/MinterGateway.sol#324)\n\t- updateIndex() (lib/protocol/src/MinterGatewa"
+    },
+    {
+      "contract": "lib/protocol/src/MinterGateway.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "lib/protocol/src/MinterGateway.sol:[341, 342, 343, 344] \u2014 Reentrancy in MinterGateway.burnM(address,uint256,uint256) (lib/protocol/src/MinterGateway.sol#341-377):\n\tExternal calls:\n\t- IMToken(mToken).burn(msg.sender,amount_) (lib/protocol/src/MinterGateway.sol#372)\n\t- updateIndex() (lib/protocol/sr"
+    },
+    {
+      "contract": "lib/protocol/src/MinterGateway.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "lib/protocol/src/MinterGateway.sol:[446, 447, 448, 449] \u2014 Reentrancy in MinterGateway.updateIndex() (lib/protocol/src/MinterGateway.sol#446-463):\n\tExternal calls:\n\t- IMToken(mToken).mint(ttgVault,excessOwedM_) (lib/protocol/src/MinterGateway.sol#451)\n\tState variables written after the call(s):\n\t- "
+    },
+    {
+      "contract": "lib/protocol/src/MinterGateway.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/protocol/src/MinterGateway.sol:[1094] \u2014 MinterGateway._verifyValidatorSignatures(address,uint256,uint256[],bytes32,address[],uint256[],bytes[]).validCount_ (lib/protocol/src/MinterGateway.sol#1094) is a local variable never initialized"
+    },
+    {
+      "contract": "lib/protocol/src/MinterGateway.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/protocol/src/MinterGateway.sol:[446, 447, 448, 449] \u2014 MinterGateway.updateIndex() (lib/protocol/src/MinterGateway.sol#446-463) ignores return value by IMToken(mToken).updateIndex() (lib/protocol/src/MinterGateway.sol#462)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.734,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

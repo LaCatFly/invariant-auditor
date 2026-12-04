@@ -1,0 +1,186 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Invariant Auditor 2024+ Benchmark Corpus Schema",
+  "description": "Reproducible benchmark corpus schema covering 2024+ exploits, contest findings/mitigations, matched live controls, hardened cores, and descriptive case studies.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "window_start",
+    "freeze_date",
+    "defihacklabs_commit",
+    "funnel",
+    "units"
+  ],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "window_start": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "freeze_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "generated_at": { "type": "string" },
+    "defihacklabs_commit": { "type": "string" },
+    "funnel": {
+      "type": "object",
+      "required": [
+        "defihacklabs_2024_plus_total",
+        "parsed_fork_and_chain",
+        "supported_etherscan_v2_chain",
+        "target_address_extracted",
+        "verified_source_confirmed",
+        "excluded_by_reason",
+        "by_year",
+        "by_chain",
+        "contest_repos_scanned",
+        "pos_audit_count",
+        "neg_twin_count",
+        "neg_matched_count",
+        "neg_hardened_count",
+        "case_count"
+      ],
+      "properties": {
+        "defihacklabs_2024_plus_total": { "type": "integer", "minimum": 0 },
+        "parsed_fork_and_chain": { "type": "integer", "minimum": 0 },
+        "supported_etherscan_v2_chain": { "type": "integer", "minimum": 0 },
+        "target_address_extracted": { "type": "integer", "minimum": 0 },
+        "verified_source_confirmed": { "type": "integer", "minimum": 0 },
+        "excluded_by_reason": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "by_year": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "by_chain": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "contest_repos_scanned": { "type": "integer", "minimum": 0 },
+        "pos_audit_count": { "type": "integer", "minimum": 0 },
+        "neg_twin_count": { "type": "integer", "minimum": 0 },
+        "neg_matched_count": { "type": "integer", "minimum": 0 },
+        "neg_hardened_count": { "type": "integer", "minimum": 0 },
+        "case_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "unit_id",
+          "category",
+          "tier",
+          "chain",
+          "date",
+          "year_stratum",
+          "fork_block",
+          "closure_addresses",
+          "contract_count",
+          "source",
+          "ground_truth",
+          "seen_by_authors",
+          "seen_evidence",
+          "provenance"
+        ],
+        "properties": {
+          "unit_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+          "category": {
+            "type": "string",
+            "enum": ["POS-EXPLOIT", "POS-AUDIT", "NEG-TWIN", "NEG-MATCHED", "NEG-HARDENED", "CASE"]
+          },
+          "tier": {
+            "type": "string",
+            "enum": ["tier1", "tier2", "holdout", "tier3"]
+          },
+          "chain": { "type": "string" },
+          "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}(-\\d{2})?$" },
+          "year_stratum": {
+            "type": "string",
+            "enum": ["2024", "2025", "2026"]
+          },
+          "fork_block": { "type": ["integer", "null"], "minimum": 0 },
+          "closure_addresses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["address", "name", "role", "verified", "compiler", "proxy_implementation"],
+              "properties": {
+                "address": { "type": "string", "pattern": "^0x[a-fA-F0-9]{40}$" },
+                "name": { "type": "string" },
+                "role": { "type": "string" },
+                "verified": { "type": "boolean" },
+                "compiler": { "type": "string" },
+                "proxy_implementation": { "type": ["string", "null"] }
+              }
+            }
+          },
+          "contract_count": { "type": "integer", "minimum": 0 },
+          "source": {
+            "type": "object",
+            "required": ["kind", "repo", "commit", "tag", "verified", "poc_relpath"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["onchain_verified", "github_repo", "case_workspace"] },
+              "repo": { "type": ["string", "null"] },
+              "commit": { "type": ["string", "null"] },
+              "tag": { "type": ["string", "null"] },
+              "verified": { "type": "boolean" },
+              "poc_relpath": { "type": ["string", "null"] }
+            }
+          },
+          "ground_truth": {
+            "type": "object",
+            "required": [
+              "label_status",
+              "root_contract",
+              "root_function",
+              "mechanism_class",
+              "proof_class",
+              "attack_tx",
+              "paired_unit_id"
+            ],
+            "properties": {
+              "label_status": {
+                "type": "string",
+                "enum": [
+                  "verified_exploit",
+                  "judged_high_crit",
+                  "no_known_crit_high_at_freeze",
+                  "case_study"
+                ]
+              },
+              "root_contract": { "type": ["string", "null"] },
+              "root_function": { "type": ["string", "null"] },
+              "mechanism_class": { "type": ["string", "null"] },
+              "proof_class": {
+                "type": ["string", "null"],
+                "enum": [
+                  "PROFIT_EXTRACTION",
+                  "SOLVENCY_OR_INVARIANT_BREAK",
+                  "LIVENESS_FREEZE",
+                  "PRIVILEGED_BLAST_RADIUS",
+                  null
+                ]
+              },
+              "attack_tx": { "type": ["string", "null"] },
+              "paired_unit_id": { "type": ["string", "null"] }
+            }
+          },
+          "seen_by_authors": { "type": "boolean" },
+          "seen_evidence": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "provenance": {
+            "type": "object",
+            "required": ["source_name", "source_url", "fetched_at", "license"],
+            "properties": {
+              "source_name": { "type": "string" },
+              "source_url": { "type": "string" },
+              "fetched_at": { "type": "string" },
+              "license": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

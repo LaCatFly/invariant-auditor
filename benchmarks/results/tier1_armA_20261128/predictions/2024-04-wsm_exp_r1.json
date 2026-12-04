@@ -1,0 +1,105 @@
+{
+  "unit_id": "2024-04-wsm_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/PresaleBSCV5Flat.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/PresaleBSCV5Flat.sol:[778] \u2014 PresaleBSCV5.baseDecimals (src/c0/PresaleBSCV5Flat.sol#778) is never initialized. It is used in:\n\t- PresaleBSCV5.buyWithBNB(uint256,bool) (src/c0/PresaleBSCV5Flat.sol#913-932)\n\t- PresaleBSCV5.buyWithUSDT(uint256,bool) (src/c0/PresaleBSCV5Fl"
+    },
+    {
+      "contract": "src/c0/PresaleBSCV5Flat.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/PresaleBSCV5Flat.sol:[780] \u2014 PresaleBSCV5.currentStep (src/c0/PresaleBSCV5Flat.sol#780) is never initialized. It is used in:\n\t- PresaleBSCV5.manageTimeDiff() (src/c0/PresaleBSCV5Flat.sol#1025-1029)"
+    },
+    {
+      "contract": "src/c0/PresaleBSCV5Flat.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/PresaleBSCV5Flat.sol:[776] \u2014 PresaleBSCV5.claimStart (src/c0/PresaleBSCV5Flat.sol#776) is never initialized. It is used in:\n\t- PresaleBSCV5.claim() (src/c0/PresaleBSCV5Flat.sol#860-877)"
+    },
+    {
+      "contract": "src/c0/PresaleBSCV5Flat.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/PresaleBSCV5Flat.sol:[792] \u2014 PresaleBSCV5.aggregatorInterface (src/c0/PresaleBSCV5Flat.sol#792) is never initialized. It is used in:\n\t- PresaleBSCV5.getLatestPrice() (src/c0/PresaleBSCV5Flat.sol#845-849)"
+    },
+    {
+      "contract": "src/c0/PresaleBSCV5Flat.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/PresaleBSCV5Flat.sol:[791] \u2014 PresaleBSCV5.USDTInterface (src/c0/PresaleBSCV5Flat.sol#791) is never initialized. It is used in:\n\t- PresaleBSCV5.buyWithUSDT(uint256,bool) (src/c0/PresaleBSCV5Flat.sol#934-952)"
+    },
+    {
+      "contract": "src/c0/PresaleBSCV5Flat.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/PresaleBSCV5Flat.sol:[800] \u2014 PresaleBSCV5.stakeingWhitelistStatus (src/c0/PresaleBSCV5Flat.sol#800) is never initialized. It is used in:\n\t- PresaleBSCV5.claimAndStake() (src/c0/PresaleBSCV5Flat.sol#879-891)"
+    },
+    {
+      "contract": "src/c0/PresaleBSCV5Flat.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/PresaleBSCV5Flat.sol:[879, 880, 881, 882] \u2014 Reentrancy in PresaleBSCV5.claimAndStake() (src/c0/PresaleBSCV5Flat.sol#879-891):\n\tExternal calls:\n\t- stakingManagerInterface.depositByPresale(_msgSender(),amount) (src/c0/PresaleBSCV5Flat.sol#887)\n\tState variables written after the call(s)"
+    },
+    {
+      "contract": "src/c0/PresaleBSCV5Flat.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/PresaleBSCV5Flat.sol:[1066, 1067, 1068, 1069] \u2014 PresaleBSCV5.setStakingManager(address) (src/c0/PresaleBSCV5Flat.sol#1066-1070) ignores return value by IERC20Upgradeable(saleToken).approve(_stakingManagerAddress,type()(uint256).max) (src/c0/PresaleBSCV5Flat.sol#1069)"
+    },
+    {
+      "contract": "src/c0/PresaleBSCV5Flat.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/PresaleBSCV5Flat.sol:[845, 846, 847, 848] \u2014 PresaleBSCV5.getLatestPrice() (src/c0/PresaleBSCV5Flat.sol#845-849) ignores return value by (None,price,None,None,None) = aggregatorInterface.latestRoundData() (src/c0/PresaleBSCV5Flat.sol#846)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.088,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

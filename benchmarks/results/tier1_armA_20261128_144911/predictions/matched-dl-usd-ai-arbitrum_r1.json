@@ -1,0 +1,14 @@
+{
+  "unit_id": "matched-dl-usd-ai-arbitrum",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.631,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

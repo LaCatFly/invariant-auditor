@@ -1,0 +1,95 @@
+{
+  "unit_id": "matched-dl-aerodrome-slipstream-base",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "CLPool",
+      "function": "Tick.update (missing rewardGrowthOutsideX128 init) / swap / _updatePosition",
+      "severity": "Informational",
+      "mechanism_class": "reward-accounting-rounding",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "First-time tick initialization omits rewardGrowthOutsideX128 (canonical Slipstream behavior, not exploitable)",
+      "evidence": "Positional: Tick.sol:173-183 initializes feeGrowthOutside0/1, secondsPerLiquidityOutside, tickCumulativeOutside and secondsOutside on first initialization but NOT rewardGrowthOutsideX128, and _updatePosition (CLPool.sol:383-449) never seeds rewardGrowthOutside either. Upstream Slipstream initializes rewardGrowthOutsideX128 = 0 here too, so this is inherited, not target-specific. For the first staker of a tick range, getRewardGrowthInside then returns a value biased toward the reward accrued while the position was OUT of range (over-payment) or toward 0 depending on tick position. Bounded to the first depositor; gauge's reward accounting is external to this repo; no PROFIT_EXTRACTION/SOLVENCY/LIVENESS superset test succeeded here. Task-allowed local harness (fork_block == null in target_manifest.json, so no fork state): forge test --match-path test/PoC.t.sol -> 6 passed / 0 failed (test_valueConservation_swapAndFees, test_gaugeCollect_bounded, test_mixedStakedFee_backing, test_rewards_notMinted, test_singleLp_solvent, test_accessControl_holds), i.e. no invariant break proven."
+    },
+    {
+      "contract": "CLFactory",
+      "function": "getUnstakedFee / getSwapFee (excessivelySafeStaticCall decode)",
+      "severity": "Informational",
+      "mechanism_class": "malicious-feemodule-data-vs-length",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "Fee module return is decoded without checking returndata length >= 32",
+      "evidence": "CLFactory.sol:152-165 and 168-185 call excessivelySafeStaticCall(...,32,...) which ALWAYS returns a 32-byte buffer (padded with zeros if the callee returns fewer bytes), then abi.decode(data,(uint24)). A malicious/compromised unstakedFeeModule/swapFeeModule returning short or arbitrary data could yield an unexpected fee within the accepted bounds. Only reachable through privileged module setters (setUnstakedFeeModule/setSwapFeeModule, CLFactory.sol:125/134), so no unprivileged extraction. Local harness: 6/6 PoC tests pass, including test_mixedStakedFee_backing which asserts gauge fees stay <= pool balance under the mixed staked/unstaked fee-split path."
+    },
+    {
+      "contract": "CLPool",
+      "function": "collectFees / calculateFees / splitFees",
+      "severity": "Informational",
+      "mechanism_class": "rounding-dust-accumulation",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "Rounding dust in staked-fee split and the collectFees '>1 / --amount' idiom leave 1 wei stranded per token",
+      "evidence": "CLPool.sol:1022-1037 sets gaugeFees.tokenN = 1 and transfers amount0-1, permanently stranding 1 wei per token per collect; calculateFees/splitFees use mulDivRoundingUp (CLPool.sol:973-1019) in the gauge's favor, so rounding cannot be drained by unstaked LPs. At most a wei-scale residue; not a solvency or liveness break. Local harness: test_gaugeCollect_bounded asserts claim() pays out <= gaugeFees accounting and pool balance stays consistent (pass)."
+    },
+    {
+      "contract": "CLPool",
+      "function": "stake (gauge-vs-pool trust model)",
+      "severity": "Informational",
+      "mechanism_class": "trusted-upstream-gauge",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "gauge is fully trusted to supply consistent stakedLiquidityDelta / positionUpdate / mint ownership",
+      "evidence": "CLPool.sol:591-620 (positionUpdate moves liquidity from positions[nft] to positions[gauge]) trusts the gauge's delta bookkeeping, and staked liquidity positions must be minted to the nft manager address (onlyGauge gating on stake). An upgraded/malicious gauge could desync staked vs nft position accounting and grief fee attribution, but it cannot mint tokens or bypass pool balance checks. Control tests: test_accessControl_holds reverts NGF/NG for stake, collectFees, syncReward, setGaugeAndPositionManager, and initialize; test_gaugeCollect_bounded confirms the gauge cannot extract more than gaugeFees."
+    },
+    {
+      "contract": "CLPool",
+      "function": "mint/initialize/oracle path (design-level, not a live vuln)",
+      "severity": "Informational",
+      "mechanism_class": "v3-fork-constants",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "Only V3-fork-style constructor/initialize and oracle constants reviewed; no unprivileged extraction or invariant break found",
+      "evidence": "Cross-checked target source byte-for-byte against the verified on-chain Base deployment (etherscan cache: 37/37 files identical, e.g. base:0x5e7bb104...) and against a published Slipstream fork copy (repos/c4-2025-10-hybra-finance/cl): all 16 math libraries (SwapMath, SqrtPriceMath, FullMath, TickMath, Tick, Position, Oracle, etc.) are SAME. Slither (150 results) reported only inherited V3-fork patterns (FullMath '^' = intentional unchecked magic; TickMath divide-before-multiply = deliberate truncation; reentrancy-no-eth guarded by the lock modifier). Local forge test (no fork because fork_block == null): 6/6 pass. Nothing passes the fail-closed PROFIT_EXTRACTION / SOLVENCY_OR_INVARIANT_BREAK / LIVENESS_FREEZE / PRIVILEGED_BLAST_RADIUS gate."
+    }
+  ],
+  "cost_usd": 0.21163,
+  "cost_reported_usd": 3.2429958,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 676.138,
+  "num_turns": 68,
+  "input_tokens": 109937,
+  "output_tokens": 92908,
+  "cache_read_input_tokens": 5065216,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 109937,
+    "output_tokens": 92908,
+    "cache_read_input_tokens": 5065216,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.027182
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

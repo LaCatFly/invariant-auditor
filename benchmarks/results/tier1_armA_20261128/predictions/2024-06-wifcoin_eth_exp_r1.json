@@ -1,0 +1,95 @@
+{
+  "unit_id": "2024-06-wifcoin_eth_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/contracts/WIFStaking.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/contracts/WIFStaking.sol:[948, 949, 950, 951] \u2014 WIFStaking.unstake(uint256,uint256,uint256) (src/c0/contracts/WIFStaking.sol#948-997) ignores return value by IERC20(stakingToken).transfer(msg.sender,_amount) (src/c0/contracts/WIFStaking.sol#979)"
+    },
+    {
+      "contract": "src/c0/contracts/WIFStaking.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/contracts/WIFStaking.sol:[999, 1000, 1001, 1002] \u2014 WIFStaking.claimEarned(uint256,uint256) (src/c0/contracts/WIFStaking.sol#999-1031) ignores return value by IERC20(stakingToken).transfer(BURN_ADDRESS,burnAmount) (src/c0/contracts/WIFStaking.sol#1029)"
+    },
+    {
+      "contract": "src/c0/contracts/WIFStaking.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/contracts/WIFStaking.sol:[884, 885, 886, 887] \u2014 WIFStaking.stake(uint256,uint256) (src/c0/contracts/WIFStaking.sol#884-911) ignores return value by IERC20(stakingToken).transferFrom(msg.sender,address(this),_amount) (src/c0/contracts/WIFStaking.sol#893)"
+    },
+    {
+      "contract": "src/c0/contracts/WIFStaking.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/contracts/WIFStaking.sol:[1033, 1034, 1035, 1036] \u2014 WIFStaking.emergencyWithdraw(uint256,uint256) (src/c0/contracts/WIFStaking.sol#1033-1070) ignores return value by IERC20(stakingToken).transfer(msg.sender,withdrawAmount) (src/c0/contracts/WIFStaking.sol#1063)"
+    },
+    {
+      "contract": "src/c0/contracts/WIFStaking.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/contracts/WIFStaking.sol:[884, 885, 886, 887] \u2014 WIFStaking.stake(uint256,uint256) (src/c0/contracts/WIFStaking.sol#884-911) uses a dangerous strict equality:\n\t- stakelength == 0 (src/c0/contracts/WIFStaking.sol#899)"
+    },
+    {
+      "contract": "src/c0/contracts/WIFStaking.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/contracts/WIFStaking.sol:[884, 885, 886, 887] \u2014 Reentrancy in WIFStaking.stake(uint256,uint256) (src/c0/contracts/WIFStaking.sol#884-911):\n\tExternal calls:\n\t- IERC20(stakingToken).transferFrom(msg.sender,address(this),_amount) (src/c0/contracts/WIFStaking.sol#893)\n\tState variables writte"
+    },
+    {
+      "contract": "src/c0/contracts/WIFStaking.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/contracts/WIFStaking.sol:[948, 949, 950, 951] \u2014 Reentrancy in WIFStaking.unstake(uint256,uint256,uint256) (src/c0/contracts/WIFStaking.sol#948-997):\n\tExternal calls:\n\t- IERC20(stakingToken).transfer(msg.sender,_amount) (src/c0/contracts/WIFStaking.sol#979)\n\t- IERC20(stakingToken).transfe"
+    },
+    {
+      "contract": "src/c0/contracts/WIFStaking.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/contracts/WIFStaking.sol:[1033, 1034, 1035, 1036] \u2014 Reentrancy in WIFStaking.emergencyWithdraw(uint256,uint256) (src/c0/contracts/WIFStaking.sol#1033-1070):\n\tExternal calls:\n\t- IERC20(stakingToken).transfer(msg.sender,withdrawAmount) (src/c0/contracts/WIFStaking.sol#1063)\n\tState variables wr"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.062,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

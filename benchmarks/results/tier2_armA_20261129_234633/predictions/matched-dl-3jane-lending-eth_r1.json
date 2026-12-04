@@ -1,0 +1,225 @@
+{
+  "unit_id": "matched-dl-3jane-lending-eth",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/MorphoCredit.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/MorphoCredit.sol:[83] \u2014 MorphoCredit.__gap (src/MorphoCredit.sol#83) shadows:\n\t- Morpho.__gap (src/Morpho.sol#62)"
+    },
+    {
+      "contract": "src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/Morpho.sol:[338, 339, 340, 341] \u2014 Reentrancy in Morpho._accrueInterest(MarketParams,Id) (src/Morpho.sol#338-364):\n\tExternal calls:\n\t- borrowRate = IIrm(marketParams.irm).borrowRate(marketParams,market[id]) (src/Morpho.sol#343)\n\tState variables written after the call(s):\n\t- "
+    },
+    {
+      "contract": "src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/Morpho.sol:[169, 170, 171, 172] \u2014 Reentrancy in Morpho.supply(MarketParams,uint256,uint256,address,bytes) (src/Morpho.sol#169-199):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/Morpho.sol#181)\n\t\t- borrowRate = IIrm(marketParams.irm).borrowRate(marketParams,mark"
+    },
+    {
+      "contract": "src/MorphoCredit.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/MorphoCredit.sol:[615, 616, 617, 618] \u2014 Reentrancy in MorphoCredit._beforeRepay(MarketParams,Id,address,uint256,uint256) (src/MorphoCredit.sol#615-640):\n\tExternal calls:\n\t- _updateBorrowerMarkdown(id,onBehalf) (src/MorphoCredit.sol#624)\n\t\t- IMarkdownController(manager).resetBorro"
+    },
+    {
+      "contract": "src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/Morpho.sol:[202, 203, 204, 205] \u2014 Reentrancy in Morpho.withdraw(MarketParams,uint256,uint256,address,address) (src/Morpho.sol#202-232):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/Morpho.sol#214)\n\t\t- borrowRate = IIrm(marketParams.irm).borrowRate(marketParams,"
+    },
+    {
+      "contract": "src/MorphoCredit.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/MorphoCredit.sol:[718, 719, 720, 721] \u2014 Reentrancy in MorphoCredit._updateBorrowerMarkdown(Id,address) (src/MorphoCredit.sol#718-763):\n\tExternal calls:\n\t- IMarkdownController(manager).resetBorrowerState(borrower) (src/MorphoCredit.sol#730)\n\t- IMarkdownController(manager).slashJan"
+    },
+    {
+      "contract": "src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/Morpho.sol:[124, 125, 126, 127] \u2014 Reentrancy in Morpho.setFee(MarketParams,uint256) (src/Morpho.sol#124-137):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/Morpho.sol#131)\n\t\t- borrowRate = IIrm(marketParams.irm).borrowRate(marketParams,market[id]) (src/Morpho.so"
+    },
+    {
+      "contract": "src/MorphoCredit.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/MorphoCredit.sol:[125, 126, 127, 128] \u2014 Reentrancy in MorphoCredit.accruePremiumsForBorrowers(Id,address[]) (src/MorphoCredit.sol#125-132):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/MorphoCredit.sol#128)\n\t\t- borrowRate = IIrm(marketParams.irm).borrowRate(marketPar"
+    },
+    {
+      "contract": "src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/Morpho.sol:[237, 238, 239, 240] \u2014 Reentrancy in Morpho.borrow(MarketParams,uint256,uint256,address,address) (src/Morpho.sol#237-272):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/Morpho.sol#249)\n\t\t- borrowRate = IIrm(marketParams.irm).borrowRate(marketParams,ma"
+    },
+    {
+      "contract": "src/MorphoCredit.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/MorphoCredit.sol:[387, 388, 389, 390] \u2014 Reentrancy in MorphoCredit._setBorrowerPremiumRate(Id,address,uint128) (src/MorphoCredit.sol#387-412):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/MorphoCredit.sol#390)\n\t\t- borrowRate = IIrm(marketParams.irm).borrowRate(market"
+    },
+    {
+      "contract": "src/MorphoCredit.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/MorphoCredit.sol:[835, 836, 837, 838] \u2014 Reentrancy in MorphoCredit.settleAccount(MarketParams,address) (src/MorphoCredit.sol#835-872):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/MorphoCredit.sol#842)\n\t\t- borrowRate = IIrm(marketParams.irm).borrowRate(marketParams,m"
+    },
+    {
+      "contract": "src/MorphoCredit.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/MorphoCredit.sol:[135, 136, 137, 138] \u2014 Reentrancy in MorphoCredit._accrueBorrowerPremiumAndUpdate(Id,address) (src/MorphoCredit.sol#135-139):\n\tExternal calls:\n\t- _updateBorrowerMarkdown(id,borrower) (src/MorphoCredit.sol#137)\n\t\t- IMarkdownController(manager).resetBorrowerState(b"
+    },
+    {
+      "contract": "src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/Morpho.sol:[275, 276, 277, 278] \u2014 Reentrancy in Morpho.repay(MarketParams,uint256,uint256,address,bytes) (src/Morpho.sol#275-308):\n\tExternal calls:\n\t- _accrueInterest(marketParams,id) (src/Morpho.sol#287)\n\t\t- borrowRate = IIrm(marketParams.irm).borrowRate(marketParams,marke"
+    },
+    {
+      "contract": "src/MorphoCredit.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/MorphoCredit.sol:[160] \u2014 MorphoCredit._calculateBorrowerPremiumAmount(uint256,uint256,uint256,uint256).baseRatePerSecond (src/MorphoCredit.sol#160) is a local variable never initialized"
+    },
+    {
+      "contract": "src/MorphoCredit.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/MorphoCredit.sol:[438] \u2014 MorphoCredit.closeCycleAndPostObligations(Id,uint256,address[],uint256[],uint256[]).startDate (src/MorphoCredit.sol#438) is a local variable never initialized"
+    },
+    {
+      "contract": "src/MorphoCredit.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/MorphoCredit.sol:[268] \u2014 MorphoCredit._updatePositionWithPremium(Id,address,uint256).feeAmount (src/MorphoCredit.sol#268) is a local variable never initialized"
+    },
+    {
+      "contract": "src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/Morpho.sol:[348] \u2014 Morpho._accrueInterest(MarketParams,Id).feeShares (src/Morpho.sol#348) is a local variable never initialized"
+    },
+    {
+      "contract": "src/MorphoCredit.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/MorphoCredit.sol:[159] \u2014 MorphoCredit._calculateBorrowerPremiumAmount(uint256,uint256,uint256,uint256).baseGrowthActual (src/MorphoCredit.sol#159) is a local variable never initialized"
+    },
+    {
+      "contract": "src/MorphoCredit.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/MorphoCredit.sol:[835, 836, 837, 838] \u2014 MorphoCredit.settleAccount(MarketParams,address) (src/MorphoCredit.sol#835-872) ignores return value by IMarkdownController(manager).slashJaneFull(borrower) (src/MorphoCredit.sol#865)"
+    },
+    {
+      "contract": "src/Morpho.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/Morpho.sol:[151, 152, 153, 154] \u2014 Morpho.createMarket(MarketParams) (src/Morpho.sol#151-164) ignores return value by IIrm(marketParams.irm).borrowRate(marketParams,market[id]) (src/Morpho.sol#163)"
+    },
+    {
+      "contract": "src/MorphoCredit.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/MorphoCredit.sol:[718, 719, 720, 721] \u2014 MorphoCredit._updateBorrowerMarkdown(Id,address) (src/MorphoCredit.sol#718-763) ignores return value by IMarkdownController(manager).slashJaneProportional(borrower,timeInDefault) (src/MorphoCredit.sol#745)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.871,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

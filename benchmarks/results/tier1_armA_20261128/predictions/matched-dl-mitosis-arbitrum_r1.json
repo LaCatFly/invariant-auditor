@@ -1,0 +1,35 @@
+{
+  "unit_id": "matched-dl-mitosis-arbitrum",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/BeaconProxy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/BeaconProxy.sol:[585, 586, 587, 588] \u2014 ERC1967Upgrade._upgradeToAndCall(address,bytes,bool) (src/c0/BeaconProxy.sol#585-590) ignores return value by Address.functionDelegateCall(newImplementation,data) (src/c0/BeaconProxy.sol#588)"
+    },
+    {
+      "contract": "src/c0/BeaconProxy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/BeaconProxy.sol:[676, 677, 678, 679] \u2014 ERC1967Upgrade._upgradeBeaconToAndCall(address,bytes,bool) (src/c0/BeaconProxy.sol#676-682) ignores return value by Address.functionDelegateCall(IBeacon(newBeacon).implementation(),data) (src/c0/BeaconProxy.sol#680)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.158,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

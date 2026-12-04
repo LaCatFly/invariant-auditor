@@ -1,0 +1,106 @@
+{
+  "run_id": "tier2_armB_20261130_050341",
+  "created_at": "2026-11-30T05:03:41Z",
+  "tier": "2",
+  "arm": "B",
+  "repeats": 1,
+  "pilot": false,
+  "portability_subset": true,
+  "blind_names": false,
+  "runner": "claude",
+  "provider_flag": "-c",
+  "no_profile": true,
+  "claude_md_template": null,
+  "model": "z-ai/glm-5.3-flash",
+  "effort": "medium",
+  "model_cutoff": null,
+  "max_turns": 40,
+  "timeout_sec": 900,
+  "idle_timeout_sec": 150,
+  "route_capability": {
+    "declared_model": "z-ai/glm-5.3-flash",
+    "declared_provider_flag": "-c",
+    "declared_effort": "medium",
+    "anthropic_base_url": "http://127.0.0.1:15721",
+    "auth_token_source": "PROXY_MANAGED",
+    "effort_honored": "unverified",
+    "cost_basis": "estimated_from_list_prices",
+    "pricing_table_usd_per_mtok": {
+      "opus": [
+        15.0,
+        75.0
+      ],
+      "sonnet": [
+        3.0,
+        15.0
+      ],
+      "haiku": [
+        1.0,
+        5.0
+      ],
+      "fable": [
+        3.0,
+        15.0
+      ],
+      "glm-5.3-flash": [
+        0.15,
+        0.5
+      ],
+      "mimo-v2.6-flash": [
+        0.14,
+        0.28
+      ],
+      "deepseek": [
+        0.28,
+        0.42
+      ]
+    },
+    "note": "Behind a proxy the declared alias is not the served model. Check predictions/*.json `route.served_model` and `route.per_turn_effort_active`; when effort is inactive the effort level is inert, and when the served model is not Anthropic the cost is an estimate from the pricing table, not the billed amount."
+  },
+  "caching": null,
+  "caching_note": "Not asserted up front; read token_usage.cache_read_input_tokens per unit in predictions/. Cost is estimated from streamed usage when the unit is aborted.",
+  "core_files_cap": 12,
+  "budget_usd": 8.0,
+  "workers": 1,
+  "dry_run": false,
+  "prompt_sha256": "23de139d9c2bbaf9",
+  "unit_count": 20,
+  "unit_ids": [
+    "2024-01-radiantcapital_exp",
+    "2024-12-labubu_exp",
+    "2024-04-grokd_exp",
+    "2025-08-bebop_dex_exp",
+    "2025-04-impermaxv3_exp",
+    "2026-03-vtswaphook_exp",
+    "2026-11-gdc_exp",
+    "c4-2024-05-bakerfi",
+    "c4-2025-01-liquid-ron",
+    "c4-2025-02-initia-cosmos",
+    "c4-twin-2025-01-bakerfi-mitigation",
+    "c4-twin-2025-02-liquid-ron-mitigation",
+    "c4-twin-2025-03-initia-cosmos-mitigation",
+    "matched-dl-aave-v4-base",
+    "matched-dl-accountable-arbitrum",
+    "matched-dl-aerodrome-slipstream-base",
+    "matched-dl-bitway-earn-bsc",
+    "matched-dl-zircuit-staking-eth",
+    "hardened-aave-v3-origin",
+    "hardened-erc4337-entrypoint"
+  ],
+  "route_observed": {
+    "units_with_route": 20,
+    "served_models": {
+      "z-ai/glm-5.3-flash": 20
+    },
+    "per_turn_effort_active": {
+      "unknown": 20
+    },
+    "cost_basis": {
+      "None": 10,
+      "unknown": 10
+    },
+    "served_by_anthropic_units": 0,
+    "effort_honored": "unverified",
+    "cost_is_billed_not_estimated": false
+  }
+}

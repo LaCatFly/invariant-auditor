@@ -1,0 +1,375 @@
+{
+  "unit_id": "hardened-aave-v3-origin",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/certora/solvency/harnesses/ERC20Like/DummyERC20A.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/certora/solvency/harnesses/ERC20Like/DummyERC20A.sol:[7] \u2014 DummyERC20A.t (src/certora/solvency/harnesses/ERC20Like/DummyERC20A.sol#7) is never initialized. It is used in:\n\t- DummyERC20A.totalSupply() (src/certora/solvency/harnesses/ERC20Like/DummyERC20A.sol#19-21)"
+    },
+    {
+      "contract": "src/certora/solvency/harnesses/ERC20Like/DummyERC20B.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/certora/solvency/harnesses/ERC20Like/DummyERC20B.sol:[7] \u2014 DummyERC20B.t (src/certora/solvency/harnesses/ERC20Like/DummyERC20B.sol#7) is never initialized. It is used in:\n\t- DummyERC20B.totalSupply() (src/certora/solvency/harnesses/ERC20Like/DummyERC20B.sol#19-21)"
+    },
+    {
+      "contract": "src/certora/solvency/harnesses/ERC20Like/DummyWeth.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/certora/solvency/harnesses/ERC20Like/DummyWeth.sol:[8] \u2014 DummyWeth.t (src/certora/solvency/harnesses/ERC20Like/DummyWeth.sol#8) is never initialized. It is used in:\n\t- DummyWeth.totalSupply() (src/certora/solvency/harnesses/ERC20Like/DummyWeth.sol#21-23)"
+    },
+    {
+      "contract": "src/_local/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/_local/forge-std/src/StdStorage.sol:[316, 317, 318, 319] \u2014 stdStorageSafe.getMaskByOffsets(uint256,uint256) (src/_local/forge-std/src/StdStorage.sol#316-322) contains an incorrect shift operation: mask = 1 << 256 - offsetRight + offsetLeft - 1 << offsetRight (src/_local/forge-std/src/StdStorage.sol"
+    },
+    {
+      "contract": "src/_local/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/_local/forge-std/src/StdCheats.sol:[655] \u2014 StdCheats.vm (src/_local/forge-std/src/StdCheats.sol#655) shadows:\n\t- StdCheatsSafe.vm (src/_local/forge-std/src/StdCheats.sol#11)"
+    },
+    {
+      "contract": "src/_local/forge-std/src/mocks/MockERC721.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/_local/forge-std/src/mocks/MockERC721.sol:[8, 9, 10, 11] \u2014 Contract locking ether found:\n\tContract MockERC721 (src/_local/forge-std/src/mocks/MockERC721.sol#8-231) has payable functions:\n\t - IERC721.safeTransferFrom(address,address,uint256,bytes) (src/_local/forge-std/src/interfaces/IERC721.sol#53)"
+    },
+    {
+      "contract": "src/_local/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tautology",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tautology",
+      "evidence": "src/_local/forge-std/src/StdStorage.sol:[106, 107, 108, 109] \u2014 stdStorageSafe.find(StdStorage,bool) (src/_local/forge-std/src/StdStorage.sol#106-169) contains a tautology or contradiction:\n\t- -- i >= 0 (src/_local/forge-std/src/StdStorage.sol#126)"
+    },
+    {
+      "contract": "src/_local/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_local/forge-std/src/StdCheats.sol:[393] \u2014 StdCheatsSafe.rawToConvertedEIPTx1559(StdCheatsSafe.RawTx1559).transaction (src/_local/forge-std/src/StdCheats.sol#393) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_local/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_local/forge-std/src/StdCheats.sol:[373] \u2014 StdCheatsSafe.readEIP1559ScriptArtifact(string).artifact (src/_local/forge-std/src/StdCheats.sol#373) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_local/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_local/forge-std/src/StdCheats.sol:[409] \u2014 StdCheatsSafe.rawToConvertedEIP1559Detail(StdCheatsSafe.RawTx1559Detail).txDetail (src/_local/forge-std/src/StdCheats.sol#409) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_local/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_local/forge-std/src/StdStorage.sol:[283] \u2014 stdStorageSafe.bytesToBytes32(bytes,uint256).out (src/_local/forge-std/src/StdStorage.sol#283) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_local/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_local/forge-std/src/StdStorage.sol:[267] \u2014 stdStorageSafe.root(StdStorage).root_slot (src/_local/forge-std/src/StdStorage.sol#267) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_local/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/_local/forge-std/src/StdCheats.sol:[461] \u2014 StdCheatsSafe.rawToConvertedReceipt(StdCheatsSafe.RawReceipt).receipt (src/_local/forge-std/src/StdCheats.sol#461) is a local variable never initialized"
+    },
+    {
+      "contract": "src/_local/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_local/forge-std/src/StdStorage.sol:[466, 467, 468] \u2014 stdStorage.parent(StdStorage) (src/_local/forge-std/src/StdStorage.sol#466-468) ignores return value by stdStorageSafe.parent(self) (src/_local/forge-std/src/StdStorage.sol#467)"
+    },
+    {
+      "contract": "src/_local/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_local/forge-std/src/StdStorage.sol:[106, 107, 108, 109] \u2014 stdStorageSafe.find(StdStorage,bool) (src/_local/forge-std/src/StdStorage.sol#106-169) ignores return value by (reads,None) = vm.accesses(address(who)) (src/_local/forge-std/src/StdStorage.sol#121)"
+    },
+    {
+      "contract": "src/_local/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_local/forge-std/src/StdStorage.sol:[261, 262, 263, 264] \u2014 stdStorageSafe.root(StdStorage) (src/_local/forge-std/src/StdStorage.sol#261-280) ignores return value by (found,None,parent_slot) = vm.getMappingKeyAndParentOf(who,bytes32(child)) (src/_local/forge-std/src/StdStorage.sol#269)"
+    },
+    {
+      "contract": "src/_local/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_local/forge-std/src/StdCheats.sol:[588, 589, 590, 591] \u2014 StdCheatsSafe.isFork() (src/_local/forge-std/src/StdCheats.sol#588-592) ignores return value by vm.activeFork() (src/_local/forge-std/src/StdCheats.sol#589-591)"
+    },
+    {
+      "contract": "src/_local/forge-std/src/StdUtils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_local/forge-std/src/StdUtils.sol:[151, 152, 153, 154] \u2014 StdUtils.getTokenBalances(address,address[]) (src/_local/forge-std/src/StdUtils.sol#151-178) ignores return value by (None,returnData) = multicall.aggregate(calls) (src/_local/forge-std/src/StdUtils.sol#171)"
+    },
+    {
+      "contract": "src/certora/atoken-with-delegation/harness/DummyERC20Impl.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/certora/atoken-with-delegation/harness/DummyERC20Impl.sol:[6] \u2014 DummyERC20Impl.t (src/certora/atoken-with-delegation/harness/DummyERC20Impl.sol#6) is never initialized. It is used in:\n\t- DummyERC20Impl.totalSupply() (src/certora/atoken-with-delegation/harness/DummyERC20Impl.sol#28-30)"
+    },
+    {
+      "contract": "src/certora/stata/harness/tokens/DummyERC20Impl.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/certora/stata/harness/tokens/DummyERC20Impl.sol:[5] \u2014 DummyERC20Impl.t (src/certora/stata/harness/tokens/DummyERC20Impl.sol#5) is never initialized. It is used in:\n\t- DummyERC20Impl.totalSupply() (src/certora/stata/harness/tokens/DummyERC20Impl.sol#17-19)"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/lib/forge-std/src/StdStorage.sol:[316, 317, 318, 319] \u2014 stdStorageSafe.getMaskByOffsets(uint256,uint256) (src/lib/forge-std/src/StdStorage.sol#316-322) contains an incorrect shift operation: mask = 1 << 256 - offsetRight + offsetLeft - 1 << offsetRight (src/lib/forge-std/src/StdStorage.sol#320)"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/lib/forge-std/src/StdCheats.sol:[655] \u2014 StdCheats.vm (src/lib/forge-std/src/StdCheats.sol#655) shadows:\n\t- StdCheatsSafe.vm (src/lib/forge-std/src/StdCheats.sol#11)"
+    },
+    {
+      "contract": "src/lib/forge-std/src/mocks/MockERC721.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/lib/forge-std/src/mocks/MockERC721.sol:[8, 9, 10, 11] \u2014 Contract locking ether found:\n\tContract MockERC721 (src/lib/forge-std/src/mocks/MockERC721.sol#8-231) has payable functions:\n\t - IERC721.safeTransferFrom(address,address,uint256,bytes) (src/lib/forge-std/src/interfaces/IERC721.sol#53)\n\t - I"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tautology",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tautology",
+      "evidence": "src/lib/forge-std/src/StdStorage.sol:[106, 107, 108, 109] \u2014 stdStorageSafe.find(StdStorage,bool) (src/lib/forge-std/src/StdStorage.sol#106-169) contains a tautology or contradiction:\n\t- -- i >= 0 (src/lib/forge-std/src/StdStorage.sol#126)"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/forge-std/src/StdCheats.sol:[393] \u2014 StdCheatsSafe.rawToConvertedEIPTx1559(StdCheatsSafe.RawTx1559).transaction (src/lib/forge-std/src/StdCheats.sol#393) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/forge-std/src/StdCheats.sol:[373] \u2014 StdCheatsSafe.readEIP1559ScriptArtifact(string).artifact (src/lib/forge-std/src/StdCheats.sol#373) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/forge-std/src/StdCheats.sol:[409] \u2014 StdCheatsSafe.rawToConvertedEIP1559Detail(StdCheatsSafe.RawTx1559Detail).txDetail (src/lib/forge-std/src/StdCheats.sol#409) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/forge-std/src/StdStorage.sol:[283] \u2014 stdStorageSafe.bytesToBytes32(bytes,uint256).out (src/lib/forge-std/src/StdStorage.sol#283) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/forge-std/src/StdStorage.sol:[267] \u2014 stdStorageSafe.root(StdStorage).root_slot (src/lib/forge-std/src/StdStorage.sol#267) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/lib/forge-std/src/StdCheats.sol:[461] \u2014 StdCheatsSafe.rawToConvertedReceipt(StdCheatsSafe.RawReceipt).receipt (src/lib/forge-std/src/StdCheats.sol#461) is a local variable never initialized"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/forge-std/src/StdStorage.sol:[466, 467, 468] \u2014 stdStorage.parent(StdStorage) (src/lib/forge-std/src/StdStorage.sol#466-468) ignores return value by stdStorageSafe.parent(self) (src/lib/forge-std/src/StdStorage.sol#467)"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdCheats.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/forge-std/src/StdCheats.sol:[588, 589, 590, 591] \u2014 StdCheatsSafe.isFork() (src/lib/forge-std/src/StdCheats.sol#588-592) ignores return value by vm.activeFork() (src/lib/forge-std/src/StdCheats.sol#589-591)"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/forge-std/src/StdStorage.sol:[261, 262, 263, 264] \u2014 stdStorageSafe.root(StdStorage) (src/lib/forge-std/src/StdStorage.sol#261-280) ignores return value by (found,None,parent_slot) = vm.getMappingKeyAndParentOf(who,bytes32(child)) (src/lib/forge-std/src/StdStorage.sol#269)"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdStorage.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/forge-std/src/StdStorage.sol:[106, 107, 108, 109] \u2014 stdStorageSafe.find(StdStorage,bool) (src/lib/forge-std/src/StdStorage.sol#106-169) ignores return value by (reads,None) = vm.accesses(address(who)) (src/lib/forge-std/src/StdStorage.sol#121)"
+    },
+    {
+      "contract": "src/lib/forge-std/src/StdUtils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/lib/forge-std/src/StdUtils.sol:[151, 152, 153, 154] \u2014 StdUtils.getTokenBalances(address,address[]) (src/lib/forge-std/src/StdUtils.sol#151-178) ignores return value by (None,returnData) = multicall.aggregate(calls) (src/lib/forge-std/src/StdUtils.sol#171)"
+    },
+    {
+      "contract": "src/lib/solidity-utils/src/contracts/create3/Create3Factory.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/lib/solidity-utils/src/contracts/create3/Create3Factory.sol:[13, 14, 15, 16] \u2014 Contract locking ether found:\n\tContract Create3Factory (src/lib/solidity-utils/src/contracts/create3/Create3Factory.sol#13-27) has payable functions:\n\t - ICreate3Factory.create(bytes32,bytes) (src/lib/solidity-utils/src/contracts/create3/in"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 108.647,
+  "repeat": 1,
+  "unit_category": "NEG-HARDENED",
+  "year_stratum": "2026"
+}

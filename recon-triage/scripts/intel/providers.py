@@ -6,6 +6,8 @@ never report 'clean' when a provider was unconfigured or unreachable.
 """
 
 import json
+import re
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -19,11 +21,26 @@ CHAIN_IDS: Dict[str, int] = {
     "ethereum": 1,
     "mainnet": 1,
     "optimism": 10,
+    "op": 10,
+    "cronos": 25,
     "bsc": 56,
+    "bnb": 56,
+    "gnosis": 100,
     "polygon": 137,
+    "matic": 137,
+    "fantom": 250,
+    "zksync": 324,
+    "moonriver": 1285,
+    "mantle": 5000,
     "base": 8453,
     "arbitrum": 42161,
+    "arb": 42161,
+    "celo": 42220,
     "avalanche": 43114,
+    "avax": 43114,
+    "linea": 59144,
+    "blast": 81457,
+    "scroll": 534352,
     "sui": 5,
     "solana": -3,
     "tron": -2,
@@ -281,7 +298,7 @@ class EtherscanV2Provider:
     def configured(self) -> bool:
         return bool(self.api_key)
 
-    def _query(self, chain: str, params: Dict[str, Any]) -> Optional[Any]:
+    def _query(self, chain: str, params: Dict[str, Any], *, max_retries: int = 3) -> Optional[Any]:
         if not self.configured:
             return None
         chain_id = CHAIN_IDS.get(chain.lower(), 1)
@@ -289,12 +306,60 @@ class EtherscanV2Provider:
             return None
         full_params = {"chainid": chain_id, **params, "apikey": self.api_key}
         url = f"{self.BASE_URL}?{urllib.parse.urlencode(full_params)}"
-        resp = http_json(url)
-        if not resp:
+        for attempt in range(max_retries):
+            resp = http_json(url)
+            if resp is None:
+                if attempt + 1 < max_retries:
+                    time.sleep(0.35 * (attempt + 1))
+                    continue
+                return None
+            if str(resp.get("status")) == "1" or resp.get("message") == "OK":
+                return resp.get("result")
+            if "jsonrpc" in resp and "result" in resp and not resp.get("error"):
+                return resp.get("result")
+            err_text = f"{resp.get('message', '')} {resp.get('result', '')}".lower()
+            if any(tok in err_text for tok in ("rate limit", "max calls per sec", "busy", "timeout")):
+                if attempt + 1 < max_retries:
+                    time.sleep(0.45 * (attempt + 1))
+                    continue
             return None
-        if str(resp.get("status")) == "1" or resp.get("message") == "OK":
-            return resp.get("result")
         return None
+
+    def get_source_code(self, address: str, chain: str = "eth") -> Optional[Dict[str, Any]]:
+        """Query Etherscan V2 getsourcecode and return normalized verification metadata."""
+        res = self._query(
+            chain,
+            {"module": "contract", "action": "getsourcecode", "address": address},
+        )
+        if not isinstance(res, list) or not res:
+            return None
+        item = res[0] if isinstance(res[0], dict) else {}
+        src = str(item.get("SourceCode") or "")
+        abi = str(item.get("ABI") or "")
+        verified = bool(src.strip()) and abi.strip().lower() != "contract source code not verified"
+        impl_raw = str(item.get("Implementation") or "").strip()
+        impl = impl_raw if re.fullmatch(r"0x[0-9a-fA-F]{40}", impl_raw) and int(impl_raw, 16) != 0 else None
+        is_proxy = str(item.get("Proxy") or "0") == "1" or impl is not None
+        return {
+            "address": address,
+            "chain": chain.lower(),
+            "verified": verified,
+            "contract_name": str(item.get("ContractName") or ""),
+            "compiler": str(item.get("CompilerVersion") or ""),
+            "proxy": is_proxy,
+            "implementation": impl,
+            "source_len": len(src),
+            "raw_source": src,
+            "abi_status": abi if not verified else "verified",
+        }
+
+    def get_tx_receipt(self, tx_hash: str, chain: str = "eth") -> Optional[Dict[str, Any]]:
+        """Fetch raw transaction receipt via Etherscan V2 proxy module."""
+        res = self._query(
+            chain,
+            {"module": "proxy", "action": "eth_getTransactionReceipt", "txhash": tx_hash},
+        )
+        return res if isinstance(res, dict) else None
 
     def get_contract_creation(self, address: str, chain: str = "eth") -> Optional[Tuple[str, str]]:
         res = self._query(

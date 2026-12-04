@@ -1,0 +1,54 @@
+{
+  "unit_id": "2026-03-vtswaphook_exp",
+  "arm": "B",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": "-c",
+  "no_profile": true,
+  "model": "z-ai/glm-5.3-flash",
+  "prompt_sha256": "23de139d9c2bbaf9",
+  "findings": [
+    {
+      "contract": "VTSwapHook",
+      "function": "_getUnspecifiedAmount",
+      "severity": "Critical",
+      "mechanism_class": "exact_output_reserve_accounting_inversion",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Exact-output swaps debit/credit the wrong reserve amounts, desyncing recorded reserves from the hook's ERC-6909 claim backing and enabling pool drain plus permanent LP withdrawal freeze",
+      "evidence": "VTSwapHook._getUnspecifiedAmount (src/c0/src/market/VTSwapHook.sol:182-216) unconditionally books specifiedAmount as 'token received from user' and unspecifiedAmount as 'token sent to user' (e.g. isTToVT branch: reserve1 += specifiedAmount; reserve0 -= unspecifiedAmount). That role mapping is only valid for exactInput. Per BaseCustomCurve._beforeSwap (src/c0/lib/uniswap-hooks/src/base/BaseCustomCurve.sol:90-121), for exactOutput (amountSpecified > 0) specifiedAmount = the user-demanded OUTPUT of the specified currency, while unspecifiedAmount = the computed INPUT of the other currency. So an exact-output T->VT swap of X VT out for Y T in books reserveVT -= Y / reserveT += X, while the actual settlement (claims take/settle) moves hook balances by VT -= X / T += Y. Recorded reserves drift above (buy direction) or below (sell direction) the hook's real claim balances by D = |X - Y| per exact-output swap. Consequences: (1) PROFIT: repeated exactOutput-buy then exactInput-sell executes against the inflated recorded curve (gap compounds each round; e.g. on a 1000 VT / 500 T pool a 100-VT round nets ~+2.07 T real T in one round-trip, growing every round) while real LP backing is drained; (2) SOLVENCY/FREEZE: once recorded reserves exceed actual claim balances, removeLiquidity's unlockCallback burn of ERC-6909 claims (BaseCustomCurve.unlockCallback:174-186) exceeds holdings and reverts, permanently freezing all LP withdrawals, and getAmountOutTforVT/getAmountOutVTforT quotes become wrong. No permission or pool check prevents exact-output swaps; anyone can trigger this permissionlessly via PoolManager.swap."
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.051787,
+  "cost_reported_usd": 2.061403,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 526.035,
+  "num_turns": 36,
+  "input_tokens": 85304,
+  "output_tokens": 40219,
+  "cache_read_input_tokens": 1258816,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 85304,
+    "output_tokens": 40219,
+    "cache_read_input_tokens": 1258816,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "z-ai/glm-5.3-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.231143
+  },
+  "route": {
+    "served_model": "z-ai/glm-5.3-flash",
+    "canonical_model": "z-ai/glm-5.3-flash",
+    "served_by_anthropic": null,
+    "cost_basis": "unknown",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

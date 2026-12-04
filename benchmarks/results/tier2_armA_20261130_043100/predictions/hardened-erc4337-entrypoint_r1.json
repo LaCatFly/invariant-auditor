@@ -1,0 +1,225 @@
+{
+  "unit_id": "hardened-erc4337-entrypoint",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/contracts/core/EntryPoint.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/contracts/core/EntryPoint.sol:[213, 214, 215, 216] \u2014 EntryPoint._compensate(address,uint256) (src/contracts/core/EntryPoint.sol#213-218) sends eth to arbitrary user\n\tDangerous calls:\n\t- (success,ret) = beneficiary.call{value: amount}() (src/contracts/core/EntryPoint.sol#216)"
+    },
+    {
+      "contract": "src/contracts/core/EntryPoint.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "controlled-delegatecall",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "controlled-delegatecall",
+      "evidence": "src/contracts/core/EntryPoint.sol:[185, 186, 187, 188] \u2014 EntryPoint.delegateAndRevert(address,bytes) (src/contracts/core/EntryPoint.sol#185-188) uses delegatecall to a input-controlled function id\n\t- (success,ret) = target.delegatecall(data) (src/contracts/core/EntryPoint.sol#186)"
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/_npm/@openzeppelin/contracts/utils/math/Math.sol:[144, 145, 146, 147] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/_npm/@openzeppelin/contracts/utils/math/Math.sol#144-223) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (src/_npm/@openzeppelin/contracts"
+    },
+    {
+      "contract": "src/contracts/core/EntryPointSimulations.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/contracts/core/EntryPointSimulations.sol:[20] \u2014 EntryPointSimulations._senderCreator (src/contracts/core/EntryPointSimulations.sol#20) shadows:\n\t- EntryPoint._senderCreator (src/contracts/core/EntryPoint.sol#56)"
+    },
+    {
+      "contract": "src/contracts/core/EntryPointSimulations.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/contracts/core/EntryPointSimulations.sol:[190, 191, 192] \u2014 EntryPointSimulations.TYPE_HASH (src/contracts/core/EntryPointSimulations.sol#190-192) shadows:\n\t- EIP712.TYPE_HASH (src/_npm/@openzeppelin/contracts/utils/cryptography/EIP712.sol#37-38)"
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/_npm/@openzeppelin/contracts/utils/math/Math.sol:[144, 145, 146, 147] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/_npm/@openzeppelin/contracts/utils/math/Math.sol#144-223) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/_npm/@openzeppelin/contracts/utils/math/Math"
+    },
+    {
+      "contract": "src/contracts/core/EntryPoint.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/contracts/core/EntryPoint.sol:[672, 673, 674, 675] \u2014 EntryPoint._callValidatePaymasterUserOp(uint256,PackedUserOperation,EntryPoint.UserOpInfo) (src/contracts/core/EntryPoint.sol#672-719) performs a multiplication on the result of a division:\n\t- expectedReturnDataSize = 96 + ((contextLength +"
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/_npm/@openzeppelin/contracts/utils/math/Math.sol:[243, 244, 245, 246] \u2014 Math.invMod(uint256,uint256) (src/_npm/@openzeppelin/contracts/utils/math/Math.sol#243-289) performs a multiplication on the result of a division:\n\t- quotient = gcd / remainder (src/_npm/@openzeppelin/contracts/utils/math/Math.sol#265)\n\t- ("
+    },
+    {
+      "contract": "src/contracts/core/EntryPoint.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/contracts/core/EntryPoint.sol:[99, 100, 101, 102] \u2014 Reentrancy in EntryPoint.handleAggregatedOps(IEntryPoint.UserOpsPerAggregator[],address) (src/contracts/core/EntryPoint.sol#99-157):\n\tExternal calls:\n\t- aggregator.validateSignatures(ops,opa.signature) (src/contracts/core/EntryPoint.sol#120"
+    },
+    {
+      "contract": "src/contracts/core/EntryPoint.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/contracts/core/EntryPoint.sol:[802, 803, 804, 805] \u2014 Reentrancy in EntryPoint._validatePrepayment(uint256,PackedUserOperation,EntryPoint.UserOpInfo) (src/contracts/core/EntryPoint.sol#802-863):\n\tExternal calls:\n\t- validationData = _validateAccountPrepayment(opIndex,userOp,outOpInfo,requiredPr"
+    },
+    {
+      "contract": "src/contracts/core/EntryPointSimulations.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/contracts/core/EntryPointSimulations.sol:[92, 93, 94, 95] \u2014 Reentrancy in EntryPointSimulations.simulateHandleOp(PackedUserOperation,address,bytes) (src/contracts/core/EntryPointSimulations.sol#92-122):\n\tExternal calls:\n\t- (validationData,paymasterValidationData) = _validatePrepayment(0,op,opInfo) ("
+    },
+    {
+      "contract": "src/contracts/core/EntryPoint.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/contracts/core/EntryPoint.sol:[78, 79, 80, 81] \u2014 Reentrancy in EntryPoint.handleOps(PackedUserOperation[],address) (src/contracts/core/EntryPoint.sol#78-96):\n\tExternal calls:\n\t- _iterateValidationPhase(ops,opInfos,address(0),0) (src/contracts/core/EntryPoint.sol#85)\n\t\t- senderCreator().in"
+    },
+    {
+      "contract": "src/contracts/core/EntryPoint.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/contracts/core/EntryPoint.sol:[851] \u2014 EntryPoint._validatePrepayment(uint256,PackedUserOperation,EntryPoint.UserOpInfo).context (src/contracts/core/EntryPoint.sol#851) is a local variable never initialized"
+    },
+    {
+      "contract": "src/contracts/core/EntryPointSimulations.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/contracts/core/EntryPointSimulations.sol:[101] \u2014 EntryPointSimulations.simulateHandleOp(PackedUserOperation,address,bytes).opInfo (src/contracts/core/EntryPointSimulations.sol#101) is a local variable never initialized"
+    },
+    {
+      "contract": "src/contracts/core/EntryPointSimulations.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/contracts/core/EntryPointSimulations.sol:[109] \u2014 EntryPointSimulations.simulateHandleOp(PackedUserOperation,address,bytes).targetSuccess (src/contracts/core/EntryPointSimulations.sol#109) is a local variable never initialized"
+    },
+    {
+      "contract": "src/contracts/core/EntryPointSimulations.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/contracts/core/EntryPointSimulations.sol:[75] \u2014 EntryPointSimulations.simulateValidation(PackedUserOperation).aggregatorInfo (src/contracts/core/EntryPointSimulations.sol#75) is a local variable never initialized"
+    },
+    {
+      "contract": "src/contracts/core/EntryPointSimulations.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/contracts/core/EntryPointSimulations.sol:[46] \u2014 EntryPointSimulations.simulateValidation(PackedUserOperation).outOpInfo (src/contracts/core/EntryPointSimulations.sol#46) is a local variable never initialized"
+    },
+    {
+      "contract": "src/contracts/core/EntryPointSimulations.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/contracts/core/EntryPointSimulations.sol:[110] \u2014 EntryPointSimulations.simulateHandleOp(PackedUserOperation,address,bytes).targetResult (src/contracts/core/EntryPointSimulations.sol#110) is a local variable never initialized"
+    },
+    {
+      "contract": "src/contracts/core/BaseAccount.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/contracts/core/BaseAccount.sol:[157, 158, 159, 160] \u2014 BaseAccount._payPrefund(uint256) (src/contracts/core/BaseAccount.sol#157-165) sends eth to arbitrary user\n\tDangerous calls:\n\t- (success,None) = address(msg.sender).call{value: missingAccountFunds}() (src/contracts/core/BaseAccount.sol#159-1"
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_npm/@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol:[67, 68, 69, 70] \u2014 ERC1967Utils.upgradeToAndCall(address,bytes) (src/_npm/@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol#67-76) ignores return value by Address.functionDelegateCall(newImplementation,data) (src/_npm/@openzeppelin/contracts/proxy/ERC196"
+    },
+    {
+      "contract": "src/_npm/@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/_npm/@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol:[157, 158, 159, 160] \u2014 ERC1967Utils.upgradeBeaconToAndCall(address,bytes) (src/_npm/@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol#157-166) ignores return value by Address.functionDelegateCall(IBeacon(newBeacon).implementation(),data) (src/_npm/@openzeppe"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 7.147,
+  "repeat": 1,
+  "unit_category": "NEG-HARDENED",
+  "year_stratum": "2025"
+}

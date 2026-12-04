@@ -1,0 +1,65 @@
+{
+  "unit_id": "2024-10-bubai_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/ORAAI.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/ORAAI.sol:[221, 222, 223, 224] \u2014 Reentrancy in ORAAI._transfer(address,address,uint256) (src/c0/ORAAI.sol#221-272):\n\tExternal calls:\n\t- swapTokensForEth(min(amount,min(contractTokenBalance,_maxTaxSwap))) (src/c0/ORAAI.sol#248)\n\t\t- uniswapV2Router.swapExactTokensForETHSuppo"
+    },
+    {
+      "contract": "src/c0/ORAAI.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/ORAAI.sol:[301, 302, 303, 304] \u2014 Reentrancy in ORAAI.openTrading() (src/c0/ORAAI.sol#301-309):\n\tExternal calls:\n\t- uniswapV2Pair = IUniswapV2Factory(uniswapV2Router.factory()).createPair(address(this),uniswapV2Router.WETH()) (src/c0/ORAAI.sol#305)\n\t- uniswapV2Router.addLiq"
+    },
+    {
+      "contract": "src/c0/ORAAI.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/ORAAI.sol:[123] \u2014 ORAAI._bots (src/c0/ORAAI.sol#123) is never initialized. It is used in:\n\t- ORAAI._transfer(address,address,uint256) (src/c0/ORAAI.sol#221-272)"
+    },
+    {
+      "contract": "src/c0/ORAAI.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tautology",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tautology",
+      "evidence": "src/c0/ORAAI.sol:[221, 222, 223, 224] \u2014 ORAAI._transfer(address,address,uint256) (src/c0/ORAAI.sol#221-272) contains a tautology or contradiction:\n\t- contractETHBalance >= 0 (src/c0/ORAAI.sol#239)"
+    },
+    {
+      "contract": "src/c0/ORAAI.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/ORAAI.sol:[301, 302, 303, 304] \u2014 ORAAI.openTrading() (src/c0/ORAAI.sol#301-309) ignores return value by uniswapV2Router.addLiquidityETH{value: address(this).balance}(address(this),balanceOf(address(this)),0,0,owner(),block.timestamp) (src/c0/ORAAI.sol#306)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.843,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

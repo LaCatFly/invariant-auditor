@@ -1,0 +1,165 @@
+{
+  "unit_id": "2024-09-airbtc_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/c1/PandaToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/c1/PandaToken.sol:[705, 706, 707, 708] \u2014 PandaToken.swapTokenForFund(uint256,uint256) (src/c1/PandaToken.sol#705-816) uses arbitrary from in transferFrom: FIST.transferFrom(address(_tokenDistributor),fundAddress,fundAmount) (src/c1/PandaToken.sol#792-796)"
+    },
+    {
+      "contract": "src/c1/PandaToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/c1/PandaToken.sol:[891, 892, 893] \u2014 PandaToken.claimBalance() (src/c1/PandaToken.sol#891-893) sends eth to arbitrary user\n\tDangerous calls:\n\t- address(fundAddress).transfer(address(this).balance) (src/c1/PandaToken.sol#892)"
+    },
+    {
+      "contract": "src/c1/PandaToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c1/PandaToken.sol:[460, 461, 462, 463] \u2014 Reentrancy in PandaToken._transfer(address,address,uint256) (src/c1/PandaToken.sol#460-608):\n\tExternal call allowing reentrancy:\n\t- swapTokenForFund(numTokensSellToFund,swapFee) (src/c1/PandaToken.sol#556)\n\t\t- _swapRouter.swapExactTokensFor"
+    },
+    {
+      "contract": "src/c1/PandaToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c1/PandaToken.sol:[460, 461, 462, 463] \u2014 Reentrancy in PandaToken._transfer(address,address,uint256) (src/c1/PandaToken.sol#460-608):\n\tExternal calls:\n\t- swapTokenForFund(numTokensSellToFund,swapFee) (src/c1/PandaToken.sol#556)\n\t\t- _swapRouter.swapExactTokensForETHSupportingFeeOnT"
+    },
+    {
+      "contract": "src/c1/PandaToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c1/PandaToken.sol:[895, 896, 897, 898] \u2014 PandaToken.claimToken(address,uint256,address) (src/c1/PandaToken.sol#895-902) ignores return value by IERC20(token).transfer(to,amount) (src/c1/PandaToken.sol#901)"
+    },
+    {
+      "contract": "src/c1/PandaToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c1/PandaToken.sol:[135, 136, 137, 138] \u2014 TokenDistributor.claimToken(address,address,uint256) (src/c1/PandaToken.sol#135-138) ignores return value by IERC20(token).transfer(to,amount) (src/c1/PandaToken.sol#137)"
+    },
+    {
+      "contract": "src/c1/PandaToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "erc20-interface",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "erc20-interface",
+      "evidence": "src/c1/PandaToken.sol:[154, 155, 156, 157] \u2014 PandaToken (src/c1/PandaToken.sol#154-1038) has incorrect ERC20 function interface:PandaToken.transferFrom(address,address,uint256) (src/c1/PandaToken.sol#381-393)"
+    },
+    {
+      "contract": "src/c1/PandaToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c1/PandaToken.sol:[487] \u2014 PandaToken._transfer(address,address,uint256).isSell (src/c1/PandaToken.sol#487) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c1/PandaToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c1/PandaToken.sol:[488] \u2014 PandaToken._transfer(address,address,uint256).isRemove (src/c1/PandaToken.sol#488) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c1/PandaToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c1/PandaToken.sol:[489] \u2014 PandaToken._transfer(address,address,uint256).isAdd (src/c1/PandaToken.sol#489) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c1/PandaToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c1/PandaToken.sol:[486] \u2014 PandaToken._transfer(address,address,uint256).takeFee (src/c1/PandaToken.sol#486) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c1/PandaToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c1/PandaToken.sol:[625] \u2014 PandaToken._tokenTransfer(address,address,uint256,bool,bool,bool).feeAmount (src/c1/PandaToken.sol#625) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c1/PandaToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c1/PandaToken.sol:[705, 706, 707, 708] \u2014 PandaToken.swapTokenForFund(uint256,uint256) (src/c1/PandaToken.sol#705-816) ignores return value by _swapRouter.addLiquidity(address(this),currency,lpAmount,lpFist,0,0,fundAddress,block.timestamp) (src/c1/PandaToken.sol#800-813)"
+    },
+    {
+      "contract": "src/c1/PandaToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c1/PandaToken.sol:[428, 429, 430, 431] \u2014 PandaToken._isAddLiquidity() (src/c1/PandaToken.sol#428-442) ignores return value by (r0,r1,None) = mainPair.getReserves() (src/c1/PandaToken.sol#430)"
+    },
+    {
+      "contract": "src/c1/PandaToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c1/PandaToken.sol:[444, 445, 446, 447] \u2014 PandaToken._isRemoveLiquidity() (src/c1/PandaToken.sol#444-458) ignores return value by (r0,r1,None) = mainPair.getReserves() (src/c1/PandaToken.sol#446)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.415,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

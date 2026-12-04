@@ -1,0 +1,165 @@
+{
+  "unit_id": "2025-07-swappstaking_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/EIP20NonStandardInterface.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "erc20-interface",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "erc20-interface",
+      "evidence": "src/c0/EIP20NonStandardInterface.sol:[9, 10, 11, 12] \u2014 EIP20NonStandardInterface (src/c0/EIP20NonStandardInterface.sol#9-46) has incorrect ERC20 function interface:EIP20NonStandardInterface.transferFrom(address,address,uint256) (src/c0/EIP20NonStandardInterface.sol#39)"
+    },
+    {
+      "contract": "src/c0/Staking.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/Staking.sol:[113, 114, 115, 116] \u2014 Staking.deposit(address,uint256,address) (src/c0/Staking.sol#113-217) ignores return value by IERC20(tokenAddress).transferFrom(msg.sender,address(this),amount) (src/c0/Staking.sol#129)"
+    },
+    {
+      "contract": "src/c0/Staking.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/Staking.sol:[306, 307, 308, 309] \u2014 Staking.getInterestFromCompound(address) (src/c0/Staking.sol#306-329) ignores return value by IERC20(tokenAddress).transfer(TEAM_ADDRESS,interest) (src/c0/Staking.sol#325)"
+    },
+    {
+      "contract": "src/c0/Staking.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/Staking.sol:[363, 364, 365, 366] \u2014 Staking.withdraw(address,uint256) (src/c0/Staking.sol#363-459) ignores return value by IERC20(tokenAddress).transfer(msg.sender,amount) (src/c0/Staking.sol#379)"
+    },
+    {
+      "contract": "src/c0/Staking.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/Staking.sol:[332, 333, 334, 335] \u2014 Staking.getInterest(address) (src/c0/Staking.sol#332-358) ignores return value by IERC20(tokenAddress).transfer(TEAM_ADDRESS,interest) (src/c0/Staking.sol#349)"
+    },
+    {
+      "contract": "src/c0/Staking.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/Staking.sol:[487, 488, 489, 490] \u2014 Staking.emergencyWithdraw(address) (src/c0/Staking.sol#487-501) ignores return value by token.transfer(msg.sender,totalUserBalance) (src/c0/Staking.sol#498)"
+    },
+    {
+      "contract": "src/c0/Staking.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/Staking.sol:[59] \u2014 Staking.balanceCheckpoints (src/c0/Staking.sol#59) is never initialized. It is used in:\n\t- Staking.deposit(address,uint256,address) (src/c0/Staking.sol#113-217)\n\t- Staking.withdraw(address,uint256) (src/c0/Staking.sol#363-459)\n\t- Staking.ge"
+    },
+    {
+      "contract": "src/c0/Staking.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/Staking.sol:[363, 364, 365, 366] \u2014 Staking.withdraw(address,uint256) (src/c0/Staking.sol#363-459) uses a dangerous strict equality:\n\t- checkpoints[last].epochId == currentEpoch (src/c0/Staking.sol#414)"
+    },
+    {
+      "contract": "src/c0/Staking.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/Staking.sol:[113, 114, 115, 116] \u2014 Staking.deposit(address,uint256,address) (src/c0/Staking.sol#113-217) uses a dangerous strict equality:\n\t- last >= 1 && checkpoints[last - 1].epochId == currentEpoch (src/c0/Staking.sol#198)"
+    },
+    {
+      "contract": "src/c0/Staking.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/Staking.sol:[466, 467, 468, 469] \u2014 Staking.manualEpochInit(address[],uint128) (src/c0/Staking.sol#466-485) uses a dangerous strict equality:\n\t- epochId == 0 (src/c0/Staking.sol#472)"
+    },
+    {
+      "contract": "src/c0/Staking.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/Staking.sol:[282, 283, 284, 285] \u2014 Staking.checkInterestFromCompound(address) (src/c0/Staking.sol#282-303) uses a dangerous strict equality:\n\t- cTBalance == 0 (src/c0/Staking.sol#288)"
+    },
+    {
+      "contract": "src/c0/Staking.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/Staking.sol:[332, 333, 334, 335] \u2014 Staking.getInterest(address) (src/c0/Staking.sol#332-358) ignores return value by CTokenInterface(cToken).mint(balance) (src/c0/Staking.sol#356)"
+    },
+    {
+      "contract": "src/c0/Staking.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/Staking.sol:[265, 266, 267, 268] \u2014 Staking._redeemFromCompound(address,uint256) (src/c0/Staking.sol#265-268) ignores return value by CTokenInterface(cToken).redeemUnderlying(amount) (src/c0/Staking.sol#267)"
+    },
+    {
+      "contract": "src/c0/Staking.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/Staking.sol:[259, 260, 261, 262] \u2014 Staking._transferToCompound(address,uint256) (src/c0/Staking.sol#259-263) ignores return value by CTokenInterface(cToken).mint(amount) (src/c0/Staking.sol#262)"
+    },
+    {
+      "contract": "src/c0/Staking.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/Staking.sol:[306, 307, 308, 309] \u2014 Staking.getInterestFromCompound(address) (src/c0/Staking.sol#306-329) ignores return value by CTokenInterface(cToken).redeemUnderlying(interest) (src/c0/Staking.sol#321)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 6.522,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

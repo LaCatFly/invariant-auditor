@@ -1,0 +1,115 @@
+{
+  "unit_id": "2024-04-ngfs_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/NGFSToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/NGFSToken.sol:[628, 629, 630] \u2014 NGFSToken.claimToken(address,uint256,address) (src/c0/NGFSToken.sol#628-630) ignores return value by IERC20(token).transfer(to,amount) (src/c0/NGFSToken.sol#629)"
+    },
+    {
+      "contract": "src/c0/NGFSToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/NGFSToken.sol:[64] \u2014 NGFSToken._fundFeeTotal (src/c0/NGFSToken.sol#64) is never initialized. It is used in:\n\t- NGFSToken.totalFundFee() (src/c0/NGFSToken.sol#323-325)"
+    },
+    {
+      "contract": "src/c0/NGFSToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tx-origin",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tx-origin",
+      "evidence": "src/c0/NGFSToken.sol:[341, 342, 343, 344] \u2014 NGFSToken._transfer(address,address,uint256) (src/c0/NGFSToken.sol#341-396) uses tx.origin for authorization: block.number != user2blocks[tx.origin] (src/c0/NGFSToken.sol#383)"
+    },
+    {
+      "contract": "src/c0/NGFSToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/NGFSToken.sol:[431] \u2014 NGFSToken._tokenTransfer(address,address,uint256,bool,bool,bool).feeAmount (src/c0/NGFSToken.sol#431) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/NGFSToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/NGFSToken.sol:[361] \u2014 NGFSToken._transfer(address,address,uint256).isRemoveLP (src/c0/NGFSToken.sol#361) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/NGFSToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/NGFSToken.sol:[343] \u2014 NGFSToken._transfer(address,address,uint256).takeFee (src/c0/NGFSToken.sol#343) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/NGFSToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/NGFSToken.sol:[362] \u2014 NGFSToken._transfer(address,address,uint256).isAddLP (src/c0/NGFSToken.sol#362) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/NGFSToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/NGFSToken.sol:[568, 569, 570, 571] \u2014 NGFSToken._isRemoveLiquidity() (src/c0/NGFSToken.sol#568-582) ignores return value by (r0,r1,None) = mainPair.getReserves() (src/c0/NGFSToken.sol#570)"
+    },
+    {
+      "contract": "src/c0/NGFSToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/NGFSToken.sol:[584, 585, 586, 587] \u2014 NGFSToken._isAddLiquidity() (src/c0/NGFSToken.sol#584-598) ignores return value by (r0,r1,None) = mainPair.getReserves() (src/c0/NGFSToken.sol#586)"
+    },
+    {
+      "contract": "src/c0/NGFSToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/NGFSToken.sol:[513, 514, 515, 516] \u2014 NGFSToken.proxyReserves(address,address,uint256) (src/c0/NGFSToken.sol#513-519) ignores return value by Address.functionCall(token,abi.encodeWithSelector(0xa9059cbb,addr,amount)) (src/c0/NGFSToken.sol#518)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 5.606,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

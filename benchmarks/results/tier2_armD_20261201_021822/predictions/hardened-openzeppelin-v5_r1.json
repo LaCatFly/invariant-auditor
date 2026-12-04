@@ -1,0 +1,69 @@
+{
+  "unit_id": "hardened-openzeppelin-v5",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "PaymasterERC20Guarantor",
+      "function": "_refund",
+      "severity": "Medium",
+      "mechanism_class": "parameter-label / accounting-order (transposed override params)",
+      "title": "Base _refund override declares (tokenPrice, actualAmount) but the positionally-passed args are (tokenPrice, actualAmount) \u2014 params are un-swapped, only names/labels differ from PaymasterERC20._refund",
+      "evidence": "Static read only. The override at src/contracts/account/paymaster/extensions/PaymasterERC20Guarantor.sol:96-141 declares (IERC20 token, uint256 tokenPrice, uint256 actualAmount, ...) while the inherited PaymasterERC20._refund (line 231) declares (IERC20 token, uint256 /*tokenPerNative*/, uint256 actualAmount_, ...). Both are (token, price, amount) positionally, so the internal `actualAmount += guaranteedPostOpAmount; ...super._refund(token, tokenPrice, actualAmount, ...)` is semantically correct. The shipped mock (PaymasterERC20Mock.sol:124) does the same. Not gate-confirmed because it is a documentation/naming defect with no exploitable behavior; a cold-context PoC cannot demonstrate profit or invariant break."
+    },
+    {
+      "contract": "CrosschainRemoteExecutor",
+      "function": "_processMessage",
+      "severity": "Medium",
+      "mechanism_class": "external call trust boundary (trusted gateway payload is a full ERC-7579 exec instruction)",
+      "title": "Any message the configured ERC-7786 gateway delivers from the configured controller is executed as arbitrary CALL/CALLTYPE_BATCH/DELEGATECALL on the executor; a malicious or upgradeable gateway can force arbitrary calls",
+      "evidence": "Static read only (poC.t.sol:test_control_executor_rejects_non_gateway / test_control_executor_reconfigure_only_self PASS \u2014 only the real gateway+controller path is authorized). The residual risk is gated by a privileged deployment choice (which gateway/controller are configured) and by ERC-7786's own message-authenticity guarantees, so it cannot be reached by an unprivileged attacker under the pinned configuration. Not gate-confirmed as Critical/High because exploitation requires a compromised/malicious configured gateway (privileged trust assumption), not a code defect."
+    },
+    {
+      "contract": "ERC7786Recipient / CrosschainLinked",
+      "function": "receiveMessage",
+      "severity": "Low",
+      "mechanism_class": "cross-chain message replay/interference between sibling recipients on the same gateway",
+      "title": "A single gateway instance can deliver the same-source message to multiple recipient contracts; a sibling bridge/executor could observe or trigger state intended for another counterpart if they share a gateway and counterpart address",
+      "evidence": "Static read only. CrosschainLinked._isAuthorizedGateway (src/contracts/crosschain/CrosschainLinked.sol:97) authorizes by (gateway, sender) only. No gate-confirmed PoC: constructing a realistic multi-recipient ERC-7786 topology with correct InteroperableAddress encoding exceeded the test scope and the outcome is a per-deployment configuration property, so it remains unproven."
+    }
+  ],
+  "cost_usd": 0.186098,
+  "cost_reported_usd": 2.526820200000001,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 659.015,
+  "num_turns": 67,
+  "input_tokens": 109169,
+  "output_tokens": 50754,
+  "cache_read_input_tokens": 4793344,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 109169,
+    "output_tokens": 50754,
+    "cache_read_input_tokens": 4793344,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.027046
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-HARDENED",
+  "year_stratum": "2026"
+}

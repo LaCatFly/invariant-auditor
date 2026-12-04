@@ -1,0 +1,25 @@
+{
+  "unit_id": "matched-dl-lombard-lbtc-eth",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/c1/contracts/fbtc/PartnerVault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c1/contracts/fbtc/PartnerVault.sol:[182, 183, 184, 185] \u2014 FBTCPartnerVault.mint(uint256) (src/c1/contracts/fbtc/PartnerVault.sol#182-205) ignores return value by $.fbtc.approve(address($.lockedFbtc),amount) (src/c1/contracts/fbtc/PartnerVault.sol#192)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.074,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

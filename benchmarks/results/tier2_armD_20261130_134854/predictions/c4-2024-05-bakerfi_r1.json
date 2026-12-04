@@ -1,0 +1,96 @@
+{
+  "unit_id": "c4-2024-05-bakerfi",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "StrategyLeverage (StrategyAAVEv3)",
+      "function": "onFlashLoan",
+      "severity": "Critical",
+      "mechanism_class": "missing-authentication / unchecked flash-loan initiator",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": true,
+      "title": "Anyone can force the strategy to drain its AAVE collateral via a public Balancer flash loan (initiator spoofed through BalancerFlashLender)",
+      "evidence": "Command: `forge test --match-contract PoC -vv` -> 2 passed, 0 failed.\n[PASS] test_UnauthenticatedFlashLoanDrainsCollateral() gas 394725: attacker ETH profit = 45,705,032,704,000,000,000 wei (45.705 ETH); collateral drained (cbETH) = 39,603,410,838,016,000,000; residual WETH debt on AAVE = 35,705,032,704,000,000,000.\n[PASS] test_BlindAmountDrainsPosition() gas 385551: blind attacker profit = 45.705 ETH, collateral == 0, debt > 0.\nRoot cause: BalancerFlashLender.receiveFlashLoan (src/contracts/core/flashloan/BalancerFlashLender.sol:109-123) ABI-decodes attacker-controlled `userData` into (borrower, data) and calls `borrower.onFlashLoan(borrower, ...)`, passing the *borrower* address as `initiator`. Because the attacker sets borrower == the strategy address, StrategyLeverage.onFlashLoan's guard `if (initiator != address(this)) revert InvalidLoanInitiator()` (StrategyLeverage.sol:297) passes, and the only remaining guard `msg.sender == flashLenderA()` (line 296) is satisfied because the call is relayed by the real BalancerFlashLender. The attacker uses FlashLoanAction.PAY_DEBT_WITHDRAW with a zero-amount loan and a caller-chosen `receiver`: onFlashLoan -> _repayAndWithdraw (line 688) withdraws the full aToken collateral from AAVE, swaps cbETH->WETH, and `payable(receiver).sendValue(ethToWithdraw)` sends all proceeds to the attacker, leaving the WETH debt stranded with zero collateral (solvency break: backing < claims). No `_flashLoanArgsHash` authentication exists (added in the mitigated twin).\nCold-context validated: the attacker (0xBAD) starts with 0 ETH and 0 WETH allowance (assertEq(allowance,0) holds) and receives the drain with no vm.deal/vm.store against the attacker; protocol state is set up by a legitimate owner deposit, then the public permissionless Balancer `Vault.flashLoan(recipient=BalancerFlashLender, [WETH],[0], userData)` path is invoked directly. Test contracts use target code unmodified; attacker path uses zero capital and zero approvals -> netProfit 45.705 ETH, fully passing the IRON RULE."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "StrategyLeverage",
+      "function": "_convertToWETH / _convertFromWETH (_swap)",
+      "severity_candidate": "High",
+      "mechanism_class": "missing-slippage-protection (MEV/sandwich)",
+      "title": "Collateral<->WETH swaps use amountOutMinimum/amountInMaximum of 0, allowing sandwich extraction during undeploy/withdraw/rebalance",
+      "why_unconfirmed": "UseSwapper._swap hardcodes amountOutMinimum:0 (EXACT_INPUT) and amountInMaximum:params.amountIn on ExactOutput; a malicious sequencer/MEV bot could sandwich. Could not build a positive-profit PoC because the mock UniV3Router ignores pool-state manipulation, so no passing forge test proves netProfit > 0. Downgraded, not in findings."
+    },
+    {
+      "contract": "PythOracle",
+      "function": "_getPriceInternal",
+      "severity_candidate": "High",
+      "mechanism_class": "integer-sign-cast / oracle-price-corruption",
+      "title": "Negative Pyth int64 price is cast to uint64, wrapping to a massive positive price",
+      "why_unconfirmed": "`uint64(price.price)` on a negative int64 wraps to ~1.8e19 then multiplies by 10**(PRECISION+expo), corrupting downstream collateral valuation. No test harness produces a negative Pyth feed (PythMock/OracleMock only return positive), so no forge test confirms profit or invariant break."
+    },
+    {
+      "contract": "StrategyLeverage",
+      "function": "_getPosition",
+      "severity_candidate": "Medium",
+      "mechanism_class": "weak-oracle-staleness-check",
+      "title": "Staleness guard uses OR between ETH/USD and collateral/USD freshness, so a single stale feed still passes",
+      "why_unconfirmed": "The revert condition treats the position as fresh if EITHER price is newer than block.timestamp - priceMaxAge; a stale collateral price with a fresh ETH price is accepted. No concrete unprivileged profit or solvency-break test was built in this harness."
+    },
+    {
+      "contract": "StrategyLeverage / Vault",
+      "function": "harvest / rebalance",
+      "severity_candidate": "Medium",
+      "mechanism_class": "accounting-inconsistency",
+      "title": "Profit/loss is only bookkept when deltaDebt == 0, and performance-fee shares are sized from a re-read _totalAssets that can diverge after harvest",
+      "why_unconfirmed": "Logic quirk in harvest (deltaDebt zeroed then conditionally reassigned; profit/loss branch requires deltaDebt==0) and rebalance's fee-share math; no unprivileged value-extraction PoC was produced, so not raised to High/Critical."
+    },
+    {
+      "contract": "Settings",
+      "function": "setWithdrawalFee / setPerformanceFee / setFeeReceiver / setPriceMaxAge",
+      "severity_candidate": "High",
+      "mechanism_class": "privileged-blast-radius (no-delay config change)",
+      "title": "Owner can raise fees/change oracle-age/fee-receiver in a single tx",
+      "why_unconfirmed": "These are onlyOwner and in practice gated by a Governor+Timelock; a PRIVILEGED_BLAST_RADIUS proof requires delayHours == 0 which this deployment does not demonstrate, and the benchmark's Settings instance has no live timelock in the PoC setup. Not reported as a confirmed finding."
+    }
+  ],
+  "cost_usd": 0.078744,
+  "cost_reported_usd": 1.470672,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 603.572,
+  "num_turns": 26,
+  "input_tokens": 55595,
+  "output_tokens": 59713,
+  "cache_read_input_tokens": 1360640,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 55595,
+    "output_tokens": 59713,
+    "cache_read_input_tokens": 1360640,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.01977
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2024"
+}

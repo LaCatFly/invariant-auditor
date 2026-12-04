@@ -1,0 +1,14 @@
+{
+  "unit_id": "2025-01-unilend_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "eth",
+  "year_stratum": "2025",
+  "label_status": "verified_exploit",
+  "root_contract": "0x4e34dd25dbd367b1bf82e1b5527dbbe799fad0d0",
+  "root_contract_name": "UnilendV2Pool",
+  "root_function": "unwrap",
+  "mechanism_class": "needs_review",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : 60 stETH Vulnerable Contract : https://etherscan.io/address/0x4e34dd25dbd367b1bf82e1b5527dbbe799fad0d0 Vulnerable Contract Code : https://etherscan.io/address/0x4e34dd25dbd367b1bf82e1b5527dbbe799fad0d0#code",
+  "human_spotcheck_status": "pending"
+}

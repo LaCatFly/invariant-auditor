@@ -1,0 +1,35 @@
+{
+  "unit_id": "matched-dl-unitas-usdu-bsc",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/@openzeppelin/contracts/utils/math/Math.sol:[55, 56, 57, 58] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/@openzeppelin/contracts/utils/math/Math.sol#55-134) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (src/@openzeppelin/contracts/utils/math"
+    },
+    {
+      "contract": "src/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/@openzeppelin/contracts/utils/math/Math.sol:[55, 56, 57, 58] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/@openzeppelin/contracts/utils/math/Math.sol#55-134) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/@openzeppelin/contracts/utils/math/Math.sol#101)\n\t"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.085,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

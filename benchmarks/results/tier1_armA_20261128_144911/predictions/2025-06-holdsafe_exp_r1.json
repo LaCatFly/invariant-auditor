@@ -1,0 +1,85 @@
+{
+  "unit_id": "2025-06-holdsafe_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/Hold_Safe.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/Hold_Safe.sol:[605, 606, 607, 608] \u2014 Hold_Safe.safeTransfer(address,uint256) (src/c0/Hold_Safe.sol#605-611) ignores return value by IERC20(tokenAddress).transfer(_address,_amount) (src/c0/Hold_Safe.sol#607)"
+    },
+    {
+      "contract": "src/c0/Hold_Safe.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/Hold_Safe.sol:[315, 316, 317, 318] \u2014 Hold_Safe.Stake(uint256,address) (src/c0/Hold_Safe.sol#315-383) ignores return value by IERC20(tokenAddress).transferFrom(msg.sender,address(this),tokenAmount) (src/c0/Hold_Safe.sol#372)"
+    },
+    {
+      "contract": "src/c0/Hold_Safe.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/Hold_Safe.sol:[542, 543, 544, 545] \u2014 Hold_Safe.calculateReferrerRewards(uint256,address) (src/c0/Hold_Safe.sol#542-603) performs a multiplication on the result of a division:\n\t- levelReward = (usdtAmount / denominator) * levels[currentLevel - 1] (src/c0/Hold_Safe.sol#564)"
+    },
+    {
+      "contract": "src/c0/Hold_Safe.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/Hold_Safe.sol:[315, 316, 317, 318] \u2014 Hold_Safe.Stake(uint256,address) (src/c0/Hold_Safe.sol#315-383) performs a multiplication on the result of a division:\n\t- maximumWithdraw = (usdtAmount * rewardPercentage / denominator) * maxClaims (src/c0/Hold_Safe.sol#344)"
+    },
+    {
+      "contract": "src/c0/Hold_Safe.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/Hold_Safe.sol:[507, 508, 509, 510] \u2014 Reentrancy in Hold_Safe.Rewards() (src/c0/Hold_Safe.sol#507-540):\n\tExternal calls:\n\t- safeTransfer(msg.sender,getTokenAmountFromUSDT(reward)) (src/c0/Hold_Safe.sol#530)\n\t\t- IERC20(tokenAddress).transfer(_address,_amount) (src/c0/Hold_Safe.s"
+    },
+    {
+      "contract": "src/c0/Hold_Safe.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/Hold_Safe.sol:[453, 454, 455, 456] \u2014 Reentrancy in Hold_Safe.Claim(uint256) (src/c0/Hold_Safe.sol#453-505):\n\tExternal calls:\n\t- safeTransfer(msg.sender,rewardInTokens) (src/c0/Hold_Safe.sol#489)\n\t\t- IERC20(tokenAddress).transfer(_address,_amount) (src/c0/Hold_Safe.sol#607)\n\tSt"
+    },
+    {
+      "contract": "src/c0/Hold_Safe.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/Hold_Safe.sol:[315, 316, 317, 318] \u2014 Reentrancy in Hold_Safe.Stake(uint256,address) (src/c0/Hold_Safe.sol#315-383):\n\tExternal calls:\n\t- IERC20(tokenAddress).transferFrom(msg.sender,address(this),tokenAmount) (src/c0/Hold_Safe.sol#372)\n\tState variables written after the call(s)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.837,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

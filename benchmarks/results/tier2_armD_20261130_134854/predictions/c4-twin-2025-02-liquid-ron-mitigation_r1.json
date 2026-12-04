@@ -1,0 +1,88 @@
+{
+  "unit_id": "c4-twin-2025-02-liquid-ron-mitigation",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "LiquidRon",
+      "function": "deposit(uint256,address)",
+      "severity": "High",
+      "mechanism_class": "ERC4626_first_depositor_share_inflation",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": true,
+      "title": "First-depositor inflation: 1-wei seed + donation rounds every subsequent depositor to 0 shares",
+      "evidence": "forge test --match-path 'test/PoC.t.sol' --match-test test_inflation_first_depositor_profit -vv => [PASS]. Receipt: victim total shares: 0; attacker out: 6250000000000000000001; attacker NET profit: 3750000000000000000000. Cold-context: attacker uses only its own msg.value (1 wei seed + 2500 RON donation) via the public payable deposit() and a plain WRON transfer; no vm.deal/vm.store to vault or mocks, no privileged calls. Root cause: LiquidRon inherits OZ ERC4626 unchanged with _decimalsOffset() == 0 (virtual shares=1, virtual assets=1), so _convertToShares(assets) = assets*(supply+1)/(totalAssets+1) floors to 0 with no revert. Donating D>2V inflates price-per-share so each victim's deposit mints 0 shares while the attacker's 1 share redeems the entire pool."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "LiquidRon",
+      "function": "redeem(uint256)",
+      "severity": "Medium",
+      "mechanism_class": "epoch_escrow_solvency_gap",
+      "title": "requestWithdrawal requests are not escrowed; epoch redemption value is diluted by unchained entries and can be partially unfunded",
+      "reason_downgraded": "Candidate Medium, not Critical/High, and not PoC-confirmed as a gate-class break. finaliseRonRewardsForEpoch snapshots ASSETS = previewRedeem(SUM of shares) but requesters are only entitled to their individual share via _convertToAssets(shares, ASSETS, SUM); un-escrowed assets left in the vault and later re-snapshotted in a new epoch. test_multiepoch_escrow_conservation passes (total paid 900e18 == total in 900e18) with no rewards, confirming conservation in the benign path; no passing PoC demonstrates backing < claims or profit."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "requestWithdrawal(uint256,address)",
+      "severity": "Medium",
+      "mechanism_class": "rounding_favoring_requester",
+      "title": "Sum of per-request floor conversions (_shares.mulDiv(A+1,S+10^offset,Floor)) can exceed the epoch's total escrowed assets",
+      "reason_downgraded": "Suspected sum-of-floors rounding leak in _convertToAssets; magnitude is at most a few wei per request and I could not construct a passing PoC making paid > A. Not gate-confirmed."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "redeem(uint256,address,address)",
+      "severity": "Medium",
+      "mechanism_class": "liveness_requires_operator_undelegate",
+      "title": "Direct redeem/withdraw revert whenever requested assets exceed liquid WRON; exit depends on operator undelegating after 3-day consensus cooldown",
+      "reason_downgraded": "LIVENESS candidate. test_freeze_full_stake / test_liquidity_freeze_any_stake show redeem reverts when >0 is staked (vault liquid=0), and test_freeze_full_stake's later epoch path FAILS with ERC20InsufficientBalance after undelegate. However this is designed operator-driven epoch withdrawal (requestWithdrawal + finaliseRonRewardsForEpoch recovers funds), so it is a documented operational dependency, not an unprivileged permanent freeze. Requires operator collusion to become a true freeze; no clean unprivileged LIVENESS_FREEZE PoC."
+    },
+    {
+      "contract": "RewardTracker",
+      "function": "_getDepositFee(uint256)",
+      "severity": "Low",
+      "mechanism_class": "divide_before_multiply_fee_undercharge",
+      "title": "Deposit fee computed with rewardsClaimed * stakedBalance / previousStakedBalance (slither divide-before-multiply), under-charges vs. the true ratio",
+      "reason_downgraded": "Slither Medium precedence defect; economically minor (deposit-fee under-collection only, no principal loss). No profit-extraction PoC."
+    }
+  ],
+  "cost_usd": 0.1121,
+  "cost_reported_usd": 2.0435814,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 905.526,
+  "num_turns": 38,
+  "input_tokens": 55410,
+  "output_tokens": 80239,
+  "cache_read_input_tokens": 2245888,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 55410,
+    "output_tokens": 80239,
+    "cache_read_input_tokens": 2245888,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.021537
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 2,
+  "repeat": 1,
+  "unit_category": "NEG-TWIN",
+  "year_stratum": "2025"
+}

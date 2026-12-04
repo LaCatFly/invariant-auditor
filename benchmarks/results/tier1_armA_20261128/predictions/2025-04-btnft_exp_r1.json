@@ -1,0 +1,95 @@
+{
+  "unit_id": "2025-04-btnft_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/BTNFT.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/c0/BTNFT.sol:[197, 198, 199] \u2014 TokenUtils.transferFrom(address,address,address,uint256) (src/c0/BTNFT.sol#197-199) uses arbitrary from in transferFrom: TransferHelper.safeTransferFrom(erc20,from,to,amount) (src/c0/BTNFT.sol#198)"
+    },
+    {
+      "contract": "src/c0/BTNFT.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "encode-packed-collision",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "encode-packed-collision",
+      "evidence": "src/c0/BTNFT.sol:[3859, 3860, 3861, 3862] \u2014 BTNFT.tokenURI(uint256) (src/c0/BTNFT.sol#3859-3864) calls abi.encodePacked() with multiple dynamic arguments:\n\t- string(abi.encodePacked(baseURI,Strings.toString(tokenId))) (src/c0/BTNFT.sol#3863)"
+    },
+    {
+      "contract": "src/c0/BTNFT.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/c0/BTNFT.sol:[1879, 1880, 1881, 1882] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/c0/BTNFT.sol#1879-1958) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (src/c0/BTNFT.sol#1940)"
+    },
+    {
+      "contract": "src/c0/BTNFT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/BTNFT.sol:[1879, 1880, 1881, 1882] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/c0/BTNFT.sol#1879-1958) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/c0/BTNFT.sol#1925)\n\t- inverse *= 2 - denominator * inverse (src/c0/BTNFT.sol#1"
+    },
+    {
+      "contract": "src/c0/BTNFT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/BTNFT.sol:[1978, 1979, 1980, 1981] \u2014 Math.invMod(uint256,uint256) (src/c0/BTNFT.sol#1978-2024) performs a multiplication on the result of a division:\n\t- quotient = gcd / remainder (src/c0/BTNFT.sol#2000)\n\t- (gcd,remainder) = (remainder,gcd - remainder * quotient) (src/c0/BTNFT"
+    },
+    {
+      "contract": "src/c0/BTNFT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/BTNFT.sol:[3882, 3883, 3884, 3885] \u2014 Reentrancy in BTNFT.buyNft(uint256,uint256,uint256) (src/c0/BTNFT.sol#3882-3896):\n\tExternal calls:\n\t- usdtToken.transferFrom(account,address(this),sum) (src/c0/BTNFT.sol#3887)\n\t- usdtToken.transfer(receivAward,sum.percentage(receivAwardRe))"
+    },
+    {
+      "contract": "src/c0/BTNFT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/BTNFT.sol:[3898, 3899, 3900, 3901] \u2014 Reentrancy in BTNFT._claimNft(address,uint256) (src/c0/BTNFT.sol#3898-3913):\n\tExternal calls:\n\t- _mint(account,tokenId) (src/c0/BTNFT.sol#3899)\n\t\t- TransferHelper.safeTransfer(erc20,to,amount) (src/c0/BTNFT.sol#194)\n\t\t- (success,data) = tok"
+    },
+    {
+      "contract": "src/c0/BTNFT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/BTNFT.sol:[3983] \u2014 BTNFT.getOwnerClaimReward(address).reward (src/c0/BTNFT.sol#3983) is a local variable never initialized"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 2.213,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

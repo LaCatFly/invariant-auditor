@@ -1,0 +1,95 @@
+{
+  "unit_id": "matched-dl-mantle-restaking-eth",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/@itb/quant-common/contracts/solidity8/utils/Withdrawable.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/@itb/quant-common/contracts/solidity8/utils/Withdrawable.sol:[47, 48, 49, 50] \u2014 Withdrawable._withdraw_to(address,uint256,address) (src/@itb/quant-common/contracts/solidity8/utils/Withdrawable.sol#47-57) sends eth to arbitrary user\n\tDangerous calls:\n\t- (success,None) = _to.call{value: _amount}() (src/@itb/quant-common/"
+    },
+    {
+      "contract": "src/contracts/PositionManager.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/contracts/PositionManager.sol:[256, 257, 258, 259] \u2014 Reentrancy in PositionManager.completeNextWithdrawals(uint256) (src/contracts/PositionManager.sol#256-263):\n\tExternal call allowing reentrancy:\n\t- (lpt_burnt,coin_out) = completeNextWithdrawal(0) (src/contracts/PositionManager.sol#258)\n\t\t- "
+    },
+    {
+      "contract": "src/contracts/PositionManager.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/contracts/PositionManager.sol:[235, 236, 237, 238] \u2014 Reentrancy in PositionManager.completeWithdrawal(uint256,uint256) (src/contracts/PositionManager.sol#235-249):\n\tExternal call allowing reentrancy:\n\t- _completeQueuedWithdrawal(w.withdrawal,w.tokens,0,true) (src/contracts/PositionManager.sol"
+    },
+    {
+      "contract": "src/contracts/PositionManager.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/contracts/PositionManager.sol:[160, 161, 162, 163] \u2014 PositionManager.undelegate() (src/contracts/PositionManager.sol#160-164) uses a dangerous strict equality:\n\t- require(bool,string)(lpt == 0,D1) (src/contracts/PositionManager.sol#162)"
+    },
+    {
+      "contract": "src/contracts/PositionManager.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/contracts/PositionManager.sol:[183, 184, 185, 186] \u2014 Reentrancy in PositionManager.startWithdrawal(uint256) (src/contracts/PositionManager.sol#183-224):\n\tExternal calls:\n\t- _queueWithdrawals(queuedWithdrawalParams) (src/contracts/PositionManager.sol#218)\n\t\t- delegationManager.queueWithdrawals"
+    },
+    {
+      "contract": "src/contracts/PositionManager.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/contracts/PositionManager.sol:[251, 252, 253, 254] \u2014 Reentrancy in PositionManager.completeNextWithdrawal(uint256) (src/contracts/PositionManager.sol#251-254):\n\tExternal calls:\n\t- (lpt_burnt,coin_out) = completeWithdrawal(indexNextWithdrawal,_min_out) (src/contracts/PositionManager.sol#252)\n\t"
+    },
+    {
+      "contract": "src/contracts/PositionManager.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/PositionManager.sol:[151, 152, 153] \u2014 PositionManager._undelegate() (src/contracts/PositionManager.sol#151-153) ignores return value by delegationManager.undelegate(address(this)) (src/contracts/PositionManager.sol#152)"
+    },
+    {
+      "contract": "src/contracts/PositionManager.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/PositionManager.sol:[175, 176, 177] \u2014 PositionManager._queueWithdrawals(IDelegation.QueuedWithdrawalParams[]) (src/contracts/PositionManager.sol#175-177) ignores return value by delegationManager.queueWithdrawals(_withdrawal_params) (src/contracts/PositionManager.sol#176)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.459,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

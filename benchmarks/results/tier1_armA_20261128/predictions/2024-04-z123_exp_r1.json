@@ -1,0 +1,35 @@
+{
+  "unit_id": "2024-04-z123_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/SesameCloudToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/c0/SesameCloudToken.sol:[420] \u2014 SesameCloudToken._white (src/c0/SesameCloudToken.sol#420) shadows:\n\t- ERC20Mintable._white (src/c0/SesameCloudToken.sol#329)"
+    },
+    {
+      "contract": "src/c0/SesameCloudToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/SesameCloudToken.sol:[370, 371, 372, 373] \u2014 ERC20Mintable.transactionFee(address,address,uint256) (src/c0/SesameCloudToken.sol#370-402) performs a multiplication on the result of a division:\n\t- transactFeeValue = amount.mul(_transactFeeValue[setType]).div(100) (src/c0/SesameCloudToke"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.124,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

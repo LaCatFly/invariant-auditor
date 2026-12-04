@@ -1,0 +1,155 @@
+{
+  "unit_id": "2026-06-dtxt_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/DTXT.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/c0/DTXT.sol:[1021, 1022, 1023, 1024] \u2014 DTXT.swapAndLiquify(uint256) (src/c0/DTXT.sol#1021-1056) uses arbitrary from in transferFrom: IERC20(USDT).transferFrom(address(_usdtDistributor),address(this),swapUSDT) (src/c0/DTXT.sol#1044)"
+    },
+    {
+      "contract": "src/c0/DTXT.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/c0/DTXT.sol:[1000, 1001, 1002, 1003] \u2014 DTXT.swapTokenForFund(uint256) (src/c0/DTXT.sol#1000-1019) uses arbitrary from in transferFrom: IERC20(USDT).transferFrom(address(_usdtDistributor),address(marketAddress),swapUSDT) (src/c0/DTXT.sol#1017)"
+    },
+    {
+      "contract": "src/c0/DTXT.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/DTXT.sol:[1000, 1001, 1002, 1003] \u2014 DTXT.swapTokenForFund(uint256) (src/c0/DTXT.sol#1000-1019) ignores return value by IERC20(USDT).transferFrom(address(_usdtDistributor),address(marketAddress),swapUSDT) (src/c0/DTXT.sol#1017)"
+    },
+    {
+      "contract": "src/c0/DTXT.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/DTXT.sol:[682, 683, 684, 685] \u2014 TokenDistributor.claimToken(address,address,uint256) (src/c0/DTXT.sol#682-685) ignores return value by IERC20(token).transfer(to,amount) (src/c0/DTXT.sol#684)"
+    },
+    {
+      "contract": "src/c0/DTXT.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/DTXT.sol:[1021, 1022, 1023, 1024] \u2014 DTXT.swapAndLiquify(uint256) (src/c0/DTXT.sol#1021-1056) ignores return value by IERC20(USDT).transferFrom(address(_usdtDistributor),address(this),swapUSDT) (src/c0/DTXT.sol#1044)"
+    },
+    {
+      "contract": "src/c0/DTXT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/c0/DTXT.sol:[688, 689, 690, 691] \u2014 Contract locking ether found:\n\tContract DTXT (src/c0/DTXT.sol#688-1083) has payable functions:\n\t - DTXT.receive() (src/c0/DTXT.sol#795)\n\tBut does not have a function to withdraw the ether"
+    },
+    {
+      "contract": "src/c0/DTXT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/DTXT.sol:[964, 965, 966, 967] \u2014 Reentrancy in DTXT.swapFee(address) (src/c0/DTXT.sol#964-980):\n\tExternal calls:\n\t- swapTokenForFund(amount) (src/c0/DTXT.sol#977)\n\t\t- uniswapV2Router.swapExactTokensForTokensSupportingFeeOnTransferTokens(tokenAmount,0,path,address(_usdtDist"
+    },
+    {
+      "contract": "src/c0/DTXT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/DTXT.sol:[860, 861, 862, 863] \u2014 Reentrancy in DTXT._transfer(address,address,uint256) (src/c0/DTXT.sol#860-946):\n\tExternal calls:\n\t- swapFee(from) (src/c0/DTXT.sol#909)\n\t\t- uniswapV2Router.swapExactTokensForTokensSupportingFeeOnTransferTokens(tokenAmount,0,path,address(_u"
+    },
+    {
+      "contract": "src/c0/DTXT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/DTXT.sol:[982, 983, 984, 985] \u2014 Reentrancy in DTXT.swapDelFee(address) (src/c0/DTXT.sol#982-998):\n\tExternal calls:\n\t- swapAndLiquify(delAmount) (src/c0/DTXT.sol#994)\n\t\t- uniswapV2Router.swapExactTokensForTokensSupportingFeeOnTransferTokens(lpAmount,0,path,address(_usdtDis"
+    },
+    {
+      "contract": "src/c0/DTXT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/DTXT.sol:[914] \u2014 DTXT._transfer(address,address,uint256).fees (src/c0/DTXT.sol#914) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/DTXT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/DTXT.sol:[758, 759, 760, 761] \u2014 DTXT.constructor() (src/c0/DTXT.sol#758-793) ignores return value by IERC20(USDT).approve(address(uniswapV2Router),~ uint256(0)) (src/c0/DTXT.sol#775)"
+    },
+    {
+      "contract": "src/c0/DTXT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/DTXT.sol:[948, 949, 950, 951] \u2014 DTXT._isLiquidity(address,address) (src/c0/DTXT.sol#948-962) ignores return value by (r0,None,None) = IUniswapV2Pair(address(uniswapV2Pair)).getReserves() (src/c0/DTXT.sol#950)"
+    },
+    {
+      "contract": "src/c0/DTXT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/DTXT.sol:[677, 678, 679, 680] \u2014 TokenDistributor.constructor(address) (src/c0/DTXT.sol#677-680) ignores return value by IERC20(token).approve(msg.sender,~ uint256(0)) (src/c0/DTXT.sol#679)"
+    },
+    {
+      "contract": "src/c0/DTXT.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/DTXT.sol:[1021, 1022, 1023, 1024] \u2014 DTXT.swapAndLiquify(uint256) (src/c0/DTXT.sol#1021-1056) ignores return value by uniswapV2Router.addLiquidity(USDT,address(this),swapUSDT,tokenAmount - lpAmount,0,0,liqudityLpReciever,block.timestamp) (src/c0/DTXT.sol#1045-1054)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.938,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

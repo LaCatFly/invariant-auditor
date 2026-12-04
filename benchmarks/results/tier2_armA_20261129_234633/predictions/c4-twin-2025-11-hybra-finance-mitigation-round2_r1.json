@@ -1,0 +1,14 @@
+{
+  "unit_id": "c4-twin-2025-11-hybra-finance-mitigation-round2",
+  "arm": "A",
+  "status": "skipped_no_local_source",
+  "compile_status": "no_local_source",
+  "root_contract_hit": false,
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.0,
+  "repeat": 1,
+  "unit_category": "NEG-TWIN",
+  "year_stratum": "2025"
+}

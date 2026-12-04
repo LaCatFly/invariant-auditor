@@ -1,0 +1,315 @@
+{
+  "unit_id": "2025-01-unilend_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/contracts/pool.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c0/contracts/pool.sol:[550, 551, 552, 553] \u2014 Reentrancy in UnilendV2Pool.redeem(uint256,int256,address) (src/c0/contracts/pool.sol#550-601):\n\tExternal call allowing reentrancy:\n\t- transferToUser(token0,address(_receiver),poolAmount) (src/c0/contracts/pool.sol#573)\n\t\t- returndata = add"
+    },
+    {
+      "contract": "src/c0/contracts/pool.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c0/contracts/pool.sol:[604, 605, 606, 607] \u2014 Reentrancy in UnilendV2Pool.redeemUnderlying(uint256,int256,address) (src/c0/contracts/pool.sol#604-655):\n\tExternal call allowing reentrancy:\n\t- transferToUser(token0,address(_receiver),uint256(- _amount)) (src/c0/contracts/pool.sol#625)\n\t\t"
+    },
+    {
+      "contract": "src/c0/contracts/pool.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/contracts/pool.sol:[604, 605, 606, 607] \u2014 Reentrancy in UnilendV2Pool.redeemUnderlying(uint256,int256,address) (src/c0/contracts/pool.sol#604-655):\n\tExternal calls:\n\t- transferToUser(token0,address(_receiver),uint256(- _amount)) (src/c0/contracts/pool.sol#625)\n\t\t- returndata = addr"
+    },
+    {
+      "contract": "src/c0/contracts/pool.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/contracts/pool.sol:[658, 659, 660, 661] \u2014 Reentrancy in UnilendV2Pool.borrow(uint256,int256,address) (src/c0/contracts/pool.sol#658-703):\n\tExternal calls:\n\t- transferToUser(token0,address(_recipient),uint256(- amount)) (src/c0/contracts/pool.sol#677)\n\t\t- returndata = address(token)"
+    },
+    {
+      "contract": "src/c0/contracts/pool.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/contracts/pool.sol:[550, 551, 552, 553] \u2014 Reentrancy in UnilendV2Pool.redeem(uint256,int256,address) (src/c0/contracts/pool.sol#550-601):\n\tExternal calls:\n\t- transferToUser(token0,address(_receiver),poolAmount) (src/c0/contracts/pool.sol#573)\n\t\t- returndata = address(token).functio"
+    },
+    {
+      "contract": "src/c0/contracts/pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/contracts/pool.sol:[35, 36, 37, 38] \u2014 UnilendV2library.priceScaled(uint256) (src/c0/contracts/pool.sol#35-42) performs a multiplication on the result of a division:\n\t- (_price.div(10 ** _length)).mul(10 ** _length) (src/c0/contracts/pool.sol#41)"
+    },
+    {
+      "contract": "src/c0/contracts/pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/contracts/pool.sol:[481, 482, 483, 484] \u2014 UnilendV2Pool._burnBposition(uint256,uint256,uint256) (src/c0/contracts/pool.sol#481-505) uses a dangerous strict equality:\n\t- tok_amount0 == type()(uint256).max (src/c0/contracts/pool.sol#487)"
+    },
+    {
+      "contract": "src/c0/contracts/pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/contracts/pool.sol:[225, 226, 227, 228] \u2014 UnilendV2Pool.userHealthFactorLtv(uint256) (src/c0/contracts/pool.sol#225-246) uses a dangerous strict equality:\n\t- _borrowBalance0 == 0 (src/c0/contracts/pool.sol#229)"
+    },
+    {
+      "contract": "src/c0/contracts/pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/contracts/pool.sol:[248, 249, 250, 251] \u2014 UnilendV2Pool.userHealthFactor(uint256) (src/c0/contracts/pool.sol#248-269) uses a dangerous strict equality:\n\t- _borrowBalance1 == 0 (src/c0/contracts/pool.sol#261)"
+    },
+    {
+      "contract": "src/c0/contracts/pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/contracts/pool.sol:[512] \u2014 UnilendV2Pool.lend(uint256,int256).ntokens1 (src/c0/contracts/pool.sol#512) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/contracts/pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/contracts/pool.sol:[904] \u2014 UnilendV2Pool.liquidateMulti(uint256[],int256[],address,uint256).recAmountINtotal (src/c0/contracts/pool.sol#904) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c1/contracts/pool.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c1/contracts/pool.sol:[604, 605, 606, 607] \u2014 Reentrancy in UnilendV2Pool.redeemUnderlying(uint256,int256,address) (src/c1/contracts/pool.sol#604-655):\n\tExternal call allowing reentrancy:\n\t- transferToUser(token0,address(_receiver),uint256(- _amount)) (src/c1/contracts/pool.sol#625)\n\t\t"
+    },
+    {
+      "contract": "src/c1/contracts/pool.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c1/contracts/pool.sol:[550, 551, 552, 553] \u2014 Reentrancy in UnilendV2Pool.redeem(uint256,int256,address) (src/c1/contracts/pool.sol#550-601):\n\tExternal call allowing reentrancy:\n\t- transferToUser(token0,address(_receiver),poolAmount) (src/c1/contracts/pool.sol#573)\n\t\t- returndata = add"
+    },
+    {
+      "contract": "src/c1/contracts/pool.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c1/contracts/pool.sol:[550, 551, 552, 553] \u2014 Reentrancy in UnilendV2Pool.redeem(uint256,int256,address) (src/c1/contracts/pool.sol#550-601):\n\tExternal calls:\n\t- transferToUser(token0,address(_receiver),poolAmount) (src/c1/contracts/pool.sol#573)\n\t\t- returndata = address(token).functio"
+    },
+    {
+      "contract": "src/c1/contracts/pool.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c1/contracts/pool.sol:[658, 659, 660, 661] \u2014 Reentrancy in UnilendV2Pool.borrow(uint256,int256,address) (src/c1/contracts/pool.sol#658-703):\n\tExternal calls:\n\t- transferToUser(token0,address(_recipient),uint256(- amount)) (src/c1/contracts/pool.sol#677)\n\t\t- returndata = address(token)"
+    },
+    {
+      "contract": "src/c1/contracts/pool.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c1/contracts/pool.sol:[604, 605, 606, 607] \u2014 Reentrancy in UnilendV2Pool.redeemUnderlying(uint256,int256,address) (src/c1/contracts/pool.sol#604-655):\n\tExternal calls:\n\t- transferToUser(token0,address(_receiver),uint256(- _amount)) (src/c1/contracts/pool.sol#625)\n\t\t- returndata = addr"
+    },
+    {
+      "contract": "src/c1/contracts/pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c1/contracts/pool.sol:[35, 36, 37, 38] \u2014 UnilendV2library.priceScaled(uint256) (src/c1/contracts/pool.sol#35-42) performs a multiplication on the result of a division:\n\t- (_price.div(10 ** _length)).mul(10 ** _length) (src/c1/contracts/pool.sol#41)"
+    },
+    {
+      "contract": "src/c1/contracts/pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/contracts/pool.sol:[481, 482, 483, 484] \u2014 UnilendV2Pool._burnBposition(uint256,uint256,uint256) (src/c1/contracts/pool.sol#481-505) uses a dangerous strict equality:\n\t- tok_amount0 == type()(uint256).max (src/c1/contracts/pool.sol#487)"
+    },
+    {
+      "contract": "src/c1/contracts/pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/contracts/pool.sol:[248, 249, 250, 251] \u2014 UnilendV2Pool.userHealthFactor(uint256) (src/c1/contracts/pool.sol#248-269) uses a dangerous strict equality:\n\t- _borrowBalance1 == 0 (src/c1/contracts/pool.sol#261)"
+    },
+    {
+      "contract": "src/c1/contracts/pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/contracts/pool.sol:[225, 226, 227, 228] \u2014 UnilendV2Pool.userHealthFactorLtv(uint256) (src/c1/contracts/pool.sol#225-246) uses a dangerous strict equality:\n\t- _borrowBalance1 == 0 (src/c1/contracts/pool.sol#238)"
+    },
+    {
+      "contract": "src/c1/contracts/pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c1/contracts/pool.sol:[512] \u2014 UnilendV2Pool.lend(uint256,int256).ntokens1 (src/c1/contracts/pool.sol#512) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c1/contracts/pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c1/contracts/pool.sol:[904] \u2014 UnilendV2Pool.liquidateMulti(uint256[],int256[],address,uint256).recAmountINtotal (src/c1/contracts/pool.sol#904) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c2/contracts/core.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c2/contracts/core.sol:[405, 406, 407, 408] \u2014 Reentrancy in UnilendV2Core.flashLoan(address,address,int256,bytes) (src/c2/contracts/core.sol#405-450):\n\tExternal call allowing reentrancy:\n\t- IUnilendV2Pool(_pool).processFlashLoan(_receiver,_amount) (src/c2/contracts/core.sol#434)\n\tBalan"
+    },
+    {
+      "contract": "src/c2/contracts/core.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c2/contracts/core.sol:[405, 406, 407, 408] \u2014 UnilendV2Core.flashLoan(address,address,int256,bytes) (src/c2/contracts/core.sol#405-450) performs a multiplication on the result of a division:\n\t- amountFee = _amountU.mul(totalFeeBips).div(10000) (src/c2/contracts/core.sol#425)\n\t- protoco"
+    },
+    {
+      "contract": "src/c2/contracts/core.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c2/contracts/core.sol:[405, 406, 407, 408] \u2014 UnilendV2Core.flashLoan(address,address,int256,bytes) (src/c2/contracts/core.sol#405-450) uses a dangerous strict equality:\n\t- require(bool,string)(availableLiquidityAfter == availableLiquidityBefore.add(amountFee),The actual balance of the"
+    },
+    {
+      "contract": "src/c2/contracts/core.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c2/contracts/core.sol:[661, 662, 663, 664] \u2014 Reentrancy in UnilendV2Core.createPool(address,address) (src/c2/contracts/core.sol#661-698):\n\tExternal calls:\n\t- IUnilendV2Pool(_poolAddress).init(token0,token1,defaultInterestRate,default_LTV,default_LB,default_RF) (src/c2/contracts/core.s"
+    },
+    {
+      "contract": "src/c3/contracts/position.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c3/contracts/position.sol:[398, 399, 400, 401] \u2014 ERC721._transfer(address,address,uint256) (src/c3/contracts/position.sol#398-413) ignores return value by _tokenOwners.set(tokenId,to) (src/c3/contracts/position.sol#410)"
+    },
+    {
+      "contract": "src/c3/contracts/position.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c3/contracts/position.sol:[367, 368, 369, 370] \u2014 ERC721._burn(uint256) (src/c3/contracts/position.sol#367-385) ignores return value by _tokenOwners.remove(tokenId) (src/c3/contracts/position.sol#382)"
+    },
+    {
+      "contract": "src/c3/contracts/position.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c3/contracts/position.sol:[344, 345, 346, 347] \u2014 ERC721._mint(address,uint256) (src/c3/contracts/position.sol#344-355) ignores return value by _tokenOwners.set(tokenId,to) (src/c3/contracts/position.sol#352)"
+    },
+    {
+      "contract": "src/c3/contracts/position.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c3/contracts/position.sol:[191, 192, 193, 194] \u2014 ERC721.tokenByIndex(uint256) (src/c3/contracts/position.sol#191-194) ignores return value by (tokenId,None) = _tokenOwners.at(index) (src/c3/contracts/position.sol#192)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 11.247,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

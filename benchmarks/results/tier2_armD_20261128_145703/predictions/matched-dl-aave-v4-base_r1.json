@@ -1,0 +1,14 @@
+{
+  "unit_id": "matched-dl-aave-v4-base",
+  "arm": "D",
+  "status": "timeout",
+  "runner": "claude",
+  "provider_flag": null,
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 180.014,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2026"
+}

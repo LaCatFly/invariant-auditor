@@ -1,0 +1,245 @@
+{
+  "unit_id": "matched-dl-brickken-base",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "contracts/sto/factory/STOFactoryUpgradeable.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20-permit",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20-permit",
+      "evidence": "contracts/sto/factory/STOFactoryUpgradeable.sol:[219, 220, 221, 222] \u2014 STOFactoryUpgradeable._chargeFee(ISTOFactoryUpgradeable.OffchainReport,ISTOFactoryUpgradeable.PermitStruct) (contracts/sto/factory/STOFactoryUpgradeable.sol#219-249) uses arbitrary from in transferFrom in combination with permit: SafeERC20U"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts-upgradeable/contracts/utils/math/MathUpgradeable.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "lib/openzeppelin-contracts-upgradeable/contracts/utils/math/MathUpgradeable.sol:[55, 56, 57, 58] \u2014 MathUpgradeable.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts-upgradeable/contracts/utils/math/MathUpgradeable.sol#55-134) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) "
+    },
+    {
+      "contract": "contracts/sto/helpers/UniswapLibraries.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "contracts/sto/helpers/UniswapLibraries.sol:[249, 250, 251, 252] \u2014 FullMath.mulDiv(uint256,uint256,uint256) (contracts/sto/helpers/UniswapLibraries.sol#249-343) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inv = (3 * denominator) ^ 2 (contracts/sto/helpers/UniswapLibraries.sol"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[55, 56, 57, 58] \u2014 Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#55-134) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (lib/openzeppelin-contracts/co"
+    },
+    {
+      "contract": "contracts/sto/helpers/UniswapLibraries.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "contracts/sto/helpers/UniswapLibraries.sol:[249, 250, 251, 252] \u2014 FullMath.mulDiv(uint256,uint256,uint256) (contracts/sto/helpers/UniswapLibraries.sol#249-343) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (contracts/sto/helpers/UniswapLibraries.sol#303)\n\t- inv"
+    },
+    {
+      "contract": "contracts/sto/helpers/UniswapLibraries.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "contracts/sto/helpers/UniswapLibraries.sol:[26, 27, 28, 29] \u2014 TickMath.getSqrtRatioAtTick(int24) (contracts/sto/helpers/UniswapLibraries.sol#26-61) performs a multiplication on the result of a division:\n\t- ratio = (ratio * 0xfff2e50f5f656932ef12357cf3c7fdcc) >> 128 (contracts/sto/helpers/UniswapLibrar"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts-upgradeable/contracts/utils/math/MathUpgradeable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/openzeppelin-contracts-upgradeable/contracts/utils/math/MathUpgradeable.sol:[55, 56, 57, 58] \u2014 MathUpgradeable.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts-upgradeable/contracts/utils/math/MathUpgradeable.sol#55-134) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (lib/openzep"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[55, 56, 57, 58] \u2014 Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#55-134) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (lib/openzeppelin-contracts/contracts/utils/ma"
+    },
+    {
+      "contract": "contracts/sto/factory/STOFactoryUpgradeable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "contracts/sto/factory/STOFactoryUpgradeable.sol:[156] \u2014 STOFactoryUpgradeable._newTokenization(ISTOFactoryUpgradeable.TokenizationConfig,ISTOFactoryUpgradeable.OffchainReport,ISTOFactoryUpgradeable.PermitStruct,address).totalPremint (contracts/sto/factory/STOFactoryUpgradeable.sol#156) is a loca"
+    },
+    {
+      "contract": "contracts/sto/helpers/PriceAndSwapManager.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "contracts/sto/helpers/PriceAndSwapManager.sol:[124] \u2014 PriceAndSwapManager.getEstimationSTOToken(address,IPriceAndSwapManager.OfferingDetails,IPriceAndSwapManager.UserDetails,IPriceAndSwapManager.TokenUsedDetails,IPriceAndSwapManager.EscrowDetails).maxAmount (contracts/sto/helpers/PriceAndSwapM"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts-upgradeable/contracts/access/AccessControlEnumerableUpgradeable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/openzeppelin-contracts-upgradeable/contracts/access/AccessControlEnumerableUpgradeable.sol:[66, 67, 68, 69] \u2014 AccessControlEnumerableUpgradeable._revokeRole(bytes32,address) (lib/openzeppelin-contracts-upgradeable/contracts/access/AccessControlEnumerableUpgradeable.sol#66-69) ignores return value by _roleMembers[role].remove(account) (lib/openzeppe"
+    },
+    {
+      "contract": "contracts/sto/helpers/PriceAndSwapManager.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "contracts/sto/helpers/PriceAndSwapManager.sol:[299, 300, 301, 302] \u2014 PriceAndSwapManager._getChainlinkTWAP(uint80,int256,uint256,uint256,IChainlinkPriceFeed) (contracts/sto/helpers/PriceAndSwapManager.sol#299-330) ignores return value by (answer,updatedAt) = paymentTokenOracle.getRoundData(-- latestRoundId) "
+    },
+    {
+      "contract": "contracts/sto/helpers/PriceAndSwapManager.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "contracts/sto/helpers/PriceAndSwapManager.sol:[272, 273, 274, 275] \u2014 PriceAndSwapManager.swapTokensForPaymentTokens(IPriceAndSwapManager.PoolDetails,uint256,uint256) (contracts/sto/helpers/PriceAndSwapManager.sol#272-294) ignores return value by poolDetails.router.exactInputSingle(params) (contracts/sto/help"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts-upgradeable/contracts/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/openzeppelin-contracts-upgradeable/contracts/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:[65, 66, 67, 68] \u2014 ERC1967UpgradeUpgradeable._upgradeToAndCall(address,bytes,bool) (lib/openzeppelin-contracts-upgradeable/contracts/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol#65-70) ignores return value by AddressUpgradeable.functionDelegateCall(newImplemen"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts-upgradeable/contracts/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/openzeppelin-contracts-upgradeable/contracts/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:[156, 157, 158, 159] \u2014 ERC1967UpgradeUpgradeable._upgradeBeaconToAndCall(address,bytes,bool) (lib/openzeppelin-contracts-upgradeable/contracts/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol#156-162) ignores return value by AddressUpgradeable.functionDelegateCall(IBe"
+    },
+    {
+      "contract": "contracts/sto/helpers/BeaconProxy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "contracts/sto/helpers/BeaconProxy.sol:[34, 35, 36, 37] \u2014 BeaconProxy.constructor(address,address,bytes) (contracts/sto/helpers/BeaconProxy.sol#34-45) ignores return value by Address.functionDelegateCall(IBeacon(beacon).implementation(),data) (contracts/sto/helpers/BeaconProxy.sol#43)"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts-upgradeable/contracts/access/AccessControlEnumerableUpgradeable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/openzeppelin-contracts-upgradeable/contracts/access/AccessControlEnumerableUpgradeable.sol:[58, 59, 60, 61] \u2014 AccessControlEnumerableUpgradeable._grantRole(bytes32,address) (lib/openzeppelin-contracts-upgradeable/contracts/access/AccessControlEnumerableUpgradeable.sol#58-61) ignores return value by _roleMembers[role].add(account) (lib/openzeppelin-"
+    },
+    {
+      "contract": "contracts/sto/helpers/PriceAndSwapManager.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "contracts/sto/helpers/PriceAndSwapManager.sol:[154, 155, 156, 157] \u2014 PriceAndSwapManager.getUSDPriceOfPaymentToken(IChainlinkPriceFeed,uint256) (contracts/sto/helpers/PriceAndSwapManager.sol#154-176) ignores return value by (roundId,price,None,updatedAt,None) = paymentTokenOracle.latestRoundData() (contracts"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Upgrade.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Upgrade.sol:[150, 151, 152, 153] \u2014 ERC1967Upgrade._upgradeBeaconToAndCall(address,bytes,bool) (lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Upgrade.sol#150-156) ignores return value by Address.functionDelegateCall(IBeacon(newBeacon).implementation(),data) (lib/o"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Upgrade.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Upgrade.sol:[59, 60, 61, 62] \u2014 ERC1967Upgrade._upgradeToAndCall(address,bytes,bool) (lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Upgrade.sol#59-64) ignores return value by Address.functionDelegateCall(newImplementation,data) (lib/openzeppelin-contracts/cont"
+    },
+    {
+      "contract": "contracts/sto/helpers/PriceAndSwapManager.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "contracts/sto/helpers/PriceAndSwapManager.sol:[179, 180, 181, 182] \u2014 PriceAndSwapManager.getPriceInPaymentToken(IPriceAndSwapManager.PoolDetails,uint256) (contracts/sto/helpers/PriceAndSwapManager.sol#179-235) ignores return value by (tickCumulatives,None) = pool.observe(secondsAgos) (contracts/sto/helpers/P"
+    },
+    {
+      "contract": "@openzeppelin/contracts@4.9.3/proxy/ERC1967/ERC1967Upgrade.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "@openzeppelin/contracts@4.9.3/proxy/ERC1967/ERC1967Upgrade.sol:[150, 151, 152, 153] \u2014 ERC1967Upgrade._upgradeBeaconToAndCall(address,bytes,bool) (@openzeppelin/contracts@4.9.3/proxy/ERC1967/ERC1967Upgrade.sol#150-156) ignores return value by Address.functionDelegateCall(IBeacon(newBeacon).implementation(),data) (@openzeppeli"
+    },
+    {
+      "contract": "@openzeppelin/contracts@4.9.3/proxy/ERC1967/ERC1967Upgrade.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "@openzeppelin/contracts@4.9.3/proxy/ERC1967/ERC1967Upgrade.sol:[59, 60, 61, 62] \u2014 ERC1967Upgrade._upgradeToAndCall(address,bytes,bool) (@openzeppelin/contracts@4.9.3/proxy/ERC1967/ERC1967Upgrade.sol#59-64) ignores return value by Address.functionDelegateCall(newImplementation,data) (@openzeppelin/contracts@4.9.3/proxy/ER"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 4.784,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

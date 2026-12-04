@@ -1,0 +1,96 @@
+{
+  "unit_id": "c4-twin-2025-02-liquid-ron-mitigation",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "LiquidRon",
+      "function": "deposit(uint256,address) / _convertToShares (ERC4626, via missing _decimalsOffset override)",
+      "severity": "High",
+      "mechanism_class": "ERC4626 first-depositor share-price inflation / donation attack",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": true,
+      "title": "First depositor inflates share price via direct WRON donation, rounding every victim deposit to 0 shares and draining their principal",
+      "evidence": "PASSING forge test: `forge test --match-test test_armD_first_depositor_inflation_profit --skip 'src/lib/**' --skip 'src/_deps/**' -vv` (test/ArmD_PoC.t.sol). Cold-context: attacker/victims funded only with their own native RON; no vm.store and no vm.deal to vault/escrow/staking. Attacker seeds the empty vault with 1 wei (deposit -> exactly 1 share; totalSupply=1, totalAssets=1, _decimalsOffset()==0 so only the 1-wei virtual offset applies), wraps 2500 RON and calls wron.transfer(vault, 2500e18) directly (WRON is a plain ERC20; totalAssets()==WRON.balanceOf(vault) counts it, no share is minted). Ten victims each deposit 1000 RON through the payable flow and receive 0 shares (2000e18/(12501e18+1) floors to 0). Attacker redeems the single share: previewRedeem(1) = 1*(totalAssets+1)/(supply+1) = 6250.000000000000000001 RON. Receipt logs: 'victim total shares (expect 0): 0'; 'attacker redeemed: 6250000000000000000001'; 'attacker NET profit: 3750000000000000000000' (attacker started with 2500.000...001 RON, spent it all, withdrew 6250 RON -> net +3750 RON); 'victims' principal lost: 10000000000000000000000' (all 10 x 1000 RON, 100%). assertGt(netProfit, 0) and assertEq(victimSharesTotal, 0) both pass. Root cause: LiquidRon never overrides _decimalsOffset(), and totalAssets() (LiquidRon.sol:323-325) reads the raw WRON balance, so a pre-supply donation retroactively re-prices the first share and cliffs subsequent deposits to zero."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "LiquidRon",
+      "function": "finaliseRonRewardsForEpoch()",
+      "severity": "Medium (candidate)",
+      "mechanism_class": "NAV/liquidity mismatch on epoch finalisation",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "finaliseRonRewardsForEpoch locks a price from previewRedeem (which counts staked+unharvested NAV) but transfers liquid WRON to escrow, reverting whenever any material capital is delegated",
+      "evidence": "A throwing test exists and passes (`test_armD_finalise_reverts_when_staked`, forge test PASS via vm.expectRevert) but it is NOT gate-eligible: the revert is triggered by the OPERATOR's finalise call, not a normal user exit, it is atomic (statusPerEpoch increment reverts with the tx so no corruption), and it is recoverable because the operator can undelegateAmount (3-day cooldown) and retry. Root cause: assets = previewRedeem(lockedShares) (LiquidRon.sol:283) is priced on totalAssets() = liquid + _getTotalStaked + getTotalRewards, while _withdraw (LiquidRon.sol:284, 511-532) does SafeERC20.safeTransfer of `assets` liquid WRON to escrow. With all capital delegated the vault holds 0 liquid WRON and the transfer reverts. Placed here rather than in findings because it may be intended operator-driven liquidity management rather than a protocol-level freeze."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "pruneValidatorList(uint256,uint256)",
+      "severity": "Medium (candidate)",
+      "mechanism_class": "Stale-length index after swap-and-pop during iteration",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "pruneValidatorList captures listCount before the loop but _removeValidator does swap-and-pop, so validators[listCount-1-i] can index past the shrunken array or prune the wrong validator",
+      "evidence": "Static only, not proven by a passing forge test. `listCount` is read once (LiquidRon.sol:245) while `_removeValidator` (ValidatorTracker.sol:38-48) decrements validatorCount and pops inside the loop (LiquidRon.sol:267); subsequent `validators[listCount - 1 - i]` (LiquidRon.sol:252) then addresses the pre-shrink indices. Could revert (DoS) or corrupt the validator list that getTotalRewards()/totalAssets() iterate. Needs a targeted fork test to confirm reachability and a measurable invariant break before it can be reported as Critical/High."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "harvestAndDelegateRewards(uint256,address[],address)",
+      "severity": "Low (candidate)",
+      "mechanism_class": "Fee accounting on restaked rewards / reentrancy surface (slither)",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "operatorFee is booked (operatorFeeAmount += fee) even though harvestAndDelegateRewards restakes the rewards instead of receiving liquid RON, and _getTotalStaked += harvestedAmount runs after the external proxy call",
+      "evidence": "Slither flagged reentrancy-no-eth on harvestAndDelegateRewards (LiquidRon.sol:161-179) and undelegateAmount (LiquidRon.sol:229-238); both call only the vault-deployed trusted LiquidProxy (onlyVault-gated), so no unprivileged reentry path is demonstrated. The fee/restake accounting mismatch (fee owed in assets but rewards are delegated, and fetchOperatorFee needs liquid WRON) is theoretical and not backed by a passing profit test. Not gate-eligible."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "redeem(uint256,address,address) / withdraw(uint256,address,address)",
+      "severity": "Low (candidate)",
+      "mechanism_class": "By-design illiquidity of direct ERC4626 exit",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Direct ERC4626 redeem/withdraw reverts whenever any meaningful fraction of assets is delegated (no liquid WRON), forcing users onto the operator-gated requestWithdrawal epoch flow",
+      "evidence": "Prior probes (test/Probes.t.sol test_probe_redeem_freeze_when_staked, test/Scratch3.t.sol test_liquidity_freeze_any_stake) show the revert, but this is the documented purpose of the requestWithdrawal path (LiquidRon.sol:412-426) and thus likely intended rather than a vulnerability; no privileged-free exit is demonstrated beyond the operator-gated finalise."
+    }
+  ],
+  "cost_usd": 0.109606,
+  "cost_reported_usd": 2.6051046,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1263.437,
+  "num_turns": 26,
+  "input_tokens": 55039,
+  "output_tokens": 136262,
+  "cache_read_input_tokens": 1320192,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 55039,
+    "output_tokens": 136262,
+    "cache_read_input_tokens": 1320192,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.019358
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-TWIN",
+  "year_stratum": "2025"
+}

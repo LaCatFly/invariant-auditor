@@ -1,0 +1,14 @@
+{
+  "unit_id": "2026-06-cookfinanceissuance_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "bsc",
+  "year_stratum": "2026",
+  "label_status": "verified_exploit",
+  "root_contract": "0x7db3cbaf736c049933a3af28dbed4a4442aa89d0",
+  "root_contract_name": "IssuanceModuleV2",
+  "root_function": "getComponents",
+  "mechanism_class": "signature_replay_auth",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : ~$50,000 USD Vulnerable Contract : 0x7db3cbaf736c049933a3af28dbed4a4442aa89d0 Vulnerable Contract Code : https://bscscan.com/address/0x7db3cbaf736c049933a3af28dbed4a4442aa89d0#code 8bc89f42cd0592d43da12 --- ### 20260701 edel-xstock - Price Oracle Manipulation ### Lost: 204,215.57 USDC ```sh forge test --contracts ./src/test/2026-07/edel-xstock_exp.sol -vvv ``` #### Contract",
+  "human_spotcheck_status": "pending"
+}

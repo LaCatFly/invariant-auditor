@@ -1,0 +1,15 @@
+{
+  "unit_id": "2025-06-gangsterfinance_exp",
+  "arm": "A",
+  "status": "compile_failed",
+  "compile_status": "compile_failed",
+  "root_contract_hit": false,
+  "stderr_tail": "pilation {stderr}\")\ncrytic_compile.platform.exceptions.InvalidCompilation: Invalid solc compilation Error: Source file requires different compiler version (current compiler is 0.8.38+commit.1835d247.Darwin.appleclang) - note that nightly builds are considered to be strictly less than the released version\n --> src/c0/TokenVault.sol:1:1:\n  |\n1 | pragma solidity 0.5.17;\n  | ^^^^^^^^^^^^^^^^^^^^^^^\n\n\n",
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.984,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

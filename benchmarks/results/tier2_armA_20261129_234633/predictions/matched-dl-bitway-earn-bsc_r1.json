@@ -1,0 +1,165 @@
+{
+  "unit_id": "matched-dl-bitway-earn-bsc",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/contracts/Vault.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/contracts/Vault.sol:[512, 513, 514, 515] \u2014 Vault.transferOrTransferFrom(address,address,address,uint256) (src/contracts/Vault.sol#512-529) uses arbitrary from in transferFrom: supportedTokenToLPToken[token].transferFrom(from,to,amount) (src/contracts/Vault.sol#521)"
+    },
+    {
+      "contract": "src/contracts/Vault.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/contracts/Vault.sol:[512, 513, 514, 515] \u2014 Vault.transferOrTransferFrom(address,address,address,uint256) (src/contracts/Vault.sol#512-529) ignores return value by supportedTokenToLPToken[token].transferFrom(from,to,amount) (src/contracts/Vault.sol#521)"
+    },
+    {
+      "contract": "src/contracts/Vault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/contracts/Vault.sol:[501, 502, 503, 504] \u2014 Vault.convertToAssets(uint256,address) (src/contracts/Vault.sol#501-510) performs a multiplication on the result of a division:\n\t- tokenAmount = (shares * exchangeRate) / 1e18 (src/contracts/Vault.sol#509)\n\t- exchangeRate = (totalStaked + t"
+    },
+    {
+      "contract": "src/contracts/Vault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/contracts/Vault.sol:[531, 532, 533, 534] \u2014 Vault._assetsInfoUpdate(address,address,address,uint256,uint256) (src/contracts/Vault.sol#531-549) performs a multiplication on the result of a division:\n\t- percent = amount * 1e18 / tokenBefore (src/contracts/Vault.sol#540)\n\t- deltaStaked "
+    },
+    {
+      "contract": "src/contracts/Vault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/contracts/Vault.sol:[705, 706, 707, 708] \u2014 Vault._getClaimableRewards(address,address) (src/contracts/Vault.sol#705-792) uses a dangerous strict equality:\n\t- lastRewardUpdate == 0 (src/contracts/Vault.sol#725)"
+    },
+    {
+      "contract": "src/contracts/Vault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/contracts/Vault.sol:[14, 15, 16, 17] \u2014 Contract locking ether found:\n\tContract Vault (src/contracts/Vault.sol#14-925) has payable functions:\n\t - Vault.receive() (src/contracts/Vault.sol#922-924)\n\tBut does not have a function to withdraw the ether"
+    },
+    {
+      "contract": "src/contracts/Vault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/contracts/Vault.sol:[205, 206, 207, 208] \u2014 Reentrancy in Vault.stake(address,uint256) (src/contracts/Vault.sol#205-236):\n\tExternal calls:\n\t- supportedTokenToLPToken[_token].mint(msg.sender,mintAmount) (src/contracts/Vault.sol#219)\n\tState variables written after the call(s):\n\t- asset"
+    },
+    {
+      "contract": "src/contracts/Vault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/contracts/Vault.sol:[371, 372, 373, 374] \u2014 Reentrancy in Vault.flashWithdrawWithPenalty(address,uint256) (src/contracts/Vault.sol#371-427):\n\tExternal calls:\n\t- supportedTokenToLPToken[_token].burn(msg.sender,sharesToBurn) (src/contracts/Vault.sol#402)\n\tState variables written after "
+    },
+    {
+      "contract": "src/contracts/Vault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/contracts/Vault.sol:[238, 239, 240, 241] \u2014 Reentrancy in Vault.requestClaim(address,uint256) (src/contracts/Vault.sol#238-289):\n\tExternal calls:\n\t- supportedTokenToLPToken[_token].burn(msg.sender,sharesToBurn) (src/contracts/Vault.sol#274)\n\tState variables written after the call(s):"
+    },
+    {
+      "contract": "src/contracts/Vault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/contracts/Vault.sol:[436] \u2014 Vault._handleWithdraw(uint256,AssetsInfo,ClaimItem,bool).principalAmount (src/contracts/Vault.sol#436) is a local variable never initialized"
+    },
+    {
+      "contract": "src/contracts/Vault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/Vault.sol:[67, 68, 69, 70] \u2014 Vault.constructor(address[],address[],uint256[],uint256[],uint256[],address,address,address,uint256,address) (src/contracts/Vault.sol#67-136) ignores return value by Utils.CheckIsZeroAddress(_custodian) (src/contracts/Vault.sol#79)"
+    },
+    {
+      "contract": "src/contracts/Vault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/Vault.sol:[567, 568, 569, 570] \u2014 Vault.emergencyWithdraw(address,address) (src/contracts/Vault.sol#567-574) ignores return value by Utils.CheckIsZeroAddress(_receiver) (src/contracts/Vault.sol#570)"
+    },
+    {
+      "contract": "src/contracts/Vault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/Vault.sol:[856, 857, 858, 859] \u2014 Vault.getContractBalance(address) (src/contracts/Vault.sol#856-859) ignores return value by Utils.CheckIsZeroAddress(_token) (src/contracts/Vault.sol#857)"
+    },
+    {
+      "contract": "src/contracts/Vault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/Vault.sol:[647, 648, 649, 650] \u2014 Vault.setCustodian(address) (src/contracts/Vault.sol#647-653) ignores return value by Utils.CheckIsZeroAddress(_newCustodian) (src/contracts/Vault.sol#648)"
+    },
+    {
+      "contract": "src/contracts/Vault.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/Vault.sol:[588, 589, 590, 591] \u2014 Vault.addSupportedToken(address,uint256,uint256,uint256,address) (src/contracts/Vault.sol#588-617) ignores return value by Utils.CheckIsZeroAddress(_token) (src/contracts/Vault.sol#595)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 9.538,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2026"
+}

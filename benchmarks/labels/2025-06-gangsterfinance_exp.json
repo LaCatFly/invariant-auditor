@@ -1,0 +1,14 @@
+{
+  "unit_id": "2025-06-gangsterfinance_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "bsc",
+  "year_stratum": "2025",
+  "label_status": "verified_exploit",
+  "root_contract": "0xe968d2e4adc89609773571301abec3399d163c3b",
+  "root_contract_name": "TokenVault",
+  "root_function": "donate",
+  "mechanism_class": "needs_review",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : 16.5k USD Vulnerable Contract : https://bscscan.com/address/0xe968d2e4adc89609773571301abec3399d163c3b Vulnerable Contract Code : https://bscscan.com/address/0xe968d2e4adc89609773571301abec3399d163c3b#code",
+  "human_spotcheck_status": "pending"
+}

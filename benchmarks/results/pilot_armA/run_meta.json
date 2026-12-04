@@ -1,0 +1,22 @@
+{
+  "run_id": "pilot_armA",
+  "created_at": "2026-11-28T09:58:07Z",
+  "tier": "2",
+  "arm": "A",
+  "repeats": 1,
+  "pilot": true,
+  "portability_subset": false,
+  "blind_names": false,
+  "runner": "slither+slither_triage",
+  "provider_flag": null,
+  "no_profile": true,
+  "sandbox": "none",
+  "claude_md_template": null,
+  "model": "slither",
+  "model_cutoff": null,
+  "max_turns": null,
+  "budget_usd": 10.0,
+  "dry_run": false,
+  "prompt_sha256": "1e3e7a5cbbf76112",
+  "unit_count": 10
+}

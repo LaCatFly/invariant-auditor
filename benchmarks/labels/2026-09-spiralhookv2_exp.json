@@ -1,0 +1,14 @@
+{
+  "unit_id": "2026-09-spiralhookv2_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "eth",
+  "year_stratum": "2026",
+  "label_status": "verified_exploit",
+  "root_contract": "0x1725577dC9B1ee2D95dB49c2193226471594aacc",
+  "root_contract_name": "SpiralHookV2",
+  "root_function": "CAUSE",
+  "mechanism_class": "reentrancy",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "ROOT CAUSE (verified against the verified source + the full on-chain trace of every tx): idity wallet's standing approvals) ```sh forge test --contracts src/test/2026-09/Nimiq_exp.sol -vvv ``` #### Contract [Nimiq_exp.sol](src/test/2026-09/Nimiq_exp.sol) ### 20260915 RsETHSafeModule - nested self-referential multicall authoriza",
+  "human_spotcheck_status": "pending"
+}

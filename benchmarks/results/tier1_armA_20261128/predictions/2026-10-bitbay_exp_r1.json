@@ -1,0 +1,15 @@
+{
+  "unit_id": "2026-10-bitbay_exp",
+  "arm": "A",
+  "status": "compile_failed",
+  "compile_status": "compile_failed",
+  "root_contract_hit": false,
+  "stderr_tail": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nError: Source \"@uniswap/v4-periphery/src/libraries/LiquidityAmounts.sol\" not found: File not found. Searched the following locations: \"\".\n --> src/c0/StableVault.sol:5:1:\n  |\n5 | import {LiquidityAmounts} from \"@uniswap/v4-periphery/src/libraries/LiquidityAmounts.sol\";\n  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n\n",
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.815,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

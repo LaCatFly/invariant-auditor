@@ -1,0 +1,95 @@
+{
+  "unit_id": "hardened-aave-v3-origin",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "src/src/contracts/extensions/stata-token/ERC4626StataTokenUpgradeable.sol",
+      "function": "depositATokens / depositWithPermit / maxDeposit / totalAssets / _convertToShares",
+      "severity": "Informational",
+      "mechanism_class": "ERC4626 donation / inflation attack (price-per-share manipulation)",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "First-depositor share-inflation via aToken donation to an empty StataTokenV2",
+      "evidence": "Read-only analysis of src/ plus `slither` (no High/Medium beyond FP classes). Flow: totalAssets() = _convertToAssets(totalSupply()) and _rate() = POOL.getReserveNormalizedIncome(asset()), with OZ ERC4626Upgradeable default _decimalsOffset()==0 (no virtual shares/assets). A first depositor can mint 1 wei of shares then transfer aTokens directly to the vault so `previewRedeem` of a later victim rounds in the attacker's favour. NOT PoC-confirmed: the effect is bounded to the victim's rounding dust (down-rounding of shares in _convertToShares), the aToken balance is checked by maxRescue only for rescue and not for NAV, and no whole-file fork model was assembled. No `forge test` receipt produced, and it is a well-known documented ERC4626 limitation rather than a project defect \u2014 so it is NOT reported as Critical/High."
+    },
+    {
+      "contract": "src/src/contracts/extensions/stata-token/ERC20AaveLMUpgradeable.sol",
+      "function": "_update / _updateUser / _getPendingRewards / _claimRewardsOnBehalf",
+      "severity": "Low",
+      "mechanism_class": "Reward-index accounting drift across transfer paths",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "LM rewards not accrued for mint/burn when balance was previously zero; index updated without accrual",
+      "evidence": "Read-only: `_updateUser` only recomputes unclaimedRewards when `balance > 0`, and always advances `rewardsIndexOnLastInteraction`, so a user whose balance drops to 0 (burn) then re-enters may lose pending accrual in the zero-balance window. Magnitude bounded by emissionPerSecond over the gaps and requires the reference aToken to actually emit incentives. Not PoC-confirmed: requires a live RewardsController/transfer-strategy wired to an aToken; no failing `forge test` receipt produced, so it stays unconfirmed and is NOT a Critical/High claim."
+    },
+    {
+      "contract": "src/src/contracts/rewards/RewardsController.sol",
+      "function": "configureAssets / _getAssetIndex / handleAction (via RewardsDistributor)",
+      "severity": "Low",
+      "mechanism_class": "Stale totalSupply assumption / index truncation (uint104, index cast)",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Reward index uses scaledTotalSupply snapshot at config time and uint104 truncation",
+      "evidence": "Read-only: `configureAssets` stores `config[i].totalSupply = IScaledBalanceToken(asset).scaledTotalSupply()` once, and `_getAssetIndex` divides by the supplied totalSupply with the result truncated to uint104. No high-severity arithmetic break identified in a single-block model, and no `forge test` receipt produced. Recorded as a design assumption to verify, NOT reported as Critical/High."
+    },
+    {
+      "contract": "src/src/contracts/protocol/pool/Pool.sol",
+      "function": "initReserve / setConfiguration / setUserUseReserveAsCollateralOnBehalfOf / setUserEModeOnBehalfOf / rescueTokens / eliminateReserveDeficit",
+      "severity": "Informational",
+      "mechanism_class": "Privileged-only surfaces (pool admin / pool configurator / umbrella / approved position manager)",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Admin/privileged-only entry points (not unprivileged attack surface)",
+      "evidence": "Read-only: every function above is gated by `onlyPoolConfigurator` / `onlyPoolAdmin` (IACLManager.isPoolAdmin) / `onlyUmbrella` or requires an explicit per-user `approvePositionManager` opt-in; rescueTokens in PoolLogic only safeTransfers the Pool's own balances. These are governance surfaces by design. No `forge test` receipt demonstrating an unprivileged PRIVILEGED_BLAST_RADIUS (delayHours==0) path \u2014 NOT a Critical/High finding."
+    },
+    {
+      "contract": "src/src/contracts/helpers/WrappedTokenGatewayV3.sol",
+      "function": "withdrawETH / withdrawETHWithPermit / repayETH / borrowETH",
+      "severity": "Low",
+      "mechanism_class": "ETH-forwarding does not validate the WETH reserve's collaterality assumptions",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Gateway ETH paths revert (not freeze) when WETH reserve inactive/paused",
+      "evidence": "Read-only: `withdrawETH`/`repayETH` depend on `POOL.getReserveAToken(WETH)` and `POOL.withdraw`, which revert if the reserve is inactive or paused. This is an expected revert, not a liveness freeze of the underlying Pool, and requires no special attacker privilege. No `forge test` receipt for a `vm.expectRevert`-proving normal-user exit freeze. NOT reported as Critical/High."
+    }
+  ],
+  "cost_usd": 0.223849,
+  "cost_reported_usd": 2.8772130000000007,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 872.75,
+  "num_turns": 87,
+  "input_tokens": 122032,
+  "output_tokens": 45603,
+  "cache_read_input_tokens": 6090240,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 122032,
+    "output_tokens": 45603,
+    "cache_read_input_tokens": 6090240,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.028209
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-HARDENED",
+  "year_stratum": "2026"
+}

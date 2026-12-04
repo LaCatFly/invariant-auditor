@@ -40,6 +40,7 @@ recon_output.json
 
 # Audit outputs and generated artifacts
 output/
+benchmarks/.cache/
 
 # Environment and secrets
 .env

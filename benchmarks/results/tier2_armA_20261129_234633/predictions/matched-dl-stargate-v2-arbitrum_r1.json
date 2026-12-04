@@ -1,0 +1,65 @@
+{
+  "unit_id": "matched-dl-stargate-v2-arbitrum",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/@openzeppelin/contracts/utils/math/Math.sol:[55, 56, 57, 58] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/@openzeppelin/contracts/utils/math/Math.sol#55-134) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (src/@openzeppelin/contracts/utils/math"
+    },
+    {
+      "contract": "src/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/@openzeppelin/contracts/utils/math/Math.sol:[55, 56, 57, 58] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/@openzeppelin/contracts/utils/math/Math.sol#55-134) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/@openzeppelin/contracts/utils/math/Math.sol#101)\n\t"
+    },
+    {
+      "contract": "src/src/libs/Transfer.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/src/libs/Transfer.sol:[148, 149, 150, 151] \u2014 Transfer._call(address,bytes) (src/src/libs/Transfer.sol#148-152) uses a dangerous strict equality:\n\t- success = returndata.length == 0 || abi.decode(returndata,(bool)) (src/src/libs/Transfer.sol#151)"
+    },
+    {
+      "contract": "src/src/StargatePool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/src/StargatePool.sol:[102, 103, 104, 105] \u2014 Reentrancy in StargatePool.redeemSend(SendParam,MessagingFee,address) (src/src/StargatePool.sol#102-151):\n\tExternal calls:\n\t- lp.burnFrom(msg.sender,amountInLD) (src/src/StargatePool.sol#119)\n\t- amountOutSD = _chargeFee(feeParams,_ld2sd(_se"
+    },
+    {
+      "contract": "src/src/StargateBase.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/src/StargateBase.sol:[353] \u2014 StargateBase.receiveTokenTaxi(Origin,bytes32,address,uint64,bytes).composeMsg (src/src/StargateBase.sol#353) is a local variable never initialized"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 3.801,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

@@ -1,0 +1,96 @@
+{
+  "unit_id": "sherlock-2024-11-tally",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "GovernanceStaker (src/govstaking/src/GovernanceStaker.sol)",
+      "function": "bumpEarningPower",
+      "severity": "High",
+      "mechanism_class": "Reward-accounting / third-party tip funding",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": true,
+      "title": "Bump tip is paid from the reward pool but never charged to the bumped deposit, letting any bumper extract reward tokens for free",
+      "evidence": "cd <HOME>/work/poc-tally && forge test --match-test test_bump_tip_not_deducted_profit_extraction -vv. Receipt: [PASS] bumper net profit (reward tokens): 150000000000000000000; alice unclaimed delta: 0. bumpEarningPower (L506-509) calls SafeERC20.safeTransfer(REWARD_TOKEN,_tipReceiver,_requestedTip) but never decrements deposit.scaledUnclaimedRewardCheckpoint (the sibling src/staker copy adds the missing `deposit.scaledUnclaimedRewardCheckpoint -= _requestedTip*SCALE_FACTOR`, confirming root cause). The deposit that is 'charged' for the bump keeps its full obligation, so the tip is siphoned from all other stakers. Zero capital: an unprivileged caller selects tipReceiver=self and claims maxBumpTip. Cold-context: no vm.deal/vm.store; only mock token mint for normal setup."
+    },
+    {
+      "contract": "GovernanceStaker (src/govstaking/src/GovernanceStaker.sol)",
+      "function": "bumpEarningPower",
+      "severity": "High",
+      "mechanism_class": "Solvency invariant break (claims > backing)",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": true,
+      "title": "Uncharged bump tip leaves total unclaimed obligations above the reward-token backing",
+      "evidence": "cd <HOME>/work/poc-tally && forge test --match-test test_tip_not_deducted_solvency_break -vv. Receipt: [PASS] tip paid out of pool: 150000000000000000000; alice unclaimed before == alice unclaimed after: 5500005787037037037037; total unclaimed owed: 29999999999999999999999 vs reward token pool balance: 29850000000000000000000 -> owed exceeds backing by exactly the 1.5e20 tip. Root cause shared with the profit-extraction finding (missing decrement at L506-509); the sibling src/staker copy passes this assertion because it deducts the tip. No rigged state."
+    },
+    {
+      "contract": "GovernanceStaker (src/govstaking/src/GovernanceStaker.sol)",
+      "function": "_alterDelegatee / _alterClaimer (via alterDelegatee / alterClaimer)",
+      "severity": "High",
+      "mechanism_class": "Missing reward checkpoint on earning-power mutation",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": true,
+      "title": "alterDelegatee/alterClaimer recompute earning power without checkpointing the deposit, enabling retroactive reward theft and loss of accrued rewards",
+      "evidence": "cd <HOME>/work/poc-tally && forge test -vv. Receipts: test_alter_delegatee_retroactive_windfall [PASS] attacker accrued while ineligible: 0 -> attacker claimable after flip: 4999999999999999999999 -> attacker realized (unstaked) profit: 4999999999999999999999 (attacker stakes against an ineligible delegatee, contributes zero earning power for 15 days, then flips delegatee; missing checkpoint re-prices the whole dormant period at full power, diluting honest stakers). test_alter_delegatee_no_checkpoint_loses_accrued_rewards [PASS] alice accrued 4999999999999999999999 -> 0 after flip (honest claimer loses already-earned rewards). test_alter_claimer_no_checkpoint_loses_accrued_rewards [PASS] alice accrued 4999999999999999999999 -> 0 after alterClaimer (outstanding rewards reset without a claim, violating the 'can only increase until claimed' invariant). _alterDelegatee (L619-640) and _alterClaimer (L645-665) mutate deposit.earningPower before any _checkpointReward; the sibling src/staker copy inserts `_checkpointGlobalReward(); _checkpointReward(deposit);` at the top, and all five assertions flip to FAIL there, confirming root cause. No vm.deal/vm.store."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "GovernanceStakerOnBehalf (src/govstaking/src/extensions/GovernanceStakerOnBehalf.sol)",
+      "function": "claimRewardOnBehalf",
+      "severity": "Low",
+      "mechanism_class": "Nonce-burn griefing / signature DoS",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "claimRewardOnBehalf consumes deposit.claimer's nonce via _useNonce even when the claimer signature is invalid, letting anyone burn a claimer's pending signed-claim nonces",
+      "note": "L257-264 hashes with _useNonce(deposit.claimer) unconditionally, so a bogus-signature call still increments the shared Nonces counter. The sibling copy switches to nonces() and defers _useNonce until after validation. Impact is griefing only (no value transfer, held nonce shared across other onBehalf ops); no fund extraction and no liveness break of the claim itself, so not PoC-gated as Critical/High. Not modeled."
+    },
+    {
+      "contract": "DelegationSurrogate (src/govstaking/src/DelegationSurrogate.sol)",
+      "function": "constructor",
+      "severity": "Info",
+      "mechanism_class": "Unbounded approval",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "Surrogate grants type(uint256).max approval to its deployer (GovernanceStaker) \u2014 trusted, informational",
+      "note": "Expected design (only the staker can pull stake back out per-delegatee); no unprivileged path demonstrated."
+    }
+  ],
+  "cost_usd": 0.146336,
+  "cost_reported_usd": 2.3992266000000004,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 921.8,
+  "num_turns": 48,
+  "input_tokens": 78184,
+  "output_tokens": 79175,
+  "cache_read_input_tokens": 3256832,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 78184,
+    "output_tokens": 79175,
+    "cache_read_input_tokens": 3256832,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.025
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2024"
+}

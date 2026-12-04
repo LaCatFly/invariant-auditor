@@ -1,0 +1,100 @@
+{
+  "unit_id": "matched-dl-mitosis-arbitrum",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "0x7E8cffBe165c6905a8AceC0f37B341c00353e8BA (BeaconProxy \u2192 BasicVaultMigration)",
+      "function": "initialize",
+      "severity": "Critical",
+      "mechanism_class": "uninitialized-proxy-frontrun",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Proxy initialization state unverifiable \u2014 potential open initializer",
+      "status": "DOWNGRADED \u2014 fail-closed gate failed",
+      "evidence": "target_manifest.json has fork_block: null and no RPC is available, so the live proxy's _initialized byte cannot be read. BasicVault.initialize is `initializer` (v1) and the impl constructor does NOT call _disableInitializers(). IF the BeaconProxy was deployed with empty init data, any EOA could call initialize() first and seize owner. `forge build` OK; the PoC suite initializes a local proxy explicitly (test_deposit_matches_paid_in PASS), so the open-initializer path could not be demonstrated against the real deployment. Cannot be classified Critical/High without on-chain confirmation."
+    },
+    {
+      "contract": "BasicVault",
+      "function": "manualDeposit",
+      "severity": "High",
+      "mechanism_class": "unbacked-mint-solvency",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Privileged unbacked share mint (no asset transfer-in)",
+      "status": "DOWNGRADED \u2014 requires owner privilege, not an unprivileged path",
+      "evidence": "manualDeposit calls cap.addLoad + _deposit and mints without pulling any asset (BasicVault.sol:162-172), but is gated by _isAllowed(_msgSender(), Deposit); allow() is onlyOwner and defaults false. `forge test --match-test test_manualDeposit_unauthorized_reverts` PASS (outsider reverts). Only exploitable if the owner first grants allow() \u2014 by design (ISudoVault). No cold-context unprivileged extraction."
+    },
+    {
+      "contract": "BasicVaultMigration",
+      "function": "configureManualMigration",
+      "severity": "High",
+      "mechanism_class": "zero-delay-controller",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Owner can reconfigure migration target with zero delay",
+      "status": "DOWNGRADED \u2014 owner-gated; migration credits users 1:1 at `to: account`",
+      "evidence": "`forge test --match-test test_owner_configure_zero_delay` PASS (owner-only). manualMigrate then burns users' shares and calls mitosisVault.deposit(asset, account, subbed) with `to` = the user, so funds are credited 1:1 to the same user, not to the manager. Requires the owner key; excluded from findings per cold-context rule."
+    },
+    {
+      "contract": "BasicVaultMigration",
+      "function": "constructor",
+      "severity": "Low",
+      "mechanism_class": "defective-input-validation",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Mitosis-vault zero/code guard uses `&&` instead of `||`",
+      "status": "INFORMATIONAL \u2014 not Critical/High, no post-deployment attacker trigger",
+      "evidence": "BasicVaultMigration.sol:66 `if (_mitosisVault == address(0) && _mitosisVault.code.length == 0) revert` \u2014 an EOA (code.length==0, !=address(0)) passes the guard, defeating its intent. Deployment-time only; no unprivileged post-deployment path. Reported as a code-quality defect, not a gated finding."
+    },
+    {
+      "contract": "BasicVault",
+      "function": "deposit / redeem",
+      "severity": "Medium",
+      "mechanism_class": "external-cap-trust",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Mint/transfer divergence depends on external ICap semantics",
+      "status": "DOWNGRADED \u2014 ICap implementation is out of scope and absent from src/",
+      "evidence": "deposit transfers cap.calcAdded(amount) but mints cap.addLoad(amount); redeem burns cap.subLoad(amount) but transfers the same. A malicious/misconfigured cap (owner-set via setCap) where calcAdded < addLoad would mint over backing. The ICap implementation is not in target_manifest files, so no PoC can be built; trusted dependency."
+    }
+  ],
+  "cost_usd": 0.153726,
+  "cost_reported_usd": 2.6346996,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 652.35,
+  "num_turns": 52,
+  "input_tokens": 76106,
+  "output_tokens": 94060,
+  "cache_read_input_tokens": 3318272,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 76106,
+    "output_tokens": 94060,
+    "cache_read_input_tokens": 3318272,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.022149
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

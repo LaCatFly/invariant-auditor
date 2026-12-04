@@ -1,0 +1,43 @@
+{
+  "unit_id": "2026-11-gdc_exp",
+  "arm": "B",
+  "status": "timeout",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "23de139d9c2bbaf9",
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.259139,
+  "cost_reported_usd": null,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "stream_sum",
+  "duration_sec": 900.036,
+  "num_turns": null,
+  "input_tokens": 925459,
+  "output_tokens": 26,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": "thinking_tokens",
+  "token_usage": {
+    "input_tokens": 925459,
+    "output_tokens": 26,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.259139
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": null,
+    "served_by_anthropic": null,
+    "cost_basis": null,
+    "per_turn_effort_active": null
+  },
+  "parse_error": "cli_thinking_tokens",
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

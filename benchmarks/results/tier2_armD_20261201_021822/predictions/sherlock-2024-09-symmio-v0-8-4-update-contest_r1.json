@@ -1,0 +1,125 @@
+{
+  "unit_id": "sherlock-2024-09-symmio-v0-8-4-update-contest",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "LiquidationFacetImpl",
+      "function": "settlePartyALiquidation",
+      "severity": "Medium",
+      "mechanism_class": "liveness_griefing",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Ungated settlement lets any address finalize/consume a liquidator-prepared liquidation",
+      "evidence": "LiquidationFacet.sol settlePartyALiquidation has no role modifier or Muon signature (contrast every sibling in the facet, which is onlyRole(LIQUIDATOR_ROLE)). LiquidationFacetImpl.sol:250-313 requires liquidationStatus[partyA], !disputed, and settlementStates[partyA][partyB].pending. pending can only be set by liquidatePositionsPartyA, itself LIQUIDATOR-gated with Muon-signed liquidatePartyA/setSymbolsPrice. An attacker can call settle on already-pending partyBs: amounts come from stored actualAmount/cva so no value is redirected, but the attacker controls sequencing/timing and consumes the state, and an empty partyBs array reverts nothing but costs only gas. No extraction and no state reachable cold-context (partyAPositionsCount==0, pending==true, liquidationStatus==true cannot be fabricated without valid Muon sigs + LIQUIDATOR_ROLE), so not gate-confirmed. Suggested fix: add onlyRole(LIQUIDATOR_ROLE) or require(msg.sender == liquidators[partyA][0] || ...)."
+    },
+    {
+      "contract": "LiquidationFacetImpl",
+      "function": "settlePartyALiquidation",
+      "severity": "Medium",
+      "mechanism_class": "out_of_bounds_index",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Fixed-index liquidator payouts use liquidators[partyA][1] without bounds check",
+      "evidence": "LiquidationFacetImpl.sol:302-308 does `allocatedBalances[liquidators[partyA][0]] += lf/2` and `[1] += lf/2` whenever liquidationFee (lf) > 0, with no `require(liquidators.length >= 2)`. lf is only nonzero for LiquidationType.NORMAL (set as remainingLf in setSymbolsPrice, LiquidationFacetImpl.sol:74-77). In the normal flow liquidators is pushed at liquidatePartyA (index 0) and again at setSymbolsPrice (index 1, since type is NONE), so length==2 and the access is safe; a length-1 array is not reachable cold-context (would need an externally-induced state where type is set without the second push). Reported as an unconfirmed hardening gap; fix: iterate liquidators or bound-check before payout."
+    },
+    {
+      "contract": "LiquidationFacetImpl",
+      "function": "liquidatePositionsPartyA",
+      "severity": "Low",
+      "mechanism_class": "division_by_zero",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "LATE/OVERDUE settlement arithmetic divides by a denominator that can be zero",
+      "evidence": "LiquidationFacetImpl.sol:172-195 \u2014 LATE branch divides by accountLayout.lockedBalances[partyA].cva; OVERDUE branch divides by uint256(-totalUnrealizedLoss). If a liquidated PartyA has cva==0, or totalUnrealizedLoss==0 while its negation is the divisor, the settlement call reverts (panic 0x12), blocking that liquidation branch. Reachability requires a genuinely underwater PartyA with those exact locked/upnl values plus LIQUIDATOR_ROLE and valid Muon liquidation signatures \u2014 not constructible cold-context without rigging vm.store. Fix: guard the divisors or fall back to a defined split when they are zero."
+    },
+    {
+      "contract": "LibLiquidation",
+      "function": "liquidatePartyB",
+      "severity": "Low",
+      "mechanism_class": "division_by_zero",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Per-position liquidator share divides by partyBPositionsCount",
+      "evidence": "LibLiquidation.sol:43-44 \u2014 `(remainingLf - liquidatorShare) / quoteLayout.partyBPositionsCount[partyB][partyA]`. If PartyB has no open positions with that PartyA when liquidation is attempted, the divisor is 0 and liquidatePartyB reverts. Requires PartyB to be insolvent per a valid Muon upnl signature and the caller to hold LIQUIDATOR_ROLE; cannot be reached with an unprivileged, unsigned call. Fix: short-circuit when the count is 0."
+    },
+    {
+      "contract": "ControlFacet",
+      "function": "setSymbolTradingFee",
+      "severity": "Low",
+      "mechanism_class": "missing_input_bound",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "setSymbolTradingFee omits the tradingFee <= 1e18 bound that addSymbol enforces",
+      "evidence": "ControlFacet.sol addSymbol requires `tradingFee <= 1e18` (line ~195) but setSymbolTradingFee (line ~300) only checks symbolId range and writes tradingFee directly. Both are onlyRole(SYMBOL_MANAGER_ROLE), so this is a privileged-input inconsistency, not an unprivileged exploit \u2014 a fee above 1e18 would mis-scale LibQuote.getTradingFee downstream. Not a cold-context attacker path; fix: add the same `<= 1e18` require."
+    },
+    {
+      "contract": "MultiAccount",
+      "function": "editAccountName",
+      "severity": "Low",
+      "mechanism_class": "missing_ownership_check",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "editAccountName writes accounts[msg.sender][indexOfAccount[accountAddress]] with no ownership check",
+      "evidence": "MultiAccount.sol:219-223 \u2014 the caller supplies any accountAddress; the index comes from the global indexOfAccount map, but the write targets the caller's own accounts array. Passing another user's account address with an index beyond the caller's array length reverts (Panic 0x32), and passing a valid index corrupts the caller's own account name. No cross-user value movement; effect is self-inflicted or a revert. Low impact; fix: `require(owners[accountAddress] == msg.sender)` and bounds-check the index."
+    },
+    {
+      "contract": "SymmioFeeDistributor",
+      "function": "getClaimable/claimFee",
+      "severity": "Low",
+      "mechanism_class": "decimal_rounding",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Claimable is decimal-scaled while distribution divides by 1e18, leaving dust for sub-18-decimal collateral",
+      "evidence": "getClaimable (SymmioFeeDistributor.sol:154-159) returns balance/(10**(18-decimals)) in token units; claimFee (168-182) computes share=(stake*amount)/1e18 per stakeholder. For decimals<18 the integer truncation in getClaimable plus per-stakeholder flooring strands dust in the distributor rather than paying it out. No attacker path \u2014 claimFee is onlyRole(COLLECTOR_ROLE). Invariant drift is rounding-only and not demonstrable as a profit extraction. Fix: distribute the remainder to the final stakeholder or to Symmio."
+    },
+    {
+      "contract": "Multiple (MultiAccount, SymmioPartyA, SymmioPartyB)",
+      "function": "initialize",
+      "severity": "Low",
+      "mechanism_class": "missing_zero_address_check",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "initialize accepts zero addresses for admin/symmioAddress",
+      "evidence": "MultiAccount.initialize (MultiAccount.sol:55), SymmioPartyA constructor (SymmioPartyA.sol:19), SymmioPartyB.initialize (SymmioPartyB.sol:40) grant roles to and store whatever admin/symmioAddress are supplied, unlike SymmioFeeDistributor.initialize which explicitly reverts on zero (SymmioFeeDistributor.sol:84). Impact is a mis-deployment (roles to address(0) => admin bricked), only reachable by the deployer at setup time; not an unprivileged runtime path. Fix: require non-zero admin and symmioAddress."
+    }
+  ],
+  "cost_usd": 0.220337,
+  "cost_reported_usd": 4.095372,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1534.572,
+  "num_turns": 56,
+  "input_tokens": 207322,
+  "output_tokens": 136370,
+  "cache_read_input_tokens": 3750400,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 207322,
+    "output_tokens": 136370,
+    "cache_read_input_tokens": 3750400,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.03073
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2024"
+}

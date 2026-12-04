@@ -1,0 +1,25 @@
+{
+  "unit_id": "2026-09-nimiq_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[426, 427, 428, 429] \u2014 StakeManager.isRelayManagerStaked(address,address,uint256,uint256) (flat/Flattened_c2.sol#426-441) uses a dangerous strict equality:\n\t- isHubAuthorized = authorizedHubs[relayManager][relayHub].removalBlock == uint256(- 1) (flat/Flattened_c2"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 3.601,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

@@ -1,0 +1,55 @@
+{
+  "unit_id": "2025-01-ast_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/sol1/ASTToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/c0/sol1/ASTToken.sol:[672, 673, 674] \u2014 AST.te(address,uint256) (src/c0/sol1/ASTToken.sol#672-674) sends eth to arbitrary user\n\tDangerous calls:\n\t- recipient.transfer(amount) (src/c0/sol1/ASTToken.sol#673)"
+    },
+    {
+      "contract": "src/c0/sol1/ASTToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/sol1/ASTToken.sol:[664, 665, 666, 667] \u2014 AST.tt(address,address,uint256) (src/c0/sol1/ASTToken.sol#664-670) ignores return value by IERC20(token).transfer(recipient,amount) (src/c0/sol1/ASTToken.sol#669)"
+    },
+    {
+      "contract": "src/c0/sol1/ASTToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/sol1/ASTToken.sol:[692, 693, 694, 695] \u2014 AST.checkLiquidityAdd(address) (src/c0/sol1/ASTToken.sol#692-705) performs a multiplication on the result of a division:\n\t- rate = (currentBalance - pool_usdt) * 1e10 / currentBalance (src/c0/sol1/ASTToken.sol#699)\n\t- lastBalance[user] += l"
+    },
+    {
+      "contract": "src/c0/sol1/ASTToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/sol1/ASTToken.sol:[476] \u2014 AST._transfer(address,address,uint256).feeAmount (src/c0/sol1/ASTToken.sol#476) is a local variable never initialized"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.736,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

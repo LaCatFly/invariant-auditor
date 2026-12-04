@@ -1,0 +1,275 @@
+{
+  "unit_id": "2026-03-vtswaphook_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "lib/v4-core/src/libraries/FullMath.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "lib/v4-core/src/libraries/FullMath.sol:[14, 15, 16, 17] \u2014 FullMath.mulDiv(uint256,uint256,uint256) (lib/v4-core/src/libraries/FullMath.sol#14-102) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inv = (3 * denominator) ^ 2 (lib/v4-core/src/libraries/FullMath.sol#82)"
+    },
+    {
+      "contract": "lib/v4-core/src/libraries/TickBitmap.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "lib/v4-core/src/libraries/TickBitmap.sol:[47, 48, 49, 50] \u2014 TickBitmap.flipTick(mapping(int16 => uint256),int24,int24) (lib/v4-core/src/libraries/TickBitmap.sol#47-75) contains an incorrect shift operation: sstore(uint256,uint256)(slot_flipTick_asm_0,sload(uint256)(slot_flipTick_asm_0) ^ 1 << tick &"
+    },
+    {
+      "contract": "lib/v4-core/src/libraries/BitMath.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "lib/v4-core/src/libraries/BitMath.sol:[12, 13, 14, 15] \u2014 BitMath.mostSignificantBit(uint256) (lib/v4-core/src/libraries/BitMath.sol#12-25) contains an incorrect shift operation: r = r | byte(uint256,uint256)(0x1f & 0x8421084210842108cc6318c6db6d54be >> x >> r,0x07060605060205000602030205040001060"
+    },
+    {
+      "contract": "lib/v4-core/src/libraries/BitMath.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "lib/v4-core/src/libraries/BitMath.sol:[31, 32, 33, 34] \u2014 BitMath.leastSignificantBit(uint256) (lib/v4-core/src/libraries/BitMath.sol#31-48) contains an incorrect shift operation: r = 0x8040405543005266443200005020610674053026020000107506200176117077 << x * 0xb6db6db6ddddddddd34d34d349249249210842"
+    },
+    {
+      "contract": "lib/v4-core/src/libraries/TickMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/v4-core/src/libraries/TickMath.sol:[57, 58, 59, 60] \u2014 TickMath.getSqrtPriceAtTick(int24) (lib/v4-core/src/libraries/TickMath.sol#57-114) performs a multiplication on the result of a division:\n\t- price = (price * 0xfe5dee046a99a2a811c461f1969c3053) >> 128 (lib/v4-core/src/libraries/TickMath.sol"
+    },
+    {
+      "contract": "lib/v4-core/src/libraries/FullMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/v4-core/src/libraries/FullMath.sol:[14, 15, 16, 17] \u2014 FullMath.mulDiv(uint256,uint256,uint256) (lib/v4-core/src/libraries/FullMath.sol#14-102) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (lib/v4-core/src/libraries/FullMath.sol#62)\n\t- inv *= 2 - de"
+    },
+    {
+      "contract": "lib/v4-core/src/libraries/CustomRevert.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/v4-core/src/libraries/CustomRevert.sol:[83, 84, 85, 86] \u2014 CustomRevert.bubbleUpAndRevertWith(address,bytes4,bytes4) (lib/v4-core/src/libraries/CustomRevert.sol#83-119) performs a multiplication on the result of a division:\n\t- encodedDataSize_bubbleUpAndRevertWith_asm_0 = returndatasize()() + 31 / "
+    },
+    {
+      "contract": "lib/v4-core/src/libraries/TickMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/v4-core/src/libraries/TickMath.sol:[39, 40, 41, 42] \u2014 TickMath.maxUsableTick(int24) (lib/v4-core/src/libraries/TickMath.sol#39-43) performs a multiplication on the result of a division:\n\t- (MAX_TICK / tickSpacing) * tickSpacing (lib/v4-core/src/libraries/TickMath.sol#41)"
+    },
+    {
+      "contract": "lib/v4-core/src/libraries/TickMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/v4-core/src/libraries/TickMath.sol:[46, 47, 48, 49] \u2014 TickMath.minUsableTick(int24) (lib/v4-core/src/libraries/TickMath.sol#46-50) performs a multiplication on the result of a division:\n\t- (MIN_TICK / tickSpacing) * tickSpacing (lib/v4-core/src/libraries/TickMath.sol#48)"
+    },
+    {
+      "contract": "lib/v4-core/src/libraries/Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/v4-core/src/libraries/Pool.sol:[156] \u2014 Pool.modifyLiquidity(Pool.State,Pool.ModifyLiquidityParams).state (lib/v4-core/src/libraries/Pool.sol#156) is a local variable never initialized"
+    },
+    {
+      "contract": "lib/v4-core/src/libraries/Hooks.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/v4-core/src/libraries/Hooks.sol:[304] \u2014 Hooks.afterSwap(IHooks,PoolKey,IPoolManager.SwapParams,BalanceDelta,bytes,BeforeSwapDelta).hookDelta (lib/v4-core/src/libraries/Hooks.sol#304) is a local variable never initialized"
+    },
+    {
+      "contract": "lib/v4-core/src/libraries/Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/v4-core/src/libraries/Pool.sol:[340] \u2014 Pool.swap(Pool.State,Pool.SwapParams).step (lib/v4-core/src/libraries/Pool.sol#340) is a local variable never initialized"
+    },
+    {
+      "contract": "lib/v4-core/src/libraries/Hooks.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/v4-core/src/libraries/Hooks.sol:[177, 178, 179, 180] \u2014 Hooks.beforeInitialize(IHooks,PoolKey,uint160) (lib/v4-core/src/libraries/Hooks.sol#177-181) ignores return value by self.callHook(abi.encodeCall(IHooks.beforeInitialize,(msg.sender,key,sqrtPriceX96))) (lib/v4-core/src/libraries/Hooks.sol#1"
+    },
+    {
+      "contract": "lib/v4-core/src/libraries/Hooks.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/v4-core/src/libraries/Hooks.sol:[194, 195, 196, 197] \u2014 Hooks.beforeModifyLiquidity(IHooks,PoolKey,IPoolManager.ModifyLiquidityParams,bytes) (lib/v4-core/src/libraries/Hooks.sol#194-205) ignores return value by self.callHook(abi.encodeCall(IHooks.beforeRemoveLiquidity,(msg.sender,key,params,hook"
+    },
+    {
+      "contract": "lib/v4-core/src/libraries/Hooks.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/v4-core/src/libraries/Hooks.sol:[327, 328, 329, 330] \u2014 Hooks.afterDonate(IHooks,PoolKey,uint256,uint256,bytes) (lib/v4-core/src/libraries/Hooks.sol#327-334) ignores return value by self.callHook(abi.encodeCall(IHooks.afterDonate,(msg.sender,key,amount0,amount1,hookData))) (lib/v4-core/src/libra"
+    },
+    {
+      "contract": "lib/v4-core/src/libraries/Hooks.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/v4-core/src/libraries/Hooks.sol:[184, 185, 186, 187] \u2014 Hooks.afterInitialize(IHooks,PoolKey,uint160,int24) (lib/v4-core/src/libraries/Hooks.sol#184-191) ignores return value by self.callHook(abi.encodeCall(IHooks.afterInitialize,(msg.sender,key,sqrtPriceX96,tick))) (lib/v4-core/src/libraries/Ho"
+    },
+    {
+      "contract": "lib/v4-core/src/libraries/Hooks.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/v4-core/src/libraries/Hooks.sol:[317, 318, 319, 320] \u2014 Hooks.beforeDonate(IHooks,PoolKey,uint256,uint256,bytes) (lib/v4-core/src/libraries/Hooks.sol#317-324) ignores return value by self.callHook(abi.encodeCall(IHooks.beforeDonate,(msg.sender,key,amount0,amount1,hookData))) (lib/v4-core/src/lib"
+    },
+    {
+      "contract": "lib/uniswap-hooks/lib/v4-core/src/libraries/CustomRevert.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/uniswap-hooks/lib/v4-core/src/libraries/CustomRevert.sol:[80, 81, 82, 83] \u2014 CustomRevert.bubbleUpAndRevertWith(bytes4,address) (lib/uniswap-hooks/lib/v4-core/src/libraries/CustomRevert.sol#80-96) performs a multiplication on the result of a division:\n\t- encodedSize_bubbleUpAndRevertWith_asm_0 = 0x64 + size_bubbleUp"
+    },
+    {
+      "contract": "lib/uniswap-hooks/lib/v4-core/src/libraries/Hooks.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/uniswap-hooks/lib/v4-core/src/libraries/Hooks.sol:[305] \u2014 Hooks.afterSwap(IHooks,PoolKey,IPoolManager.SwapParams,BalanceDelta,bytes,BeforeSwapDelta).hookDelta (lib/uniswap-hooks/lib/v4-core/src/libraries/Hooks.sol#305) is a local variable never initialized"
+    },
+    {
+      "contract": "lib/uniswap-hooks/lib/v4-core/src/libraries/Hooks.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/uniswap-hooks/lib/v4-core/src/libraries/Hooks.sol:[195, 196, 197, 198] \u2014 Hooks.beforeModifyLiquidity(IHooks,PoolKey,IPoolManager.ModifyLiquidityParams,bytes) (lib/uniswap-hooks/lib/v4-core/src/libraries/Hooks.sol#195-206) ignores return value by self.callHook(abi.encodeCall(IHooks.beforeAddLiquidity,(msg.sender,"
+    },
+    {
+      "contract": "lib/uniswap-hooks/lib/v4-core/src/libraries/Hooks.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/uniswap-hooks/lib/v4-core/src/libraries/Hooks.sol:[328, 329, 330, 331] \u2014 Hooks.afterDonate(IHooks,PoolKey,uint256,uint256,bytes) (lib/uniswap-hooks/lib/v4-core/src/libraries/Hooks.sol#328-335) ignores return value by self.callHook(abi.encodeCall(IHooks.afterDonate,(msg.sender,key,amount0,amount1,hookData))) (lib"
+    },
+    {
+      "contract": "lib/uniswap-hooks/lib/v4-core/src/libraries/Hooks.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/uniswap-hooks/lib/v4-core/src/libraries/Hooks.sol:[185, 186, 187, 188] \u2014 Hooks.afterInitialize(IHooks,PoolKey,uint160,int24) (lib/uniswap-hooks/lib/v4-core/src/libraries/Hooks.sol#185-192) ignores return value by self.callHook(abi.encodeCall(IHooks.afterInitialize,(msg.sender,key,sqrtPriceX96,tick))) (lib/uniswa"
+    },
+    {
+      "contract": "lib/uniswap-hooks/lib/v4-core/src/libraries/Hooks.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/uniswap-hooks/lib/v4-core/src/libraries/Hooks.sol:[318, 319, 320, 321] \u2014 Hooks.beforeDonate(IHooks,PoolKey,uint256,uint256,bytes) (lib/uniswap-hooks/lib/v4-core/src/libraries/Hooks.sol#318-325) ignores return value by self.callHook(abi.encodeCall(IHooks.beforeDonate,(msg.sender,key,amount0,amount1,hookData))) (l"
+    },
+    {
+      "contract": "lib/uniswap-hooks/lib/v4-core/src/libraries/Hooks.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/uniswap-hooks/lib/v4-core/src/libraries/Hooks.sol:[178, 179, 180, 181] \u2014 Hooks.beforeInitialize(IHooks,PoolKey,uint160) (lib/uniswap-hooks/lib/v4-core/src/libraries/Hooks.sol#178-182) ignores return value by self.callHook(abi.encodeCall(IHooks.beforeInitialize,(msg.sender,key,sqrtPriceX96))) (lib/uniswap-hooks/l"
+    },
+    {
+      "contract": "lib/uniswap-hooks/lib/v4-core/src/libraries/FullMath.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "lib/uniswap-hooks/lib/v4-core/src/libraries/FullMath.sol:[14, 15, 16, 17] \u2014 FullMath.mulDiv(uint256,uint256,uint256) (lib/uniswap-hooks/lib/v4-core/src/libraries/FullMath.sol#14-102) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inv = (3 * denominator) ^ 2 (lib/uniswap-hooks/lib/v4-core"
+    },
+    {
+      "contract": "lib/uniswap-hooks/lib/v4-core/src/libraries/FullMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/uniswap-hooks/lib/v4-core/src/libraries/FullMath.sol:[14, 15, 16, 17] \u2014 FullMath.mulDiv(uint256,uint256,uint256) (lib/uniswap-hooks/lib/v4-core/src/libraries/FullMath.sol#14-102) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (lib/uniswap-hooks/lib/v4-core/src/librari"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 13.172,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

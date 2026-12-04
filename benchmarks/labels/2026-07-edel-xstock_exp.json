@@ -1,0 +1,14 @@
+{
+  "unit_id": "2026-07-edel-xstock_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "eth",
+  "year_stratum": "2026",
+  "label_status": "verified_exploit",
+  "root_contract": "0xBd497eE429D9D3E46446339286271b3714a83B29",
+  "root_contract_name": "AaveOracle",
+  "root_function": null,
+  "mechanism_class": "oracle_price_manipulation",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : 204,215.57 USDC Vulnerable Contract : 0xBd497eE429D9D3E46446339286271b3714a83B29 Vulnerable Contract Code : https://etherscan.io/address/0xBd497eE429D9D3E46446339286271b3714a83B29#code ell, collapsing the reserve so a follow-up swap drains the pool's USDT ### Lost: ~201.36K USDT ```sh forge test --contracts src/test/2026-10/CrowdRingCircle_exp.sol -vvv ``` #### Contract [Cr",
+  "human_spotcheck_status": "pending"
+}

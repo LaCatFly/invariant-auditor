@@ -1,0 +1,955 @@
+{
+  "unit_id": "2024-02-dualpools_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/Comptroller.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "controlled-array-length",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "controlled-array-length",
+      "evidence": "src/c0/Comptroller.sol:[48, 49, 50, 51] \u2014 CompDP (src/c0/Comptroller.sol#48-1545) contract sets array length with a user-controlled value:\n\t- allMarkets.push(vToken) (src/c0/Comptroller.sol#951)"
+    },
+    {
+      "contract": "src/c0/Unitroller.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "controlled-delegatecall",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "controlled-delegatecall",
+      "evidence": "src/c0/Unitroller.sol:[151, 152, 153, 154] \u2014 Unitroller.fallback() (src/c0/Unitroller.sol#151-163) uses delegatecall to a input-controlled function id\n\t- (success,None) = comptrollerImplementation.delegatecall(msg.data) (src/c0/Unitroller.sol#153)"
+    },
+    {
+      "contract": "src/c0/Comptroller.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/Comptroller.sol:[1331, 1332, 1333, 1334] \u2014 CompDP.grantXDPInternal(address,uint256,uint256,bool) (src/c0/Comptroller.sol#1331-1376) ignores return value by xvs.transfer(user,amount) (src/c0/Comptroller.sol#1354)"
+    },
+    {
+      "contract": "src/c0/Comptroller.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/Comptroller.sol:[1469, 1470, 1471, 1472] \u2014 CompDP.releaseToVault() (src/c0/Comptroller.sol#1469-1502) ignores return value by xvs.transfer(vaiVaultAddress,actualAmount) (src/c0/Comptroller.sol#1498)"
+    },
+    {
+      "contract": "src/c0/ComptrollerStorage.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/ComptrollerStorage.sol:[155] \u2014 ComptrollerV1Storage.repayVAIGuardianPaused (src/c0/ComptrollerStorage.sol#155) is never initialized. It is used in:\n\t- CompDP.setMintedVAIOf(address,uint256) (src/c0/Comptroller.sol#1454-1464)"
+    },
+    {
+      "contract": "src/c0/ComptrollerStorage.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/ComptrollerStorage.sol:[105] \u2014 ComptrollerV1Storage.transferGuardianPaused (src/c0/ComptrollerStorage.sol#105) is never initialized. It is used in:\n\t- CompDP.transferAllowed(address,address,address,uint256) (src/c0/Comptroller.sol#670-687)"
+    },
+    {
+      "contract": "src/c0/ComptrollerStorage.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/ComptrollerStorage.sol:[108] \u2014 ComptrollerV1Storage.borrowGuardianPaused (src/c0/ComptrollerStorage.sol#108) is never initialized. It is used in:\n\t- CompDP.borrowAllowed(address,address,uint256) (src/c0/Comptroller.sol#401-446)"
+    },
+    {
+      "contract": "src/c0/ComptrollerStorage.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/ComptrollerStorage.sol:[107] \u2014 ComptrollerV1Storage.mintGuardianPaused (src/c0/ComptrollerStorage.sol#107) is never initialized. It is used in:\n\t- CompDP.mintAllowed(address,address,uint256) (src/c0/Comptroller.sol#303-319)"
+    },
+    {
+      "contract": "src/c0/ComptrollerStorage.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/ComptrollerStorage.sol:[38] \u2014 UnitrollerAdminStorage.comptrollerImplementation (src/c0/ComptrollerStorage.sol#38) is never initialized. It is used in:\n\t- CompDP.adminOrInitializing() (src/c0/Comptroller.sol#1091-1093)"
+    },
+    {
+      "contract": "src/c0/ComptrollerStorage.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/ComptrollerStorage.sol:[154] \u2014 ComptrollerV1Storage.mintVAIGuardianPaused (src/c0/ComptrollerStorage.sol#154) is never initialized. It is used in:\n\t- CompDP.setMintedVAIOf(address,uint256) (src/c0/Comptroller.sol#1454-1464)"
+    },
+    {
+      "contract": "src/c0/ComptrollerStorage.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/ComptrollerStorage.sol:[106] \u2014 ComptrollerV1Storage.seizeGuardianPaused (src/c0/ComptrollerStorage.sol#106) is never initialized. It is used in:\n\t- CompDP.seizeAllowed(address,address,address,address,uint256) (src/c0/Comptroller.sol#606-633)"
+    },
+    {
+      "contract": "src/c0/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "boolean-cst",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "boolean-cst",
+      "evidence": "src/c0/Comptroller.sol:[577, 578, 579, 580] \u2014 CompDP.liquidateBorrowVerify(address,address,address,address,uint256,uint256) (src/c0/Comptroller.sol#577-596) uses a Boolean constant improperly:\n\t-false (src/c0/Comptroller.sol#593)"
+    },
+    {
+      "contract": "src/c0/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "boolean-cst",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "boolean-cst",
+      "evidence": "src/c0/Comptroller.sol:[696, 697, 698, 699] \u2014 CompDP.transferVerify(address,address,address,uint256) (src/c0/Comptroller.sol#696-707) uses a Boolean constant improperly:\n\t-false (src/c0/Comptroller.sol#704)"
+    },
+    {
+      "contract": "src/c0/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "boolean-cst",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "boolean-cst",
+      "evidence": "src/c0/Comptroller.sol:[454, 455, 456, 457] \u2014 CompDP.borrowVerify(address,address,uint256) (src/c0/Comptroller.sol#454-464) uses a Boolean constant improperly:\n\t-false (src/c0/Comptroller.sol#461)"
+    },
+    {
+      "contract": "src/c0/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "boolean-cst",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "boolean-cst",
+      "evidence": "src/c0/Comptroller.sol:[503, 504, 505, 506] \u2014 CompDP.repayBorrowVerify(address,address,address,uint256,uint256) (src/c0/Comptroller.sol#503-520) uses a Boolean constant improperly:\n\t-false (src/c0/Comptroller.sol#517)"
+    },
+    {
+      "contract": "src/c0/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "boolean-cst",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "boolean-cst",
+      "evidence": "src/c0/Comptroller.sol:[643, 644, 645, 646] \u2014 CompDP.seizeVerify(address,address,address,address,uint256) (src/c0/Comptroller.sol#643-660) uses a Boolean constant improperly:\n\t-false (src/c0/Comptroller.sol#657)"
+    },
+    {
+      "contract": "src/c0/EIP20NonStandardInterface.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "erc20-interface",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "erc20-interface",
+      "evidence": "src/c0/EIP20NonStandardInterface.sol:[23, 24, 25, 26] \u2014 EIP20NonStandardInterface (src/c0/EIP20NonStandardInterface.sol#23-85) has incorrect ERC20 function interface:EIP20NonStandardInterface.transferFrom(address,address,uint256) (src/c0/EIP20NonStandardInterface.sol#63)"
+    },
+    {
+      "contract": "src/c0/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/VToken.sol:[417, 418, 419, 420] \u2014 VToken.accrueInterest() (src/c0/VToken.sol#417-495) uses a dangerous strict equality:\n\t- accrualBlockNumberPrior == currentBlockNumber (src/c0/VToken.sol#423)"
+    },
+    {
+      "contract": "src/c0/CarefulMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/CarefulMath.sol:[55, 56, 57, 58] \u2014 CarefulMath.divUInt(uint256,uint256) (src/c0/CarefulMath.sol#55-61) uses a dangerous strict equality:\n\t- b == 0 (src/c0/CarefulMath.sol#56)"
+    },
+    {
+      "contract": "src/c0/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/Comptroller.sol:[1469, 1470, 1471, 1472] \u2014 CompDP.releaseToVault() (src/c0/Comptroller.sol#1469-1502) uses a dangerous strict equality:\n\t- xvsBalance == 0 (src/c0/Comptroller.sol#1477)"
+    },
+    {
+      "contract": "src/c0/ExponentialNoError.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/ExponentialNoError.sol:[165, 166, 167, 168] \u2014 ExponentialNoError.mul_(uint256,uint256,string) (src/c0/ExponentialNoError.sol#165-172) uses a dangerous strict equality:\n\t- require(bool,string)(c / a == b,errorMessage) (src/c0/ExponentialNoError.sol#170)"
+    },
+    {
+      "contract": "src/c0/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/VToken.sol:[987, 988, 989, 990] \u2014 VToken.liquidateBorrowFresh(address,address,uint256,VTokenInterface) (src/c0/VToken.sol#987-1055) uses a dangerous strict equality:\n\t- require(bool,string)(seizeError == uint256(Error.NO_ERROR),token seizure failed) (src/c0/VToken.sol#1046)"
+    },
+    {
+      "contract": "src/c0/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/VToken.sol:[223, 224, 225, 226] \u2014 VToken.balanceOfUnderlying(address) (src/c0/VToken.sol#223-228) uses a dangerous strict equality:\n\t- require(bool,string)(mErr == MathError.NO_ERROR,bal_calc_error) (src/c0/VToken.sol#226)"
+    },
+    {
+      "contract": "src/c0/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/VToken.sol:[529, 530, 531, 532] \u2014 VToken.mintFresh(address,uint256) (src/c0/VToken.sol#529-593) uses a dangerous strict equality:\n\t- require(bool,string)(vars.mathErr == MathError.NO_ERROR,MINT_EXCHANGE_CALCULATION_FAILED) (src/c0/VToken.sol#568)"
+    },
+    {
+      "contract": "src/c0/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/VToken.sol:[55, 56, 57, 58] \u2014 VToken.initialize(ComptrollerInterface,InterestRateModel,ITradeModel,uint256,string,string,uint8) (src/c0/VToken.sol#55-90) uses a dangerous strict equality:\n\t- require(bool,string)(err == uint256(Error.NO_ERROR),set intRate model failed) ("
+    },
+    {
+      "contract": "src/c0/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/VToken.sol:[1550, 1551, 1552, 1553] \u2014 VToken.amountsOut(address,address,uint256,address,address) (src/c0/VToken.sol#1550-1555) uses a dangerous strict equality:\n\t- require(bool,string)(mathErr == MathError.NO_ERROR && reserveFee <= totalFees && totalFees <= amountOut,!amountsOu"
+    },
+    {
+      "contract": "src/c0/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/VToken.sol:[372, 373, 374, 375] \u2014 VToken.exchangeRateStoredInternal() (src/c0/VToken.sol#372-402) uses a dangerous strict equality:\n\t- _totalSupply == 0 (src/c0/VToken.sol#374)"
+    },
+    {
+      "contract": "src/c0/CarefulMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/CarefulMath.sol:[38, 39, 40, 41] \u2014 CarefulMath.mulUInt(uint256,uint256) (src/c0/CarefulMath.sol#38-50) uses a dangerous strict equality:\n\t- a == 0 (src/c0/CarefulMath.sol#39)"
+    },
+    {
+      "contract": "src/c0/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/VToken.sol:[361, 362, 363, 364] \u2014 VToken.exchangeRateStored() (src/c0/VToken.sol#361-365) uses a dangerous strict equality:\n\t- require(bool,string)(err == MathError.NO_ERROR,exchangeRateStored: exchangeRateStoredInternal failed) (src/c0/VToken.sol#363)"
+    },
+    {
+      "contract": "src/c0/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/VToken.sol:[304, 305, 306, 307] \u2014 VToken.borrowBalanceStored(address) (src/c0/VToken.sol#304-308) uses a dangerous strict equality:\n\t- require(bool,string)(err == MathError.NO_ERROR,borrowBalanceStored: borrowBalanceStoredInternal failed) (src/c0/VToken.sol#306)"
+    },
+    {
+      "contract": "src/c0/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/Comptroller.sol:[1097, 1098, 1099, 1100] \u2014 CompDP.setVenusSpeedInternal(VToken,uint256) (src/c0/Comptroller.sol#1097-1129) uses a dangerous strict equality:\n\t- venusSupplyState[address(vToken)].index == 0 && venusSupplyState[address(vToken)].block == 0 (src/c0/Comptroller.sol#1109)"
+    },
+    {
+      "contract": "src/c0/XVS.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/XVS.sol:[337, 338, 339, 340] \u2014 XVS._writeCheckpoint(address,uint32,uint96,uint96) (src/c0/XVS.sol#337-348) uses a dangerous strict equality:\n\t- nCheckpoints > 0 && checkpoints[delegatee][nCheckpoints - 1].fromBlock == blockNumber (src/c0/XVS.sol#340)"
+    },
+    {
+      "contract": "src/c0/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/VToken.sol:[168, 169, 170] \u2014 VToken.transfer(address,uint256) (src/c0/VToken.sol#168-170) uses a dangerous strict equality:\n\t- transferTokens(msg.sender,msg.sender,dst,amount) == uint256(Error.NO_ERROR) (src/c0/VToken.sol#169)"
+    },
+    {
+      "contract": "src/c0/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/VToken.sol:[179, 180, 181] \u2014 VToken.transferFrom(address,address,uint256) (src/c0/VToken.sol#179-181) uses a dangerous strict equality:\n\t- transferTokens(msg.sender,src,dst,amount) == uint256(Error.NO_ERROR) (src/c0/VToken.sol#180)"
+    },
+    {
+      "contract": "src/c0/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/VToken.sol:[885, 886, 887, 888] \u2014 VToken.repayBorrowFresh(address,address,uint256) (src/c0/VToken.sol#885-951) uses a dangerous strict equality:\n\t- require(bool,string)(vars.mathErr == MathError.NO_ERROR,REPAY_BORROW_NEW_ACCOUNT_BORROW_BALANCE_CALCULATION_FAILED) (src/c0/VT"
+    },
+    {
+      "contract": "src/c0/Exponential.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/Exponential.sol:[147, 148, 149, 150] \u2014 Exponential.mulExp(ExponentialNoError.Exp,ExponentialNoError.Exp) (src/c0/Exponential.sol#147-167) uses a dangerous strict equality:\n\t- assert(bool)(err2 == MathError.NO_ERROR) (src/c0/Exponential.sol#164)"
+    },
+    {
+      "contract": "src/c0/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/VToken.sol:[961, 962, 963, 964] \u2014 Reentrancy in VToken.liquidateBorrowInternal(address,uint256,VTokenInterface) (src/c0/VToken.sol#961-976):\n\tExternal calls:\n\t- error = vTokenCollateral.accrueInterest() (src/c0/VToken.sol#968)\n\t- liquidateBorrowFresh(msg.sender,borrower,rep"
+    },
+    {
+      "contract": "src/c0/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/Comptroller.sol:[1282, 1283, 1284, 1285] \u2014 Reentrancy in CompDP.claimXDP(address[],VToken[],bool,bool,bool) (src/c0/Comptroller.sol#1282-1309):\n\tExternal calls:\n\t- distributeBorrowerXDP(address(vToken),holders[j],borrowIndex) (src/c0/Comptroller.sol#1291)\n\t\t- xvs.transfer(vaiVaultAd"
+    },
+    {
+      "contract": "src/c0/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/VToken.sol:[630, 631, 632, 633] \u2014 Reentrancy in VToken.redeemFresh(address,uint256) (src/c0/VToken.sol#630-739):\n\tExternal calls:\n\t- allowed = comptroller.redeemAllowed(address(this),redeemer,vars.redeemTokens) (src/c0/VToken.sol#656)\n\tState variables written after the call"
+    },
+    {
+      "contract": "src/c0/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/Comptroller.sol:[606, 607, 608, 609] \u2014 Reentrancy in CompDP.seizeAllowed(address,address,address,address,uint256) (src/c0/Comptroller.sol#606-633):\n\tExternal calls:\n\t- distributeSupplierXDP(vTokenCollateral,borrower) (src/c0/Comptroller.sol#629)\n\t\t- xvs.transfer(vaiVaultAddress,"
+    },
+    {
+      "contract": "src/c0/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/Comptroller.sol:[670, 671, 672, 673] \u2014 Reentrancy in CompDP.transferAllowed(address,address,address,uint256) (src/c0/Comptroller.sol#670-687):\n\tExternal calls:\n\t- distributeSupplierXDP(vToken,src) (src/c0/Comptroller.sol#683)\n\t\t- xvs.transfer(vaiVaultAddress,actualAmount) (src/c"
+    },
+    {
+      "contract": "src/c0/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/VToken.sol:[897] \u2014 VToken.repayBorrowFresh(address,address,uint256).vars (src/c0/VToken.sol#897) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/VToken.sol:[785] \u2014 VToken.borrowFresh(address,uint256).vars (src/c0/VToken.sol#785) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/VToken.sol:[633] \u2014 VToken.redeemFresh(address,uint256).vars (src/c0/VToken.sol#633) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/VToken.sol:[541] \u2014 VToken.mintFresh(address,uint256).vars (src/c0/VToken.sol#541) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/Comptroller.sol:[926, 927, 928, 929] \u2014 CompDP._supportMarket(VToken) (src/c0/Comptroller.sol#926-945) ignores return value by vToken.isVToken() (src/c0/Comptroller.sol#935)"
+    },
+    {
+      "contract": "src/c0/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/Comptroller.sol:[246, 247, 248, 249] \u2014 CompDP.exitMarket(address) (src/c0/Comptroller.sol#246-292) ignores return value by (oErr,tokensHeld,amountOwed,None) = vToken.getAccountSnapshot(msg.sender) (src/c0/Comptroller.sol#249)"
+    },
+    {
+      "contract": "src/c1/Comptroller.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "controlled-array-length",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "controlled-array-length",
+      "evidence": "src/c1/Comptroller.sol:[48, 49, 50, 51] \u2014 CompDP (src/c1/Comptroller.sol#48-1545) contract sets array length with a user-controlled value:\n\t- accountAssets[borrower].push(vToken) (src/c1/Comptroller.sol#232)"
+    },
+    {
+      "contract": "src/c1/Unitroller.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "controlled-delegatecall",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "controlled-delegatecall",
+      "evidence": "src/c1/Unitroller.sol:[151, 152, 153, 154] \u2014 Unitroller.fallback() (src/c1/Unitroller.sol#151-163) uses delegatecall to a input-controlled function id\n\t- (success,None) = comptrollerImplementation.delegatecall(msg.data) (src/c1/Unitroller.sol#153)"
+    },
+    {
+      "contract": "src/c1/Comptroller.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c1/Comptroller.sol:[1331, 1332, 1333, 1334] \u2014 CompDP.grantXDPInternal(address,uint256,uint256,bool) (src/c1/Comptroller.sol#1331-1376) ignores return value by xvs.transfer(user,amount) (src/c1/Comptroller.sol#1354)"
+    },
+    {
+      "contract": "src/c1/Comptroller.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c1/Comptroller.sol:[1469, 1470, 1471, 1472] \u2014 CompDP.releaseToVault() (src/c1/Comptroller.sol#1469-1502) ignores return value by xvs.transfer(vaiVaultAddress,actualAmount) (src/c1/Comptroller.sol#1498)"
+    },
+    {
+      "contract": "src/c1/ComptrollerStorage.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c1/ComptrollerStorage.sol:[155] \u2014 ComptrollerV1Storage.repayVAIGuardianPaused (src/c1/ComptrollerStorage.sol#155) is never initialized. It is used in:\n\t- CompDP.setMintedVAIOf(address,uint256) (src/c1/Comptroller.sol#1454-1464)"
+    },
+    {
+      "contract": "src/c1/ComptrollerStorage.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c1/ComptrollerStorage.sol:[105] \u2014 ComptrollerV1Storage.transferGuardianPaused (src/c1/ComptrollerStorage.sol#105) is never initialized. It is used in:\n\t- CompDP.transferAllowed(address,address,address,uint256) (src/c1/Comptroller.sol#670-687)"
+    },
+    {
+      "contract": "src/c1/ComptrollerStorage.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c1/ComptrollerStorage.sol:[108] \u2014 ComptrollerV1Storage.borrowGuardianPaused (src/c1/ComptrollerStorage.sol#108) is never initialized. It is used in:\n\t- CompDP.borrowAllowed(address,address,uint256) (src/c1/Comptroller.sol#401-446)"
+    },
+    {
+      "contract": "src/c1/ComptrollerStorage.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c1/ComptrollerStorage.sol:[107] \u2014 ComptrollerV1Storage.mintGuardianPaused (src/c1/ComptrollerStorage.sol#107) is never initialized. It is used in:\n\t- CompDP.mintAllowed(address,address,uint256) (src/c1/Comptroller.sol#303-319)"
+    },
+    {
+      "contract": "src/c1/ComptrollerStorage.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c1/ComptrollerStorage.sol:[38] \u2014 UnitrollerAdminStorage.comptrollerImplementation (src/c1/ComptrollerStorage.sol#38) is never initialized. It is used in:\n\t- CompDP.adminOrInitializing() (src/c1/Comptroller.sol#1091-1093)"
+    },
+    {
+      "contract": "src/c1/ComptrollerStorage.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c1/ComptrollerStorage.sol:[154] \u2014 ComptrollerV1Storage.mintVAIGuardianPaused (src/c1/ComptrollerStorage.sol#154) is never initialized. It is used in:\n\t- CompDP.setMintedVAIOf(address,uint256) (src/c1/Comptroller.sol#1454-1464)"
+    },
+    {
+      "contract": "src/c1/ComptrollerStorage.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c1/ComptrollerStorage.sol:[106] \u2014 ComptrollerV1Storage.seizeGuardianPaused (src/c1/ComptrollerStorage.sol#106) is never initialized. It is used in:\n\t- CompDP.seizeAllowed(address,address,address,address,uint256) (src/c1/Comptroller.sol#606-633)"
+    },
+    {
+      "contract": "src/c1/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "boolean-cst",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "boolean-cst",
+      "evidence": "src/c1/Comptroller.sol:[503, 504, 505, 506] \u2014 CompDP.repayBorrowVerify(address,address,address,uint256,uint256) (src/c1/Comptroller.sol#503-520) uses a Boolean constant improperly:\n\t-false (src/c1/Comptroller.sol#517)"
+    },
+    {
+      "contract": "src/c1/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "boolean-cst",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "boolean-cst",
+      "evidence": "src/c1/Comptroller.sol:[454, 455, 456, 457] \u2014 CompDP.borrowVerify(address,address,uint256) (src/c1/Comptroller.sol#454-464) uses a Boolean constant improperly:\n\t-false (src/c1/Comptroller.sol#461)"
+    },
+    {
+      "contract": "src/c1/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "boolean-cst",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "boolean-cst",
+      "evidence": "src/c1/Comptroller.sol:[577, 578, 579, 580] \u2014 CompDP.liquidateBorrowVerify(address,address,address,address,uint256,uint256) (src/c1/Comptroller.sol#577-596) uses a Boolean constant improperly:\n\t-false (src/c1/Comptroller.sol#593)"
+    },
+    {
+      "contract": "src/c1/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "boolean-cst",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "boolean-cst",
+      "evidence": "src/c1/Comptroller.sol:[696, 697, 698, 699] \u2014 CompDP.transferVerify(address,address,address,uint256) (src/c1/Comptroller.sol#696-707) uses a Boolean constant improperly:\n\t-false (src/c1/Comptroller.sol#704)"
+    },
+    {
+      "contract": "src/c1/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "boolean-cst",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "boolean-cst",
+      "evidence": "src/c1/Comptroller.sol:[643, 644, 645, 646] \u2014 CompDP.seizeVerify(address,address,address,address,uint256) (src/c1/Comptroller.sol#643-660) uses a Boolean constant improperly:\n\t-false (src/c1/Comptroller.sol#657)"
+    },
+    {
+      "contract": "src/c1/EIP20NonStandardInterface.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "erc20-interface",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "erc20-interface",
+      "evidence": "src/c1/EIP20NonStandardInterface.sol:[23, 24, 25, 26] \u2014 EIP20NonStandardInterface (src/c1/EIP20NonStandardInterface.sol#23-85) has incorrect ERC20 function interface:EIP20NonStandardInterface.transferFrom(address,address,uint256) (src/c1/EIP20NonStandardInterface.sol#63)"
+    },
+    {
+      "contract": "src/c1/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/VToken.sol:[168, 169, 170] \u2014 VToken.transfer(address,uint256) (src/c1/VToken.sol#168-170) uses a dangerous strict equality:\n\t- transferTokens(msg.sender,msg.sender,dst,amount) == uint256(Error.NO_ERROR) (src/c1/VToken.sol#169)"
+    },
+    {
+      "contract": "src/c1/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/VToken.sol:[55, 56, 57, 58] \u2014 VToken.initialize(ComptrollerInterface,InterestRateModel,ITradeModel,uint256,string,string,uint8) (src/c1/VToken.sol#55-90) uses a dangerous strict equality:\n\t- require(bool,string)(accrualBlockNumber == 0 && borrowIndex == 0,!nitialization"
+    },
+    {
+      "contract": "src/c1/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/Comptroller.sol:[1097, 1098, 1099, 1100] \u2014 CompDP.setVenusSpeedInternal(VToken,uint256) (src/c1/Comptroller.sol#1097-1129) uses a dangerous strict equality:\n\t- venusSupplyState[address(vToken)].index == 0 && venusSupplyState[address(vToken)].block == 0 (src/c1/Comptroller.sol#1109)"
+    },
+    {
+      "contract": "src/c1/CarefulMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/CarefulMath.sol:[55, 56, 57, 58] \u2014 CarefulMath.divUInt(uint256,uint256) (src/c1/CarefulMath.sol#55-61) uses a dangerous strict equality:\n\t- b == 0 (src/c1/CarefulMath.sol#56)"
+    },
+    {
+      "contract": "src/c1/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/VToken.sol:[885, 886, 887, 888] \u2014 VToken.repayBorrowFresh(address,address,uint256) (src/c1/VToken.sol#885-951) uses a dangerous strict equality:\n\t- require(bool,string)(vars.mathErr == MathError.NO_ERROR,REPAY_BORROW_NEW_ACCOUNT_BORROW_BALANCE_CALCULATION_FAILED) (src/c1/VT"
+    },
+    {
+      "contract": "src/c1/Exponential.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/Exponential.sol:[147, 148, 149, 150] \u2014 Exponential.mulExp(ExponentialNoError.Exp,ExponentialNoError.Exp) (src/c1/Exponential.sol#147-167) uses a dangerous strict equality:\n\t- assert(bool)(err2 == MathError.NO_ERROR) (src/c1/Exponential.sol#164)"
+    },
+    {
+      "contract": "src/c1/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/Comptroller.sol:[1469, 1470, 1471, 1472] \u2014 CompDP.releaseToVault() (src/c1/Comptroller.sol#1469-1502) uses a dangerous strict equality:\n\t- releaseStartBlock == 0 || getBlockNumber() < releaseStartBlock (src/c1/Comptroller.sol#1470)"
+    },
+    {
+      "contract": "src/c1/XVS.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/XVS.sol:[337, 338, 339, 340] \u2014 XVS._writeCheckpoint(address,uint32,uint96,uint96) (src/c1/XVS.sol#337-348) uses a dangerous strict equality:\n\t- nCheckpoints > 0 && checkpoints[delegatee][nCheckpoints - 1].fromBlock == blockNumber (src/c1/XVS.sol#340)"
+    },
+    {
+      "contract": "src/c1/CarefulMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/CarefulMath.sol:[38, 39, 40, 41] \u2014 CarefulMath.mulUInt(uint256,uint256) (src/c1/CarefulMath.sol#38-50) uses a dangerous strict equality:\n\t- a == 0 (src/c1/CarefulMath.sol#39)"
+    },
+    {
+      "contract": "src/c1/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/VToken.sol:[417, 418, 419, 420] \u2014 VToken.accrueInterest() (src/c1/VToken.sol#417-495) uses a dangerous strict equality:\n\t- require(bool,string)(mathErr == MathError.NO_ERROR,couldn't calculate block delta) (src/c1/VToken.sol#439)"
+    },
+    {
+      "contract": "src/c1/ExponentialNoError.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/ExponentialNoError.sol:[165, 166, 167, 168] \u2014 ExponentialNoError.mul_(uint256,uint256,string) (src/c1/ExponentialNoError.sol#165-172) uses a dangerous strict equality:\n\t- require(bool,string)(c / a == b,errorMessage) (src/c1/ExponentialNoError.sol#170)"
+    },
+    {
+      "contract": "src/c1/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/VToken.sol:[372, 373, 374, 375] \u2014 VToken.exchangeRateStoredInternal() (src/c1/VToken.sol#372-402) uses a dangerous strict equality:\n\t- _totalSupply == 0 (src/c1/VToken.sol#374)"
+    },
+    {
+      "contract": "src/c1/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/VToken.sol:[529, 530, 531, 532] \u2014 VToken.mintFresh(address,uint256) (src/c1/VToken.sol#529-593) uses a dangerous strict equality:\n\t- require(bool,string)(vars.mathErr == MathError.NO_ERROR,MINT_EXCHANGE_CALCULATION_FAILED) (src/c1/VToken.sol#568)"
+    },
+    {
+      "contract": "src/c1/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/VToken.sol:[223, 224, 225, 226] \u2014 VToken.balanceOfUnderlying(address) (src/c1/VToken.sol#223-228) uses a dangerous strict equality:\n\t- require(bool,string)(mErr == MathError.NO_ERROR,bal_calc_error) (src/c1/VToken.sol#226)"
+    },
+    {
+      "contract": "src/c1/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/VToken.sol:[179, 180, 181] \u2014 VToken.transferFrom(address,address,uint256) (src/c1/VToken.sol#179-181) uses a dangerous strict equality:\n\t- transferTokens(msg.sender,src,dst,amount) == uint256(Error.NO_ERROR) (src/c1/VToken.sol#180)"
+    },
+    {
+      "contract": "src/c1/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/VToken.sol:[1550, 1551, 1552, 1553] \u2014 VToken.amountsOut(address,address,uint256,address,address) (src/c1/VToken.sol#1550-1555) uses a dangerous strict equality:\n\t- require(bool,string)(mathErr == MathError.NO_ERROR && reserveFee <= totalFees && totalFees <= amountOut,!amountsOu"
+    },
+    {
+      "contract": "src/c1/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/VToken.sol:[304, 305, 306, 307] \u2014 VToken.borrowBalanceStored(address) (src/c1/VToken.sol#304-308) uses a dangerous strict equality:\n\t- require(bool,string)(err == MathError.NO_ERROR,borrowBalanceStored: borrowBalanceStoredInternal failed) (src/c1/VToken.sol#306)"
+    },
+    {
+      "contract": "src/c1/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/VToken.sol:[987, 988, 989, 990] \u2014 VToken.liquidateBorrowFresh(address,address,uint256,VTokenInterface) (src/c1/VToken.sol#987-1055) uses a dangerous strict equality:\n\t- require(bool,string)(amountSeizeError == uint256(Error.NO_ERROR),LIQUIDATE_COMPTROLLER_CALCULATE_AMOUNT_S"
+    },
+    {
+      "contract": "src/c1/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c1/VToken.sol:[361, 362, 363, 364] \u2014 VToken.exchangeRateStored() (src/c1/VToken.sol#361-365) uses a dangerous strict equality:\n\t- require(bool,string)(err == MathError.NO_ERROR,exchangeRateStored: exchangeRateStoredInternal failed) (src/c1/VToken.sol#363)"
+    },
+    {
+      "contract": "src/c1/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c1/VToken.sol:[630, 631, 632, 633] \u2014 Reentrancy in VToken.redeemFresh(address,uint256) (src/c1/VToken.sol#630-739):\n\tExternal calls:\n\t- allowed = comptroller.redeemAllowed(address(this),redeemer,vars.redeemTokens) (src/c1/VToken.sol#656)\n\tState variables written after the call"
+    },
+    {
+      "contract": "src/c1/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c1/Comptroller.sol:[670, 671, 672, 673] \u2014 Reentrancy in CompDP.transferAllowed(address,address,address,uint256) (src/c1/Comptroller.sol#670-687):\n\tExternal calls:\n\t- distributeSupplierXDP(vToken,src) (src/c1/Comptroller.sol#683)\n\t\t- xvs.transfer(vaiVaultAddress,actualAmount) (src/c"
+    },
+    {
+      "contract": "src/c1/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c1/Comptroller.sol:[606, 607, 608, 609] \u2014 Reentrancy in CompDP.seizeAllowed(address,address,address,address,uint256) (src/c1/Comptroller.sol#606-633):\n\tExternal calls:\n\t- distributeSupplierXDP(vTokenCollateral,borrower) (src/c1/Comptroller.sol#629)\n\t\t- xvs.transfer(vaiVaultAddress,"
+    },
+    {
+      "contract": "src/c1/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c1/VToken.sol:[961, 962, 963, 964] \u2014 Reentrancy in VToken.liquidateBorrowInternal(address,uint256,VTokenInterface) (src/c1/VToken.sol#961-976):\n\tExternal calls:\n\t- error = vTokenCollateral.accrueInterest() (src/c1/VToken.sol#968)\n\t- liquidateBorrowFresh(msg.sender,borrower,rep"
+    },
+    {
+      "contract": "src/c1/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c1/Comptroller.sol:[1282, 1283, 1284, 1285] \u2014 Reentrancy in CompDP.claimXDP(address[],VToken[],bool,bool,bool) (src/c1/Comptroller.sol#1282-1309):\n\tExternal calls:\n\t- distributeBorrowerXDP(address(vToken),holders[j],borrowIndex) (src/c1/Comptroller.sol#1291)\n\t\t- xvs.transfer(vaiVaultAd"
+    },
+    {
+      "contract": "src/c1/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c1/VToken.sol:[897] \u2014 VToken.repayBorrowFresh(address,address,uint256).vars (src/c1/VToken.sol#897) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c1/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c1/VToken.sol:[785] \u2014 VToken.borrowFresh(address,uint256).vars (src/c1/VToken.sol#785) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c1/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c1/VToken.sol:[633] \u2014 VToken.redeemFresh(address,uint256).vars (src/c1/VToken.sol#633) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c1/VToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c1/VToken.sol:[541] \u2014 VToken.mintFresh(address,uint256).vars (src/c1/VToken.sol#541) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c1/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c1/Comptroller.sol:[926, 927, 928, 929] \u2014 CompDP._supportMarket(VToken) (src/c1/Comptroller.sol#926-945) ignores return value by vToken.isVToken() (src/c1/Comptroller.sol#935)"
+    },
+    {
+      "contract": "src/c1/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c1/Comptroller.sol:[246, 247, 248, 249] \u2014 CompDP.exitMarket(address) (src/c1/Comptroller.sol#246-292) ignores return value by (oErr,tokensHeld,amountOwed,None) = vToken.getAccountSnapshot(msg.sender) (src/c1/Comptroller.sol#249)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 21.391,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

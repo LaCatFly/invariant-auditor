@@ -1,0 +1,14 @@
+{
+  "unit_id": "2026-03-vtswaphook_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "arbitrum",
+  "year_stratum": "2026",
+  "label_status": "verified_exploit",
+  "root_contract": "0xbf4b4a83708474528a93c123f817e7f2a0637a88",
+  "root_contract_name": "VTSwapHook",
+  "root_function": "reserve1",
+  "mechanism_class": "oracle_price_manipulation",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : 4,507,034.03 vATH + 2,007,935.14 ATH Vulnerable Contract : 0xbf4b4a83708474528a93c123f817e7f2a0637a88 Vulnerable Contract Code : https://arbiscan.io/address/0xbf4b4a83708474528a93c123f817e7f2a0637a88#code ulticallAllowanceDrain_exp.sol -vvv --evm-version shanghai ``` #### Contract [SquidMulticallAllowanceDrain_exp.sol](src/test/2026-04/SquidMulticallAllowanceDrain_exp.sol) ",
+  "human_spotcheck_status": "pending"
+}

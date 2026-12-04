@@ -1,0 +1,14 @@
+{
+  "unit_id": "2024-01-radiantcapital_exp",
+  "arm": "B",
+  "status": "timeout",
+  "runner": "claude",
+  "provider_flag": null,
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 600.023,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

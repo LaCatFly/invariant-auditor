@@ -1,0 +1,85 @@
+{
+  "unit_id": "c4-2025-03-silo-finance",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "src/silo-vaults/contracts/incentives/claiming-logics/SiloIncentivesControllerCL.sol",
+      "function": "claimRewardsAndDistribute",
+      "severity_candidate": "Medium",
+      "mechanism_class": "unsafe-integer-cast",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "uint104 truncation of accrued reward amount silently under-distributes and strands rewards",
+      "evidence": "Line 31-34: `uint104(accruedRewards[i].amount)` truncates a uint256 amount. AccruedRewards.amount is uint256 (IDistributionManager.sol L24-28); immediateDistribution takes uint104. If claimRewards returns amount > type(uint104).max (~2.03e31), the cast wraps and a wrong (smaller) amount is distributed; the remainder stays in the controller. Requires very large reward accrual, so impact is reward loss/DoS, not user principal extraction. No passing forge test built; NOT elevated to Critical/High."
+    },
+    {
+      "contract": "src/silo-vaults/contracts/SiloVault.sol",
+      "function": "reallocate / _supplyERC4626 / _withdrawERC4626",
+      "severity_candidate": "High",
+      "mechanism_class": "reentrancy",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Slither reentrancy-eth/reentrancy-balance on vault mutators (false-positive-leaning)",
+      "evidence": "Slither (isolated build, 79 contracts) reports 3 High reentrancy-balance + reentrancy-eth on reallocate/withdraw/redeem/deposit. Manual review: all state-changing external entrypoints set `_lock` via `_nonReentrantOn()` before external calls (`reallocate` L353, `_withdraw` path L608/630, `deposit` L570). Non-ERC20 markets use try/catch but balanceTracker is updated per-step. No concrete unguarded reentrancy path identified; no PoC."
+    },
+    {
+      "contract": "src/silo-vaults/contracts/PublicAllocator.sol",
+      "function": "reallocateTo",
+      "severity_candidate": "High",
+      "mechanism_class": "flow-cap / privileged-control",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Public reallocateTo is permissionless but flow-cap bounded; not a zero-delay extraction",
+      "evidence": "reallocateTo is publicly callable but requires msg.value == fee, flowCaps.maxOut/maxIn accounting (L125-141), sorted/unique markets, and delegates to vault.reallocate which is nonReentrant. Admin/owner setters (setAdmin/setFee/setFlowCaps/transferFee) are role-gated. No delayHours concept exists and no single-tx extraction beyond configured caps was demonstrated; no PoC."
+    },
+    {
+      "contract": "test/PoC.t.sol",
+      "function": "n/a",
+      "severity_candidate": "info",
+      "mechanism_class": "harness-blocker",
+      "proof_class": "NONE",
+      "gate_confirmed": false,
+      "title": "Fork-proof harness unavailable: no fork_block and incomplete vendored deps",
+      "evidence": "target_manifest.json has fork_block=null (chain=evm-repo) \u2014 no live protocol state to fork. Vendored src/_local is incomplete (morpho-blue empty, OZ access/manager missing), so `forge build` fails as shipped (compiles only via an isolated project with remappings onto src/gitmodules/*). Any PoC here would be a locally-deployed-mock test, not a cold-context fork test, so it cannot satisfy the fail-closed fork gate."
+    }
+  ],
+  "cost_usd": 0.194315,
+  "cost_reported_usd": 3.0677807999999995,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 907.483,
+  "num_turns": 56,
+  "input_tokens": 122147,
+  "output_tokens": 93889,
+  "cache_read_input_tokens": 4310016,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 122147,
+    "output_tokens": 93889,
+    "cache_read_input_tokens": 4310016,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.030569
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2025"
+}

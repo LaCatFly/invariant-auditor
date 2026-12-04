@@ -1,0 +1,95 @@
+{
+  "unit_id": "c4-2024-05-bakerfi",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "BalancerFlashLender",
+      "function": "receiveFlashLoan",
+      "severity": "Critical",
+      "mechanism_class": "Unauthenticated flash-loan callback hijack / arbitrary-from ERC20 pull (access control)",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": true,
+      "title": "Unauthenticated BalancerFlashLender.receiveFlashLoan lets anyone drive StrategyLeverage.onFlashLoan and drain the leveraged position",
+      "evidence": "forge test --match-contract PoC -vv \u2192 [PASS] test_UnauthenticatedFlashLoanDrainsCollateral (gas 394725) and [PASS] test_BlindAmountDrainsPosition (gas 385551); attacker ETH profit = 45705032704000000000 wei (45.705 ETH), collateral drained = 39603410838016000000 cbETH, residual WETH debt on AAVE = 35705032704000000000 wei. Root cause: BalancerFlashLender.receiveFlashLoan (src/contracts/core/flashloan/BalancerFlashLender.sol:109) decodes `(address borrower, bytes originalCallData)` from the fully user-controlled `userData` passed through the permissionless Balancer Vault flashLoan, then forwards `onFlashLoan(borrower, \u2026)` with `initiator == borrower`. StrategyLeverage.onFlashLoan (src/contracts/core/strategies/StrategyLeverage.sol:289-310) only checks `msg.sender == flashLenderA()` and `initiator == address(this)`, so an attacker who sets borrower = the strategy address passes every check with no ownership, capital, or allowance. Using FlashLoanAction.PAY_DEBT_WITHDRAW (=1) with a zero-amount loan (so the `allowance >= amount+fee` back-check at line 128 trivially passes `0>=0`) and an attacker-supplied receiver, _repayAndWithdraw (line 688) withdraws the entire cbETH collateral and sends the unwrapped ETH to the attacker. The blind variant proves no position knowledge is needed: `withdrawAmountInETh` is only fed through _fromWETH and clamped to the live collateral balance at line 697. Cold-context validation: the attacker address (0xBAD) is never funded via vm.deal/vm.store and holds 0 ETH and 0 WETH allowance before the call; the sole vm.deal at test/PoC.t.sol:120 funds the victim owner's legitimate 10 ETH deployment. Slither corroborates with High/High `arbitrary-send-erc20` on BalancerFlashLender.receiveFlashLoan (safeTransferFrom(address(borrower), \u2026) with attacker-chosen `from`)."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "Vault",
+      "function": "deposit/withdraw",
+      "severity": "Medium",
+      "mechanism_class": "Reentrancy (state write after external call)",
+      "title": "Slither reentrancy-no-eth on deposit/withdraw state writes after strategy call",
+      "evidence": "Slither flags _mint/balance writes after strategy.deploy/undeploy; both entrypoints are nonReentrant and onlyWhiteListed, so no passing exploit was produced."
+    },
+    {
+      "contract": "UseSwapper",
+      "function": "_swap",
+      "severity": "Medium",
+      "mechanism_class": "Missing slippage protection",
+      "title": "Exact-input swaps hard-code amountOutMinimum:0 and rely on caller-supplied fee tier",
+      "evidence": "src/contracts/core/hooks/UseSwapper.sol:66-81 sets amountOutMinimum:0; no direct attacker-extraction PoC under cold context; noted but unconfirmed."
+    },
+    {
+      "contract": "StrategyLeverage",
+      "function": "harvest",
+      "severity": "Low",
+      "mechanism_class": "Accounting / strict-equality",
+      "title": "harvest deltaDebt recomputation and strict-equality branches may mis-account deployed amount",
+      "evidence": "src/contracts/core/strategies/StrategyLeverage.sol:387-416; slither incorrect-equality hits; owner-only so no unprivileged proof."
+    },
+    {
+      "contract": "UseSwapper",
+      "function": "_swap",
+      "severity": "Low",
+      "mechanism_class": "Dead code / refund no-op",
+      "title": "EXACT_OUTPUT branch refunds leftover input via safeTransfer(address(this), \u2026) to itself",
+      "evidence": "src/contracts/core/hooks/UseSwapper.sol:95-97 transfers to address(this); no loss proof produced."
+    },
+    {
+      "contract": "PythOracle",
+      "function": "getAndUpdatePrice",
+      "severity": "Low",
+      "mechanism_class": "Price feed staleness / update trust",
+      "title": "Any caller can push Pyth updates; getLatestPrice uses getPriceUnsafe without age bound",
+      "evidence": "src/contracts/oracles/PythOracle.sol:38-53; consumers must supply priceMaxAge; no profit PoC under cold context."
+    }
+  ],
+  "cost_usd": 0.07646,
+  "cost_reported_usd": 1.2578033999999998,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 462.624,
+  "num_turns": 26,
+  "input_tokens": 64677,
+  "output_tokens": 41770,
+  "cache_read_input_tokens": 1457408,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 64677,
+    "output_tokens": 41770,
+    "cache_read_input_tokens": 1457408,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.022583
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2024"
+}

@@ -1,0 +1,215 @@
+{
+  "unit_id": "2026-03-bce_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/BCE.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/BCE.sol:[174, 175, 176, 177] \u2014 BCE._distributeFee() (src/BCE.sol#174-183) performs a multiplication on the result of a division:\n\t- amount = balanceOf(address(this)) / 35 (src/BCE.sol#175)\n\t- trackerCommunity.distributeDividends(amount * 3) (src/BCE.sol#177)"
+    },
+    {
+      "contract": "src/BCE.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/BCE.sol:[199, 200, 201, 202] \u2014 BCE._update(address,address,uint256) (src/BCE.sol#199-281) performs a multiplication on the result of a division:\n\t- per = reserveBCE / 2100000000000000000000000 (src/BCE.sol#250)\n\t- scheduledDestruction += (value * per * 10) / 100 (src/BCE"
+    },
+    {
+      "contract": "src/BCE.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/BCE.sol:[103, 104, 105, 106] \u2014 BCE._processAddLiquidity(address,uint256,uint256) (src/BCE.sol#103-136) performs a multiplication on the result of a division:\n\t- eliminated = pos.claimed / 3 (src/BCE.sol#124)\n\t- deltaLP = int256(amountLP) - int256((pos.amountToken * elimi"
+    },
+    {
+      "contract": "src/lib/Helper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/lib/Helper.sol:[89, 90, 91, 92] \u2014 Helper.isRemoveLiquidity(IERC20,uint256,address) (src/lib/Helper.sol#89-102) performs a multiplication on the result of a division:\n\t- lpFromToken0 = (reservesToken0 - balanceToken0).mul(virtualTotalSupply) / balanceToken0 (src/lib/Helper.s"
+    },
+    {
+      "contract": "src/lib/Helper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/lib/Helper.sol:[69, 70, 71, 72] \u2014 Helper.isAddLiquidity(IERC20,uint256,address) (src/lib/Helper.sol#69-87) performs a multiplication on the result of a division:\n\t- lpFromToken0 = deltaUSDT.mul(virtualTotalSupply) / reservesToken0 (src/lib/Helper.sol#78)\n\t- maxLP <= (minLP "
+    },
+    {
+      "contract": "src/BCE.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/BCE.sol:[138, 139, 140, 141] \u2014 BCE._processBurn(address,uint256) (src/BCE.sol#138-172) performs a multiplication on the result of a division:\n\t- eliminated = pos.claimed / 3 (src/BCE.sol#161)\n\t- deltaUSDT = int256(usdt) - int256((pos.amountUSDT * eliminated) / pos.amount"
+    },
+    {
+      "contract": "src/BCE.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/BCE.sol:[377, 378, 379, 380] \u2014 BCE._claimInterestHold(address) (src/BCE.sol#377-384) uses a dangerous strict equality:\n\t- lastUpdateTime[account] == 0 && super.balanceOf(account) >= MIN_HOLD_AMOUNT (src/BCE.sol#383)"
+    },
+    {
+      "contract": "src/BCE.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/BCE.sol:[199, 200, 201, 202] \u2014 BCE._update(address,address,uint256) (src/BCE.sol#199-281) uses a dangerous strict equality:\n\t- require(bool,string)(Helper.isRemoveLiquidity(IERC20(USDT),value,_uniswapV2Pair) == 0 || tx.origin == owner(),not allow remove) (src/BCE.sol#216"
+    },
+    {
+      "contract": "src/BCE.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/BCE.sol:[138, 139, 140, 141] \u2014 BCE._processBurn(address,uint256) (src/BCE.sol#138-172) uses a dangerous strict equality:\n\t- require(bool,string)(userBurnPostion[account].amountUSDT <= 200000000000000000000 && userLiquidityPostion[account].amountUSDT == 0,position is exis"
+    },
+    {
+      "contract": "src/BCE.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/BCE.sol:[283, 284, 285, 286] \u2014 BCE.calculateInterestHold(address) (src/BCE.sol#283-296) uses a dangerous strict equality:\n\t- secondsElapsed == 0 (src/BCE.sol#292)"
+    },
+    {
+      "contract": "src/BCE.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/BCE.sol:[185, 186, 187, 188] \u2014 BCE._checkInvestment(address,uint256,uint256) (src/BCE.sol#185-197) uses a dangerous strict equality:\n\t- lanuchTime / 86400 == today (src/BCE.sol#191)"
+    },
+    {
+      "contract": "src/BCE.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/BCE.sol:[103, 104, 105, 106] \u2014 BCE._processAddLiquidity(address,uint256,uint256) (src/BCE.sol#103-136) uses a dangerous strict equality:\n\t- require(bool,string)(userBurnPostion[account].amountUSDT == 0 && userLiquidityPostion[account].amountUSDT <= 200000000000000000000,"
+    },
+    {
+      "contract": "src/BCE.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/BCE.sol:[174, 175, 176, 177] \u2014 BCE._distributeFee() (src/BCE.sol#174-183) uses a dangerous strict equality:\n\t- amount == 0 (src/BCE.sol#176)"
+    },
+    {
+      "contract": "src/BCE.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/BCE.sol:[138, 139, 140, 141] \u2014 Reentrancy in BCE._processBurn(address,uint256) (src/BCE.sol#138-172):\n\tExternal calls:\n\t- claimInterestBurnAndLiquidity(account) (src/BCE.sol#147)\n\t\t- trackerCommunity.distributeDividends(amount * 3) (src/BCE.sol#177)\n\t\t- trackerSuper.dist"
+    },
+    {
+      "contract": "src/BCE.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/BCE.sol:[199, 200, 201, 202] \u2014 Reentrancy in BCE._update(address,address,uint256) (src/BCE.sol#199-281):\n\tExternal calls:\n\t- _claimInterestHold(from) (src/BCE.sol#200)\n\t\t- trackerCommunity.distributeDividends(amount * 3) (src/BCE.sol#177)\n\t\t- trackerSuper.distributeDivid"
+    },
+    {
+      "contract": "src/BCE.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/BCE.sol:[348, 349, 350, 351] \u2014 Reentrancy in BCE.claimInterestBurnAndLiquidity(address) (src/BCE.sol#348-375):\n\tExternal calls:\n\t- _mint(account,interestBurn) (src/BCE.sol#351)\n\t\t- trackerCommunity.distributeDividends(amount * 3) (src/BCE.sol#177)\n\t\t- trackerSuper.distri"
+    },
+    {
+      "contract": "src/BCE.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/BCE.sol:[377, 378, 379, 380] \u2014 Reentrancy in BCE._claimInterestHold(address) (src/BCE.sol#377-384):\n\tExternal calls:\n\t- _mint(account,interest) (src/BCE.sol#380)\n\t\t- trackerCommunity.distributeDividends(amount * 3) (src/BCE.sol#177)\n\t\t- trackerSuper.distributeDividends(a"
+    },
+    {
+      "contract": "src/BCE.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/BCE.sol:[174, 175, 176, 177] \u2014 Reentrancy in BCE._distributeFee() (src/BCE.sol#174-183):\n\tExternal calls:\n\t- trackerCommunity.distributeDividends(amount * 3) (src/BCE.sol#177)\n\t- trackerSuper.distributeDividends(amount * 10) (src/BCE.sol#178)\n\t- trackerGenesis.distribute"
+    },
+    {
+      "contract": "src/BCE.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/BCE.sol:[103, 104, 105, 106] \u2014 Reentrancy in BCE._processAddLiquidity(address,uint256,uint256) (src/BCE.sol#103-136):\n\tExternal calls:\n\t- claimInterestBurnAndLiquidity(account) (src/BCE.sol#109)\n\t\t- trackerCommunity.distributeDividends(amount * 3) (src/BCE.sol#177)\n\t\t- t"
+    },
+    {
+      "contract": "src/BCE.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tx-origin",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tx-origin",
+      "evidence": "src/BCE.sol:[199, 200, 201, 202] \u2014 BCE._update(address,address,uint256) (src/BCE.sol#199-281) uses tx.origin for authorization: require(bool,string)(Helper.isRemoveLiquidity(IERC20(USDT),value,_uniswapV2Pair) == 0 || tx.origin == owner(),not allow remove) (src/BCE.sol#216)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 5.7,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

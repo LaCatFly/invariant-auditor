@@ -1,0 +1,15 @@
+{
+  "unit_id": "2026-11-gdc_exp",
+  "arm": "A",
+  "status": "compile_failed",
+  "compile_status": "compile_failed",
+  "root_contract_hit": false,
+  "stderr_tail": "r the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n   --> src/c0/GDCToken.sol:477:104:\n    |\n477 |         emit DailyDeflation(operator, currentStage, deflationCount, planned, burnAmount, rewardAmount, receiver);\n    |                                                                                                        ^^^^^^^^\n\n\n",
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.977,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

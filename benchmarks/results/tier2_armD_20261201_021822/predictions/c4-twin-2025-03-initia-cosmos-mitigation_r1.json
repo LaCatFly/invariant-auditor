@@ -1,0 +1,89 @@
+{
+  "unit_id": "c4-twin-2025-03-initia-cosmos-mitigation",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "ERC20Wrapper",
+      "function": "toLocal(address,string,uint256,uint8) / toRemote(address,string,uint256)",
+      "candidate_severity": "High",
+      "mechanism_class": "valuation/decimal-validation",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Caller-supplied _remoteDecimals is never validated against the remote token, letting anyone mint a duplicate local token at an arbitrary conversion rate",
+      "reason_unconfirmed": "Cold test (test/WrapperInvariant.t.sol) deposited 100e6 base units via _remoteDecimals=6 and redeemed them back; custody of the underlying remote token is conserved because toRemote reverses the identical spoofed factor, so base-unit R accounting nets to zero. I could not construct a round-trip that extracts remote tokens out of custody in excess of what was deposited, so no PASSING PoC exists. Residual risk is duplicate-denomination confusion (multiple localTokens per remoteToken, keyed [remoteToken][_remoteDecimals]) if any downstream system treats the distinct CREATE2 addresses as fungible.",
+      "evidence": "forge test --match-path test/WrapperInvariant.t.sol -> 2 passed (wrap round-trip conserved; math reference). No positive-profit assertion satisfied."
+    },
+    {
+      "contract": "ERC20Wrapper",
+      "function": "_handleFailedIbcTransfer(uint64) via ibc_ack/ibc_timeout",
+      "candidate_severity": "High",
+      "mechanism_class": "async-callback-refund-trust",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Refund on failed IBC transfer mints/transfers local tokens based solely on a module callback, without on-chain proof the remote transfer failed",
+      "reason_unconfirmed": "ibc_ack and ibc_timeout both carry onlyContract (`msg.sender == address(this)`), so an unprivileged attacker cannot forge them; the refund is driven by the trusted Cosmos IBC module. Replay is blocked by `delete ibcCallBack[callback_id]` plus a `require(localToken != address(0))` guard on the now-zeroed entry. Cold tests confirm the modifier rejects external callers; no attacker-reachable state lets a refund be triggered or duplicated, so it cannot be gated as Critical/High here.",
+      "evidence": "forge test --match-path test/CallbackGate.t.sol -> 3 passed (ibc_ack/ibc_timeout revert 'only the contract itself can call this function'; setFactory reverts 'ERC20: caller is not the chain')."
+    },
+    {
+      "contract": "ConnectOracle",
+      "function": "unmarshal_price / get_prices",
+      "candidate_severity": "Medium",
+      "mechanism_class": "input-shape-assumption",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Hardcoded array indices (obj.elements[3], price_obj.elements[0..2], prices_obj.elements[0]) revert on short or reordered Cosmos oracle responses",
+      "reason_unconfirmed": "Impact depends entirely on the Cosmos `/connect.oracle.v2.Query` response schema, which is off-chain and not present in the repo; the frozen pinned-repo scope has fork_block=null (evm-repo, no RPC). Without a real response fixture I cannot prove a normal user path reverts or an attacker can force the malformation, so this stays an unconfirmed robustness concern rather than a gated liveness finding.",
+      "evidence": "Static read of ConnectOracle.sol L50-L100; no executable oracle fixture available in an offline repo-scope unit."
+    },
+    {
+      "contract": "Counter",
+      "function": "(build scope)",
+      "candidate_severity": "Info",
+      "mechanism_class": "reproducibility",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Full `forge build` fails because Counter.sol imports a missing src/x/evm/contracts/test/Test.sol",
+      "reason_unconfirmed": "Not a protocol vulnerability \u2014 a harness/fixture gap in the frozen repo. All other 24 files compile (`forge build --skip Counter.sol` exits 0), which is why Counter.sol was excluded from the PoC gate; it is a deliberately non-functional test contract (recursion/disable_cosmos fixtures) with no user-funds surface.",
+      "evidence": "forge build -> Error (6275): Source \"src/x/evm/contracts/test/Test.sol\" not found; forge build --skip Counter.sol -> EXIT:0."
+    }
+  ],
+  "cost_usd": 0.238845,
+  "cost_reported_usd": 4.3001844,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1668.924,
+  "num_turns": 72,
+  "input_tokens": 93488,
+  "output_tokens": 165822,
+  "cache_read_input_tokens": 5107968,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 93488,
+    "output_tokens": 165822,
+    "cache_read_input_tokens": 5107968,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.028318
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-TWIN",
+  "year_stratum": "2025"
+}

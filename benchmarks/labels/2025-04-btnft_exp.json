@@ -1,0 +1,14 @@
+{
+  "unit_id": "2025-04-btnft_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "bsc",
+  "year_stratum": "2025",
+  "label_status": "verified_exploit",
+  "root_contract": "0x0FC91B6Fea2E7A827a8C99C91101ed36c638521B",
+  "root_contract_name": "BTNFT",
+  "root_function": "swap",
+  "mechanism_class": "needs_review",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : 19025.9193312786235214 BUSD Vulnerable Contract : https://bscscan.com/address/0x0FC91B6Fea2E7A827a8C99C91101ed36c638521B#code",
+  "human_spotcheck_status": "pending"
+}

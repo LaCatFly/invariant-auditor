@@ -1,0 +1,14 @@
+{
+  "unit_id": "2025-03-rnspay_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "eth",
+  "year_stratum": "2025",
+  "label_status": "verified_exploit",
+  "root_contract": "0x4c7f92d77b331ea74092e2e347c9fd026faa1c3f",
+  "root_contract_name": "RnsPay",
+  "root_function": null,
+  "mechanism_class": "needs_review",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : 1,050 USDC Vulnerable Contract : 0x4c7f92d77b331ea74092e2e347c9fd026faa1c3f Vulnerable Contract Code : https://etherscan.io/address/0x4c7f92d77b331ea74092e2e347c9fd026faa1c3f#code",
+  "human_spotcheck_status": "pending"
+}

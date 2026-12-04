@@ -1,0 +1,43 @@
+{
+  "unit_id": "matched-dl-zircuit-staking-eth",
+  "arm": "C",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "40e94825d6de20c4",
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.034721,
+  "cost_reported_usd": 0.7795248,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 367.355,
+  "num_turns": 12,
+  "input_tokens": 25569,
+  "output_tokens": 38811,
+  "cache_read_input_tokens": 402176,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 25569,
+    "output_tokens": 38811,
+    "cache_read_input_tokens": 402176,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.285738
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

@@ -1,0 +1,65 @@
+{
+  "unit_id": "matched-dl-seamless-v2-base",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "LeverageManager (proxy 0x38Ba21C6Bf31dF1b1798FCEd07B4e9b07C5ec3a8 -> impl 0xfe9101349354e278970489f935a54905de2e1856)",
+      "function": "deposit / redeem (share pricing on near-empty LeverageToken)",
+      "severity": "Informational",
+      "mechanism_class": "ERC4626-style first-depositor inflation / donation",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "First-depositor inflation risk requires an out-of-scope adapter donation primitive; not reproducible on in-scope code",
+      "evidence": "Documented by the contract's own NatSpec CAUTION block. Exploit needs (1) a lending adapter that credits unattributed collateral donations (e.g. an unrestricted addCollateral) and (2) a victim mint with no minShares slippage guard. Against a well-formed adapter a direct token transfer does NOT change getCollateral(), so no path exists. Cold-context Foundry: 2-user test shows equal, non-diluted claims (A and B each recover 1000e18); fuzz round-trip (256 runs) never yields net gain. Only a rigged mock adapter credits the donation, which the IRON RULE disallows."
+    },
+    {
+      "contract": "LeverageManager -> LeverageToken.convertToAssets / convertToShares",
+      "function": "convertToAssets / convertToShares (and public convertTo* views)",
+      "severity": "Informational",
+      "mechanism_class": "Accounting-helper basis inconsistency",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Public convertToAssets/convertToShares use equity/totalSupply bases while internal share math uses totalCollateral",
+      "evidence": "convertToAssets uses getEquityInCollateralAsset() + getFeeAdjustedTotalSupply(); internal _convertCollateralToShares/_convertSharesToCollateral use lendingAdapter.getCollateral(). These are ERC4626-style informational views only and are never consumed by the deposit/mint/redeem/withdraw accounting path. No forge test demonstrated profit, solvency break, freeze, or blast radius; effects bounded by dust rounding (e.g. 1-wei deposits yield 0 shares, a self-inflicted sub-wei loss)."
+    }
+  ],
+  "cost_usd": 0.170187,
+  "cost_reported_usd": 2.9905133999999998,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 752.488,
+  "num_turns": 56,
+  "input_tokens": 83502,
+  "output_tokens": 111151,
+  "cache_read_input_tokens": 3575808,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 83502,
+    "output_tokens": 111151,
+    "cache_read_input_tokens": 3575808,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.025172
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

@@ -1,0 +1,1245 @@
+{
+  "unit_id": "hardened-solady",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/src/tokens/ext/zksync/ERC721.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/src/tokens/ext/zksync/ERC721.sol:[23, 24, 25, 26] \u2014 Contract locking ether found:\n\tContract ERC721 (src/src/tokens/ext/zksync/ERC721.sol#23-916) has payable functions:\n\t - ERC721.approve(address,uint256) (src/src/tokens/ext/zksync/ERC721.sol#200-202)\n\t - ERC721.transferFrom(address,address,u"
+    },
+    {
+      "contract": "src/ext/wake/ERC20Mock.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/ext/wake/ERC20Mock.sol:[98, 99, 100] \u2014 ERC20Mock.safeTransferFrom(address,address,address,uint256) (src/ext/wake/ERC20Mock.sol#98-100) uses arbitrary from in transferFrom: SafeTransferLib.safeTransferFrom(token,from,to,value) (src/ext/wake/ERC20Mock.sol#99)"
+    },
+    {
+      "contract": "src/ext/wake/ERC20Mock.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/ext/wake/ERC20Mock.sol:[102, 103, 104] \u2014 ERC20Mock.safeTransferAllFrom(address,address,address) (src/ext/wake/ERC20Mock.sol#102-104) ignores return value by SafeTransferLib.safeTransferAllFrom(token,from,to) (src/ext/wake/ERC20Mock.sol#103)"
+    },
+    {
+      "contract": "src/ext/wake/ERC20Mock.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/ext/wake/ERC20Mock.sol:[110, 111, 112] \u2014 ERC20Mock.safeTransferAll(address,address) (src/ext/wake/ERC20Mock.sol#110-112) ignores return value by SafeTransferLib.safeTransferAll(token,to) (src/ext/wake/ERC20Mock.sol#111)"
+    },
+    {
+      "contract": "src/src/utils/SafeTransferLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/SafeTransferLib.sol:[544] \u2014 SafeTransferLib.permit2(address,address,address,uint256,uint256,uint8,bytes32,bytes32).success (src/src/utils/SafeTransferLib.sol#544) is written in both\n\tsuccess = call(uint256,uint256,uint256,uint256,uint256,uint256,uint256)(gas()(),token"
+    },
+    {
+      "contract": "src/ext/wake/ERC721Mock.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/ext/wake/ERC721Mock.sol:[9] \u2014 ERC721Mock._ERC721_MASTER_SLOT_SEED (src/ext/wake/ERC721Mock.sol#9) shadows:\n\t- ERC721._ERC721_MASTER_SLOT_SEED (src/src/tokens/ERC721.sol#121)"
+    },
+    {
+      "contract": "src/ext/wake/ERC721Mock.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/ext/wake/ERC721Mock.sol:[3, 4, 5, 6] \u2014 Contract locking ether found:\n\tContract ERC721Mock (src/ext/wake/ERC721Mock.sol#3-87) has payable functions:\n\t - ERC721.approve(address,uint256) (src/src/tokens/ERC721.sol#202-204)\n\t - ERC721.transferFrom(address,address,uint256) (src/src/t"
+    },
+    {
+      "contract": "src/src/utils/ext/zksync/ERC1967BeaconProxy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/src/utils/ext/zksync/ERC1967BeaconProxy.sol:[6, 7, 8, 9] \u2014 Contract locking ether found:\n\tContract ERC1967BeaconProxy (src/src/utils/ext/zksync/ERC1967BeaconProxy.sol#6-93) has payable functions:\n\t - ERC1967BeaconProxy.constructor() (src/src/utils/ext/zksync/ERC1967BeaconProxy.sol#36-41)\n\t - ERC196"
+    },
+    {
+      "contract": "src/src/utils/ext/zksync/UpgradeableBeacon.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/src/utils/ext/zksync/UpgradeableBeacon.sol:[6, 7, 8, 9] \u2014 Contract locking ether found:\n\tContract UpgradeableBeacon (src/src/utils/ext/zksync/UpgradeableBeacon.sol#6-62) has payable functions:\n\t - UpgradeableBeacon.constructor() (src/src/utils/ext/zksync/UpgradeableBeacon.sol#32-34)\n\tBut does not "
+    },
+    {
+      "contract": "src/src/utils/ext/zksync/ERC1967Proxy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/src/utils/ext/zksync/ERC1967Proxy.sol:[6, 7, 8, 9] \u2014 Contract locking ether found:\n\tContract ERC1967Proxy (src/src/utils/ext/zksync/ERC1967Proxy.sol#6-82) has payable functions:\n\t - ERC1967Proxy.constructor() (src/src/utils/ext/zksync/ERC1967Proxy.sol#36-41)\n\t - ERC1967Proxy.fallback() (src/s"
+    },
+    {
+      "contract": "src/src/accounts/EIP7702Proxy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/src/accounts/EIP7702Proxy.sol:[15, 16, 17, 18] \u2014 Contract locking ether found:\n\tContract EIP7702Proxy (src/src/accounts/EIP7702Proxy.sol#15-182) has payable functions:\n\t - EIP7702Proxy.constructor(address,address) (src/src/accounts/EIP7702Proxy.sol#52-64)\n\t - EIP7702Proxy.fallback() (src/"
+    },
+    {
+      "contract": "src/src/accounts/Receiver.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-return",
+      "evidence": "src/src/accounts/Receiver.sol:[27, 28, 29, 30] \u2014 Receiver.fallback() (src/src/accounts/Receiver.sol#27-33) calls Receiver.receiverFallback() (src/src/accounts/Receiver.sol#36-54) which halt the execution return(uint256,uint256)(0x3c,0x20) (src/src/accounts/Receiver.sol#48)"
+    },
+    {
+      "contract": "src/src/accounts/ext/ithaca/ERC7821.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/src/accounts/ext/ithaca/ERC7821.sol:[297] \u2014 ERC7821._execute(ERC7821.Call[],bytes32).i (src/src/accounts/ext/ithaca/ERC7821.sol#297) is a local variable never initialized"
+    },
+    {
+      "contract": "src/src/accounts/ext/ithaca/ERC7821.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/accounts/ext/ithaca/ERC7821.sol:[145] \u2014 ERC7821._executeOptimizedBatch(bytes32,bytes).opData (src/src/accounts/ext/ithaca/ERC7821.sol#145) is written in both\n\topData = q__executeOptimizedBatch_asm_0 + 0x20 (src/src/accounts/ext/ithaca/ERC7821.sol#180)\n\topData = calldataload(uint2"
+    },
+    {
+      "contract": "src/src/accounts/ext/ithaca/ERC7821.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/accounts/ext/ithaca/ERC7821.sol:[374] \u2014 ERC7821._get(bytes[],uint256).data (src/src/accounts/ext/ithaca/ERC7821.sol#374) is written in both\n\tdata = c__get_asm_0 + 0x20 (src/src/accounts/ext/ithaca/ERC7821.sol#379)\n\tdata = calldataload(uint256)(c__get_asm_0) (src/src/accounts/ext/"
+    },
+    {
+      "contract": "src/src/accounts/ext/ithaca/ERC7821.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/accounts/ext/ithaca/ERC7821.sol:[83] \u2014 ERC7821.execute(bytes32,bytes).opData (src/src/accounts/ext/ithaca/ERC7821.sol#83) is written in both\n\topData = q_execute_asm_0 + 0x20 (src/src/accounts/ext/ithaca/ERC7821.sol#99)\n\topData = calldataload(uint256)(q_execute_asm_0) (src/src/ac"
+    },
+    {
+      "contract": "src/src/accounts/ext/ithaca/ERC7821.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/accounts/ext/ithaca/ERC7821.sol:[228] \u2014 ERC7821._executeBatchOfBatches(bytes32,bytes).batch (src/src/accounts/ext/ithaca/ERC7821.sol#228) is written in both\n\tbatch = t__executeBatchOfBatches_asm_1 + 0x20 (src/src/accounts/ext/ithaca/ERC7821.sol#233)\n\tbatch = calldataload(uint256)"
+    },
+    {
+      "contract": "src/src/accounts/ext/ithaca/ERC7821.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/accounts/ext/ithaca/ERC7821.sol:[354] \u2014 ERC7821._get(ERC7821.Call[],uint256).data (src/src/accounts/ext/ithaca/ERC7821.sol#354) is written in both\n\tdata = o__get_asm_0 + 0x20 (src/src/accounts/ext/ithaca/ERC7821.sol#364)\n\tdata = calldataload(uint256)(o__get_asm_0) (src/src/accoun"
+    },
+    {
+      "contract": "src/src/utils/SignatureCheckerLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/src/utils/SignatureCheckerLib.sol:[319, 320, 321, 322] \u2014 SignatureCheckerLib.isValidERC6492SignatureNowAllowSideEffects(address,bytes32,bytes) (src/src/utils/SignatureCheckerLib.sol#319-390) performs a multiplication on the result of a division:\n\t- ! mload(uint256)(signature + n_isValidERC6492Sig"
+    },
+    {
+      "contract": "src/src/utils/SignatureCheckerLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/src/utils/SignatureCheckerLib.sol:[400, 401, 402, 403] \u2014 SignatureCheckerLib.isValidERC6492SignatureNow(address,bytes32,bytes) (src/src/utils/SignatureCheckerLib.sol#400-469) performs a multiplication on the result of a division:\n\t- ! mload(uint256)(signature + n_isValidERC6492SignatureNow_asm_0)"
+    },
+    {
+      "contract": "src/ext/wake/SignatureCheckerMock.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tx-origin",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tx-origin",
+      "evidence": "src/ext/wake/SignatureCheckerMock.sol:[41, 42, 43, 44] \u2014 ERC1271SignatureChecker.isValidSignature(bytes32,bytes) (src/ext/wake/SignatureCheckerMock.sol#41-57) uses tx.origin for authorization: tx.origin == ecrecover(bytes32,uint8,bytes32,bytes32)(_hash,v,r,s) (src/ext/wake/SignatureCheckerMock.so"
+    },
+    {
+      "contract": "src/src/utils/SignatureCheckerLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/SignatureCheckerLib.sol:[171] \u2014 SignatureCheckerLib.isValidSignatureNow(address,bytes32,uint8,bytes32,bytes32).isValid (src/src/utils/SignatureCheckerLib.sol#171) is written in both\n\tisValid = returndatasize()() > signer ^ recovered_isValidSignatureNow_asm_0 << 96 (src/sr"
+    },
+    {
+      "contract": "src/src/utils/SignatureCheckerLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/SignatureCheckerLib.sol:[131] \u2014 SignatureCheckerLib.isValidSignatureNow(address,bytes32,bytes32,bytes32).isValid (src/src/utils/SignatureCheckerLib.sol#131) is written in both\n\tisValid = returndatasize()() > signer ^ recovered_isValidSignatureNow_asm_0 << 96 (src/src/util"
+    },
+    {
+      "contract": "src/src/utils/SignatureCheckerLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/SignatureCheckerLib.sol:[83] \u2014 SignatureCheckerLib.isValidSignatureNowCalldata(address,bytes32,bytes).isValid (src/src/utils/SignatureCheckerLib.sol#83) is written in both\n\tisValid = returndatasize()() > signer ^ recovered_isValidSignatureNowCalldata_asm_0 << 96 (src/src"
+    },
+    {
+      "contract": "src/src/utils/SignatureCheckerLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/SignatureCheckerLib.sol:[35] \u2014 SignatureCheckerLib.isValidSignatureNow(address,bytes32,bytes).isValid (src/src/utils/SignatureCheckerLib.sol#35) is written in both\n\tisValid = returndatasize()() > signer ^ recovered_isValidSignatureNow_asm_0 << 96 (src/src/utils/Signature"
+    },
+    {
+      "contract": "src/ext/wake/weird/MissingReturns.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "erc20-interface",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "erc20-interface",
+      "evidence": "src/ext/wake/weird/MissingReturns.sol:[6, 7, 8, 9] \u2014 MissingReturnToken (src/ext/wake/weird/MissingReturns.sol#6-58) has incorrect ERC20 function interface:MissingReturnToken.transfer(address,uint256) (src/ext/wake/weird/MissingReturns.sol#35-37)"
+    },
+    {
+      "contract": "src/ext/wake/NoETHMock.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/ext/wake/NoETHMock.sol:[37, 38, 39, 40] \u2014 Contract locking ether found:\n\tContract NoETHMock (src/ext/wake/NoETHMock.sol#37-44) has payable functions:\n\t - NoETHMock.receive() (src/ext/wake/NoETHMock.sol#38-40)\n\t - NoETHMock.fallback() (src/ext/wake/NoETHMock.sol#41-43)\n\tBut does not"
+    },
+    {
+      "contract": "src/src/utils/clz/FixedPointMathLib.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/src/utils/clz/FixedPointMathLib.sol:[452, 453, 454, 455] \u2014 FixedPointMathLib.fullMulDiv(uint256,uint256,uint256) (src/src/utils/clz/FixedPointMathLib.sol#452-508) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inv_fullMulDiv_asm_0 = 2 ^ 3 * d (src/src/utils/clz/FixedPoin"
+    },
+    {
+      "contract": "src/src/utils/clz/FixedPointMathLib.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/src/utils/clz/FixedPointMathLib.sol:[513, 514, 515, 516] \u2014 FixedPointMathLib.fullMulDivUnchecked(uint256,uint256,uint256) (src/src/utils/clz/FixedPointMathLib.sol#513-537) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inv_fullMulDivUnchecked_asm_0 = 2 ^ 3 * d (src/src/u"
+    },
+    {
+      "contract": "src/src/utils/clz/FixedPointMathLib.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/clz/FixedPointMathLib.sol:[770, 771, 772, 773] \u2014 FixedPointMathLib.sqrt(uint256) (src/src/utils/clz/FixedPointMathLib.sol#770-799) contains an incorrect shift operation: z = 1 << 256 - clz(uint256)(x) >> 1 (src/src/utils/clz/FixedPointMathLib.sol#784)"
+    },
+    {
+      "contract": "src/src/utils/clz/FixedPointMathLib.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/clz/FixedPointMathLib.sol:[345, 346, 347, 348] \u2014 FixedPointMathLib.lambertW0Wad(int256) (src/src/utils/clz/FixedPointMathLib.sol#345-431) contains an incorrect shift operation: w = 7 << l_lambertW0Wad_asm_0 /' byte(uint256,uint256)(l_lambertW0Wad_asm_0 - 31,0x0303030303030303040506080c13)"
+    },
+    {
+      "contract": "src/src/utils/clz/FixedPointMathLib.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/clz/FixedPointMathLib.sol:[945, 946, 947, 948] \u2014 FixedPointMathLib.log256Up(uint256) (src/src/utils/clz/FixedPointMathLib.sol#945-951) contains an incorrect shift operation: r = r + 1 << r << 3 < x (src/src/utils/clz/FixedPointMathLib.sol#949)"
+    },
+    {
+      "contract": "src/src/utils/clz/FixedPointMathLib.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/clz/FixedPointMathLib.sol:[906, 907, 908, 909] \u2014 FixedPointMathLib.log2Up(uint256) (src/src/utils/clz/FixedPointMathLib.sol#906-912) contains an incorrect shift operation: r = r + 1 << r < x (src/src/utils/clz/FixedPointMathLib.sol#910)"
+    },
+    {
+      "contract": "src/src/utils/clz/FixedPointMathLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/src/utils/clz/FixedPointMathLib.sol:[207, 208, 209, 210] \u2014 FixedPointMathLib.expWad(int256) (src/src/utils/clz/FixedPointMathLib.sol#207-272) performs a multiplication on the result of a division:\n\t- x = (x << 78) / 5 ** 18 (src/src/utils/clz/FixedPointMathLib.sol#226)\n\t- q = ((q * x) >> 96) - 5338"
+    },
+    {
+      "contract": "src/src/utils/clz/FixedPointMathLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/src/utils/clz/FixedPointMathLib.sol:[619, 620, 621, 622] \u2014 FixedPointMathLib.invMod(uint256,uint256) (src/src/utils/clz/FixedPointMathLib.sol#619-636) performs a multiplication on the result of a division:\n\t- q_invMod_asm_0 = g_invMod_asm_0 / r_invMod_asm_0 (src/src/utils/clz/FixedPointMathLib.sol#"
+    },
+    {
+      "contract": "src/src/utils/clz/FixedPointMathLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/src/utils/clz/FixedPointMathLib.sol:[452, 453, 454, 455] \u2014 FixedPointMathLib.fullMulDiv(uint256,uint256,uint256) (src/src/utils/clz/FixedPointMathLib.sol#452-508) performs a multiplication on the result of a division:\n\t- d = d / t_fullMulDiv_asm_0 (src/src/utils/clz/FixedPointMathLib.sol#480)\n\t- z "
+    },
+    {
+      "contract": "src/src/utils/clz/FixedPointMathLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/src/utils/clz/FixedPointMathLib.sol:[806, 807, 808, 809] \u2014 FixedPointMathLib.cbrt(uint256) (src/src/utils/clz/FixedPointMathLib.sol#806-827) performs a multiplication on the result of a division:\n\t- z = x / z * z + z + z / 3 (src/src/utils/clz/FixedPointMathLib.sol#821)\n\t- z = x / z * z + z + z / 3"
+    },
+    {
+      "contract": "src/src/utils/clz/FixedPointMathLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/src/utils/clz/FixedPointMathLib.sol:[513, 514, 515, 516] \u2014 FixedPointMathLib.fullMulDivUnchecked(uint256,uint256,uint256) (src/src/utils/clz/FixedPointMathLib.sol#513-537) performs a multiplication on the result of a division:\n\t- d = d / t_fullMulDivUnchecked_asm_0 (src/src/utils/clz/FixedPointMath"
+    },
+    {
+      "contract": "src/src/utils/clz/FixedPointMathLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/src/utils/clz/FixedPointMathLib.sol:[845, 846, 847, 848] \u2014 FixedPointMathLib.cbrtWad(uint256) (src/src/utils/clz/FixedPointMathLib.sol#845-869) performs a multiplication on the result of a division:\n\t- z = (fullMulDivUnchecked(x,10 ** 36,z * z) + z + z) / 3 (src/src/utils/clz/FixedPointMathLib.sol#"
+    },
+    {
+      "contract": "src/src/utils/clz/FixedPointMathLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/src/utils/clz/FixedPointMathLib.sol:[733, 734, 735, 736] \u2014 FixedPointMathLib.rpow(uint256,uint256,uint256) (src/src/utils/clz/FixedPointMathLib.sol#733-767) performs a multiplication on the result of a division:\n\t- x = xxRound_rpow_asm_0 / b (src/src/utils/clz/FixedPointMathLib.sol#749)\n\t- zx_rpow_"
+    },
+    {
+      "contract": "src/src/utils/clz/FixedPointMathLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/src/utils/clz/FixedPointMathLib.sol:[345, 346, 347, 348] \u2014 FixedPointMathLib.lambertW0Wad(int256) (src/src/utils/clz/FixedPointMathLib.sol#345-431) performs a multiplication on the result of a division:\n\t- t_lambertW0Wad_asm_2 = w * e / wad (src/src/utils/clz/FixedPointMathLib.sol#389)"
+    },
+    {
+      "contract": "src/src/utils/ext/zksync/SafeTransferLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/src/utils/ext/zksync/SafeTransferLib.sol:[91, 92, 93, 94] \u2014 SafeTransferLib.forceSafeTransferETH(address,uint256,uint256) (src/src/utils/ext/zksync/SafeTransferLib.sol#91-117) uses a dangerous strict equality:\n\t- amount == uint256(0) (src/src/utils/ext/zksync/SafeTransferLib.sol#95)"
+    },
+    {
+      "contract": "src/src/utils/g/DynamicArrayLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/src/utils/g/DynamicArrayLib.sol:[556, 557, 558, 559] \u2014 DynamicArrayLib.p(DynamicArray,uint256) (src/src/utils/g/DynamicArrayLib.sol#556-605) performs a multiplication on the result of a division:\n\t- cap_p_asm_0 = cap_p_asm_0 / prime_p_asm_0 * ! cap_p_asm_0 % prime_p_asm_0 (src/src/utils/g/Dynam"
+    },
+    {
+      "contract": "src/src/utils/g/DynamicArrayLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/src/utils/g/DynamicArrayLib.sol:[499, 500, 501, 502] \u2014 DynamicArrayLib.reserve(DynamicArray,uint256) (src/src/utils/g/DynamicArrayLib.sol#499-553) performs a multiplication on the result of a division:\n\t- cap_reserve_asm_0 = cap_reserve_asm_0 / prime_reserve_asm_0 * ! cap_reserve_asm_0 % prime_"
+    },
+    {
+      "contract": "src/src/utils/g/DynamicArrayLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/src/utils/g/DynamicArrayLib.sol:[420, 421, 422, 423] \u2014 DynamicArrayLib.free(DynamicArray) (src/src/utils/g/DynamicArrayLib.sol#420-438) performs a multiplication on the result of a division:\n\t- cap_free_asm_0 = cap_free_asm_0 / prime_free_asm_0 * ! cap_free_asm_0 % prime_free_asm_0 (src/src/uti"
+    },
+    {
+      "contract": "src/src/utils/g/DynamicBufferLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/src/utils/g/DynamicBufferLib.sol:[83, 84, 85, 86] \u2014 DynamicBufferLib.p(DynamicBuffer,bytes) (src/src/utils/g/DynamicBufferLib.sol#83-148) performs a multiplication on the result of a division:\n\t- cap_p_asm_0 = cap_p_asm_0 / prime_p_asm_0 * ! cap_p_asm_0 % prime_p_asm_0 (src/src/utils/g/Dynam"
+    },
+    {
+      "contract": "src/src/utils/EnumerableSetLib.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/EnumerableSetLib.sol:[369, 370, 371, 372] \u2014 EnumerableSetLib.add(EnumerableSetLib.Uint8Set,uint8) (src/src/utils/EnumerableSetLib.sol#369-377) contains an incorrect shift operation: mask_add_asm_0 = 1 << 0xff & value (src/src/utils/EnumerableSetLib.sol#373)"
+    },
+    {
+      "contract": "src/src/utils/EnumerableSetLib.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/EnumerableSetLib.sol:[539, 540, 541, 542] \u2014 EnumerableSetLib.remove(EnumerableSetLib.Uint8Set,uint8) (src/src/utils/EnumerableSetLib.sol#539-547) contains an incorrect shift operation: mask_remove_asm_0 = 1 << 0xff & value (src/src/utils/EnumerableSetLib.sol#543)"
+    },
+    {
+      "contract": "src/src/utils/EnumerableSetLib.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/EnumerableSetLib.sol:[846, 847, 848, 849] \u2014 EnumerableSetLib.indexOf(EnumerableSetLib.Uint8Set,uint8) (src/src/utils/EnumerableSetLib.sol#846-860) contains an incorrect shift operation: m_indexOf_asm_0 = 1 << 0xff & value (src/src/utils/EnumerableSetLib.sol#851)"
+    },
+    {
+      "contract": "src/src/utils/EnumerableSetLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/EnumerableSetLib.sol:[769] \u2014 EnumerableSetLib.indexOf(EnumerableSetLib.AddressSet,address).result (src/src/utils/EnumerableSetLib.sol#769) is written in both\n\tresult = 2 (src/src/utils/EnumerableSetLib.sol#790)\n\tresult = sload(uint256)(keccak256(uint256,uint256)(0x00,0"
+    },
+    {
+      "contract": "src/src/utils/EnumerableSetLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/EnumerableSetLib.sol:[804] \u2014 EnumerableSetLib.indexOf(EnumerableSetLib.Bytes32Set,bytes32).result (src/src/utils/EnumerableSetLib.sol#804) is written in both\n\tresult = 2 (src/src/utils/EnumerableSetLib.sol#822)\n\tresult = sload(uint256)(keccak256(uint256,uint256)(0x00,0"
+    },
+    {
+      "contract": "src/src/utils/EnumerableSetLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/EnumerableSetLib.sol:[164] \u2014 EnumerableSetLib.contains(EnumerableSetLib.AddressSet,address).result (src/src/utils/EnumerableSetLib.sol#164) is written in both\n\tresult = 0 (src/src/utils/EnumerableSetLib.sol#181)\n\tresult = ! ! sload(uint256)(keccak256(uint256,uint256)(0"
+    },
+    {
+      "contract": "src/src/utils/EnumerableSetLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/EnumerableSetLib.sol:[193] \u2014 EnumerableSetLib.contains(EnumerableSetLib.Bytes32Set,bytes32).result (src/src/utils/EnumerableSetLib.sol#193) is written in both\n\tresult = 0 (src/src/utils/EnumerableSetLib.sol#208)\n\tresult = ! ! sload(uint256)(keccak256(uint256,uint256)(0"
+    },
+    {
+      "contract": "src/src/utils/g/EnumerableSetLib.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/g/EnumerableSetLib.sol:[547, 548, 549, 550] \u2014 EnumerableSetLib.remove(Uint8Set,uint8) (src/src/utils/g/EnumerableSetLib.sol#547-555) contains an incorrect shift operation: mask_remove_asm_0 = 1 << 0xff & value (src/src/utils/g/EnumerableSetLib.sol#551)"
+    },
+    {
+      "contract": "src/src/utils/g/EnumerableSetLib.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/g/EnumerableSetLib.sol:[854, 855, 856, 857] \u2014 EnumerableSetLib.indexOf(Uint8Set,uint8) (src/src/utils/g/EnumerableSetLib.sol#854-868) contains an incorrect shift operation: m_indexOf_asm_0 = 1 << 0xff & value (src/src/utils/g/EnumerableSetLib.sol#859)"
+    },
+    {
+      "contract": "src/src/utils/g/EnumerableSetLib.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/g/EnumerableSetLib.sol:[377, 378, 379, 380] \u2014 EnumerableSetLib.add(Uint8Set,uint8) (src/src/utils/g/EnumerableSetLib.sol#377-385) contains an incorrect shift operation: mask_add_asm_0 = 1 << 0xff & value (src/src/utils/g/EnumerableSetLib.sol#381)"
+    },
+    {
+      "contract": "src/src/utils/g/EnumerableSetLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/g/EnumerableSetLib.sol:[172] \u2014 EnumerableSetLib.contains(AddressSet,address).result (src/src/utils/g/EnumerableSetLib.sol#172) is written in both\n\tresult = 0 (src/src/utils/g/EnumerableSetLib.sol#189)\n\tresult = ! ! sload(uint256)(keccak256(uint256,uint256)(0x00,0x40)) (s"
+    },
+    {
+      "contract": "src/src/utils/g/EnumerableSetLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/g/EnumerableSetLib.sol:[201] \u2014 EnumerableSetLib.contains(Bytes32Set,bytes32).result (src/src/utils/g/EnumerableSetLib.sol#201) is written in both\n\tresult = 0 (src/src/utils/g/EnumerableSetLib.sol#216)\n\tresult = ! ! sload(uint256)(keccak256(uint256,uint256)(0x00,0x40)) (s"
+    },
+    {
+      "contract": "src/src/utils/g/EnumerableSetLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/g/EnumerableSetLib.sol:[812] \u2014 EnumerableSetLib.indexOf(Bytes32Set,bytes32).result (src/src/utils/g/EnumerableSetLib.sol#812) is written in both\n\tresult = 2 (src/src/utils/g/EnumerableSetLib.sol#830)\n\tresult = sload(uint256)(keccak256(uint256,uint256)(0x00,0x40)) - 1 (sr"
+    },
+    {
+      "contract": "src/src/utils/g/EnumerableSetLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/g/EnumerableSetLib.sol:[777] \u2014 EnumerableSetLib.indexOf(AddressSet,address).result (src/src/utils/g/EnumerableSetLib.sol#777) is written in both\n\tresult = 2 (src/src/utils/g/EnumerableSetLib.sol#798)\n\tresult = sload(uint256)(keccak256(uint256,uint256)(0x00,0x40)) - 1 (sr"
+    },
+    {
+      "contract": "src/src/utils/g/JSONParserLib.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/g/JSONParserLib.sol:[374, 375, 376, 377] \u2014 JSONParserLib.decodeString(string) (src/src/utils/g/JSONParserLib.sol#374-482) contains an incorrect shift operation: 0x100000000000800400000000 >> escape_decodeString_asm_0 & 1 (src/src/utils/g/JSONParserLib.sol#455-459)"
+    },
+    {
+      "contract": "src/src/utils/g/JSONParserLib.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/g/JSONParserLib.sol:[346, 347, 348, 349] \u2014 JSONParserLib.parseUintFromHex(string) (src/src/utils/g/JSONParserLib.sol#346-368) contains an incorrect shift operation: c_parseUintFromHex_asm_0 = byte(uint256,uint256)(0x1f & 0x3e4088843e41bac000000000000 >> mload(uint256)(s + i_parseUin"
+    },
+    {
+      "contract": "src/src/utils/g/JSONParserLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/g/JSONParserLib.sol:[649] \u2014 JSONParserLib._query.asm_0.parseStringSub()._pOut__query_asm_0_parseStringSub (src/src/utils/g/JSONParserLib.sol#649) is written in both\n\t_pOut__query_asm_0_parseStringSub = _pOut__query_asm_0_parseStringSub + 6 (src/src/utils/g/JSONParserL"
+    },
+    {
+      "contract": "src/src/utils/g/JSONParserLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/g/JSONParserLib.sol:[404] \u2014 JSONParserLib.decodeString.asm_0.appendCodePointAsUTF8()._pOut_decodeString_asm_0_appendCodePointAsUTF8 (src/src/utils/g/JSONParserLib.sol#404) is written in both\n\t_pOut_decodeString_asm_0_appendCodePointAsUTF8 = pIn__decodeString_asm_0_app"
+    },
+    {
+      "contract": "src/src/utils/g/JSONParserLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/g/JSONParserLib.sol:[732] \u2014 JSONParserLib._query.asm_0.children()._arr__query_asm_0_children (src/src/utils/g/JSONParserLib.sol#732) is written in both\n\t_arr__query_asm_0_children = getP(packed___query_asm_0_children,_BITPOS_CHILD) (src/src/utils/g/JSONParserLib.sol#7"
+    },
+    {
+      "contract": "src/src/utils/g/LibBytes.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/src/utils/g/LibBytes.sol:[676, 677, 678, 679] \u2014 LibBytes.eqs(bytes,bytes32) (src/src/utils/g/LibBytes.sol#676-691) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - result = mload(uint256)(a) == ! x_eqs_asm_0 + 31 ^ r_eqs_asm_0 >> 3 > b >> 8 + r_eqs_asm_0 ^ mload"
+    },
+    {
+      "contract": "src/src/utils/g/LibBytes.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/g/LibBytes.sol:[277, 278, 279, 280] \u2014 LibBytes.indexOfByte(bytes,bytes1,uint256) (src/src/utils/g/LibBytes.sol#277-311) contains an incorrect shift operation: result = i_indexOfByte_asm_0 - start_indexOfByte_asm_0 + byte(uint256,uint256)(0x1f & 0x8421084210842108cc6318c6db6d54b"
+    },
+    {
+      "contract": "src/src/utils/g/LibBytes.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/src/utils/g/LibBytes.sol:[277, 278, 279, 280] \u2014 LibBytes.indexOfByte(bytes,bytes1,uint256) (src/src/utils/g/LibBytes.sol#277-311) performs a multiplication on the result of a division:\n\t- m_indexOfByte_asm_0 = ~ 0 / 255 (src/src/utils/g/LibBytes.sol#288)\n\t- h_indexOfByte_asm_0 = byte(uin"
+    },
+    {
+      "contract": "src/src/utils/g/LibBytes.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/g/LibBytes.sol:[834] \u2014 LibBytes.bytesInCalldata(bytes,uint256).result (src/src/utils/g/LibBytes.sol#834) is written in both\n\tresult = a + s_bytesInCalldata_asm_0 + 0x20 (src/src/utils/g/LibBytes.sol#840)\n\tresult = calldataload(uint256)(a + s_bytesInCalldata_asm_0"
+    },
+    {
+      "contract": "src/src/utils/g/LibBytes.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/g/LibBytes.sol:[534] \u2014 LibBytes.truncatedCalldata(bytes,uint256).result (src/src/utils/g/LibBytes.sol#534) is written in both\n\tresult = subject (src/src/utils/g/LibBytes.sol#538)\n\tresult = n ^ n ^ subject * subject < n (src/src/utils/g/LibBytes.sol#539)"
+    },
+    {
+      "contract": "src/src/utils/g/LibBytes.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/g/LibBytes.sol:[131] \u2014 LibBytes.uint8At(BytesStorage,uint256).result (src/src/utils/g/LibBytes.sol#131) is written in both\n\tresult = byte(uint256,uint256)(i,packed_uint8At_asm_0) (src/src/utils/g/LibBytes.sol#138)\n\tresult = byte(uint256,uint256)(j_uint8At_asm_0 &"
+    },
+    {
+      "contract": "src/src/utils/g/LibBytes.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/g/LibBytes.sol:[493] \u2014 LibBytes.sliceCalldata(bytes,uint256,uint256).result (src/src/utils/g/LibBytes.sol#493) is written in both\n\tresult = subject + start (src/src/utils/g/LibBytes.sol#499)\n\tresult = start < end * end - start (src/src/utils/g/LibBytes.sol#500)"
+    },
+    {
+      "contract": "src/src/utils/g/LibBytes.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/g/LibBytes.sol:[509] \u2014 LibBytes.sliceCalldata(bytes,uint256).result (src/src/utils/g/LibBytes.sol#509) is written in both\n\tresult = subject + start (src/src/utils/g/LibBytes.sol#514)\n\tresult = start < subject * subject - start (src/src/utils/g/LibBytes.sol#515)"
+    },
+    {
+      "contract": "src/src/utils/g/LibBytes.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/g/LibBytes.sol:[798] \u2014 LibBytes.staticStructInCalldata(bytes,uint256).result (src/src/utils/g/LibBytes.sol#798) is written in both\n\tresult = a + offset (src/src/utils/g/LibBytes.sol#803)\n\tresult = a - offset (src/src/utils/g/LibBytes.sol#804)"
+    },
+    {
+      "contract": "src/src/utils/LibBytes.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/src/utils/LibBytes.sol:[672, 673, 674, 675] \u2014 LibBytes.eqs(bytes,bytes32) (src/src/utils/LibBytes.sol#672-687) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - result = mload(uint256)(a) == ! x_eqs_asm_0 + 31 ^ r_eqs_asm_0 >> 3 > b >> 8 + r_eqs_asm_0 ^ mload(u"
+    },
+    {
+      "contract": "src/src/utils/g/LibString.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/src/utils/g/LibString.sol:[868, 869, 870, 871] \u2014 LibString.eqs(string,bytes32) (src/src/utils/g/LibString.sol#868-883) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - result = mload(uint256)(a) == ! x_eqs_asm_0 + 31 ^ r_eqs_asm_0 >> 3 > b >> 8 + r_eqs_asm_0 ^ ml"
+    },
+    {
+      "contract": "src/src/utils/g/LibString.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/g/LibString.sol:[731, 732, 733, 734] \u2014 LibString.escapeHTML(string) (src/src/utils/g/LibString.sol#731-760) contains an incorrect shift operation: ! 1 << c_escapeHTML_asm_0 & 0x500000c400000000 (src/src/utils/g/LibString.sol#747-751)"
+    },
+    {
+      "contract": "src/src/utils/LibBytes.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/LibBytes.sol:[273, 274, 275, 276] \u2014 LibBytes.indexOfByte(bytes,bytes1,uint256) (src/src/utils/LibBytes.sol#273-307) contains an incorrect shift operation: result = i_indexOfByte_asm_0 - start_indexOfByte_asm_0 + byte(uint256,uint256)(0x1f & 0x8421084210842108cc6318c6db6d54be "
+    },
+    {
+      "contract": "src/src/utils/g/LibString.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/g/LibString.sol:[764, 765, 766, 767] \u2014 LibString.escapeJSON(string,bool) (src/src/utils/g/LibString.sol#764-819) contains an incorrect shift operation: ! 1 << c_escapeJSON_asm_0 & 0x3700 (src/src/utils/g/LibString.sol#799-806)"
+    },
+    {
+      "contract": "src/src/utils/g/LibString.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/g/LibString.sol:[650, 651, 652, 653] \u2014 LibString.toCase(string,bool) (src/src/utils/g/LibString.sol#650-674) contains an incorrect shift operation: flags_toCase_asm_0 = 0x3ffffff << 70 + toUpper << 5 (src/src/utils/g/LibString.sol#662)"
+    },
+    {
+      "contract": "src/src/utils/g/LibString.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/g/LibString.sol:[507, 508, 509, 510] \u2014 LibString.to7BitASCIIAllowedLookup(string) (src/src/utils/g/LibString.sol#507-523) contains an incorrect shift operation: result = result | 1 << byte(uint256,uint256)(0,mload(uint256)(o_to7BitASCIIAllowedLookup_asm_0)) (src/src/utils/g/LibS"
+    },
+    {
+      "contract": "src/src/utils/g/LibString.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/g/LibString.sol:[831, 832, 833, 834] \u2014 LibString.encodeURIComponent(string) (src/src/utils/g/LibString.sol#831-857) contains an incorrect shift operation: ! 1 & 0x47fffffe87fffffe03ff678200000000 >> c_encodeURIComponent_asm_0 (src/src/utils/g/LibString.sol#843-849)"
+    },
+    {
+      "contract": "src/src/utils/LibBytes.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/src/utils/LibBytes.sol:[273, 274, 275, 276] \u2014 LibBytes.indexOfByte(bytes,bytes1,uint256) (src/src/utils/LibBytes.sol#273-307) performs a multiplication on the result of a division:\n\t- m_indexOfByte_asm_0 = ~ 0 / 255 (src/src/utils/LibBytes.sol#284)\n\t- h_indexOfByte_asm_0 = byte(uint256"
+    },
+    {
+      "contract": "src/src/utils/LibBytes.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/LibBytes.sol:[530] \u2014 LibBytes.truncatedCalldata(bytes,uint256).result (src/src/utils/LibBytes.sol#530) is written in both\n\tresult = subject (src/src/utils/LibBytes.sol#534)\n\tresult = n ^ n ^ subject * subject < n (src/src/utils/LibBytes.sol#535)"
+    },
+    {
+      "contract": "src/src/utils/LibBytes.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/LibBytes.sol:[489] \u2014 LibBytes.sliceCalldata(bytes,uint256,uint256).result (src/src/utils/LibBytes.sol#489) is written in both\n\tresult = subject + start (src/src/utils/LibBytes.sol#495)\n\tresult = start < end * end - start (src/src/utils/LibBytes.sol#496)"
+    },
+    {
+      "contract": "src/src/utils/LibBytes.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/LibBytes.sol:[505] \u2014 LibBytes.sliceCalldata(bytes,uint256).result (src/src/utils/LibBytes.sol#505) is written in both\n\tresult = subject + start (src/src/utils/LibBytes.sol#510)\n\tresult = start < subject * subject - start (src/src/utils/LibBytes.sol#511)"
+    },
+    {
+      "contract": "src/src/utils/LibBytes.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/LibBytes.sol:[127] \u2014 LibBytes.uint8At(LibBytes.BytesStorage,uint256).result (src/src/utils/LibBytes.sol#127) is written in both\n\tresult = byte(uint256,uint256)(i,packed_uint8At_asm_0) (src/src/utils/LibBytes.sol#134)\n\tresult = byte(uint256,uint256)(j_uint8At_as"
+    },
+    {
+      "contract": "src/src/utils/LibBytes.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/LibBytes.sol:[794] \u2014 LibBytes.staticStructInCalldata(bytes,uint256).result (src/src/utils/LibBytes.sol#794) is written in both\n\tresult = a + offset (src/src/utils/LibBytes.sol#799)\n\tresult = a - offset (src/src/utils/LibBytes.sol#800)"
+    },
+    {
+      "contract": "src/src/utils/LibBytes.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/LibBytes.sol:[830] \u2014 LibBytes.bytesInCalldata(bytes,uint256).result (src/src/utils/LibBytes.sol#830) is written in both\n\tresult = a + s_bytesInCalldata_asm_0 + 0x20 (src/src/utils/LibBytes.sol#836)\n\tresult = calldataload(uint256)(a + s_bytesInCalldata_asm_0) (s"
+    },
+    {
+      "contract": "src/src/utils/g/MinHeapLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/src/utils/g/MinHeapLib.sol:[459, 460, 461, 462] \u2014 MinHeapLib._set(MemHeap,uint256,uint256,uint256) (src/src/utils/g/MinHeapLib.sol#459-580) performs a multiplication on the result of a division:\n\t- cap__set_asm_0 = ! cap__set_asm_0 % prime__set_asm_0 * cap__set_asm_0 / prime__set_asm_0 (sr"
+    },
+    {
+      "contract": "src/src/utils/g/MinHeapLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/src/utils/g/MinHeapLib.sol:[73, 74, 75, 76] \u2014 MinHeapLib.reserve(MemHeap,uint256) (src/src/utils/g/MinHeapLib.sol#73-97) performs a multiplication on the result of a division:\n\t- minimum > ! cap_reserve_asm_0 % prime_reserve_asm_0 * cap_reserve_asm_0 / prime_reserve_asm_0 (src/src/util"
+    },
+    {
+      "contract": "src/src/utils/g/MinHeapLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/g/MinHeapLib.sol:[462] \u2014 MinHeapLib._set(MemHeap,uint256,uint256,uint256).status (src/src/utils/g/MinHeapLib.sol#462) is written in both\n\tstatus = 3 (src/src/utils/g/MinHeapLib.sol#508)\n\tstatus = 1 (src/src/utils/g/MinHeapLib.sol#513)"
+    },
+    {
+      "contract": "src/src/utils/g/MinHeapLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/g/MinHeapLib.sol:[371] \u2014 MinHeapLib._set(Heap,uint256,uint256,uint256).childPos__set_asm_0 (src/src/utils/g/MinHeapLib.sol#371) is written in both\n\tchildPos__set_asm_0 = 1 (src/src/utils/g/MinHeapLib.sol#385)\n\tchildPos__set_asm_0 = sOffset__set_asm_0 (src/src/utils"
+    },
+    {
+      "contract": "src/src/utils/g/MinHeapLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/g/MinHeapLib.sol:[496] \u2014 MinHeapLib._set(MemHeap,uint256,uint256,uint256).childPos__set_asm_0 (src/src/utils/g/MinHeapLib.sol#496) is written in both\n\tchildPos__set_asm_0 = 1 (src/src/utils/g/MinHeapLib.sol#509)\n\tchildPos__set_asm_0 = 0xff0000000000000000 (src/src/"
+    },
+    {
+      "contract": "src/src/utils/g/MinHeapLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/g/MinHeapLib.sol:[363] \u2014 MinHeapLib._set(Heap,uint256,uint256,uint256).status (src/src/utils/g/MinHeapLib.sol#363) is written in both\n\tstatus = 3 (src/src/utils/g/MinHeapLib.sol#384)\n\tstatus = 1 (src/src/utils/g/MinHeapLib.sol#389)"
+    },
+    {
+      "contract": "src/src/utils/g/RedBlackTreeLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/g/RedBlackTreeLib.sol:[356] \u2014 RedBlackTreeLib._update(uint256,uint256,uint256,uint256,uint256).err (src/src/utils/g/RedBlackTreeLib.sol#356) is written in both\n\terr = insert(nodes,cursor,key,x) (src/src/utils/g/RedBlackTreeLib.sol#669)\n\terr = remove(nodes,key) (src/src/"
+    },
+    {
+      "contract": "src/src/utils/clz/LibBit.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/src/utils/clz/LibBit.sol:[16, 17, 18, 19] \u2014 LibBit.fls(uint256) (src/src/utils/clz/LibBit.sol#16-23) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - r = 255 ^ clz(uint256)(x) ^ 255 * ! x (src/src/utils/clz/LibBit.sol#21)"
+    },
+    {
+      "contract": "src/src/utils/clz/LibBit.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/src/utils/clz/LibBit.sol:[31, 32, 33, 34] \u2014 LibBit.ffs(uint256) (src/src/utils/clz/LibBit.sol#31-38) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - r = 255 ^ clz(uint256)(x) ^ 255 * ! x (src/src/utils/clz/LibBit.sol#36)"
+    },
+    {
+      "contract": "src/src/utils/clz/LibBit.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/src/utils/clz/LibBit.sol:[41, 42, 43, 44] \u2014 LibBit.popCount(uint256) (src/src/utils/clz/LibBit.sol#41-51) performs a multiplication on the result of a division:\n\t- c = isMax_popCount_asm_0 << 8 | x * max_popCount_asm_0 / 255 >> 248 (src/src/utils/clz/LibBit.sol#49)"
+    },
+    {
+      "contract": "src/src/utils/clz/LibZip.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/clz/LibZip.sol:[241, 242, 243, 244] \u2014 LibZip.cdDecompress(bytes) (src/src/utils/clz/LibZip.sol#241-289) contains an incorrect shift operation: c_cdDecompress_asm_0 = ! c_cdDecompress_asm_0 + byte(uint256,uint256)(0x1f & 0x8421084210842108cc6318c6db6d54be >> byte(uint256,uint256"
+    },
+    {
+      "contract": "src/src/utils/clz/LibZip.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/clz/LibZip.sol:[167, 168, 169, 170] \u2014 LibZip.cdCompress(bytes) (src/src/utils/clz/LibZip.sol#167-238) contains an incorrect shift operation: r_cdCompress_asm_0 = ! c_cdCompress_asm_0 + byte(uint256,uint256)(0x1f & 0x8421084210842108cc6318c6db6d54be >> byte(uint256,uint256)(24,0"
+    },
+    {
+      "contract": "src/src/utils/clz/LibZip.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/clz/LibZip.sol:[49] \u2014 LibZip.flzCompress.asm_0.mt()._o_flzCompress_asm_0_mt (src/src/utils/clz/LibZip.sol#49) is written in both\n\t_o_flzCompress_asm_0_mt = ms8(ms8(ms8(o__flzCompress_asm_0_mt,224 + d__flzCompress_asm_0_mt >> 8),l__flzCompress_asm_0_mt - 7),0xff "
+    },
+    {
+      "contract": "src/src/utils/g/LibPRNG.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/g/LibPRNG.sol:[429, 430, 431, 432] \u2014 LibPRNG.get(LazyShuffler,uint256) (src/src/utils/g/LibPRNG.sol#429-445) contains an incorrect shift operation: o_get_asm_0 = index & 15 >> u32_get_asm_0 << 4 + u32_get_asm_0 (src/src/utils/g/LibPRNG.sol#440)"
+    },
+    {
+      "contract": "src/src/utils/clz/LibRLP.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/clz/LibRLP.sol:[320, 321, 322, 323] \u2014 LibRLP.encode(bool) (src/src/utils/clz/LibRLP.sol#320-328) contains an incorrect shift operation: mstore(uint256,uint256)(0x20 + result,0x01 << 0xf8 + 7 * ! x) (src/src/utils/clz/LibRLP.sol#325)"
+    },
+    {
+      "contract": "src/src/utils/clz/LibRLP.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/clz/LibRLP.sol:[234] \u2014 LibRLP.encode.asm_0.encodeList()._o_encode_asm_0_encodeList (src/src/utils/clz/LibRLP.sol#234) is written in both\n\t_o_encode_asm_0_encodeList = n__encode_asm_0_encodeList + 0x01 + o__encode_asm_0_encodeList (src/src/utils/clz/LibRLP.sol#268"
+    },
+    {
+      "contract": "src/src/utils/clz/g/LibRLP.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/clz/g/LibRLP.sol:[324, 325, 326, 327] \u2014 LibRLP.encode(bool) (src/src/utils/clz/g/LibRLP.sol#324-332) contains an incorrect shift operation: mstore(uint256,uint256)(0x20 + result,0x01 << 0xf8 + 7 * ! x) (src/src/utils/clz/g/LibRLP.sol#329)"
+    },
+    {
+      "contract": "src/src/utils/clz/g/LibRLP.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/clz/g/LibRLP.sol:[238] \u2014 LibRLP.encode.asm_0.encodeList()._o_encode_asm_0_encodeList (src/src/utils/clz/g/LibRLP.sol#238) is written in both\n\t_o_encode_asm_0_encodeList = n__encode_asm_0_encodeList + 0x01 + o__encode_asm_0_encodeList (src/src/utils/clz/g/LibRLP.sol"
+    },
+    {
+      "contract": "src/src/utils/g/LibMap.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/src/utils/g/LibMap.sol:[267, 268, 269, 270] \u2014 LibMap.searchSorted(mapping(uint256 => uint256),uint256,uint256,uint256,uint256) (src/src/utils/g/LibMap.sol#267-297) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - index = o + index ^ index ^ 1 * m (src/src/util"
+    },
+    {
+      "contract": "src/src/utils/g/LibRLP.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/src/utils/g/LibRLP.sol:[194, 195, 196, 197] \u2014 LibRLP.encode.asm_0.encodeUint() (src/src/utils/g/LibRLP.sol#194-209) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - mstore(uint256,uint256)(_o_encode_asm_0_encodeUint,mload(uint256)(31 ^ r__encode_asm_0_encodeUi"
+    },
+    {
+      "contract": "src/src/utils/g/LibRLP.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/g/LibRLP.sol:[333, 334, 335, 336] \u2014 LibRLP.encode(bool) (src/src/utils/g/LibRLP.sol#333-341) contains an incorrect shift operation: mstore(uint256,uint256)(0x20 + result,0x01 << 0xf8 + 7 * ! x) (src/src/utils/g/LibRLP.sol#338)"
+    },
+    {
+      "contract": "src/src/utils/g/LibRLP.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/g/LibRLP.sol:[243] \u2014 LibRLP.encode.asm_0.encodeList()._o_encode_asm_0_encodeList (src/src/utils/g/LibRLP.sol#243) is written in both\n\t_o_encode_asm_0_encodeList = n__encode_asm_0_encodeList + 0x01 + o__encode_asm_0_encodeList (src/src/utils/g/LibRLP.sol#277)\n\t_"
+    },
+    {
+      "contract": "src/src/utils/ext/zksync/SignatureCheckerLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/ext/zksync/SignatureCheckerLib.sol:[134] \u2014 SignatureCheckerLib.isValidSignatureNow(address,bytes32,bytes32,bytes32).isValid (src/src/utils/ext/zksync/SignatureCheckerLib.sol#134) is written in both\n\tisValid = returndatasize()() > signer ^ recovered_isValidSignatureNow_asm_0 << 96 (s"
+    },
+    {
+      "contract": "src/src/utils/ext/zksync/SignatureCheckerLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/ext/zksync/SignatureCheckerLib.sol:[33] \u2014 SignatureCheckerLib.isValidSignatureNow(address,bytes32,bytes).isValid (src/src/utils/ext/zksync/SignatureCheckerLib.sol#33) is written in both\n\tisValid = returndatasize()() > signer ^ recovered_isValidSignatureNow_asm_0 << 96 (src/src/util"
+    },
+    {
+      "contract": "src/src/utils/ext/zksync/SignatureCheckerLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/ext/zksync/SignatureCheckerLib.sol:[174] \u2014 SignatureCheckerLib.isValidSignatureNow(address,bytes32,uint8,bytes32,bytes32).isValid (src/src/utils/ext/zksync/SignatureCheckerLib.sol#174) is written in both\n\tisValid = returndatasize()() > signer ^ recovered_isValidSignatureNow_asm_0 <<"
+    },
+    {
+      "contract": "src/src/utils/ext/zksync/SignatureCheckerLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "src/src/utils/ext/zksync/SignatureCheckerLib.sol:[86] \u2014 SignatureCheckerLib.isValidSignatureNowCalldata(address,bytes32,bytes).isValid (src/src/utils/ext/zksync/SignatureCheckerLib.sol#86) is written in both\n\tisValid = returndatasize()() > signer ^ recovered_isValidSignatureNowCalldata_asm_0 << "
+    },
+    {
+      "contract": "src/src/utils/LibBit.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/LibBit.sol:[16, 17, 18, 19] \u2014 LibBit.fls(uint256) (src/src/utils/LibBit.sol#16-28) contains an incorrect shift operation: r = r | byte(uint256,uint256)(0x1f & 0x8421084210842108cc6318c6db6d54be >> x >> r,0x0706060506020504060203020504030106050205030304010505030400000000"
+    },
+    {
+      "contract": "src/src/utils/LibBit.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/LibBit.sol:[53, 54, 55, 56] \u2014 LibBit.ffs(uint256) (src/src/utils/LibBit.sol#53-69) contains an incorrect shift operation: r = 0x8040405543005266443200005020610674053026020000107506200176117077 << x * 0xb6db6db6ddddddddd34d34d349249249210842108c6318c639ce739cffffffff >> "
+    },
+    {
+      "contract": "src/src/utils/g/LibBitmap.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/g/LibBitmap.sol:[77, 78, 79, 80] \u2014 LibBitmap.setTo(Bitmap,uint256,bool) (src/src/utils/g/LibBitmap.sol#77-91) contains an incorrect shift operation: sstore(uint256,uint256)(storageSlot_setTo_asm_0,storageValue_setTo_asm_0 & ~ 1 << shift_setTo_asm_0 | ! ! shouldSet << shift_s"
+    },
+    {
+      "contract": "src/src/utils/g/LibBitmap.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/g/LibBitmap.sol:[59, 60, 61, 62] \u2014 LibBitmap.toggle(Bitmap,uint256) (src/src/utils/g/LibBitmap.sol#59-74) contains an incorrect shift operation: storageValue_toggle_asm_0 = sload(uint256)(storageSlot_toggle_asm_0) ^ 1 << shift_toggle_asm_0 (src/src/utils/g/LibBitmap.sol#66)"
+    },
+    {
+      "contract": "src/src/utils/LibBit.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/src/utils/LibBit.sol:[33, 34, 35, 36] \u2014 LibBit.clz(uint256) (src/src/utils/LibBit.sol#33-45) contains an incorrect shift operation: r = r ^ byte(uint256,uint256)(0x1f & 0x8421084210842108cc6318c6db6d54be >> x >> r,0xf8f9f9faf9fdfafbf9fdfcfdfafbfcfef9fafdfafcfcfbfefafafcfbffffffff"
+    },
+    {
+      "contract": "src/src/utils/LibBit.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/src/utils/LibBit.sol:[72, 73, 74, 75] \u2014 LibBit.popCount(uint256) (src/src/utils/LibBit.sol#72-82) performs a multiplication on the result of a division:\n\t- c = isMax_popCount_asm_0 << 8 | x * max_popCount_asm_0 / 255 >> 248 (src/src/utils/LibBit.sol#80)"
+    },
+    {
+      "contract": "src/src/utils/Base64.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/src/utils/Base64.sol:[17, 18, 19, 20] \u2014 Base64.encode(bytes,bool,bool) (src/src/utils/Base64.sol#17-77) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - mstore(uint256,uint256)(0x3f,ghijklmnopqrstuvwxyz0123456789-_ ^ ! fileSafe * 0x0670) (src/src/utils/B"
+    },
+    {
+      "contract": "src/src/utils/Base64.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/src/utils/Base64.sol:[17, 18, 19, 20] \u2014 Base64.encode(bytes,bool,bool) (src/src/utils/Base64.sol#17-77) performs a multiplication on the result of a division:\n\t- o_encode_asm_0 = 2 / dataLength_encode_asm_0 % 3 (src/src/utils/Base64.sol#68)\n\t- o_encode_asm_0 = ! ! noPadding * o_e"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 50.095,
+  "repeat": 1,
+  "unit_category": "NEG-HARDENED",
+  "year_stratum": "2026"
+}

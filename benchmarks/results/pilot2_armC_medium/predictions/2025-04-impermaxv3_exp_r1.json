@@ -1,0 +1,74 @@
+{
+  "unit_id": "2025-04-impermaxv3_exp",
+  "arm": "C",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "40e94825d6de20c4",
+  "findings": [
+    {
+      "contract": "ImpermaxV3Collateral",
+      "function": "seize",
+      "severity": "High",
+      "mechanism_class": "liquidation-precondition-bypass",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Liquidation health checks skipped once block marker is set (repeat seize in same block / zero-repay seizure)",
+      "evidence": "seize() (src/c1/contracts/ImpermaxV3Collateral.sol:117-121) only enforces `isLiquidatable()` and `!isUnderwater()` when `blockOfLastRestructureOrLiquidation[tokenId] != block.number`; it then sets the marker. ImpermaxV3Borrowable.liquidate (src/c0/contracts/ImpermaxV3Borrowable.sol:109-119) accepts an arbitrary repayAmount (only capped by borrowBalance, so 0/partial is allowed) and never re-checks health itself. A liquidator can call liquidate(tokenId,0,...) to set the marker, then issue further liquidate() calls in the same block that completely bypass the isLiquidatable/isUnderwater preconditions, seizing collateral (at the 2% liquidationIncentive) from positions whose health is never re-validated after the first partial seizure. The invariant 'a position may only be seized while currently liquidatable and not underwater' is not enforced per-call."
+    },
+    {
+      "contract": "ImpermaxV3Collateral",
+      "function": "restructureBadDebt",
+      "severity": "High",
+      "mechanism_class": "unauthorized-debt-forgiveness",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Permissionless debt forgiveness reduces totalBorrows (lender assets) with no inflow, keyed on CURRENT spot price",
+      "evidence": "restructureBadDebt (src/c1/contracts/ImpermaxV3Collateral.sol:97-107) has no access control and calls restructureDebt only requiring getPostLiquidationCollateralRatio < 1e18. That ratio (CollateralMath.sol:83-87) is computed at Price.CURRENT, which weights collateral at 100% of unclaimed fees and the spot oracle price (TokenizedUniswapV3Position.sol:104-112). ImpermaxV3Borrowable.restructureDebt (src/c0/contracts/ImpermaxV3Borrowable.sol:122-132) then calls _updateBorrow(tokenId,0,repayAmount), whose else-branch (L66-78) decreases totalBorrows with no underlying transferred in. Because exchangeRate = (totalBalance+totalBorrows)/totalSupply (L28-34), anyone can permanently socialize/haircut LP assets for any position that is transiently 'underwater' at the manipulable CURRENT price, without the borrower's consent and without any liquidation occurring. It also sets blockOfLastRestructureOrLiquidation, feeding the bypass above."
+    },
+    {
+      "contract": "TokenizedUniswapV3Position",
+      "function": "reinvest",
+      "severity": "High",
+      "mechanism_class": "missing-access-control",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "reinvest() lacks ownership authorization; any caller can collect a position's fees and direct the bounty to themselves",
+      "evidence": "reinvest (src/c2/contracts/extensions/TokenizedUniswapV3Position.sol:254-299) mutates positions[tokenId] and pulls fees via IUniswapV3Pool(pool).collect(acModule,...) and mintLiquidity(bountyTo,...) but never calls _checkAuthorized, unlike redeem (L147), split (L174) and join (L206). Any external caller can invoke reinvest on any tokenId and choose bountyTo arbitrarily, taking the fee-derived bounty from a position they do not own and forcing fee-compounding at a time of their choosing; the only guard is feeCollected>0."
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.050206,
+  "cost_reported_usd": 1.1478593999999998,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 574.267,
+  "num_turns": 15,
+  "input_tokens": 34114,
+  "output_tokens": 58089,
+  "cache_read_input_tokens": 580608,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 34114,
+    "output_tokens": 58089,
+    "cache_read_input_tokens": 580608,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.392463
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

@@ -1,0 +1,55 @@
+{
+  "unit_id": "2024-10-sashatoken_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/SASHA.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/SASHA.sol:[517] \u2014 SASHA.swapTokensAtAmount (src/c0/SASHA.sol#517) is never initialized. It is used in:\n\t- SASHA._transfer(address,address,uint256) (src/c0/SASHA.sol#596-650)\n\t- SASHA.swapBack() (src/c0/SASHA.sol#666-675)"
+    },
+    {
+      "contract": "src/c0/SASHA.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/SASHA.sol:[499] \u2014 SASHA.uniswapV2Pair (src/c0/SASHA.sol#499) is never initialized. It is used in:\n\t- SASHA.Config(address[],bool) (src/c0/SASHA.sol#559-568)\n\t- SASHA.burn(address[],bool) (src/c0/SASHA.sol#571-580)"
+    },
+    {
+      "contract": "src/c0/SASHA.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/c0/SASHA.sol:[495, 496, 497, 498] \u2014 Contract locking ether found:\n\tContract SASHA (src/c0/SASHA.sol#495-677) has payable functions:\n\t - SASHA.receive() (src/c0/SASHA.sol#544)\n\tBut does not have a function to withdraw the ether"
+    },
+    {
+      "contract": "src/c0/SASHA.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/SASHA.sol:[596, 597, 598, 599] \u2014 Reentrancy in SASHA._transfer(address,address,uint256) (src/c0/SASHA.sol#596-650):\n\tExternal calls:\n\t- swapBack() (src/c0/SASHA.sol#618)\n\t\t- _uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(tokenAmount,0,path,devWallet,bl"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.027,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

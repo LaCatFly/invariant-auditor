@@ -34,7 +34,7 @@ def check_no_absolute_paths():
 
     for root, dirs, files in os.walk(ROOT_DIR):
         # Skip git, cache, local tool state, and output directories
-        if any(skip in root for skip in [".git", "__pycache__", ".pytest_cache", "output", ".impeccable", ".claude"]):
+        if any(skip in root for skip in [".git", "__pycache__", ".pytest_cache", ".cache", "output", ".impeccable", ".claude"]):
             continue
         for file in files:
             if file.endswith((".py", ".md", ".json", ".sh", ".toml", ".yml", ".yaml")):
@@ -173,6 +173,11 @@ def check_script_execution():
         ROOT_DIR / "boundary-sensitivity" / "scripts" / "liquidity_run_sim.py",
         ROOT_DIR / "boundary-sensitivity" / "scripts" / "symbolic_sensitivity.py",
         ROOT_DIR / "poc-engine" / "scripts" / "generate_poc_scaffold.py",
+        ROOT_DIR / "benchmarks" / "build_corpus.py",
+        ROOT_DIR / "benchmarks" / "build_tier2_labels.py",
+        ROOT_DIR / "benchmarks" / "run_eval.py",
+        ROOT_DIR / "benchmarks" / "judge.py",
+        ROOT_DIR / "benchmarks" / "summarize.py",
     ]
     all_passed = True
     for tool in tools:

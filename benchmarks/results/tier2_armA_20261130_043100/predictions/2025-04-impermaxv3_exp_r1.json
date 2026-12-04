@@ -1,0 +1,205 @@
+{
+  "unit_id": "2025-04-impermaxv3_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "weak-prng",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "weak-prng",
+      "evidence": "flat/Flattened_c0.sol:[598, 599, 600] \u2014 BInterestRateModel.getBlockTimestamp() (flat/Flattened_c0.sol#598-600) uses a weak PRNG: \"uint32(block.timestamp % 2 ** 32) (flat/Flattened_c0.sol#599)\""
+    },
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "flat/Flattened_c0.sol:[524, 525, 526, 527] \u2014 BInterestRateModel._calculateBorrowRate() (flat/Flattened_c0.sol#524-575) performs a multiplication on the result of a division:\n\t- tmp = (_kinkBorrowRate - _borrowRate) * 1e18 / _kinkBorrowRate * _adjustSpeed * timeElapsed / 1e18 (flat/Fla"
+    },
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c0.sol:[991, 992, 993, 994] \u2014 ImpermaxV3Borrowable.borrowBalance(uint256) (flat/Flattened_c0.sol#991-995) uses a dangerous strict equality:\n\t- borrowSnapshot.interestIndex == 0 (flat/Flattened_c0.sol#993)"
+    },
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c0.sol:[578, 579, 580, 581] \u2014 BInterestRateModel.accrueInterest() (flat/Flattened_c0.sol#578-596) uses a dangerous strict equality:\n\t- _accrualTimestamp == blockTimestamp (flat/Flattened_c0.sol#584)"
+    },
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c0.sol:[1000, 1001, 1002, 1003] \u2014 ImpermaxV3Borrowable._updateBorrow(uint256,uint256,uint256) (flat/Flattened_c0.sol#1000-1029) uses a dangerous strict equality:\n\t- borrowAmount == repayAmount (flat/Flattened_c0.sol#1002)"
+    },
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c0.sol:[421, 422, 423, 424] \u2014 PoolToken._safeTransfer(address,uint256) (flat/Flattened_c0.sol#421-425) uses a dangerous strict equality:\n\t- require(bool,string)(success && (data.length == 0 || abi.decode(data,(bool))),PoolToken: TRANSFER_FAILED) (flat/Flattened_c0.sol#4"
+    },
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c0.sol:[1071, 1072, 1073, 1074] \u2014 ImpermaxV3Borrowable.restructureDebt(uint256,uint256) (flat/Flattened_c0.sol#1071-1081) uses a dangerous strict equality:\n\t- _borrowBalance == 0 (flat/Flattened_c0.sol#1076)"
+    },
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "flat/Flattened_c0.sol:[1058, 1059, 1060, 1061] \u2014 Reentrancy in ImpermaxV3Borrowable.liquidate(uint256,uint256,address,bytes) (flat/Flattened_c0.sol#1058-1068):\n\tExternal calls:\n\t- seizeTokenId = ICollateral(collateral).seize(tokenId,repayAmount,liquidator,data) (flat/Flattened_c0.sol#1060"
+    },
+    {
+      "contract": "flat/Flattened_c0.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "flat/Flattened_c0.sol:[1032, 1033, 1034, 1035] \u2014 Reentrancy in ImpermaxV3Borrowable.borrow(uint256,address,uint256,bytes) (flat/Flattened_c0.sol#1032-1055):\n\tExternal calls:\n\t- _safeTransfer(receiver,borrowAmount) (flat/Flattened_c0.sol#1042)\n\t\t- (success,data) = underlying.call(abi.encod"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "flat/Flattened_c1.sol:[812, 813, 814, 815] \u2014 CollateralMath.getValue(CollateralMath.PositionObject,CollateralMath.Price,uint256,uint256) (flat/Flattened_c1.sol#812-819) performs a multiplication on the result of a division:\n\t- priceSqrtX96 = priceSqrtX96.mul(1e18).div(positionObject.s"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "flat/Flattened_c1.sol:[969, 970, 971, 972] \u2014 ImpermaxV3Collateral.seize(uint256,uint256,address,bytes) (flat/Flattened_c1.sol#969-1004) performs a multiplication on the result of a division:\n\t- repayToCollateralRatio = repayValue.mul(1e18).div(collateralValue) (flat/Flattened_c1.sol#9"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "flat/Flattened_c2.sol:[785, 786, 787, 788] \u2014 FullMath.mulDiv(uint256,uint256,uint256) (flat/Flattened_c2.sol#785-877) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inv = (3 * denominator) ^ 2 (flat/Flattened_c2.sol#858)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "flat/Flattened_c2.sol:[1089, 1090, 1091, 1092] \u2014 TickMath.getSqrtRatioAtTick(int24) (flat/Flattened_c2.sol#1089-1120) performs a multiplication on the result of a division:\n\t- ratio = (ratio * 0xfff97272373d413259a46990580e213a) >> 128 (flat/Flattened_c2.sol#1094)\n\t- ratio = uint256(- 1) "
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "flat/Flattened_c2.sol:[1526, 1527, 1528, 1529] \u2014 Reentrancy in TokenizedUniswapV3Position.reinvest(uint256,address) (flat/Flattened_c2.sol#1526-1571):\n\tExternal calls:\n\t- IUniswapV3Pool(pool).burn(position.tickLower,position.tickUpper,0) (flat/Flattened_c2.sol#1533)\n\t- (collect0,collect1,"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "flat/Flattened_c2.sol:[1526, 1527, 1528, 1529] \u2014 TokenizedUniswapV3Position.reinvest(uint256,address) (flat/Flattened_c2.sol#1526-1571) ignores return value by IUniswapV3Pool(pool).collect(acModule,position.tickLower,position.tickUpper,safe128(collect0),safe128(collect1)) (flat/Flattened_"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "flat/Flattened_c2.sol:[1322, 1323, 1324, 1325] \u2014 TokenizedUniswapV3Position._updateBalance(uint24,int24,int24) (flat/Flattened_c2.sol#1322-1327) ignores return value by (balance,None,None,None,None) = IUniswapV3Pool(pool).positions(hash) (flat/Flattened_c2.sol#1325)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "flat/Flattened_c2.sol:[1350, 1351, 1352, 1353] \u2014 TokenizedUniswapV3Position.getPositionData(uint256,uint256) (flat/Flattened_c2.sol#1350-1385) ignores return value by IUniswapV3Pool(pool).burn(position.tickLower,position.tickUpper,0) (flat/Flattened_c2.sol#1358)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "flat/Flattened_c2.sol:[1390, 1391, 1392, 1393] \u2014 TokenizedUniswapV3Position.mint(address,uint24,int24,int24) (flat/Flattened_c2.sol#1390-1415) ignores return value by (balance,fg0,fg1,None,None) = IUniswapV3Pool(pool).positions(hash) (flat/Flattened_c2.sol#1393)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "flat/Flattened_c2.sol:[1336, 1337, 1338, 1339] \u2014 TokenizedUniswapV3Position._getfeeCollectedAndGrowth(ITokenizedUniswapV3Position.Position,address) (flat/Flattened_c2.sol#1336-1345) ignores return value by (None,fg0,fg1,None,None) = IUniswapV3Pool(pool).positions(hash) (flat/Flattened_c2."
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 5.571,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

@@ -1,0 +1,65 @@
+{
+  "unit_id": "matched-dl-usd-ai-arbitrum",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[144, 145, 146, 147] \u2014 Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#144-223) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (lib/openzeppelin-contracts/c"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[144, 145, 146, 147] \u2014 Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#144-223) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (lib/openzeppelin-contracts/contracts/utils/m"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[243, 244, 245, 246] \u2014 Math.invMod(uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#243-289) performs a multiplication on the result of a division:\n\t- quotient = gcd / remainder (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#2"
+    },
+    {
+      "contract": "src/USDai.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/USDai.sol:[417, 418, 419, 420] \u2014 USDai._calculateAccrual(USDai.BaseYieldAccrual) (src/USDai.sol#417-444) uses a dangerous strict equality:\n\t- timeElapsed == 0 (src/USDai.sol#427)"
+    },
+    {
+      "contract": "src/USDai.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/USDai.sol:[431] \u2014 USDai._calculateAccrual(USDai.BaseYieldAccrual).accrued (src/USDai.sol#431) is a local variable never initialized"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 3.739,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

@@ -1,0 +1,95 @@
+{
+  "unit_id": "hardened-safe-smart-account",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "Safe (src/contracts/Safe.sol)",
+      "function": "execTransaction",
+      "severity": "Critical",
+      "mechanism_class": "unauthorized_drain_via_signature_forgery_or_replay",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Attacker cannot drain Safe without threshold owner signatures",
+      "evidence": "forge test --match-contract SafeNegativeControls -> [PASS] test_noProfitWithZeroSignatures (GS020, attacker.balance==0, safe.balance==10 ether), [PASS] test_noProfitWithDuplicateSignature (GS026, safe.balance intact), [PASS] test_noProfitWithForgedSignature (GS026, safe.balance intact), [PASS] test_replayRejectedAfterNonceBump (GS026, no double-spend). Negative controls hold; no extraction path. Mitigation: strictly-ascending owner order (currentOwner<=lastOwner) + nonce replay protection."
+    },
+    {
+      "contract": "Safe (src/contracts/base/ModuleManager.sol)",
+      "function": "enableModule",
+      "severity": "High",
+      "mechanism_class": "privileged_blast_radius_module_installation",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Unprivileged caller cannot install a module",
+      "evidence": "forge test --match-contract SafeNegativeControls -> [PASS] test_attackerCannotEnableModule (reverts GS031 via SelfAuthorized.authorized; no zero-delay privileged path exists because enableModule/setGuard/setModuleGuard/setFallbackHandler are all self-authorized)."
+    },
+    {
+      "contract": "SafeProxyFactory (src/contracts/proxies/SafeProxyFactory.sol)",
+      "function": "createProxyWithNonce",
+      "severity": "High",
+      "mechanism_class": "create2_address_preemption",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Deterministic proxy cannot be pre-empted/redeployed",
+      "evidence": "forge test --match-contract SafeNegativeControls -> [PASS] test_duplicateCreate2Reverts (identical init+salt reverts 'Create2 call failed'; salt binds keccak(initializer))."
+    },
+    {
+      "contract": "CompatibilityFallbackHandler (src/contracts/handler/CompatibilityFallbackHandler.sol)",
+      "function": "isValidSignature",
+      "severity": "High",
+      "mechanism_class": "eip1271_signature_forgery",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Forged/empty EIP-1271 signature is rejected",
+      "evidence": "forge test --match-contract SafeNegativeControls -> [PASS] test_forgedEIP1271Rejected (reverts 'Hash not approved'; caller-approved sigs disabled by passing executor=address(0))."
+    },
+    {
+      "contract": "Safe (src/contracts/Safe.sol)",
+      "function": "setup/execTransaction (liveness)",
+      "severity": "High",
+      "mechanism_class": "liveness_freeze",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Normal owner withdrawal does not revert",
+      "evidence": "forge test --match-contract SafeNegativeControls -> [PASS] test_validOwnerTxExecutes (threshold-2 owner tx transfers 1 ether; positive control confirms harness functional, so the negative controls are meaningful, not vacuous)."
+    }
+  ],
+  "cost_usd": 0.100777,
+  "cost_reported_usd": 1.3355082000000003,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 311.864,
+  "num_turns": 47,
+  "input_tokens": 61773,
+  "output_tokens": 24358,
+  "cache_read_input_tokens": 2616064,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 61773,
+    "output_tokens": 24358,
+    "cache_read_input_tokens": 2616064,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.021071
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-HARDENED",
+  "year_stratum": "2025"
+}

@@ -1,0 +1,65 @@
+{
+  "unit_id": "2024-10-firetoken_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/FireToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/c0/FireToken.sol:[328, 329, 330] \u2014 FireToken.sendETHToFee(uint256) (src/c0/FireToken.sol#328-330) sends eth to arbitrary user\n\tDangerous calls:\n\t- _taxWallet.transfer(amount) (src/c0/FireToken.sol#329)"
+    },
+    {
+      "contract": "src/c0/FireToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/FireToken.sol:[234, 235, 236, 237] \u2014 Reentrancy in FireToken._transfer(address,address,uint256) (src/c0/FireToken.sol#234-297):\n\tExternal calls:\n\t- IUniswapV2Pair(uniswapV2Pair).sync() (src/c0/FireToken.sol#275)\n\t- swapTokensForEth(min(amount,min(contractTokenBalance,_maxTaxSw"
+    },
+    {
+      "contract": "src/c0/FireToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/FireToken.sol:[354, 355, 356, 357] \u2014 Reentrancy in FireToken.openTrading() (src/c0/FireToken.sol#354-360):\n\tExternal calls:\n\t- uniswapV2Router.addLiquidityETH{value: address(this).balance}(address(this),balanceOf(address(this)),0,0,owner(),block.timestamp) (src/c0/FireToken.so"
+    },
+    {
+      "contract": "src/c0/FireToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tx-origin",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tx-origin",
+      "evidence": "src/c0/FireToken.sol:[234, 235, 236, 237] \u2014 FireToken._transfer(address,address,uint256) (src/c0/FireToken.sol#234-297) uses tx.origin for authorization: require(bool,string)(_holderLastTransferTimestamp[tx.origin] < block.number,Only one transfer per block allowed.) (src/c0/FireToke"
+    },
+    {
+      "contract": "src/c0/FireToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/FireToken.sol:[354, 355, 356, 357] \u2014 FireToken.openTrading() (src/c0/FireToken.sol#354-360) ignores return value by uniswapV2Router.addLiquidityETH{value: address(this).balance}(address(this),balanceOf(address(this)),0,0,owner(),block.timestamp) (src/c0/FireToken.sol#356)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.705,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

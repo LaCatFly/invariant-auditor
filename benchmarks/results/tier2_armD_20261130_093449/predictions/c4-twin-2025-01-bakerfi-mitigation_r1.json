@@ -1,0 +1,75 @@
+{
+  "unit_id": "c4-twin-2025-01-bakerfi-mitigation",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "StrategySwapAnd (concrete: StrategyUniV2SwapAnd / StrategyAeroSwapAnd / StrategyCurveSwapAnd, src/contracts/core/strategies/StrategySwapAnd.sol)",
+      "function": "undeploy(uint256)",
+      "severity": "Critical",
+      "mechanism_class": "Missing Access Control / Unauthorized Asset Withdrawal",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": true,
+      "title": "StrategySwapAnd.undeploy has no onlyOwner and pays msg.sender, letting any caller drain deployed strategy capital",
+      "evidence": "Source: StrategySwapAnd.sol:197 `function undeploy(uint256 amount) external override nonReentrant returns (...)` \u2014 no onlyOwner (contrast StrategyPark.undeploy at :80-82 which is `onlyOwner`), and undeploy transfers the swapped output straight to msg.sender at :230 `IERC20(_asset).safeTransfer(msg.sender, amountOut)`. Guard `amount > _deployedAmount` (:201) is satisfied by any amount up to the strategy's real deployed balance, so the attacker needs no shares and no capital. PoC: `forge test --match-contract PoC -vv` -> [PASS] test_unauthorized_undeploy_drain() (gas 546077). Victim deposits 100 ether through the vault; attacker (0 shares, 0 balance, addr 0xBAD) calls swapStrategy.undeploy(100 ether) with a single vm.prank. Receipt: 'assets paid to attacker 100000000000000000000', 'attacker ending balance (asset wei) 100000000000000000000', 'vault totalAssets after drain 0', 'victim claim (assets) after drain 0'. assertEq(attackerGain, paid) and assertGt(attackerGain,0) confirm netProfit = 100 ether from zero start (PROFIT_EXTRACTION); assertLt(vaultAssetsAfter,100 ether) confirms SOLVENCY_OR_INVARIANT_BREAK (backing 0 < claims 100 ether); vm.expectRevert on victim's full redeem confirms LIVENESS_FREEZE. Cold context: only vm.prank used, no vm.deal/vm.store; oracle 1:1 and router 1:1 are the most conservative (lossless-swap) case, so the drain is not slippage-dependent."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "StrategySwapAnd (src/contracts/core/strategies/StrategySwapAnd.sol)",
+      "function": "deploy(uint256)",
+      "severity": "High",
+      "mechanism_class": "Missing Access Control",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "StrategySwapAnd.deploy also lacks onlyOwner (unpermissioned capital push into underlying strategy)",
+      "evidence": "Source-only: StrategySwapAnd.sol:113 `function deploy(uint256 amount) external override nonReentrant` has no onlyOwner (StrategyPark.deploy :44 is onlyOwner). No passing exploit test isolating an attacker profit path from this vector alone \u2014 the drain is already captured by the undeploy finding above; downgraded per IRON RULE."
+    },
+    {
+      "contract": "VaultBase (src/contracts/core/VaultBase.sol)",
+      "function": "withdraw / previewWithdraw / maxMint",
+      "severity": "High",
+      "mechanism_class": "ERC-4626 Accounting Inconsistency",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "withdraw() burns shares via convertToShares (round-down, no fee) while previewWithdraw rounds up and deducts fee; maxMint discards its ternary result (dead code, L188-191)",
+      "evidence": "Source-only: VaultBase.sol:415 `shares = this.convertToShares(assets);` then `_redeemInternal` recomputes withdrawAmount from shares and separately deducts fee, so a user withdrawing X receives X-fee while burning shares == assets/T; previewWithdraw (:373-375) is the spec. Deviation is bounded and unlikely to yield attacker profit on its own. No standalone passing PoC built; downgraded."
+    }
+  ],
+  "cost_usd": 0.071619,
+  "cost_reported_usd": 1.0396206,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 299.434,
+  "num_turns": 29,
+  "input_tokens": 56962,
+  "output_tokens": 25931,
+  "cache_read_input_tokens": 1599232,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 56962,
+    "output_tokens": 25931,
+    "cache_read_input_tokens": 1599232,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.020192
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "NEG-TWIN",
+  "year_stratum": "2025"
+}

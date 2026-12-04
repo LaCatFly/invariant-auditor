@@ -1,0 +1,35 @@
+{
+  "unit_id": "2024-09-pln_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/PLNTOKEN.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/PLNTOKEN.sol:[678, 679, 680, 681] \u2014 Reentrancy in PLNTOKEN._transfer(address,address,uint256) (src/c0/PLNTOKEN.sol#678-730):\n\tExternal calls:\n\t- swapAndLiquify(contractTokenBalance) (src/c0/PLNTOKEN.sol#705)\n\t\t- uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferToke"
+    },
+    {
+      "contract": "src/c0/PLNTOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/PLNTOKEN.sol:[509, 510, 511, 512] \u2014 PLNTOKEN.launchLPs() (src/c0/PLNTOKEN.sol#509-520) ignores return value by uniswapV2Router.addLiquidityETH{value: msg.value}(address(this),balanceOf(address(this)),0,0,owner(),block.timestamp) (src/c0/PLNTOKEN.sol#519)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.111,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

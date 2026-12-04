@@ -1,0 +1,22 @@
+{
+  "run_id": "tier1_armA_20261128",
+  "created_at": "2026-11-28T09:58:23Z",
+  "tier": "1",
+  "arm": "A",
+  "repeats": 1,
+  "pilot": false,
+  "portability_subset": false,
+  "blind_names": false,
+  "runner": "slither+slither_triage",
+  "provider_flag": null,
+  "no_profile": true,
+  "sandbox": "none",
+  "claude_md_template": null,
+  "model": "slither",
+  "model_cutoff": null,
+  "max_turns": null,
+  "budget_usd": 10.0,
+  "dry_run": false,
+  "prompt_sha256": "1e3e7a5cbbf76112",
+  "unit_count": 509
+}

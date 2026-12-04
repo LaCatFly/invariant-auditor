@@ -1,0 +1,14 @@
+{
+  "unit_id": "2024-02-particletrade_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "eth",
+  "year_stratum": "2024",
+  "label_status": "verified_exploit",
+  "root_contract": "0xe4764f9cd8ecc9659d3abf35259638b20ac536e4",
+  "root_contract_name": "ParticleExchange",
+  "root_function": "offerBid",
+  "mechanism_class": "needs_review",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : ~50 $ETH Vulnerable Contract : https://etherscan.io/address/0xe4764f9cd8ecc9659d3abf35259638b20ac536e4 @Analysis",
+  "human_spotcheck_status": "pending"
+}

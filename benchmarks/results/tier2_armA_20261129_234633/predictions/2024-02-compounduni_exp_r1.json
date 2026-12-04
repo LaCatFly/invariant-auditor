@@ -1,0 +1,1075 @@
+{
+  "unit_id": "2024-02-compounduni_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "erc20-interface",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "erc20-interface",
+      "evidence": "flat/Flattened_c1.sol:[654, 655, 656, 657] \u2014 EIP20NonStandardInterface (flat/Flattened_c1.sol#654-716) has incorrect ERC20 function interface:EIP20NonStandardInterface.transferFrom(address,address,uint256) (flat/Flattened_c1.sol#694)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c1.sol:[982, 983, 984, 985] \u2014 CToken.constructor(ComptrollerInterface,InterestRateModel,uint256,string,string,uint256) (flat/Flattened_c1.sol#982-1010) uses a dangerous strict equality:\n\t- require(bool,string)(err == uint256(Error.NO_ERROR),Setting interest rate model f"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c1.sol:[1144, 1145, 1146, 1147] \u2014 CToken.balanceOfUnderlying(address) (flat/Flattened_c1.sol#1144-1149) uses a dangerous strict equality:\n\t- require(bool)(mErr == MathError.NO_ERROR) (flat/Flattened_c1.sol#1147)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c1.sol:[1844, 1845, 1846, 1847] \u2014 CToken.repayBorrowFresh(address,address,uint256) (flat/Flattened_c1.sol#1844-1921) uses a dangerous strict equality:\n\t- require(bool,string)(vars.err == Error.NO_ERROR,repay borrow transfer in failed) (flat/Flattened_c1.sol#1907)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c1.sol:[1199, 1200, 1201, 1202] \u2014 CToken.supplyRatePerBlock() (flat/Flattened_c1.sol#1199-1223) uses a dangerous strict equality:\n\t- require(bool,string)(e4 == MathError.NO_ERROR,supplyRatePerBlock: calculating supplyRate failed) (flat/Flattened_c1.sol#1220)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c1.sol:[1306, 1307, 1308, 1309] \u2014 CToken.exchangeRateStored() (flat/Flattened_c1.sol#1306-1310) uses a dangerous strict equality:\n\t- require(bool,string)(err == MathError.NO_ERROR,exchangeRateStored: exchangeRateStoredInternal failed) (flat/Flattened_c1.sol#1308)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c1.sol:[507, 508, 509, 510] \u2014 Exponential.mulExp(Exponential.Exp,Exponential.Exp) (flat/Flattened_c1.sol#507-527) uses a dangerous strict equality:\n\t- assert(bool)(err2 == MathError.NO_ERROR) (flat/Flattened_c1.sol#524)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c1.sol:[1189, 1190, 1191, 1192] \u2014 CToken.borrowRatePerBlock() (flat/Flattened_c1.sol#1189-1193) uses a dangerous strict equality:\n\t- require(bool,string)(opaqueErr == 0,borrowRatePerBlock: interestRateModel.borrowRate failed) (flat/Flattened_c1.sol#1191)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c1.sol:[1100, 1101, 1102] \u2014 CToken.transferFrom(address,address,uint256) (flat/Flattened_c1.sol#1100-1102) uses a dangerous strict equality:\n\t- transferTokens(msg.sender,src,dst,amount) == uint256(Error.NO_ERROR) (flat/Flattened_c1.sol#1101)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c1.sol:[305, 306, 307, 308] \u2014 CarefulMath.mulUInt(uint256,uint256) (flat/Flattened_c1.sol#305-317) uses a dangerous strict equality:\n\t- a == 0 (flat/Flattened_c1.sol#306)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c1.sol:[1603, 1604, 1605, 1606] \u2014 CToken.redeemFresh(address,uint256,uint256) (flat/Flattened_c1.sol#1603-1699) uses a dangerous strict equality:\n\t- require(bool,string)(vars.err == Error.NO_ERROR,redeem transfer out failed) (flat/Flattened_c1.sol#1685)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c1.sol:[1317, 1318, 1319, 1320] \u2014 CToken.exchangeRateStoredInternal() (flat/Flattened_c1.sol#1317-1346) uses a dangerous strict equality:\n\t- totalSupply == 0 (flat/Flattened_c1.sol#1318)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c1.sol:[1729, 1730, 1731, 1732] \u2014 CToken.borrowFresh(address,uint256) (flat/Flattened_c1.sol#1729-1794) uses a dangerous strict equality:\n\t- require(bool,string)(vars.err == Error.NO_ERROR,borrow transfer out failed) (flat/Flattened_c1.sol#1780)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c1.sol:[1089, 1090, 1091] \u2014 CToken.transfer(address,uint256) (flat/Flattened_c1.sol#1089-1091) uses a dangerous strict equality:\n\t- transferTokens(msg.sender,msg.sender,dst,amount) == uint256(Error.NO_ERROR) (flat/Flattened_c1.sol#1090)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c1.sol:[1249, 1250, 1251, 1252] \u2014 CToken.borrowBalanceStored(address) (flat/Flattened_c1.sol#1249-1253) uses a dangerous strict equality:\n\t- require(bool,string)(err == MathError.NO_ERROR,borrowBalanceStored: borrowBalanceStoredInternal failed) (flat/Flattened_c1.sol#1251)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c1.sol:[322, 323, 324, 325] \u2014 CarefulMath.divUInt(uint256,uint256) (flat/Flattened_c1.sol#322-328) uses a dangerous strict equality:\n\t- b == 0 (flat/Flattened_c1.sol#323)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c1.sol:[1376, 1377, 1378, 1379] \u2014 CToken.accrueInterest() (flat/Flattened_c1.sol#1376-1440) uses a dangerous strict equality:\n\t- assert(bool)(vars.mathErr == MathError.NO_ERROR) (flat/Flattened_c1.sol#1391)"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "flat/Flattened_c1.sol:[1931, 1932, 1933, 1934] \u2014 Reentrancy in CToken.liquidateBorrowInternal(address,uint256,CToken) (flat/Flattened_c1.sol#1931-1946):\n\tExternal calls:\n\t- error = cTokenCollateral.accrueInterest() (flat/Flattened_c1.sol#1938)\n\t- liquidateBorrowFresh(msg.sender,borrower,r"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "flat/Flattened_c1.sol:[1603, 1604, 1605, 1606] \u2014 Reentrancy in CToken.redeemFresh(address,uint256,uint256) (flat/Flattened_c1.sol#1603-1699):\n\tExternal calls:\n\t- allowed = comptroller.redeemAllowed(address(this),redeemer,vars.redeemTokens) (flat/Flattened_c1.sol#1643)\n\tState variables wri"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "flat/Flattened_c1.sol:[1606] \u2014 CToken.redeemFresh(address,uint256,uint256).vars (flat/Flattened_c1.sol#1606) is a local variable never initialized"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "flat/Flattened_c1.sol:[1486] \u2014 CToken.mintFresh(address,uint256).vars (flat/Flattened_c1.sol#1486) is a local variable never initialized"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "flat/Flattened_c1.sol:[1377] \u2014 CToken.accrueInterest().vars (flat/Flattened_c1.sol#1377) is a local variable never initialized"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "flat/Flattened_c1.sol:[1746] \u2014 CToken.borrowFresh(address,uint256).vars (flat/Flattened_c1.sol#1746) is a local variable never initialized"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "flat/Flattened_c1.sol:[1856] \u2014 CToken.repayBorrowFresh(address,address,uint256).vars (flat/Flattened_c1.sol#1856) is a local variable never initialized"
+    },
+    {
+      "contract": "flat/Flattened_c1.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "flat/Flattened_c1.sol:[2378, 2379, 2380, 2381] \u2014 CErc20.constructor(address,ComptrollerInterface,InterestRateModel,uint256,string,string,uint256) (flat/Flattened_c1.sol#2378-2389) ignores return value by EIP20Interface(underlying).totalSupply() (flat/Flattened_c1.sol#2388)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "controlled-delegatecall",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "controlled-delegatecall",
+      "evidence": "flat/Flattened_c2.sol:[2562, 2563, 2564, 2565] \u2014 Unitroller.fallback() (flat/Flattened_c2.sol#2562-2575) uses delegatecall to a input-controlled function id\n\t- (success,None) = comptrollerImplementation.delegatecall(msg.data) (flat/Flattened_c2.sol#2564)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "erc20-interface",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "erc20-interface",
+      "evidence": "flat/Flattened_c2.sol:[654, 655, 656, 657] \u2014 EIP20NonStandardInterface (flat/Flattened_c2.sol#654-716) has incorrect ERC20 function interface:EIP20NonStandardInterface.transferFrom(address,address,uint256) (flat/Flattened_c2.sol#694)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1100, 1101, 1102] \u2014 CToken.transferFrom(address,address,uint256) (flat/Flattened_c2.sol#1100-1102) uses a dangerous strict equality:\n\t- transferTokens(msg.sender,src,dst,amount) == uint256(Error.NO_ERROR) (flat/Flattened_c2.sol#1101)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1199, 1200, 1201, 1202] \u2014 CToken.supplyRatePerBlock() (flat/Flattened_c2.sol#1199-1223) uses a dangerous strict equality:\n\t- require(bool,string)(e4 == MathError.NO_ERROR,supplyRatePerBlock: calculating supplyRate failed) (flat/Flattened_c2.sol#1220)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1729, 1730, 1731, 1732] \u2014 CToken.borrowFresh(address,uint256) (flat/Flattened_c2.sol#1729-1794) uses a dangerous strict equality:\n\t- require(bool,string)(vars.err == Error.NO_ERROR,borrow transfer out failed) (flat/Flattened_c2.sol#1780)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1144, 1145, 1146, 1147] \u2014 CToken.balanceOfUnderlying(address) (flat/Flattened_c2.sol#1144-1149) uses a dangerous strict equality:\n\t- require(bool)(mErr == MathError.NO_ERROR) (flat/Flattened_c2.sol#1147)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1317, 1318, 1319, 1320] \u2014 CToken.exchangeRateStoredInternal() (flat/Flattened_c2.sol#1317-1346) uses a dangerous strict equality:\n\t- totalSupply == 0 (flat/Flattened_c2.sol#1318)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[507, 508, 509, 510] \u2014 Exponential.mulExp(Exponential.Exp,Exponential.Exp) (flat/Flattened_c2.sol#507-527) uses a dangerous strict equality:\n\t- assert(bool)(err2 == MathError.NO_ERROR) (flat/Flattened_c2.sol#524)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[982, 983, 984, 985] \u2014 CToken.constructor(ComptrollerInterface,InterestRateModel,uint256,string,string,uint256) (flat/Flattened_c2.sol#982-1010) uses a dangerous strict equality:\n\t- require(bool,string)(err == uint256(Error.NO_ERROR),Setting comptroller failed) ("
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1376, 1377, 1378, 1379] \u2014 CToken.accrueInterest() (flat/Flattened_c2.sol#1376-1440) uses a dangerous strict equality:\n\t- assert(bool)(vars.mathErr == MathError.NO_ERROR) (flat/Flattened_c2.sol#1391)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1306, 1307, 1308, 1309] \u2014 CToken.exchangeRateStored() (flat/Flattened_c2.sol#1306-1310) uses a dangerous strict equality:\n\t- require(bool,string)(err == MathError.NO_ERROR,exchangeRateStored: exchangeRateStoredInternal failed) (flat/Flattened_c2.sol#1308)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1249, 1250, 1251, 1252] \u2014 CToken.borrowBalanceStored(address) (flat/Flattened_c2.sol#1249-1253) uses a dangerous strict equality:\n\t- require(bool,string)(err == MathError.NO_ERROR,borrowBalanceStored: borrowBalanceStoredInternal failed) (flat/Flattened_c2.sol#1251)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1844, 1845, 1846, 1847] \u2014 CToken.repayBorrowFresh(address,address,uint256) (flat/Flattened_c2.sol#1844-1921) uses a dangerous strict equality:\n\t- require(bool,string)(vars.err == Error.NO_ERROR,repay borrow transfer in failed) (flat/Flattened_c2.sol#1907)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1089, 1090, 1091] \u2014 CToken.transfer(address,uint256) (flat/Flattened_c2.sol#1089-1091) uses a dangerous strict equality:\n\t- transferTokens(msg.sender,msg.sender,dst,amount) == uint256(Error.NO_ERROR) (flat/Flattened_c2.sol#1090)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[322, 323, 324, 325] \u2014 CarefulMath.divUInt(uint256,uint256) (flat/Flattened_c2.sol#322-328) uses a dangerous strict equality:\n\t- b == 0 (flat/Flattened_c2.sol#323)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1603, 1604, 1605, 1606] \u2014 CToken.redeemFresh(address,uint256,uint256) (flat/Flattened_c2.sol#1603-1699) uses a dangerous strict equality:\n\t- require(bool,string)(vars.err == Error.NO_ERROR,redeem transfer out failed) (flat/Flattened_c2.sol#1685)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[305, 306, 307, 308] \u2014 CarefulMath.mulUInt(uint256,uint256) (flat/Flattened_c2.sol#305-317) uses a dangerous strict equality:\n\t- a == 0 (flat/Flattened_c2.sol#306)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "flat/Flattened_c2.sol:[1603, 1604, 1605, 1606] \u2014 Reentrancy in CToken.redeemFresh(address,uint256,uint256) (flat/Flattened_c2.sol#1603-1699):\n\tExternal calls:\n\t- allowed = comptroller.redeemAllowed(address(this),redeemer,vars.redeemTokens) (flat/Flattened_c2.sol#1643)\n\tState variables wri"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "flat/Flattened_c2.sol:[1931, 1932, 1933, 1934] \u2014 Reentrancy in CToken.liquidateBorrowInternal(address,uint256,CToken) (flat/Flattened_c2.sol#1931-1946):\n\tExternal calls:\n\t- error = cTokenCollateral.accrueInterest() (flat/Flattened_c2.sol#1938)\n\t- liquidateBorrowFresh(msg.sender,borrower,r"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "flat/Flattened_c2.sol:[1606] \u2014 CToken.redeemFresh(address,uint256,uint256).vars (flat/Flattened_c2.sol#1606) is a local variable never initialized"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "flat/Flattened_c2.sol:[1486] \u2014 CToken.mintFresh(address,uint256).vars (flat/Flattened_c2.sol#1486) is a local variable never initialized"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "flat/Flattened_c2.sol:[1377] \u2014 CToken.accrueInterest().vars (flat/Flattened_c2.sol#1377) is a local variable never initialized"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "flat/Flattened_c2.sol:[1746] \u2014 CToken.borrowFresh(address,uint256).vars (flat/Flattened_c2.sol#1746) is a local variable never initialized"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "flat/Flattened_c2.sol:[1856] \u2014 CToken.repayBorrowFresh(address,address,uint256).vars (flat/Flattened_c2.sol#1856) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c3/contracts/Comptroller.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "controlled-array-length",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "controlled-array-length",
+      "evidence": "src/c3/contracts/Comptroller.sol:[15, 16, 17, 18] \u2014 Comptroller (src/c3/contracts/Comptroller.sol#15-1467) contract sets array length with a user-controlled value:\n\t- allMarkets.push(CToken(cToken)) (src/c3/contracts/Comptroller.sol#957)"
+    },
+    {
+      "contract": "src/c3/contracts/Unitroller.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "controlled-delegatecall",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "controlled-delegatecall",
+      "evidence": "src/c3/contracts/Unitroller.sol:[135, 136, 137, 138] \u2014 Unitroller.fallback() (src/c3/contracts/Unitroller.sol#135-147) uses delegatecall to a input-controlled function id\n\t- (success,None) = comptrollerImplementation.delegatecall(msg.data) (src/c3/contracts/Unitroller.sol#137)"
+    },
+    {
+      "contract": "src/c3/contracts/Comptroller.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c3/contracts/Comptroller.sol:[1371, 1372, 1373, 1374] \u2014 Comptroller.grantCompInternal(address,uint256) (src/c3/contracts/Comptroller.sol#1371-1379) ignores return value by comp.transfer(user,amount) (src/c3/contracts/Comptroller.sol#1375)"
+    },
+    {
+      "contract": "src/c3/contracts/ComptrollerStorage.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c3/contracts/ComptrollerStorage.sol:[20] \u2014 UnitrollerAdminStorage.comptrollerImplementation (src/c3/contracts/ComptrollerStorage.sol#20) is never initialized. It is used in:\n\t- Comptroller.adminOrInitializing() (src/c3/contracts/Comptroller.sol#1139-1141)"
+    },
+    {
+      "contract": "src/c3/contracts/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "boolean-cst",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "boolean-cst",
+      "evidence": "src/c3/contracts/Comptroller.sol:[396, 397, 398, 399] \u2014 Comptroller.borrowVerify(address,address,uint256) (src/c3/contracts/Comptroller.sol#396-406) uses a Boolean constant improperly:\n\t-false (src/c3/contracts/Comptroller.sol#403)"
+    },
+    {
+      "contract": "src/c3/contracts/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "boolean-cst",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "boolean-cst",
+      "evidence": "src/c3/contracts/Comptroller.sol:[518, 519, 520, 521] \u2014 Comptroller.liquidateBorrowVerify(address,address,address,address,uint256,uint256) (src/c3/contracts/Comptroller.sol#518-537) uses a Boolean constant improperly:\n\t-false (src/c3/contracts/Comptroller.sol#534)"
+    },
+    {
+      "contract": "src/c3/contracts/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "boolean-cst",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "boolean-cst",
+      "evidence": "src/c3/contracts/Comptroller.sol:[445, 446, 447, 448] \u2014 Comptroller.repayBorrowVerify(address,address,address,uint256,uint256) (src/c3/contracts/Comptroller.sol#445-462) uses a Boolean constant improperly:\n\t-false (src/c3/contracts/Comptroller.sol#459)"
+    },
+    {
+      "contract": "src/c3/contracts/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "boolean-cst",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "boolean-cst",
+      "evidence": "src/c3/contracts/Comptroller.sol:[636, 637, 638, 639] \u2014 Comptroller.transferVerify(address,address,address,uint256) (src/c3/contracts/Comptroller.sol#636-647) uses a Boolean constant improperly:\n\t-false (src/c3/contracts/Comptroller.sol#644)"
+    },
+    {
+      "contract": "src/c3/contracts/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "boolean-cst",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "boolean-cst",
+      "evidence": "src/c3/contracts/Comptroller.sol:[583, 584, 585, 586] \u2014 Comptroller.seizeVerify(address,address,address,address,uint256) (src/c3/contracts/Comptroller.sol#583-600) uses a Boolean constant improperly:\n\t-false (src/c3/contracts/Comptroller.sol#597)"
+    },
+    {
+      "contract": "src/c3/contracts/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "boolean-cst",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "boolean-cst",
+      "evidence": "src/c3/contracts/Comptroller.sol:[259, 260, 261, 262] \u2014 Comptroller.mintVerify(address,address,uint256,uint256) (src/c3/contracts/Comptroller.sol#259-270) uses a Boolean constant improperly:\n\t-false (src/c3/contracts/Comptroller.sol#267)"
+    },
+    {
+      "contract": "src/c3/contracts/EIP20NonStandardInterface.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "erc20-interface",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "erc20-interface",
+      "evidence": "src/c3/contracts/EIP20NonStandardInterface.sol:[8, 9, 10, 11] \u2014 EIP20NonStandardInterface (src/c3/contracts/EIP20NonStandardInterface.sol#8-70) has incorrect ERC20 function interface:EIP20NonStandardInterface.transferFrom(address,address,uint256) (src/c3/contracts/EIP20NonStandardInterface.sol#48)"
+    },
+    {
+      "contract": "src/c3/contracts/CToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c3/contracts/CToken.sol:[384, 385, 386, 387] \u2014 CToken.accrueInterest() (src/c3/contracts/CToken.sol#384-462) uses a dangerous strict equality:\n\t- accrualBlockNumberPrior == currentBlockNumber (src/c3/contracts/CToken.sol#390)"
+    },
+    {
+      "contract": "src/c3/contracts/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c3/contracts/Comptroller.sol:[1389, 1390, 1391, 1392] \u2014 Comptroller._grantComp(address,uint256) (src/c3/contracts/Comptroller.sol#1389-1394) uses a dangerous strict equality:\n\t- require(bool,string)(amountLeft == 0,insufficient comp for grant) (src/c3/contracts/Comptroller.sol#1392)"
+    },
+    {
+      "contract": "src/c3/contracts/CToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c3/contracts/CToken.sol:[190, 191, 192, 193] \u2014 CToken.balanceOfUnderlying(address) (src/c3/contracts/CToken.sol#190-195) uses a dangerous strict equality:\n\t- require(bool,string)(mErr == MathError.NO_ERROR,balance could not be calculated) (src/c3/contracts/CToken.sol#193)"
+    },
+    {
+      "contract": "src/c3/contracts/CToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c3/contracts/CToken.sol:[339, 340, 341, 342] \u2014 CToken.exchangeRateStoredInternal() (src/c3/contracts/CToken.sol#339-369) uses a dangerous strict equality:\n\t- _totalSupply == 0 (src/c3/contracts/CToken.sol#341)"
+    },
+    {
+      "contract": "src/c3/contracts/CToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c3/contracts/CToken.sol:[955, 956, 957, 958] \u2014 CToken.liquidateBorrowFresh(address,address,uint256,CTokenInterface) (src/c3/contracts/CToken.sol#955-1024) uses a dangerous strict equality:\n\t- require(bool,string)(amountSeizeError == uint256(Error.NO_ERROR),LIQUIDATE_COMPTROLLER_CALCULAT"
+    },
+    {
+      "contract": "src/c3/contracts/CToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c3/contracts/CToken.sol:[1061, 1062, 1063, 1064] \u2014 CToken.seizeInternal(address,address,address,uint256) (src/c3/contracts/CToken.sol#1061-1121) uses a dangerous strict equality:\n\t- require(bool,string)(vars.mathErr == MathError.NO_ERROR,exchange rate math error) (src/c3/contracts/CToken.so"
+    },
+    {
+      "contract": "src/c3/contracts/ExponentialNoError.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c3/contracts/ExponentialNoError.sol:[150, 151, 152, 153] \u2014 ExponentialNoError.mul_(uint256,uint256,string) (src/c3/contracts/ExponentialNoError.sol#150-157) uses a dangerous strict equality:\n\t- require(bool,string)(c / a == b,errorMessage) (src/c3/contracts/ExponentialNoError.sol#155)"
+    },
+    {
+      "contract": "src/c3/contracts/CarefulMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c3/contracts/CarefulMath.sol:[41, 42, 43, 44] \u2014 CarefulMath.divUInt(uint256,uint256) (src/c3/contracts/CarefulMath.sol#41-47) uses a dangerous strict equality:\n\t- b == 0 (src/c3/contracts/CarefulMath.sol#42)"
+    },
+    {
+      "contract": "src/c3/contracts/CarefulMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c3/contracts/CarefulMath.sol:[24, 25, 26, 27] \u2014 CarefulMath.mulUInt(uint256,uint256) (src/c3/contracts/CarefulMath.sol#24-36) uses a dangerous strict equality:\n\t- a == 0 (src/c3/contracts/CarefulMath.sol#25)"
+    },
+    {
+      "contract": "src/c3/contracts/CToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c3/contracts/CToken.sol:[328, 329, 330, 331] \u2014 CToken.exchangeRateStored() (src/c3/contracts/CToken.sol#328-332) uses a dangerous strict equality:\n\t- require(bool,string)(err == MathError.NO_ERROR,exchangeRateStored: exchangeRateStoredInternal failed) (src/c3/contracts/CToken.sol#330)"
+    },
+    {
+      "contract": "src/c3/contracts/CToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c3/contracts/CToken.sol:[271, 272, 273, 274] \u2014 CToken.borrowBalanceStored(address) (src/c3/contracts/CToken.sol#271-275) uses a dangerous strict equality:\n\t- require(bool,string)(err == MathError.NO_ERROR,borrowBalanceStored: borrowBalanceStoredInternal failed) (src/c3/contracts/CToken."
+    },
+    {
+      "contract": "src/c3/contracts/CToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c3/contracts/CToken.sol:[146, 147, 148] \u2014 CToken.transferFrom(address,address,uint256) (src/c3/contracts/CToken.sol#146-148) uses a dangerous strict equality:\n\t- transferTokens(msg.sender,src,dst,amount) == uint256(Error.NO_ERROR) (src/c3/contracts/CToken.sol#147)"
+    },
+    {
+      "contract": "src/c3/contracts/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c3/contracts/Comptroller.sol:[472, 473, 474, 475] \u2014 Comptroller.liquidateBorrowAllowed(address,address,address,address,uint256) (src/c3/contracts/Comptroller.sol#472-508) uses a dangerous strict equality:\n\t- shortfall == 0 (src/c3/contracts/Comptroller.sol#497)"
+    },
+    {
+      "contract": "src/c3/contracts/Governance/Comp.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c3/contracts/Governance/Comp.sol:[262, 263, 264, 265] \u2014 Comp._writeCheckpoint(address,uint32,uint96,uint96) (src/c3/contracts/Governance/Comp.sol#262-273) uses a dangerous strict equality:\n\t- nCheckpoints > 0 && checkpoints[delegatee][nCheckpoints - 1].fromBlock == blockNumber (src/c3/contracts/"
+    },
+    {
+      "contract": "src/c3/contracts/Exponential.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c3/contracts/Exponential.sol:[135, 136, 137, 138] \u2014 Exponential.mulExp(ExponentialNoError.Exp,ExponentialNoError.Exp) (src/c3/contracts/Exponential.sol#135-155) uses a dangerous strict equality:\n\t- assert(bool)(err2 == MathError.NO_ERROR) (src/c3/contracts/Exponential.sol#152)"
+    },
+    {
+      "contract": "src/c3/contracts/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c3/contracts/Comptroller.sol:[722, 723, 724, 725] \u2014 Comptroller.getHypotheticalAccountLiquidityInternal(address,CToken,uint256,uint256) (src/c3/contracts/Comptroller.sol#722-778) uses a dangerous strict equality:\n\t- vars.oraclePriceMantissa == 0 (src/c3/contracts/Comptroller.sol#746)"
+    },
+    {
+      "contract": "src/c3/contracts/CToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c3/contracts/CToken.sol:[25, 26, 27, 28] \u2014 CToken.initialize(ComptrollerInterface,InterestRateModel,uint256,string,string,uint8) (src/c3/contracts/CToken.sol#25-56) uses a dangerous strict equality:\n\t- require(bool,string)(accrualBlockNumber == 0 && borrowIndex == 0,market may only "
+    },
+    {
+      "contract": "src/c3/contracts/CToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c3/contracts/CToken.sol:[497, 498, 499, 500] \u2014 CToken.mintFresh(address,uint256) (src/c3/contracts/CToken.sol#497-562) uses a dangerous strict equality:\n\t- require(bool,string)(vars.mathErr == MathError.NO_ERROR,MINT_NEW_TOTAL_SUPPLY_CALCULATION_FAILED) (src/c3/contracts/CToken.sol#544)"
+    },
+    {
+      "contract": "src/c3/contracts/CToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c3/contracts/CToken.sol:[852, 853, 854, 855] \u2014 CToken.repayBorrowFresh(address,address,uint256) (src/c3/contracts/CToken.sol#852-919) uses a dangerous strict equality:\n\t- require(bool,string)(vars.mathErr == MathError.NO_ERROR,REPAY_BORROW_NEW_ACCOUNT_BORROW_BALANCE_CALCULATION_FAILED) "
+    },
+    {
+      "contract": "src/c3/contracts/CToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c3/contracts/CToken.sol:[135, 136, 137] \u2014 CToken.transfer(address,uint256) (src/c3/contracts/CToken.sol#135-137) uses a dangerous strict equality:\n\t- transferTokens(msg.sender,msg.sender,dst,amount) == uint256(Error.NO_ERROR) (src/c3/contracts/CToken.sol#136)"
+    },
+    {
+      "contract": "src/c3/contracts/CToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c3/contracts/CToken.sol:[614, 615, 616, 617] \u2014 Reentrancy in CToken.redeemFresh(address,uint256,uint256) (src/c3/contracts/CToken.sol#614-708):\n\tExternal calls:\n\t- allowed = comptroller.redeemAllowed(address(this),redeemer,vars.redeemTokens) (src/c3/contracts/CToken.sol#654)\n\tState vari"
+    },
+    {
+      "contract": "src/c3/contracts/CToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c3/contracts/CToken.sol:[929, 930, 931, 932] \u2014 Reentrancy in CToken.liquidateBorrowInternal(address,uint256,CTokenInterface) (src/c3/contracts/CToken.sol#929-944):\n\tExternal calls:\n\t- error = cTokenCollateral.accrueInterest() (src/c3/contracts/CToken.sol#936)\n\t- liquidateBorrowFresh(msg"
+    },
+    {
+      "contract": "src/c3/contracts/CToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c3/contracts/CToken.sol:[617] \u2014 CToken.redeemFresh(address,uint256,uint256).vars (src/c3/contracts/CToken.sol#617) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c3/contracts/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c3/contracts/Comptroller.sol:[1098] \u2014 Comptroller.fixBadAccruals(address[],uint256[]).newAccrual (src/c3/contracts/Comptroller.sol#1098) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c3/contracts/CToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c3/contracts/CToken.sol:[509] \u2014 CToken.mintFresh(address,uint256).vars (src/c3/contracts/CToken.sol#509) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c3/contracts/CToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c3/contracts/CToken.sol:[1073] \u2014 CToken.seizeInternal(address,address,address,uint256).vars (src/c3/contracts/CToken.sol#1073) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c3/contracts/CToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c3/contracts/CToken.sol:[1271] \u2014 CToken._addReservesFresh(uint256).actualAddAmount (src/c3/contracts/CToken.sol#1271) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c3/contracts/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c3/contracts/Comptroller.sol:[728] \u2014 Comptroller.getHypotheticalAccountLiquidityInternal(address,CToken,uint256,uint256).vars (src/c3/contracts/Comptroller.sol#728) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c3/contracts/CToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c3/contracts/CToken.sol:[754] \u2014 CToken.borrowFresh(address,uint256).vars (src/c3/contracts/CToken.sol#754) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c3/contracts/CToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c3/contracts/CToken.sol:[864] \u2014 CToken.repayBorrowFresh(address,address,uint256).vars (src/c3/contracts/CToken.sol#864) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c3/contracts/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c3/contracts/Comptroller.sol:[172, 173, 174, 175] \u2014 Comptroller.exitMarket(address) (src/c3/contracts/Comptroller.sol#172-222) ignores return value by (oErr,tokensHeld,amountOwed,None) = cToken.getAccountSnapshot(msg.sender) (src/c3/contracts/Comptroller.sol#175)"
+    },
+    {
+      "contract": "src/c3/contracts/Comptroller.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c3/contracts/Comptroller.sol:[931, 932, 933, 934] \u2014 Comptroller._supportMarket(CToken) (src/c3/contracts/Comptroller.sol#931-951) ignores return value by cToken.isCToken() (src/c3/contracts/Comptroller.sol#940)"
+    },
+    {
+      "contract": "src/c0/contracts/Uniswap/UniswapLib.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/c0/contracts/Uniswap/UniswapLib.sol:[25, 26, 27, 28] \u2014 FullMath.mulDiv(uint256,uint256,uint256) (src/c0/contracts/Uniswap/UniswapLib.sol#25-117) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inv = (3 * denominator) ^ 2 (src/c0/contracts/Uniswap/UniswapLib.sol#98)"
+    },
+    {
+      "contract": "src/c0/contracts/Uniswap/UniswapLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/contracts/Uniswap/UniswapLib.sol:[139, 140, 141, 142] \u2014 TickMath.getSqrtRatioAtTick(int24) (src/c0/contracts/Uniswap/UniswapLib.sol#139-199) performs a multiplication on the result of a division:\n\t- ratio = (ratio * 0xffcb9843d60f6159c9db58835c926644) >> 128 (src/c0/contracts/Uniswap/UniswapLib."
+    },
+    {
+      "contract": "src/c0/contracts/Uniswap/UniswapLib.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/contracts/Uniswap/UniswapLib.sol:[25, 26, 27, 28] \u2014 FullMath.mulDiv(uint256,uint256,uint256) (src/c0/contracts/Uniswap/UniswapLib.sol#25-117) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/c0/contracts/Uniswap/UniswapLib.sol#78)\n\t- inv *= 2 - "
+    },
+    {
+      "contract": "src/c0/contracts/Uniswap/UniswapConfig.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/contracts/Uniswap/UniswapConfig.sol:[845] \u2014 UniswapConfig.getTokenConfig(uint256).uniswapMarket (src/c0/contracts/Uniswap/UniswapConfig.sol#845) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/contracts/Uniswap/UniswapConfig.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/contracts/Uniswap/UniswapConfig.sol:[847] \u2014 UniswapConfig.getTokenConfig(uint256).reporterMultiplier (src/c0/contracts/Uniswap/UniswapConfig.sol#847) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/contracts/Uniswap/UniswapConfig.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/contracts/Uniswap/UniswapConfig.sol:[843] \u2014 UniswapConfig.getTokenConfig(uint256).priceSource (src/c0/contracts/Uniswap/UniswapConfig.sol#843) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/contracts/Uniswap/UniswapConfig.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/contracts/Uniswap/UniswapConfig.sol:[846] \u2014 UniswapConfig.getTokenConfig(uint256).reporter (src/c0/contracts/Uniswap/UniswapConfig.sol#846) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/contracts/Uniswap/UniswapConfig.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/contracts/Uniswap/UniswapConfig.sol:[842] \u2014 UniswapConfig.getTokenConfig(uint256).baseUnit (src/c0/contracts/Uniswap/UniswapConfig.sol#842) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/contracts/Uniswap/UniswapConfig.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/contracts/Uniswap/UniswapConfig.sol:[649] \u2014 UniswapConfig.constructor(UniswapConfig.TokenConfig[]).isUniswapReversed_ (src/c0/contracts/Uniswap/UniswapConfig.sol#649) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/contracts/Uniswap/UniswapConfig.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/contracts/Uniswap/UniswapConfig.sol:[841] \u2014 UniswapConfig.getTokenConfig(uint256).symbolHash (src/c0/contracts/Uniswap/UniswapConfig.sol#841) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/contracts/Uniswap/UniswapConfig.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/contracts/Uniswap/UniswapConfig.sol:[844] \u2014 UniswapConfig.getTokenConfig(uint256).fixedPrice (src/c0/contracts/Uniswap/UniswapConfig.sol#844) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/contracts/Uniswap/UniswapConfig.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/contracts/Uniswap/UniswapConfig.sol:[839] \u2014 UniswapConfig.getTokenConfig(uint256).cToken (src/c0/contracts/Uniswap/UniswapConfig.sol#839) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/contracts/Uniswap/UniswapConfig.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/contracts/Uniswap/UniswapConfig.sol:[840] \u2014 UniswapConfig.getTokenConfig(uint256).underlying (src/c0/contracts/Uniswap/UniswapConfig.sol#840) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/contracts/Uniswap/UniswapAnchoredView.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/Uniswap/UniswapAnchoredView.sol:[257, 258, 259, 260] \u2014 UniswapAnchoredView.getUniswapTwap(UniswapConfig.TokenConfig) (src/c0/contracts/Uniswap/UniswapAnchoredView.sol#257-302) ignores return value by (tickCumulatives,None) = IUniswapV3Pool(config.uniswapMarket).observe(secondsAgos) (src/c0/cont"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 31.667,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

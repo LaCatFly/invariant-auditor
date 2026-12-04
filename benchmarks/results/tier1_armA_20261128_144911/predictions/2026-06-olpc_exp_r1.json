@@ -1,0 +1,75 @@
+{
+  "unit_id": "2026-06-olpc_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/OLPCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/OLPCToken.sol:[1494, 1495, 1496, 1497] \u2014 OLPCToken.burnSwap() (src/c0/OLPCToken.sol#1494-1517) performs a multiplication on the result of a division:\n\t- balance = (balance * deflationRate) / BASE_PERCENT (src/c0/OLPCToken.sol#1504)\n\t- distributeBalance = (shareRate * balance) / BA"
+    },
+    {
+      "contract": "src/c0/OLPCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/OLPCToken.sol:[1520, 1521, 1522] \u2014 OLPCToken._hour4Start(uint256) (src/c0/OLPCToken.sol#1520-1522) performs a multiplication on the result of a division:\n\t- (ts / WINDOW_TIME) * WINDOW_TIME (src/c0/OLPCToken.sol#1521)"
+    },
+    {
+      "contract": "src/c0/OLPCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/OLPCToken.sol:[1726, 1727, 1728, 1729] \u2014 OLPCToken.setIsBurnSwap(bool) (src/c0/OLPCToken.sol#1726-1732) performs a multiplication on the result of a division:\n\t- lastBurnSwapPairTime = (block.timestamp / COOLDOWN) * COOLDOWN (src/c0/OLPCToken.sol#1729)"
+    },
+    {
+      "contract": "src/c0/OLPCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/OLPCToken.sol:[1566, 1567, 1568, 1569] \u2014 OLPCToken.updateHourlyLow(uint256) (src/c0/OLPCToken.sol#1566-1587) uses a dangerous strict equality:\n\t- curHour == lastPriceHourStart (src/c0/OLPCToken.sol#1569)"
+    },
+    {
+      "contract": "src/c0/OLPCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/OLPCToken.sol:[1377, 1378, 1379, 1380] \u2014 OLPCToken.approveToken(address[],address,uint256) (src/c0/OLPCToken.sol#1377-1385) ignores return value by ERC20(token[i]).approve(spender,amount) (src/c0/OLPCToken.sol#1383)"
+    },
+    {
+      "contract": "src/c0/OLPCToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/OLPCToken.sol:[1533, 1534, 1535, 1536] \u2014 OLPCToken.getCurrentPrice(address,address) (src/c0/OLPCToken.sol#1533-1552) ignores return value by (r0,r1,None) = IPancakePair(pair).getReserves() (src/c0/OLPCToken.sol#1541)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.003,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

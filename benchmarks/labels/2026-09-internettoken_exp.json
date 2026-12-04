@@ -1,0 +1,14 @@
+{
+  "unit_id": "2026-09-internettoken_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "base",
+  "year_stratum": "2026",
+  "label_status": "verified_exploit",
+  "root_contract": "0x6b82fDFC0344Bd76d5Cb58BC24D0FfE947975516",
+  "root_contract_name": "Convertor",
+  "root_function": "CAUSE",
+  "mechanism_class": "proxy_storage_collision",
+  "proof_class": "LIVENESS_FREEZE",
+  "raw_excerpt": "ROOT CAUSE (confirmed line-by-line against the deployed verified source, not just the alert): 0 path ### Lost: 35,380.154566 USDC net (two byte-identical acceptOffer calls each paid out 35,486.935717 USDC from escrow; funded via a UniV2 flash swap, repaid 35,593.716868 USDC) ```sh forge test --contracts src/test/2026-09/DoinGud_exp.",
+  "human_spotcheck_status": "pending"
+}

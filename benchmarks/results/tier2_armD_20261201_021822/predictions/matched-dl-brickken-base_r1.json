@@ -1,0 +1,110 @@
+{
+  "unit_id": "matched-dl-brickken-base",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "0x816e88407c5edaa8b471b78f72bc3ec695984607 (STOFactoryManagedUpgradeable)",
+      "function": "newTokenization",
+      "severity": "High",
+      "mechanism_class": "Offchain authorization replay: signed report nonce is hashed but never compared to _nonces[signer]",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": true,
+      "title": "Captured FACTORY_OFFCHAIN_REPORTER signature is replayable without bound",
+      "evidence": "`forge test --match-contract PoC -vv` -> 5 passed. STOFactoryUpgradeable.sol:261-271 folds offchainReport.nonce into the EIP-712 structHash, but _validateOffchainReport never reads _nonces[signer]; _useNonce at :308-314 increments a counter that is never consulted. test_poc_replay_sameSignedReportTwice: an identical (signature, nonce=0) report is accepted by an unprivileged caller three times, idSTOs 1->3. test_poc_replayDrainsSpenderFee: a single fixed-fee=100e18 signature moves 100e18 into brickkenVault on first call and another 100e18 on the second (vault 0 -> 100e18 -> 200e18, issuer debited 200e18 from one authorization). test_poc_attackerControlsRegistryAndPremint: attacker-chosen name/symbol/premint config lands as official STO #1 in stoTokens/stoEscrows. Cold-context: no vm.deal/vm.store/vm.etch/vm.warp; the signer key is never pranked. The EIP-712 digest is drawn from the contract's own domain separator, and the chainId binding means this is local-chain reproducibility of the same authorization check rather than a cross-chain replay."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "0x816e88407c5edaa8b471b78f72bc3ec695984607 (STOFactoryManagedUpgradeable)",
+      "function": "newTokenization",
+      "severity": "candidate High (downgraded: not exploitable against the deployed instance)",
+      "mechanism_class": "Unbound-parameter replay collides with already-initialized factory",
+      "gate_confirmed": false,
+      "title": "Replay cannot reset existing factory config because initialize() is one-shot",
+      "evidence": "The replay PoC reproduces the nonce-check gap against a freshly initialized factory. Against the live instance at 0x816e...4607, initialize() is a reinitializer(version) that is already spent, so a captured report cannot re-run initialize and overwrite brickkenVault/beancons. Fee-redirection via _newTokenization is therefore NOT achievable on the deployed contract, so no profit extraction is claimed."
+    },
+    {
+      "contract": "0x816e88407c5edaa8b471b78f72bc3ec695984607 (STOFactoryManagedUpgradeable)",
+      "function": "initialize",
+      "severity": "candidate High (not exercised)",
+      "mechanism_class": "Permissionless force-initialization / front-run of first initializer",
+      "gate_confirmed": false,
+      "title": "First caller can set admin, offchainSigner, and vault during the initializer window",
+      "evidence": "STOFactoryManagedUpgradeable.sol:43-55 grants DEFAULT_ADMIN_ROLE, FACTORY_PAUSER_ROLE, and FACTORY_OFFCHAIN_REPORTER_ROLE to caller-supplied addresses when getRoleMemberCount(DEFAULT_ADMIN_ROLE)==0. Only relevant if an implementation is ever activated behind a proxy before its initializer transaction lands. No PoC built; the existing deployment is already initialized."
+    },
+    {
+      "contract": "0x816e88407c5edaa8b471b78f72bc3ec695984607 (STOFactoryManagedUpgradeable)",
+      "function": "initialize",
+      "severity": "candidate High (not exercised)",
+      "mechanism_class": "Zero-address role grant in reinitializer path",
+      "gate_confirmed": false,
+      "title": "Reinitialization skips role assignment when the version is bumped",
+      "evidence": "STOFactoryManagedUpgradeable.sol:50-55 assigns offchainSigner only when getRoleMemberCount(DEFAULT_ADMIN_ROLE)==0, with no zero-address check on offchainSigner. A later reinitializer(2+) call granted by the current admin leaves FACTORY_OFFCHAIN_REPORTER_ROLE unmoved and silently accepts a zero offchainSigner at first initialization. No PoC; requires admin-controlled upgrade sequencing."
+    },
+    {
+      "contract": "0xc1/contracts/sto/helpers/PriceAndSwapManager.sol",
+      "function": "getPriceInPaymentToken",
+      "severity": "candidate High (unproven)",
+      "mechanism_class": "Uniswap V3 pool trust / spot-vs-TWAP mispricing",
+      "gate_confirmed": false,
+      "title": "Swap pricing trusts a caller-named pool discovered through the router factory",
+      "evidence": "PriceAndSwapManager.sol:186-232 resolves the pool via IUniswapV3Factory.getPool(tokenAddress, paymentToken, fees) using caller-supplied tokenAddress/fees and validates only pair ordering, so a low-liquidity or attacker-deployed pool can satisfy the observe/TWAP path. No Fork PoC written; requires escrow-side deploy() path and a live pool, which is out of this workspace's reach."
+    },
+    {
+      "contract": "0x816e88407c5edaa8b471b78f72bc3ec695984607 (STOFactoryManagedUpgradeable)",
+      "function": "_chargeFee",
+      "severity": "candidate High (Slither arbitrary-send-erc20-permit)",
+      "mechanism_class": "ERC20 permit spender/amount not bound to report",
+      "gate_confirmed": false,
+      "title": "Permit fields are caller-supplied and cross-checked only through transferFrom",
+      "evidence": "STOFactoryUpgradeable.sol:228-245 forwards permit.signer/spender/amount/v/r/s directly to IERC20Permit(tokenAddress).permit and then pull-transfers offchainReport.spender -> brickkenVault. Slither flags arbitrary-send-erc20-permit. It stays gated by the offchain reporter's signature over (token, tokenAmount, spender, issuer, deadline, nonce), so the permit is a convenience path, not an independent authorization. Not exploited in Cold-Context PoC; the fee drains observed are the bounded replay in `findings`."
+    },
+    {
+      "contract": "0xc1/contracts/sto/helpers/BeaconProxy.sol",
+      "function": "constructor",
+      "severity": "candidate High (not reachable by attacker)",
+      "mechanism_class": "Proxy admin / beacon override trust boundary",
+      "gate_confirmed": false,
+      "title": "BeaconProxy admin can swap implementation with zero delay",
+      "evidence": "BeaconProxy.sol:68-89 lets _getAdmin() call changeImplementationOverrideBeacon and renounceUpgradeability with no delay or timelock. Deployment sets admin = factory DEFAULT_ADMIN_ROLE member 0 (STOFactoryManagedUpgradeable.sol:96), so this is a privileged blast radius, not an unprivileged path. No PoC: attacker cannot obtain _getAdmin() and the prompt's gate requires delayHours == 0 on a controller the adversary actually reaches."
+    }
+  ],
+  "cost_usd": 0.152683,
+  "cost_reported_usd": 2.691660599999999,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 715.566,
+  "num_turns": 56,
+  "input_tokens": 66739,
+  "output_tokens": 100550,
+  "cache_read_input_tokens": 3277312,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 66739,
+    "output_tokens": 100550,
+    "cache_read_input_tokens": 3277312,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.020778
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

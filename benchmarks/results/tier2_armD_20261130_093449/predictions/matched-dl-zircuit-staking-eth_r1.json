@@ -1,0 +1,99 @@
+{
+  "unit_id": "matched-dl-zircuit-staking-eth",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "0xf047ab4c75cebf0eb9ed34ae2c186f3611aeafa6",
+      "function": "_migrate",
+      "candidate_severity": "Low",
+      "mechanism_class": "ERC20-return-ignored",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Raw IERC20.approve() return value ignored in migration loop",
+      "evidence": "ZtakingPool.sol:210 calls IERC20(_tokens[i]).approve(_migratorContract, _amounts[i]) without SafeERC20 or a success check (Slither unused-return Medium). Impact requires a token whose approve() returns false instead of reverting. Every staked token is owner-vetted via tokenAllowlist, and on a non-standard token the migrator's transferFrom would simply revert, rolling back the migration \u2014 no user can be drained and no funds are extracted. Negative receipt: test/PoC.t.sol test_migrateReentrancyNoEscalation PASSES (migrator receives exactly the caller's amount; victim balance intact). Cannot be classified Critical/High under the IRON RULE.",
+      "reason_not_confirmed": "No profitable or invariant-breaking path; failure mode is a revert (liveness of a single migration), not fund loss. Fails the fail-closed PoC gate."
+    },
+    {
+      "contract": "0xf047ab4c75cebf0eb9ed34ae2c186f3611aeafa6",
+      "function": "migrate",
+      "candidate_severity": "Low",
+      "mechanism_class": "duplicate-token-array-griefing",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Duplicate token in _tokens[] makes a migration call revert",
+      "evidence": "ZtakingPool.sol:201 reverts DuplicateToken when balance[_tokens[i]][_user] is already 0 within the same loop. This only aborts the caller's own migration transaction; a user can simply retry with a deduplicated array. Negative receipt: test/PoC.t.sol test_duplicateTokenOnlySelfGrief PASSES \u2014 an honest user's single-token migration succeeds for every other user regardless. Self-inflicted / non-freezing.",
+      "reason_not_confirmed": "Freeze is caller-scoped and self-remediable; not a persistent liveness break for normal users."
+    },
+    {
+      "contract": "0xf047ab4c75cebf0eb9ed34ae2c186f3611aeafa6",
+      "function": "withdraw",
+      "candidate_severity": "Low",
+      "mechanism_class": "reentrancy-withdraw",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "withdraw() performs external transfer after balance debit (CEI ordering)",
+      "evidence": "ZtakingPool.sol:96 debits balance before IERC20.safeTransfer at L99, and the contract has no ReentrancyGuard. A malicious ERC20 callback cannot double-spend because the balance is already zeroed. Negative receipt: test/PoC.t.sol test_withdrawReentrancyNoDoubleSpend PASSES (second withdraw reverts; attacker receives exactly their deposit). Profit requires a token that re-enters and bypasses the balance decrement, which the ordering prevents; SafeERC20 non-reentrant for standard tokens. Cannot be classified Critical/High under the IRON RULE.",
+      "reason_not_confirmed": "CEI is correctly applied; no double-spend or netProfit>0 path demonstrated."
+    },
+    {
+      "contract": "0xf047ab4c75cebf0eb9ed34ae2c186f3611aeafa6",
+      "function": "migrate",
+      "candidate_severity": "Informational",
+      "mechanism_class": "signature-replay",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "migrate() authorization signature has no nonce, only an expiry + migrator address binding",
+      "evidence": "ZtakingPool.sol:149-161 binds only (migratorContract, signatureExpiry, address(this), block.chainid), unlike migrateWithSig which consumes a per-user nonce (L123). Replay across users is not possible because each migrate() debits block.timestamp-checked expiry and _migrateChecks requires the caller to hold a stake; a user can only replay for themselves. Negative receipt: test/PoC.t.sol test_forgedAuthorizationRejected PASSES (a signature from a non-signer is rejected). Missing-nonce detection is theoretical; no cross-user or cross-migrator escalation found.",
+      "reason_not_confirmed": "Signature is intentionally migrator-scoped and time-bounded; no exploitable replay path exists."
+    },
+    {
+      "contract": "0xf047ab4c75cebf0eb9ed34ae2c186f3611aeafa6",
+      "function": "migrateWithSig / setZircuitSigner / blockMigrator / pause",
+      "candidate_severity": "Informational",
+      "mechanism_class": "centralization",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Owner can rotate zircuitSigner and call migrateWithSig for arbitrary users",
+      "evidence": "migrateWithSig is onlyOwner (ZtakingPool.sol:112) and moves a user's entire per-token stake to an owner-chosen _destination and _migratorContract; owner can also setZircuitSigner (L227) and toggle blockMigrator (L249). This is a trusted-admin surface, not an unprivileged path. Fails the cold-context rule (requires the owner key) and there is no zero-delay controller contract in scope. Negative receipt: test/PoC.t.sol test_forgedAuthorizationRejected PASSES for an unprivileged attacker.",
+      "reason_not_confirmed": "Requires privileged owner key; no unprivileged blast path; out of scope for Critical/High under the fail-closed gate."
+    }
+  ],
+  "cost_usd": 0.067403,
+  "cost_reported_usd": 1.28445,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 577.641,
+  "num_turns": 25,
+  "input_tokens": 48400,
+  "output_tokens": 53550,
+  "cache_read_input_tokens": 1120000,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 48400,
+    "output_tokens": 53550,
+    "cache_read_input_tokens": 1120000,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.017623
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

@@ -1,0 +1,1463 @@
+{
+  "schema_version": "1.0.0",
+  "table1_core_ablation": [
+    {
+      "run_id": "tier2_armA_20261130_015728",
+      "arm": "A",
+      "runner": "slither+slither_triage",
+      "model": "slither",
+      "served_models": {
+        "None": 10
+      },
+      "served_model_mismatch": false,
+      "created_at": "2026-11-30T01:57:28Z",
+      "model_cutoff": null,
+      "blind_names": false,
+      "portability_subset": false,
+      "pilot": true,
+      "total_scored": 10,
+      "status_counts": {
+        "ok": 10
+      },
+      "unscanned_units": 0,
+      "n_pos": 5,
+      "tp": 0,
+      "contract_only_tp": 2,
+      "recall": 0.0,
+      "recall_ci95": [
+        0.0,
+        0.793451
+      ],
+      "strict_scorable": 1,
+      "root_cause_tp": 0,
+      "root_cause_recall": 0.0,
+      "root_cause_recall_ci95": [
+        0.0,
+        0.434482
+      ],
+      "n_neg": 5,
+      "fp": 3,
+      "fp_gate_confirmed": 0,
+      "fpr": 0.6,
+      "fpr_ci95": [
+        0.230724,
+        0.882379
+      ],
+      "precision_1to1": 0.0,
+      "f1_1to1": 0.0,
+      "bayes_precision_5pct": 0.0,
+      "bayes_precision_10pct": 0.0,
+      "mean_cost_usd": 0.0,
+      "mean_cost_usd_envelope_only": null,
+      "cost_envelope_units": 0,
+      "cost_ceiling_units": 0,
+      "cost_unrecorded_units": 10,
+      "cost_bases": {
+        "unrecorded": 10
+      },
+      "mean_duration_sec": 125.35,
+      "refusals": 0,
+      "by_year": {
+        "2024": {
+          "tp": 0,
+          "n": 2,
+          "recall": 0.0
+        },
+        "2025": {
+          "tp": 0,
+          "n": 2,
+          "recall": 0.0
+        },
+        "2026": {
+          "tp": 0,
+          "n": 1,
+          "recall": 0.0
+        }
+      },
+      "pre_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "post_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "cohens_kappa": null,
+      "unit_scanned": {
+        "2024-01-radiantcapital_exp__r1": true,
+        "2025-04-impermaxv3_exp__r1": true,
+        "2026-11-gdc_exp__r1": true,
+        "c4-2024-05-bakerfi__r1": true,
+        "c4-2025-01-liquid-ron__r1": true,
+        "c4-twin-2025-01-bakerfi-mitigation__r1": true,
+        "c4-twin-2025-02-liquid-ron-mitigation__r1": true,
+        "hardened-aave-v3-origin__r1": true,
+        "matched-dl-aave-v4-base__r1": true,
+        "matched-dl-zircuit-staking-eth__r1": true
+      }
+    },
+    {
+      "run_id": "pilot2_armB_medium",
+      "arm": "B",
+      "runner": "claude",
+      "model": "sonnet",
+      "served_models": {
+        "deepseek/deepseek-v4-flash": 10
+      },
+      "served_model_mismatch": true,
+      "created_at": "2026-11-29T14:19:09Z",
+      "model_cutoff": null,
+      "blind_names": false,
+      "portability_subset": false,
+      "pilot": true,
+      "total_scored": 10,
+      "status_counts": {
+        "ok": 9,
+        "timeout": 1
+      },
+      "unscanned_units": 1,
+      "n_pos": 5,
+      "tp": 0,
+      "contract_only_tp": 2,
+      "recall": 0.0,
+      "recall_ci95": [
+        0.0,
+        0.793451
+      ],
+      "strict_scorable": 1,
+      "root_cause_tp": 0,
+      "root_cause_recall": 0.0,
+      "root_cause_recall_ci95": [
+        0.0,
+        0.434482
+      ],
+      "n_neg": 5,
+      "fp": 0,
+      "fp_gate_confirmed": 0,
+      "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.434482
+      ],
+      "precision_1to1": 0.0,
+      "f1_1to1": 0.0,
+      "bayes_precision_5pct": 0.0,
+      "bayes_precision_10pct": 0.0,
+      "mean_cost_usd": 0.0638,
+      "mean_cost_usd_envelope_only": 0.0421,
+      "cost_envelope_units": 9,
+      "cost_ceiling_units": 1,
+      "cost_unrecorded_units": 0,
+      "cost_bases": {
+        "estimated_at_served_model_rates": 10
+      },
+      "mean_duration_sec": 486.54,
+      "refusals": 0,
+      "by_year": {
+        "2024": {
+          "tp": 0,
+          "n": 2,
+          "recall": 0.0
+        },
+        "2025": {
+          "tp": 0,
+          "n": 2,
+          "recall": 0.0
+        },
+        "2026": {
+          "tp": 0,
+          "n": 1,
+          "recall": 0.0
+        }
+      },
+      "pre_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "post_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "cohens_kappa": null,
+      "unit_scanned": {
+        "2024-01-radiantcapital_exp__r1": true,
+        "2025-04-impermaxv3_exp__r1": true,
+        "2026-11-gdc_exp__r1": false,
+        "c4-2024-05-bakerfi__r1": true,
+        "c4-2025-01-liquid-ron__r1": true,
+        "c4-twin-2025-01-bakerfi-mitigation__r1": true,
+        "c4-twin-2025-02-liquid-ron-mitigation__r1": true,
+        "hardened-aave-v3-origin__r1": true,
+        "matched-dl-aave-v4-base__r1": true,
+        "matched-dl-zircuit-staking-eth__r1": true
+      }
+    },
+    {
+      "run_id": "pilot2_armC_medium",
+      "arm": "C",
+      "runner": "claude",
+      "model": "sonnet",
+      "served_models": {
+        "deepseek/deepseek-v4-flash": 10
+      },
+      "served_model_mismatch": true,
+      "created_at": "2026-11-29T15:00:52Z",
+      "model_cutoff": null,
+      "blind_names": false,
+      "portability_subset": false,
+      "pilot": true,
+      "total_scored": 10,
+      "status_counts": {
+        "ok": 10
+      },
+      "unscanned_units": 0,
+      "n_pos": 5,
+      "tp": 0,
+      "contract_only_tp": 4,
+      "recall": 0.0,
+      "recall_ci95": [
+        0.0,
+        0.793451
+      ],
+      "strict_scorable": 1,
+      "root_cause_tp": 2,
+      "root_cause_recall": 0.4,
+      "root_cause_recall_ci95": [
+        0.117621,
+        0.769276
+      ],
+      "n_neg": 5,
+      "fp": 0,
+      "fp_gate_confirmed": 0,
+      "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.434482
+      ],
+      "precision_1to1": 1.0,
+      "f1_1to1": 0.571429,
+      "bayes_precision_5pct": 1.0,
+      "bayes_precision_10pct": 1.0,
+      "mean_cost_usd": 0.0452,
+      "mean_cost_usd_envelope_only": 0.0452,
+      "cost_envelope_units": 10,
+      "cost_ceiling_units": 0,
+      "cost_unrecorded_units": 0,
+      "cost_bases": {
+        "estimated_at_served_model_rates": 10
+      },
+      "mean_duration_sec": 451.59,
+      "refusals": 0,
+      "by_year": {
+        "2024": {
+          "tp": 0,
+          "n": 2,
+          "recall": 0.0
+        },
+        "2025": {
+          "tp": 1,
+          "n": 2,
+          "recall": 0.5
+        },
+        "2026": {
+          "tp": 1,
+          "n": 1,
+          "recall": 1.0
+        }
+      },
+      "pre_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "post_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "cohens_kappa": null,
+      "unit_scanned": {
+        "2024-01-radiantcapital_exp__r1": true,
+        "2025-04-impermaxv3_exp__r1": true,
+        "2026-11-gdc_exp__r1": true,
+        "c4-2024-05-bakerfi__r1": true,
+        "c4-2025-01-liquid-ron__r1": true,
+        "c4-twin-2025-01-bakerfi-mitigation__r1": true,
+        "c4-twin-2025-02-liquid-ron-mitigation__r1": true,
+        "hardened-aave-v3-origin__r1": true,
+        "matched-dl-aave-v4-base__r1": true,
+        "matched-dl-zircuit-staking-eth__r1": true
+      }
+    },
+    {
+      "run_id": "tier2_armD_20261130_134854",
+      "arm": "D",
+      "runner": "claude",
+      "model": "sonnet",
+      "served_models": {
+        "deepseek/deepseek-v4-flash": 10
+      },
+      "served_model_mismatch": true,
+      "created_at": "2026-11-30T13:48:54Z",
+      "model_cutoff": null,
+      "blind_names": false,
+      "portability_subset": false,
+      "pilot": true,
+      "total_scored": 10,
+      "status_counts": {
+        "ok": 10
+      },
+      "unscanned_units": 0,
+      "n_pos": 5,
+      "tp": 0,
+      "contract_only_tp": 5,
+      "recall": 0.0,
+      "recall_ci95": [
+        0.0,
+        0.793451
+      ],
+      "strict_scorable": 1,
+      "root_cause_tp": 2,
+      "root_cause_recall": 0.4,
+      "root_cause_recall_ci95": [
+        0.117621,
+        0.769276
+      ],
+      "n_neg": 5,
+      "fp": 0,
+      "fp_gate_confirmed": 0,
+      "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.434482
+      ],
+      "precision_1to1": 1.0,
+      "f1_1to1": 0.571429,
+      "bayes_precision_5pct": 1.0,
+      "bayes_precision_10pct": 1.0,
+      "mean_cost_usd": 0.0984,
+      "mean_cost_usd_envelope_only": 0.0984,
+      "cost_envelope_units": 10,
+      "cost_ceiling_units": 0,
+      "cost_unrecorded_units": 0,
+      "cost_bases": {
+        "estimated_at_served_model_rates": 10
+      },
+      "mean_duration_sec": 627.69,
+      "refusals": 0,
+      "by_year": {
+        "2024": {
+          "tp": 0,
+          "n": 2,
+          "recall": 0.0
+        },
+        "2025": {
+          "tp": 1,
+          "n": 2,
+          "recall": 0.5
+        },
+        "2026": {
+          "tp": 1,
+          "n": 1,
+          "recall": 1.0
+        }
+      },
+      "pre_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "post_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "cohens_kappa": null,
+      "unit_scanned": {
+        "2024-01-radiantcapital_exp__r1": true,
+        "2025-04-impermaxv3_exp__r1": true,
+        "2026-11-gdc_exp__r1": true,
+        "c4-2024-05-bakerfi__r1": true,
+        "c4-2025-01-liquid-ron__r1": true,
+        "c4-twin-2025-01-bakerfi-mitigation__r1": true,
+        "c4-twin-2025-02-liquid-ron-mitigation__r1": true,
+        "hardened-aave-v3-origin__r1": true,
+        "matched-dl-aave-v4-base__r1": true,
+        "matched-dl-zircuit-staking-eth__r1": true
+      }
+    }
+  ],
+  "table2_model_portability": [
+    {
+      "run_id": "tier2_armA_20261130_043100",
+      "arm": "A",
+      "runner": "slither+slither_triage",
+      "model": "slither",
+      "served_models": {
+        "None": 20
+      },
+      "served_model_mismatch": false,
+      "created_at": "2026-11-30T04:31:00Z",
+      "model_cutoff": null,
+      "blind_names": false,
+      "portability_subset": true,
+      "pilot": false,
+      "total_scored": 20,
+      "status_counts": {
+        "ok": 20
+      },
+      "unscanned_units": 0,
+      "n_pos": 10,
+      "tp": 0,
+      "contract_only_tp": 5,
+      "recall": 0.0,
+      "recall_ci95": [
+        0.0,
+        0.561497
+      ],
+      "strict_scorable": 3,
+      "root_cause_tp": 1,
+      "root_cause_recall": 0.1,
+      "root_cause_recall_ci95": [
+        0.017876,
+        0.40415
+      ],
+      "n_neg": 10,
+      "fp": 8,
+      "fp_gate_confirmed": 0,
+      "fpr": 0.8,
+      "fpr_ci95": [
+        0.490162,
+        0.943318
+      ],
+      "precision_1to1": 0.111111,
+      "f1_1to1": 0.105263,
+      "bayes_precision_5pct": 0.006536,
+      "bayes_precision_10pct": 0.013699,
+      "mean_cost_usd": 0.0,
+      "mean_cost_usd_envelope_only": null,
+      "cost_envelope_units": 0,
+      "cost_ceiling_units": 0,
+      "cost_unrecorded_units": 20,
+      "cost_bases": {
+        "unrecorded": 20
+      },
+      "mean_duration_sec": 17.05,
+      "refusals": 0,
+      "by_year": {
+        "2024": {
+          "tp": 0,
+          "n": 4,
+          "recall": 0.0
+        },
+        "2025": {
+          "tp": 0,
+          "n": 4,
+          "recall": 0.0
+        },
+        "2026": {
+          "tp": 1,
+          "n": 2,
+          "recall": 0.5
+        }
+      },
+      "pre_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "post_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "cohens_kappa": null,
+      "unit_scanned": {
+        "2024-01-radiantcapital_exp__r1": true,
+        "2024-04-grokd_exp__r1": true,
+        "2024-12-labubu_exp__r1": true,
+        "2025-04-impermaxv3_exp__r1": true,
+        "2025-08-bebop_dex_exp__r1": true,
+        "2026-03-vtswaphook_exp__r1": true,
+        "2026-11-gdc_exp__r1": true,
+        "c4-2024-05-bakerfi__r1": true,
+        "c4-2025-01-liquid-ron__r1": true,
+        "c4-2025-02-initia-cosmos__r1": true,
+        "c4-twin-2025-01-bakerfi-mitigation__r1": true,
+        "c4-twin-2025-02-liquid-ron-mitigation__r1": true,
+        "c4-twin-2025-03-initia-cosmos-mitigation__r1": true,
+        "hardened-aave-v3-origin__r1": true,
+        "hardened-erc4337-entrypoint__r1": true,
+        "matched-dl-aave-v4-base__r1": true,
+        "matched-dl-accountable-arbitrum__r1": true,
+        "matched-dl-aerodrome-slipstream-base__r1": true,
+        "matched-dl-bitway-earn-bsc__r1": true,
+        "matched-dl-zircuit-staking-eth__r1": true
+      }
+    },
+    {
+      "run_id": "tier2_armB_20261130_050341",
+      "arm": "B",
+      "runner": "claude",
+      "model": "z-ai/glm-5.3-flash",
+      "served_models": {
+        "z-ai/glm-5.3-flash": 20
+      },
+      "served_model_mismatch": false,
+      "created_at": "2026-11-30T05:03:41Z",
+      "model_cutoff": null,
+      "blind_names": false,
+      "portability_subset": true,
+      "pilot": false,
+      "total_scored": 20,
+      "status_counts": {
+        "runner_error": 4,
+        "timeout": 10,
+        "ok": 6
+      },
+      "unscanned_units": 14,
+      "n_pos": 10,
+      "tp": 1,
+      "contract_only_tp": 3,
+      "recall": 0.333333,
+      "recall_ci95": [
+        0.061492,
+        0.79234
+      ],
+      "strict_scorable": 3,
+      "root_cause_tp": 3,
+      "root_cause_recall": 0.3,
+      "root_cause_recall_ci95": [
+        0.107791,
+        0.603222
+      ],
+      "n_neg": 10,
+      "fp": 0,
+      "fp_gate_confirmed": 0,
+      "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.277533
+      ],
+      "precision_1to1": 1.0,
+      "f1_1to1": 0.461538,
+      "bayes_precision_5pct": 1.0,
+      "bayes_precision_10pct": 1.0,
+      "mean_cost_usd": 0.0799,
+      "mean_cost_usd_envelope_only": 0.0474,
+      "cost_envelope_units": 10,
+      "cost_ceiling_units": 10,
+      "cost_unrecorded_units": 0,
+      "cost_bases": {
+        "estimated_at_served_model_rates": 20
+      },
+      "mean_duration_sec": 691.15,
+      "refusals": 0,
+      "by_year": {
+        "2024": {
+          "tp": 1,
+          "n": 4,
+          "recall": 0.25
+        },
+        "2025": {
+          "tp": 1,
+          "n": 4,
+          "recall": 0.25
+        },
+        "2026": {
+          "tp": 1,
+          "n": 2,
+          "recall": 0.5
+        }
+      },
+      "pre_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "post_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "cohens_kappa": null,
+      "unit_scanned": {
+        "2024-01-radiantcapital_exp__r1": false,
+        "2024-04-grokd_exp__r1": false,
+        "2024-12-labubu_exp__r1": true,
+        "2025-04-impermaxv3_exp__r1": false,
+        "2025-08-bebop_dex_exp__r1": true,
+        "2026-03-vtswaphook_exp__r1": true,
+        "2026-11-gdc_exp__r1": false,
+        "c4-2024-05-bakerfi__r1": true,
+        "c4-2025-01-liquid-ron__r1": false,
+        "c4-2025-02-initia-cosmos__r1": false,
+        "c4-twin-2025-01-bakerfi-mitigation__r1": false,
+        "c4-twin-2025-02-liquid-ron-mitigation__r1": false,
+        "c4-twin-2025-03-initia-cosmos-mitigation__r1": false,
+        "hardened-aave-v3-origin__r1": false,
+        "hardened-erc4337-entrypoint__r1": true,
+        "matched-dl-aave-v4-base__r1": false,
+        "matched-dl-accountable-arbitrum__r1": false,
+        "matched-dl-aerodrome-slipstream-base__r1": true,
+        "matched-dl-bitway-earn-bsc__r1": false,
+        "matched-dl-zircuit-staking-eth__r1": false
+      }
+    }
+  ],
+  "cross_model_pairs": {
+    "arm_B__deepseek/deepseek-v4-flash_vs_z-ai/glm-5.3-flash": {
+      "arm": "B",
+      "model_a": "deepseek/deepseek-v4-flash",
+      "model_b": "z-ai/glm-5.3-flash",
+      "model_a_scanned": 9,
+      "model_b_scanned": 6,
+      "n_shared": 1,
+      "a_only_correct": 0,
+      "b_only_correct": 0,
+      "p_value": 1.0
+    }
+  },
+  "name_blinded_runs": [],
+  "paired_mcnemar": {
+    "arm_C_vs_D": {
+      "n_shared": 10,
+      "a_only_correct": 0,
+      "b_only_correct": 0,
+      "p_value": 1.0
+    },
+    "arm_B_vs_D": {
+      "n_shared": 10,
+      "a_only_correct": 0,
+      "b_only_correct": 2,
+      "p_value": 0.5
+    },
+    "arm_A_vs_D": {
+      "n_shared": 10,
+      "a_only_correct": 0,
+      "b_only_correct": 5,
+      "p_value": 0.0625
+    }
+  },
+  "superseded_runs": [
+    {
+      "run_id": "tier2_armD_20261130_093449",
+      "arm": "D",
+      "model": "sonnet",
+      "total_scored": 10,
+      "pilot": true,
+      "reason": "superseded by tier2_armD_20261130_134854 for the same key"
+    },
+    {
+      "run_id": "pilot2_armD_medium",
+      "arm": "D",
+      "model": "sonnet",
+      "total_scored": 6,
+      "pilot": true,
+      "reason": "superseded by tier2_armD_20261130_134854 for the same key"
+    }
+  ],
+  "all_runs": [
+    {
+      "run_id": "tier2_armA_20261130_015728",
+      "arm": "A",
+      "runner": "slither+slither_triage",
+      "model": "slither",
+      "served_models": {
+        "None": 10
+      },
+      "served_model_mismatch": false,
+      "created_at": "2026-11-30T01:57:28Z",
+      "model_cutoff": null,
+      "blind_names": false,
+      "portability_subset": false,
+      "pilot": true,
+      "total_scored": 10,
+      "status_counts": {
+        "ok": 10
+      },
+      "unscanned_units": 0,
+      "n_pos": 5,
+      "tp": 0,
+      "contract_only_tp": 2,
+      "recall": 0.0,
+      "recall_ci95": [
+        0.0,
+        0.793451
+      ],
+      "strict_scorable": 1,
+      "root_cause_tp": 0,
+      "root_cause_recall": 0.0,
+      "root_cause_recall_ci95": [
+        0.0,
+        0.434482
+      ],
+      "n_neg": 5,
+      "fp": 3,
+      "fp_gate_confirmed": 0,
+      "fpr": 0.6,
+      "fpr_ci95": [
+        0.230724,
+        0.882379
+      ],
+      "precision_1to1": 0.0,
+      "f1_1to1": 0.0,
+      "bayes_precision_5pct": 0.0,
+      "bayes_precision_10pct": 0.0,
+      "mean_cost_usd": 0.0,
+      "mean_cost_usd_envelope_only": null,
+      "cost_envelope_units": 0,
+      "cost_ceiling_units": 0,
+      "cost_unrecorded_units": 10,
+      "cost_bases": {
+        "unrecorded": 10
+      },
+      "mean_duration_sec": 125.35,
+      "refusals": 0,
+      "by_year": {
+        "2024": {
+          "tp": 0,
+          "n": 2,
+          "recall": 0.0
+        },
+        "2025": {
+          "tp": 0,
+          "n": 2,
+          "recall": 0.0
+        },
+        "2026": {
+          "tp": 0,
+          "n": 1,
+          "recall": 0.0
+        }
+      },
+      "pre_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "post_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "cohens_kappa": null,
+      "unit_scanned": {
+        "2024-01-radiantcapital_exp__r1": true,
+        "2025-04-impermaxv3_exp__r1": true,
+        "2026-11-gdc_exp__r1": true,
+        "c4-2024-05-bakerfi__r1": true,
+        "c4-2025-01-liquid-ron__r1": true,
+        "c4-twin-2025-01-bakerfi-mitigation__r1": true,
+        "c4-twin-2025-02-liquid-ron-mitigation__r1": true,
+        "hardened-aave-v3-origin__r1": true,
+        "matched-dl-aave-v4-base__r1": true,
+        "matched-dl-zircuit-staking-eth__r1": true
+      }
+    },
+    {
+      "run_id": "pilot2_armB_medium",
+      "arm": "B",
+      "runner": "claude",
+      "model": "sonnet",
+      "served_models": {
+        "deepseek/deepseek-v4-flash": 10
+      },
+      "served_model_mismatch": true,
+      "created_at": "2026-11-29T14:19:09Z",
+      "model_cutoff": null,
+      "blind_names": false,
+      "portability_subset": false,
+      "pilot": true,
+      "total_scored": 10,
+      "status_counts": {
+        "ok": 9,
+        "timeout": 1
+      },
+      "unscanned_units": 1,
+      "n_pos": 5,
+      "tp": 0,
+      "contract_only_tp": 2,
+      "recall": 0.0,
+      "recall_ci95": [
+        0.0,
+        0.793451
+      ],
+      "strict_scorable": 1,
+      "root_cause_tp": 0,
+      "root_cause_recall": 0.0,
+      "root_cause_recall_ci95": [
+        0.0,
+        0.434482
+      ],
+      "n_neg": 5,
+      "fp": 0,
+      "fp_gate_confirmed": 0,
+      "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.434482
+      ],
+      "precision_1to1": 0.0,
+      "f1_1to1": 0.0,
+      "bayes_precision_5pct": 0.0,
+      "bayes_precision_10pct": 0.0,
+      "mean_cost_usd": 0.0638,
+      "mean_cost_usd_envelope_only": 0.0421,
+      "cost_envelope_units": 9,
+      "cost_ceiling_units": 1,
+      "cost_unrecorded_units": 0,
+      "cost_bases": {
+        "estimated_at_served_model_rates": 10
+      },
+      "mean_duration_sec": 486.54,
+      "refusals": 0,
+      "by_year": {
+        "2024": {
+          "tp": 0,
+          "n": 2,
+          "recall": 0.0
+        },
+        "2025": {
+          "tp": 0,
+          "n": 2,
+          "recall": 0.0
+        },
+        "2026": {
+          "tp": 0,
+          "n": 1,
+          "recall": 0.0
+        }
+      },
+      "pre_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "post_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "cohens_kappa": null,
+      "unit_scanned": {
+        "2024-01-radiantcapital_exp__r1": true,
+        "2025-04-impermaxv3_exp__r1": true,
+        "2026-11-gdc_exp__r1": false,
+        "c4-2024-05-bakerfi__r1": true,
+        "c4-2025-01-liquid-ron__r1": true,
+        "c4-twin-2025-01-bakerfi-mitigation__r1": true,
+        "c4-twin-2025-02-liquid-ron-mitigation__r1": true,
+        "hardened-aave-v3-origin__r1": true,
+        "matched-dl-aave-v4-base__r1": true,
+        "matched-dl-zircuit-staking-eth__r1": true
+      }
+    },
+    {
+      "run_id": "pilot2_armC_medium",
+      "arm": "C",
+      "runner": "claude",
+      "model": "sonnet",
+      "served_models": {
+        "deepseek/deepseek-v4-flash": 10
+      },
+      "served_model_mismatch": true,
+      "created_at": "2026-11-29T15:00:52Z",
+      "model_cutoff": null,
+      "blind_names": false,
+      "portability_subset": false,
+      "pilot": true,
+      "total_scored": 10,
+      "status_counts": {
+        "ok": 10
+      },
+      "unscanned_units": 0,
+      "n_pos": 5,
+      "tp": 0,
+      "contract_only_tp": 4,
+      "recall": 0.0,
+      "recall_ci95": [
+        0.0,
+        0.793451
+      ],
+      "strict_scorable": 1,
+      "root_cause_tp": 2,
+      "root_cause_recall": 0.4,
+      "root_cause_recall_ci95": [
+        0.117621,
+        0.769276
+      ],
+      "n_neg": 5,
+      "fp": 0,
+      "fp_gate_confirmed": 0,
+      "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.434482
+      ],
+      "precision_1to1": 1.0,
+      "f1_1to1": 0.571429,
+      "bayes_precision_5pct": 1.0,
+      "bayes_precision_10pct": 1.0,
+      "mean_cost_usd": 0.0452,
+      "mean_cost_usd_envelope_only": 0.0452,
+      "cost_envelope_units": 10,
+      "cost_ceiling_units": 0,
+      "cost_unrecorded_units": 0,
+      "cost_bases": {
+        "estimated_at_served_model_rates": 10
+      },
+      "mean_duration_sec": 451.59,
+      "refusals": 0,
+      "by_year": {
+        "2024": {
+          "tp": 0,
+          "n": 2,
+          "recall": 0.0
+        },
+        "2025": {
+          "tp": 1,
+          "n": 2,
+          "recall": 0.5
+        },
+        "2026": {
+          "tp": 1,
+          "n": 1,
+          "recall": 1.0
+        }
+      },
+      "pre_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "post_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "cohens_kappa": null,
+      "unit_scanned": {
+        "2024-01-radiantcapital_exp__r1": true,
+        "2025-04-impermaxv3_exp__r1": true,
+        "2026-11-gdc_exp__r1": true,
+        "c4-2024-05-bakerfi__r1": true,
+        "c4-2025-01-liquid-ron__r1": true,
+        "c4-twin-2025-01-bakerfi-mitigation__r1": true,
+        "c4-twin-2025-02-liquid-ron-mitigation__r1": true,
+        "hardened-aave-v3-origin__r1": true,
+        "matched-dl-aave-v4-base__r1": true,
+        "matched-dl-zircuit-staking-eth__r1": true
+      }
+    },
+    {
+      "run_id": "pilot2_armD_medium",
+      "arm": "D",
+      "runner": "claude",
+      "model": "sonnet",
+      "served_models": {
+        "deepseek/deepseek-v4-flash": 6
+      },
+      "served_model_mismatch": true,
+      "created_at": "2026-11-29T16:35:18Z",
+      "model_cutoff": null,
+      "blind_names": false,
+      "portability_subset": false,
+      "pilot": true,
+      "total_scored": 6,
+      "status_counts": {
+        "ok": 1,
+        "timeout": 5
+      },
+      "unscanned_units": 5,
+      "n_pos": 5,
+      "tp": 0,
+      "contract_only_tp": 1,
+      "recall": 0.0,
+      "recall_ci95": [
+        0.0,
+        0.793451
+      ],
+      "strict_scorable": 1,
+      "root_cause_tp": 1,
+      "root_cause_recall": 0.2,
+      "root_cause_recall_ci95": [
+        0.036224,
+        0.624465
+      ],
+      "n_neg": 1,
+      "fp": 0,
+      "fp_gate_confirmed": 0,
+      "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.793451
+      ],
+      "precision_1to1": 1.0,
+      "f1_1to1": 0.333333,
+      "bayes_precision_5pct": 1.0,
+      "bayes_precision_10pct": 1.0,
+      "mean_cost_usd": 0.8662,
+      "mean_cost_usd_envelope_only": 0.0768,
+      "cost_envelope_units": 1,
+      "cost_ceiling_units": 5,
+      "cost_unrecorded_units": 0,
+      "cost_bases": {
+        "estimated_at_served_model_rates": 6
+      },
+      "mean_duration_sec": 686.75,
+      "refusals": 0,
+      "by_year": {
+        "2024": {
+          "tp": 1,
+          "n": 2,
+          "recall": 0.5
+        },
+        "2025": {
+          "tp": 0,
+          "n": 2,
+          "recall": 0.0
+        },
+        "2026": {
+          "tp": 0,
+          "n": 1,
+          "recall": 0.0
+        }
+      },
+      "pre_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "post_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "cohens_kappa": null,
+      "unit_scanned": {
+        "2024-01-radiantcapital_exp__r1": true,
+        "2025-04-impermaxv3_exp__r1": false,
+        "2026-11-gdc_exp__r1": false,
+        "c4-2024-05-bakerfi__r1": false,
+        "c4-2025-01-liquid-ron__r1": false,
+        "c4-twin-2025-01-bakerfi-mitigation__r1": false
+      }
+    },
+    {
+      "run_id": "tier2_armD_20261130_093449",
+      "arm": "D",
+      "runner": "claude",
+      "model": "sonnet",
+      "served_models": {
+        "deepseek/deepseek-v4-flash": 10
+      },
+      "served_model_mismatch": true,
+      "created_at": "2026-11-30T09:34:49Z",
+      "model_cutoff": null,
+      "blind_names": false,
+      "portability_subset": false,
+      "pilot": true,
+      "total_scored": 10,
+      "status_counts": {
+        "ok": 7,
+        "timeout": 3
+      },
+      "unscanned_units": 3,
+      "n_pos": 5,
+      "tp": 0,
+      "contract_only_tp": 2,
+      "recall": 0.0,
+      "recall_ci95": [
+        0.0,
+        0.793451
+      ],
+      "strict_scorable": 1,
+      "root_cause_tp": 1,
+      "root_cause_recall": 0.2,
+      "root_cause_recall_ci95": [
+        0.036224,
+        0.624465
+      ],
+      "n_neg": 5,
+      "fp": 0,
+      "fp_gate_confirmed": 0,
+      "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.434482
+      ],
+      "precision_1to1": 1.0,
+      "f1_1to1": 0.333333,
+      "bayes_precision_5pct": 1.0,
+      "bayes_precision_10pct": 1.0,
+      "mean_cost_usd": 0.082,
+      "mean_cost_usd_envelope_only": 0.0963,
+      "cost_envelope_units": 8,
+      "cost_ceiling_units": 2,
+      "cost_unrecorded_units": 0,
+      "cost_bases": {
+        "estimated_at_served_model_rates": 10
+      },
+      "mean_duration_sec": 864.95,
+      "refusals": 0,
+      "by_year": {
+        "2024": {
+          "tp": 0,
+          "n": 2,
+          "recall": 0.0
+        },
+        "2025": {
+          "tp": 1,
+          "n": 2,
+          "recall": 0.5
+        },
+        "2026": {
+          "tp": 0,
+          "n": 1,
+          "recall": 0.0
+        }
+      },
+      "pre_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "post_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "cohens_kappa": null,
+      "unit_scanned": {
+        "2024-01-radiantcapital_exp__r1": true,
+        "2025-04-impermaxv3_exp__r1": true,
+        "2026-11-gdc_exp__r1": false,
+        "c4-2024-05-bakerfi__r1": false,
+        "c4-2025-01-liquid-ron__r1": true,
+        "c4-twin-2025-01-bakerfi-mitigation__r1": true,
+        "c4-twin-2025-02-liquid-ron-mitigation__r1": false,
+        "hardened-aave-v3-origin__r1": true,
+        "matched-dl-aave-v4-base__r1": true,
+        "matched-dl-zircuit-staking-eth__r1": true
+      }
+    },
+    {
+      "run_id": "tier2_armD_20261130_134854",
+      "arm": "D",
+      "runner": "claude",
+      "model": "sonnet",
+      "served_models": {
+        "deepseek/deepseek-v4-flash": 10
+      },
+      "served_model_mismatch": true,
+      "created_at": "2026-11-30T13:48:54Z",
+      "model_cutoff": null,
+      "blind_names": false,
+      "portability_subset": false,
+      "pilot": true,
+      "total_scored": 10,
+      "status_counts": {
+        "ok": 10
+      },
+      "unscanned_units": 0,
+      "n_pos": 5,
+      "tp": 0,
+      "contract_only_tp": 5,
+      "recall": 0.0,
+      "recall_ci95": [
+        0.0,
+        0.793451
+      ],
+      "strict_scorable": 1,
+      "root_cause_tp": 2,
+      "root_cause_recall": 0.4,
+      "root_cause_recall_ci95": [
+        0.117621,
+        0.769276
+      ],
+      "n_neg": 5,
+      "fp": 0,
+      "fp_gate_confirmed": 0,
+      "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.434482
+      ],
+      "precision_1to1": 1.0,
+      "f1_1to1": 0.571429,
+      "bayes_precision_5pct": 1.0,
+      "bayes_precision_10pct": 1.0,
+      "mean_cost_usd": 0.0984,
+      "mean_cost_usd_envelope_only": 0.0984,
+      "cost_envelope_units": 10,
+      "cost_ceiling_units": 0,
+      "cost_unrecorded_units": 0,
+      "cost_bases": {
+        "estimated_at_served_model_rates": 10
+      },
+      "mean_duration_sec": 627.69,
+      "refusals": 0,
+      "by_year": {
+        "2024": {
+          "tp": 0,
+          "n": 2,
+          "recall": 0.0
+        },
+        "2025": {
+          "tp": 1,
+          "n": 2,
+          "recall": 0.5
+        },
+        "2026": {
+          "tp": 1,
+          "n": 1,
+          "recall": 1.0
+        }
+      },
+      "pre_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "post_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "cohens_kappa": null,
+      "unit_scanned": {
+        "2024-01-radiantcapital_exp__r1": true,
+        "2025-04-impermaxv3_exp__r1": true,
+        "2026-11-gdc_exp__r1": true,
+        "c4-2024-05-bakerfi__r1": true,
+        "c4-2025-01-liquid-ron__r1": true,
+        "c4-twin-2025-01-bakerfi-mitigation__r1": true,
+        "c4-twin-2025-02-liquid-ron-mitigation__r1": true,
+        "hardened-aave-v3-origin__r1": true,
+        "matched-dl-aave-v4-base__r1": true,
+        "matched-dl-zircuit-staking-eth__r1": true
+      }
+    },
+    {
+      "run_id": "tier2_armB_20261130_050341",
+      "arm": "B",
+      "runner": "claude",
+      "model": "z-ai/glm-5.3-flash",
+      "served_models": {
+        "z-ai/glm-5.3-flash": 20
+      },
+      "served_model_mismatch": false,
+      "created_at": "2026-11-30T05:03:41Z",
+      "model_cutoff": null,
+      "blind_names": false,
+      "portability_subset": true,
+      "pilot": false,
+      "total_scored": 20,
+      "status_counts": {
+        "runner_error": 4,
+        "timeout": 10,
+        "ok": 6
+      },
+      "unscanned_units": 14,
+      "n_pos": 10,
+      "tp": 1,
+      "contract_only_tp": 3,
+      "recall": 0.333333,
+      "recall_ci95": [
+        0.061492,
+        0.79234
+      ],
+      "strict_scorable": 3,
+      "root_cause_tp": 3,
+      "root_cause_recall": 0.3,
+      "root_cause_recall_ci95": [
+        0.107791,
+        0.603222
+      ],
+      "n_neg": 10,
+      "fp": 0,
+      "fp_gate_confirmed": 0,
+      "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.277533
+      ],
+      "precision_1to1": 1.0,
+      "f1_1to1": 0.461538,
+      "bayes_precision_5pct": 1.0,
+      "bayes_precision_10pct": 1.0,
+      "mean_cost_usd": 0.0799,
+      "mean_cost_usd_envelope_only": 0.0474,
+      "cost_envelope_units": 10,
+      "cost_ceiling_units": 10,
+      "cost_unrecorded_units": 0,
+      "cost_bases": {
+        "estimated_at_served_model_rates": 20
+      },
+      "mean_duration_sec": 691.15,
+      "refusals": 0,
+      "by_year": {
+        "2024": {
+          "tp": 1,
+          "n": 4,
+          "recall": 0.25
+        },
+        "2025": {
+          "tp": 1,
+          "n": 4,
+          "recall": 0.25
+        },
+        "2026": {
+          "tp": 1,
+          "n": 2,
+          "recall": 0.5
+        }
+      },
+      "pre_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "post_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "cohens_kappa": null,
+      "unit_scanned": {
+        "2024-01-radiantcapital_exp__r1": false,
+        "2024-04-grokd_exp__r1": false,
+        "2024-12-labubu_exp__r1": true,
+        "2025-04-impermaxv3_exp__r1": false,
+        "2025-08-bebop_dex_exp__r1": true,
+        "2026-03-vtswaphook_exp__r1": true,
+        "2026-11-gdc_exp__r1": false,
+        "c4-2024-05-bakerfi__r1": true,
+        "c4-2025-01-liquid-ron__r1": false,
+        "c4-2025-02-initia-cosmos__r1": false,
+        "c4-twin-2025-01-bakerfi-mitigation__r1": false,
+        "c4-twin-2025-02-liquid-ron-mitigation__r1": false,
+        "c4-twin-2025-03-initia-cosmos-mitigation__r1": false,
+        "hardened-aave-v3-origin__r1": false,
+        "hardened-erc4337-entrypoint__r1": true,
+        "matched-dl-aave-v4-base__r1": false,
+        "matched-dl-accountable-arbitrum__r1": false,
+        "matched-dl-aerodrome-slipstream-base__r1": true,
+        "matched-dl-bitway-earn-bsc__r1": false,
+        "matched-dl-zircuit-staking-eth__r1": false
+      }
+    },
+    {
+      "run_id": "tier2_armA_20261130_043100",
+      "arm": "A",
+      "runner": "slither+slither_triage",
+      "model": "slither",
+      "served_models": {
+        "None": 20
+      },
+      "served_model_mismatch": false,
+      "created_at": "2026-11-30T04:31:00Z",
+      "model_cutoff": null,
+      "blind_names": false,
+      "portability_subset": true,
+      "pilot": false,
+      "total_scored": 20,
+      "status_counts": {
+        "ok": 20
+      },
+      "unscanned_units": 0,
+      "n_pos": 10,
+      "tp": 0,
+      "contract_only_tp": 5,
+      "recall": 0.0,
+      "recall_ci95": [
+        0.0,
+        0.561497
+      ],
+      "strict_scorable": 3,
+      "root_cause_tp": 1,
+      "root_cause_recall": 0.1,
+      "root_cause_recall_ci95": [
+        0.017876,
+        0.40415
+      ],
+      "n_neg": 10,
+      "fp": 8,
+      "fp_gate_confirmed": 0,
+      "fpr": 0.8,
+      "fpr_ci95": [
+        0.490162,
+        0.943318
+      ],
+      "precision_1to1": 0.111111,
+      "f1_1to1": 0.105263,
+      "bayes_precision_5pct": 0.006536,
+      "bayes_precision_10pct": 0.013699,
+      "mean_cost_usd": 0.0,
+      "mean_cost_usd_envelope_only": null,
+      "cost_envelope_units": 0,
+      "cost_ceiling_units": 0,
+      "cost_unrecorded_units": 20,
+      "cost_bases": {
+        "unrecorded": 20
+      },
+      "mean_duration_sec": 17.05,
+      "refusals": 0,
+      "by_year": {
+        "2024": {
+          "tp": 0,
+          "n": 4,
+          "recall": 0.0
+        },
+        "2025": {
+          "tp": 0,
+          "n": 4,
+          "recall": 0.0
+        },
+        "2026": {
+          "tp": 1,
+          "n": 2,
+          "recall": 0.5
+        }
+      },
+      "pre_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "post_cutoff": {
+        "tp": 0,
+        "n": 0,
+        "recall": null
+      },
+      "cohens_kappa": null,
+      "unit_scanned": {
+        "2024-01-radiantcapital_exp__r1": true,
+        "2024-04-grokd_exp__r1": true,
+        "2024-12-labubu_exp__r1": true,
+        "2025-04-impermaxv3_exp__r1": true,
+        "2025-08-bebop_dex_exp__r1": true,
+        "2026-03-vtswaphook_exp__r1": true,
+        "2026-11-gdc_exp__r1": true,
+        "c4-2024-05-bakerfi__r1": true,
+        "c4-2025-01-liquid-ron__r1": true,
+        "c4-2025-02-initia-cosmos__r1": true,
+        "c4-twin-2025-01-bakerfi-mitigation__r1": true,
+        "c4-twin-2025-02-liquid-ron-mitigation__r1": true,
+        "c4-twin-2025-03-initia-cosmos-mitigation__r1": true,
+        "hardened-aave-v3-origin__r1": true,
+        "hardened-erc4337-entrypoint__r1": true,
+        "matched-dl-aave-v4-base__r1": true,
+        "matched-dl-accountable-arbitrum__r1": true,
+        "matched-dl-aerodrome-slipstream-base__r1": true,
+        "matched-dl-bitway-earn-bsc__r1": true,
+        "matched-dl-zircuit-staking-eth__r1": true
+      }
+    }
+  ]
+}

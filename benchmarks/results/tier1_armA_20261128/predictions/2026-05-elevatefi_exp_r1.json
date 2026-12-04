@@ -1,0 +1,255 @@
+{
+  "unit_id": "2026-05-elevatefi_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/Staking_Implementation.sol:[929] \u2014 Staking_Implementation.daiLocks (src/c0/Staking_Implementation.sol#929) is never initialized. It is used in:\n\t- Staking_Implementation.viewDaiLockSummary(address) (src/c0/Staking_Implementation.sol#2344-2355)"
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/Staking_Implementation.sol:[974] \u2014 Staking_Implementation.oracle (src/c0/Staking_Implementation.sol#974) is never initialized. It is used in:\n\t- Staking_Implementation.viewActiveTeamStake(address) (src/c0/Staking_Implementation.sol#1463-1465)\n\t- Staking_Implementation.curren"
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/Staking_Implementation.sol:[1019] \u2014 Staking_Implementation.mlmRatePpm (src/c0/Staking_Implementation.sol#1019) is never initialized. It is used in:\n\t- Staking_Implementation._syncEligibilityAllLevels(address,uint256) (src/c0/Staking_Implementation.sol#1829-1852)\n\t- Staking_Im"
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/Staking_Implementation.sol:[916] \u2014 Staking_Implementation.tree (src/c0/Staking_Implementation.sol#916) is never initialized. It is used in:\n\t- Staking_Implementation.getRealTimeActiveDirectDownlinesCount(address,uint256) (src/c0/Staking_Implementation.sol#1748-1760)\n\t- Staki"
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/Staking_Implementation.sol:[915] \u2014 Staking_Implementation.efi (src/c0/Staking_Implementation.sol#915) is never initialized. It is used in:\n\t- Staking_Implementation.getPriceUSD() (src/c0/Staking_Implementation.sol#1471-1479)\n\t- Staking_Implementation.stakeEFI(uint8) (src/c0/"
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/Staking_Implementation.sol:[911] \u2014 Staking_Implementation.pricePair (src/c0/Staking_Implementation.sol#911) is never initialized. It is used in:\n\t- Staking_Implementation.getPriceUSD() (src/c0/Staking_Implementation.sol#1471-1479)"
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/Staking_Implementation.sol:[1433, 1434, 1435, 1436] \u2014 Staking_Implementation._powFixed(uint256,uint256) (src/c0/Staking_Implementation.sol#1433-1444) performs a multiplication on the result of a division:\n\t- result = (result * b) / 1e6 (src/c0/Staking_Implementation.sol#1438)\n\t- b = (b * b) / "
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/Staking_Implementation.sol:[1861, 1862, 1863, 1864] \u2014 Staking_Implementation._bankLevelAccrualUsdClamped(address,uint8,uint256,uint256,uint256) (src/c0/Staking_Implementation.sol#1861-1916) performs a multiplication on the result of a division:\n\t- unclaimedMLMUsd[u] += (((principalUsd * growth"
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/Staking_Implementation.sol:[2005, 2006, 2007, 2008] \u2014 Staking_Implementation.viewPendingMLMRewards(address) (src/c0/Staking_Implementation.sol#2005-2037) performs a multiplication on the result of a division:\n\t- compoundedUsd = (principalUsd * growth) / 1_000_000 (src/c0/Staking_Implementation"
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/Staking_Implementation.sol:[1483, 1484, 1485, 1486] \u2014 Staking_Implementation.currentRewardRate() (src/c0/Staking_Implementation.sol#1483-1489) performs a multiplication on the result of a division:\n\t- slab = activeStakerCount / SLAB_SIZE (src/c0/Staking_Implementation.sol#1484)\n\t- reduction = "
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/Staking_Implementation.sol:[1966, 1967, 1968, 1969] \u2014 Staking_Implementation._bankStakingReward(address) (src/c0/Staking_Implementation.sol#1966-1984) uses a dangerous strict equality:\n\t- last == 0 (src/c0/Staking_Implementation.sol#1969)"
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/Staking_Implementation.sol:[1575, 1576, 1577, 1578] \u2014 Staking_Implementation.stakeEFI(uint8) (src/c0/Staking_Implementation.sol#1575-1610) uses a dangerous strict equality:\n\t- require(bool,string)(userStakedUsd[msg.sender] != 0 || stakeBalance[msg.sender] == 0,init required) (src/c0/Staking_Im"
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/Staking_Implementation.sol:[2602, 2603, 2604, 2605] \u2014 Staking_Implementation.adminStakeFullWalletEfiToV4(address[],uint256) (src/c0/Staking_Implementation.sol#2602-2704) uses a dangerous strict equality:\n\t- walletEfi == 0 (src/c0/Staking_Implementation.sol#2620)"
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/Staking_Implementation.sol:[1433, 1434, 1435, 1436] \u2014 Staking_Implementation._powFixed(uint256,uint256) (src/c0/Staking_Implementation.sol#1433-1444) uses a dangerous strict equality:\n\t- exp & 1 == 1 (src/c0/Staking_Implementation.sol#1437)"
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/Staking_Implementation.sol:[1785, 1786, 1787, 1788] \u2014 Staking_Implementation._updateReferralQualification(address,uint256) (src/c0/Staking_Implementation.sol#1785-1818) uses a dangerous strict equality:\n\t- wasQualified == isNowQualified (src/c0/Staking_Implementation.sol#1792)"
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/Staking_Implementation.sol:[1989, 1990, 1991, 1992] \u2014 Staking_Implementation.viewStakeRewards(address) (src/c0/Staking_Implementation.sol#1989-2000) uses a dangerous strict equality:\n\t- last == 0 || epochNumber <= last (src/c0/Staking_Implementation.sol#1993)"
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/Staking_Implementation.sol:[1575, 1576, 1577, 1578] \u2014 Reentrancy in Staking_Implementation.stakeEFI(uint8) (src/c0/Staking_Implementation.sol#1575-1610):\n\tExternal calls:\n\t- efi.burnFromStakingContract(msg.sender,efiAmount) (src/c0/Staking_Implementation.sol#1599)\n\t- efi.mint(address(this),efi"
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/Staking_Implementation.sol:[2602, 2603, 2604, 2605] \u2014 Reentrancy in Staking_Implementation.adminStakeFullWalletEfiToV4(address[],uint256) (src/c0/Staking_Implementation.sol#2602-2704):\n\tExternal calls:\n\t- efi.burnFromStakingContract(user,walletEfi) (src/c0/Staking_Implementation.sol#2641)\n\t- e"
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/Staking_Implementation.sol:[2056, 2057, 2058, 2059] \u2014 Reentrancy in Staking_Implementation._settleRewardUsd(address,uint256,uint256) (src/c0/Staking_Implementation.sol#2056-2094):\n\tExternal calls:\n\t- require(bool,string)(efi.transfer(user,paidEfi),pay failed) (src/c0/Staking_Implementation.sol"
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/Staking_Implementation.sol:[2179, 2180, 2181, 2182] \u2014 Reentrancy in Staking_Implementation.claimDAORewards(uint256) (src/c0/Staking_Implementation.sol#2179-2211):\n\tExternal calls:\n\t- oracle.claimDaoRewards(msg.sender,epochNumber) (src/c0/Staking_Implementation.sol#2194)\n\t- (paidEfi,burnedEfi,N"
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/Staking_Implementation.sol:[2138, 2139, 2140, 2141] \u2014 Reentrancy in Staking_Implementation.claimMLMRewards(uint256) (src/c0/Staking_Implementation.sol#2138-2166):\n\tExternal calls:\n\t- (paidEfi,burnedEfi,None) = _settleRewardUsd(msg.sender,usdAmount,priceUSD) (src/c0/Staking_Implementation.sol#2"
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/Staking_Implementation.sol:[2102, 2103, 2104, 2105] \u2014 Reentrancy in Staking_Implementation.claimStakeRewards(uint256) (src/c0/Staking_Implementation.sol#2102-2127):\n\tExternal calls:\n\t- (paidEfi,burnedEfi,None) = _settleRewardUsd(msg.sender,usdAmount,priceUSD) (src/c0/Staking_Implementation.sol"
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/Staking_Implementation.sol:[2071] \u2014 Staking_Implementation._settleRewardUsd(address,uint256,uint256).burnedUsd (src/c0/Staking_Implementation.sol#2071) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/Staking_Implementation.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/Staking_Implementation.sol:[1471, 1472, 1473, 1474] \u2014 Staking_Implementation.getPriceUSD() (src/c0/Staking_Implementation.sol#1471-1479) ignores return value by (r0,r1,None) = pricePair.getReserves() (src/c0/Staking_Implementation.sol#1472)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 2.83,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

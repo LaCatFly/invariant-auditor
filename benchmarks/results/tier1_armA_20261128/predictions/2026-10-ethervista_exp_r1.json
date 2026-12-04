@@ -1,0 +1,125 @@
+{
+  "unit_id": "2026-10-ethervista_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/EtherVistaPair.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "controlled-array-length",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "controlled-array-length",
+      "evidence": "src/c0/EtherVistaPair.sol:[291, 292, 293, 294] \u2014 EtherVistaPair (src/c0/EtherVistaPair.sol#291-652) contract sets array length with a user-controlled value:\n\t- euler.push((liqFee * bigNumber) / totalSupply) (src/c0/EtherVistaPair.sol#367)"
+    },
+    {
+      "contract": "src/c0/EtherVistaPair.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "weak-prng",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "weak-prng",
+      "evidence": "src/c0/EtherVistaPair.sol:[489, 490, 491, 492] \u2014 EtherVistaPair._update(uint256,uint256,uint112,uint112) (src/c0/EtherVistaPair.sol#489-502) uses a weak PRNG: \"blockTimestamp = uint32(block.timestamp % 2 ** 32) (src/c0/EtherVistaPair.sol#491)\""
+    },
+    {
+      "contract": "src/c0/EtherVistaPair.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "shadowing-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "shadowing-state",
+      "evidence": "src/c0/EtherVistaPair.sol:[299] \u2014 EtherVistaPair.factory (src/c0/EtherVistaPair.sol#299) shadows:\n\t- EtherVistaERC20.factory (src/c0/EtherVistaPair.sol#199)"
+    },
+    {
+      "contract": "src/c0/EtherVistaPair.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/EtherVistaPair.sol:[392, 393, 394, 395] \u2014 EtherVistaPair.viewShare() (src/c0/EtherVistaPair.sol#392-398) uses a dangerous strict equality:\n\t- euler.length == 0 (src/c0/EtherVistaPair.sol#393)"
+    },
+    {
+      "contract": "src/c0/EtherVistaPair.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/EtherVistaPair.sol:[526, 527, 528, 529] \u2014 EtherVistaPair.first_mint(address,uint8,uint8,uint8,uint8,address) (src/c0/EtherVistaPair.sol#526-556) uses a dangerous strict equality:\n\t- require(bool)(_totalSupply == 0) (src/c0/EtherVistaPair.sol#536)"
+    },
+    {
+      "contract": "src/c0/EtherVistaPair.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/EtherVistaPair.sol:[374, 375, 376, 377] \u2014 EtherVistaPair.updateProvider(address) (src/c0/EtherVistaPair.sol#374-381) uses a dangerous strict equality:\n\t- euler.length == 0 (src/c0/EtherVistaPair.sol#376)"
+    },
+    {
+      "contract": "src/c0/EtherVistaPair.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/EtherVistaPair.sol:[460, 461, 462, 463] \u2014 EtherVistaPair._safeTransfer(address,address,uint256) (src/c0/EtherVistaPair.sol#460-463) uses a dangerous strict equality:\n\t- require(bool,string)(success && (data.length == 0 || abi.decode(data,(bool))),EtherVista: TRANSFER_FAILED) (src/c"
+    },
+    {
+      "contract": "src/c0/EtherVistaPair.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/EtherVistaPair.sol:[365, 366, 367, 368] \u2014 EtherVistaPair.updateEuler(uint256) (src/c0/EtherVistaPair.sol#365-371) uses a dangerous strict equality:\n\t- euler.length == 0 (src/c0/EtherVistaPair.sol#366)"
+    },
+    {
+      "contract": "src/c0/EtherVistaPair.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/EtherVistaPair.sol:[559, 560, 561, 562] \u2014 EtherVistaPair.mint(address) (src/c0/EtherVistaPair.sol#559-580) uses a dangerous strict equality:\n\t- _totalSupply == 0 (src/c0/EtherVistaPair.sol#569)"
+    },
+    {
+      "contract": "src/c0/EtherVistaPair.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/EtherVistaPair.sol:[611, 612, 613, 614] \u2014 Reentrancy in EtherVistaPair.swap(uint256,uint256,address,bytes) (src/c0/EtherVistaPair.sol#611-638):\n\tExternal calls:\n\t- _safeTransfer(_token0,to,amount0Out) (src/c0/EtherVistaPair.sol#623)\n\t\t- (success,data) = token.call(abi.encodeWithSel"
+    },
+    {
+      "contract": "src/c0/EtherVistaPair.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/EtherVistaPair.sol:[583, 584, 585, 586] \u2014 Reentrancy in EtherVistaPair.burn(address) (src/c0/EtherVistaPair.sol#583-608):\n\tExternal calls:\n\t- _safeTransfer(_token0,to,amount0) (src/c0/EtherVistaPair.sol#600)\n\t\t- (success,data) = token.call(abi.encodeWithSelector(SELECTOR,to,value))"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 2.001,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

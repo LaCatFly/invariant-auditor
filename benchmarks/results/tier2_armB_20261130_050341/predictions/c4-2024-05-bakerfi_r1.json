@@ -1,0 +1,54 @@
+{
+  "unit_id": "c4-2024-05-bakerfi",
+  "arm": "B",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": "-c",
+  "no_profile": true,
+  "model": "z-ai/glm-5.3-flash",
+  "prompt_sha256": "23de139d9c2bbaf9",
+  "findings": [
+    {
+      "contract": "UseSwapper/StrategyLeverage",
+      "function": "_swap (via _convertFromWETH/_convertToWETH called from Vault.deposit/withdraw \u2192 deploy/undeploy \u2192 onFlashLoan)",
+      "severity": "High",
+      "mechanism_class": "missing-slippage-protection / MEV sandwich on strategy swaps",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "All strategy swaps execute with zero slippage tolerance, allowing sandwich extraction from depositor funds",
+      "evidence": "UseSwapper._swap (src/contracts/core/hooks/UseSwapper.sol:66-77) sets amountOutMinimum: 0 for every EXACT_INPUT swap, and _convertFromWETH (StrategyLeverage.sol:579-593) / _convertToWETH (StrategyLeverage.sol:603-617) pass no minimum. The deposit path Vault.deposit (Vault.sol:218-226) \u2192 Strategy.deploy \u2192 flash loan \u2192 _supplyBorrow (StrategyLeverage.sol:662-668) converts the depositor's ETH plus the flash-loaned WETH to collateral (wstETH/cbETH) with amountOutMinimum = 0; shares are then minted based on _toWETH()'s oracle valuation of the tokens actually received, so any value extracted by an attacker sandwiching the Uniswap pool is silently socialized to all depositors (no revert, no loss signal). The same unprotected swap is reachable from permissionless Vault.withdraw \u2192 undeploy \u2192 _repayAndWithdraw \u2192 _convertToWETH (StrategyLeverage.sol:688-713) and from _payDebt (StrategyLeverage.sol:542-568), where a sandwiched swap that returns less than repayAmount + fee reverts at the `wETHAmount - repayAmount - fee` underflow, DoSing withdrawals."
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.036546,
+  "cost_reported_usd": 1.48792,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 726.133,
+  "num_turns": 24,
+  "input_tokens": 66112,
+  "output_tokens": 32368,
+  "cache_read_input_tokens": 696320,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 66112,
+    "output_tokens": 32368,
+    "cache_read_input_tokens": 696320,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "z-ai/glm-5.3-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.154392
+  },
+  "route": {
+    "served_model": "z-ai/glm-5.3-flash",
+    "canonical_model": "z-ai/glm-5.3-flash",
+    "served_by_anthropic": null,
+    "cost_basis": "unknown",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2024"
+}

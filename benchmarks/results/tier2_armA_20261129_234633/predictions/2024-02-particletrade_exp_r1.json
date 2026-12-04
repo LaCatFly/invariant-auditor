@@ -1,0 +1,65 @@
+{
+  "unit_id": "2024-02-particletrade_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/Elemental.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "weak-prng",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "weak-prng",
+      "evidence": "src/Elemental.sol:[128, 129, 130, 131] \u2014 Elemental._useRandomAvailableTokenId() (src/Elemental.sol#128-167) uses a weak PRNG: \"randomIndex = randomNum % numAvailableRemainingTokens (src/Elemental.sol#135)\""
+    },
+    {
+      "contract": "src/Elemental.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "encode-packed-collision",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "encode-packed-collision",
+      "evidence": "src/Elemental.sol:[213, 214, 215, 216] \u2014 Elemental.tokenURI(uint256) (src/Elemental.sol#213-227) calls abi.encodePacked() with multiple dynamic arguments:\n\t- string(abi.encodePacked(baseURI,tokenId.toString())) (src/Elemental.sol#223-226)"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[55, 56, 57, 58] \u2014 Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#55-134) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (lib/openzeppelin-contracts/co"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[55, 56, 57, 58] \u2014 Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#55-134) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (lib/openzeppelin-contracts/contracts/utils/ma"
+    },
+    {
+      "contract": "lib/closedsea/src/OperatorFilterer.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "write-after-write",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "write-after-write",
+      "evidence": "lib/closedsea/src/OperatorFilterer.sol:[31] \u2014 OperatorFilterer._registerForOperatorFiltering(address,bool).functionSelector__registerForOperatorFiltering_asm_0 (lib/closedsea/src/OperatorFilterer.sol#31) is written in both\n\tfunctionSelector__registerForOperatorFiltering_asm_0 = 0x4420e"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 4.361,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

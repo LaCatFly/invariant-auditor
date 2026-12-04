@@ -1,0 +1,43 @@
+{
+  "unit_id": "c4-2025-02-initia-cosmos",
+  "arm": "B",
+  "status": "timeout",
+  "runner": "claude",
+  "provider_flag": "-c",
+  "no_profile": true,
+  "model": "z-ai/glm-5.3-flash",
+  "prompt_sha256": "23de139d9c2bbaf9",
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.21865,
+  "cost_reported_usd": null,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "stream_sum",
+  "duration_sec": 900.031,
+  "num_turns": null,
+  "input_tokens": 1457543,
+  "output_tokens": 37,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": "hard_timeout",
+  "token_usage": {
+    "input_tokens": 1457543,
+    "output_tokens": 37,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "z-ai/glm-5.3-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.21865
+  },
+  "route": {
+    "served_model": "z-ai/glm-5.3-flash",
+    "canonical_model": null,
+    "served_by_anthropic": null,
+    "cost_basis": null,
+    "per_turn_effort_active": null
+  },
+  "parse_error": "stream_ended_without_result",
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2025"
+}

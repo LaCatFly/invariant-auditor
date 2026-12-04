@@ -1,0 +1,26 @@
+{
+  "unit_id": "c4-2025-01-liquid-ron",
+  "arm": "B",
+  "status": "runner_error",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "6ea6bcbe022411fd",
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 174.756,
+  "num_turns": 1,
+  "error_subtype": "success",
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "canonical_model": null
+  },
+  "parse_error": "cli_success",
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2025"
+}

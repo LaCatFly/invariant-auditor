@@ -1,0 +1,185 @@
+{
+  "unit_id": "c4-2025-01-liquid-ron",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/src/LiquidRon.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/src/LiquidRon.sol:[362, 363, 364, 365] \u2014 LiquidRon.redeem(uint256) (src/src/LiquidRon.sol#362-375) uses arbitrary from in transferFrom: IERC20(asset()).transferFrom(escrow,address(this),assets) (src/src/LiquidRon.sol#372)"
+    },
+    {
+      "contract": "src/src/RonHelper.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/src/RonHelper.sol:[30, 31, 32, 33] \u2014 RonHelper._depositRONTo(address,uint256) (src/src/RonHelper.sol#30-33) sends eth to arbitrary user\n\tDangerous calls:\n\t- IWRON(wron).deposit{value: amount}() (src/src/RonHelper.sol#31)"
+    },
+    {
+      "contract": "src/src/LiquidRon.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/src/LiquidRon.sol:[429, 430, 431, 432] \u2014 LiquidRon._checkUserCanReceiveRon(address) (src/src/LiquidRon.sol#429-432) sends eth to arbitrary user\n\tDangerous calls:\n\t- (success,None) = address(_user).call{value: 0}() (src/src/LiquidRon.sol#430)"
+    },
+    {
+      "contract": "src/_deps/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/_deps/openzeppelin-contracts/contracts/utils/math/Math.sol:[144, 145, 146, 147] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/_deps/openzeppelin-contracts/contracts/utils/math/Math.sol#144-223) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (src/_deps/openzeppelin"
+    },
+    {
+      "contract": "src/src/LiquidRon.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/src/LiquidRon.sol:[348, 349, 350, 351] \u2014 Reentrancy in LiquidRon.requestWithdrawal(uint256) (src/src/LiquidRon.sol#348-357):\n\tExternal calls:\n\t- _checkUserCanReceiveRon(msg.sender) (src/src/LiquidRon.sol#352)\n\t\t- (success,None) = address(_user).call{value: 0}() (src/src/LiquidRon."
+    },
+    {
+      "contract": "src/src/LiquidRon.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/src/LiquidRon.sol:[362, 363, 364, 365] \u2014 LiquidRon.redeem(uint256) (src/src/LiquidRon.sol#362-375) ignores return value by IERC20(asset()).transferFrom(escrow,address(this),assets) (src/src/LiquidRon.sol#372)"
+    },
+    {
+      "contract": "src/_deps/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/_deps/openzeppelin-contracts/contracts/utils/math/Math.sol:[144, 145, 146, 147] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/_deps/openzeppelin-contracts/contracts/utils/math/Math.sol#144-223) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/_deps/openzeppelin-contracts/contr"
+    },
+    {
+      "contract": "src/_deps/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/_deps/openzeppelin-contracts/contracts/utils/math/Math.sol:[243, 244, 245, 246] \u2014 Math.invMod(uint256,uint256) (src/_deps/openzeppelin-contracts/contracts/utils/math/Math.sol#243-289) performs a multiplication on the result of a division:\n\t- quotient = gcd / remainder (src/_deps/openzeppelin-contracts/contracts/utils/mat"
+    },
+    {
+      "contract": "src/src/RonHelper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "erc20-interface",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "erc20-interface",
+      "evidence": "src/src/RonHelper.sol:[10, 11, 12, 13] \u2014 IWRON (src/src/RonHelper.sol#10-14) has incorrect ERC20 function interface:IWRON.transfer(address,uint256) (src/src/RonHelper.sol#13)"
+    },
+    {
+      "contract": "src/src/LiquidProxy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/src/LiquidProxy.sol:[85] \u2014 LiquidProxy.undelegateAmount(uint256[],address[]).totalUndelegated (src/src/LiquidProxy.sol#85) is a local variable never initialized"
+    },
+    {
+      "contract": "src/src/LiquidRon.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/src/LiquidRon.sol:[265] \u2014 LiquidRon.getTotalStaked().totalStaked (src/src/LiquidRon.sol#265) is a local variable never initialized"
+    },
+    {
+      "contract": "src/src/LiquidRon.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/src/LiquidRon.sol:[169] \u2014 LiquidRon.delegateAmount(uint256,uint256[],address[]).total (src/src/LiquidRon.sol#169) is a local variable never initialized"
+    },
+    {
+      "contract": "src/src/LiquidRon.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/src/LiquidRon.sol:[406] \u2014 LiquidRon._getTotalStakedInProxy(uint256,address[]).totalStaked (src/src/LiquidRon.sol#406) is a local variable never initialized"
+    },
+    {
+      "contract": "src/src/LiquidRon.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/src/LiquidRon.sol:[279] \u2014 LiquidRon.getTotalRewards().totalRewards (src/src/LiquidRon.sol#279) is a local variable never initialized"
+    },
+    {
+      "contract": "src/src/LiquidRon.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/src/LiquidRon.sol:[390] \u2014 LiquidRon._getTotalRewardsInProxy(uint256,address[]).totalRewards (src/src/LiquidRon.sol#390) is a local variable never initialized"
+    },
+    {
+      "contract": "src/src/LiquidRon.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/src/LiquidRon.sol:[74, 75, 76, 77] \u2014 LiquidRon.constructor(address,address,uint256,address,string,string) (src/src/LiquidRon.sol#74-87) ignores return value by IERC20(_wron).approve(address(this),type()(uint256).max) (src/src/LiquidRon.sol#86)"
+    },
+    {
+      "contract": "src/src/Escrow.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/src/Escrow.sol:[23, 24, 25, 26] \u2014 Escrow.constructor(address) (src/src/Escrow.sol#23-26) ignores return value by IERC20(_token).approve(msg.sender,type()(uint256).max) (src/src/Escrow.sol#25)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.926,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2025"
+}

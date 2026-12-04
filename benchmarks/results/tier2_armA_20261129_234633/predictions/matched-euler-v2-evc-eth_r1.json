@@ -1,0 +1,135 @@
+{
+  "unit_id": "matched-euler-v2-evc-eth",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "delegatecall-loop",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "delegatecall-loop",
+      "evidence": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol:[880, 881, 882, 883] \u2014 EthereumVaultConnector.callWithAuthenticationInternal(address,address,uint256,bytes) (lib/ethereum-vault-connector/src/EthereumVaultConnector.sol#880-906) has delegatecall inside a loop in a payable function: (success,result) = address(this"
+    },
+    {
+      "contract": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol:[551, 552, 553, 554] \u2014 Reentrancy in EthereumVaultConnector.call(address,address,uint256,bytes) (lib/ethereum-vault-connector/src/EthereumVaultConnector.sol#551-566):\n\tExternal calls:\n\t- (success,result) = callWithAuthenticationInternal(targetContract,onBehalfOfA"
+    },
+    {
+      "contract": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol:[569, 570, 571, 572] \u2014 Reentrancy in EthereumVaultConnector.controlCollateral(address,address,uint256,bytes) (lib/ethereum-vault-connector/src/EthereumVaultConnector.sol#569-595):\n\tExternal calls:\n\t- (success,result) = callWithContextInternal(targetCollateral,onB"
+    },
+    {
+      "contract": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol:[598, 599, 600, 601] \u2014 Reentrancy in EthereumVaultConnector.batch(IEVC.BatchItem[]) (lib/ethereum-vault-connector/src/EthereumVaultConnector.sol#598-612):\n\tExternal calls:\n\t- (success,result) = callWithAuthenticationInternal(item.targetContract,item.onBehalfOfAcc"
+    },
+    {
+      "contract": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol:[617, 618, 619, 620] \u2014 Reentrancy in EthereumVaultConnector.batchRevert(IEVC.BatchItem[]) (lib/ethereum-vault-connector/src/EthereumVaultConnector.sol#617-647):\n\tExternal calls:\n\t- (batchItemsResult[i].success,batchItemsResult[i].result) = callWithAuthenticationI"
+    },
+    {
+      "contract": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol:[830, 831, 832, 833] \u2014 Reentrancy in EthereumVaultConnector.callWithContextInternal(address,address,uint256,bytes) (lib/ethereum-vault-connector/src/EthereumVaultConnector.sol#830-868):\n\tExternal calls:\n\t- (success,result) = targetContract.call{value: value}(data"
+    },
+    {
+      "contract": "lib/ethereum-vault-connector/src/Set.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/ethereum-vault-connector/src/Set.sol:[119] \u2014 Set.remove(SetStorage,address).searchIndex (lib/ethereum-vault-connector/src/Set.sol#119) is a local variable never initialized"
+    },
+    {
+      "contract": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol:[735, 736, 737, 738] \u2014 EthereumVaultConnector.requireAccountAndVaultStatusCheck(address) (lib/ethereum-vault-connector/src/EthereumVaultConnector.sol#735-743) ignores return value by accountStatusChecks.insert(account) (lib/ethereum-vault-connector/src/EthereumVa"
+    },
+    {
+      "contract": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol:[703, 704, 705, 706] \u2014 EthereumVaultConnector.forgiveAccountStatusCheck(address) (lib/ethereum-vault-connector/src/EthereumVaultConnector.sol#703-711) ignores return value by accountStatusChecks.remove(account) (lib/ethereum-vault-connector/src/EthereumVaultConne"
+    },
+    {
+      "contract": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol:[721, 722, 723, 724] \u2014 EthereumVaultConnector.requireVaultStatusCheck() (lib/ethereum-vault-connector/src/EthereumVaultConnector.sol#721-727) ignores return value by vaultStatusChecks.insert(msg.sender) (lib/ethereum-vault-connector/src/EthereumVaultConnector.sol"
+    },
+    {
+      "contract": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol:[730, 731, 732] \u2014 EthereumVaultConnector.forgiveVaultStatusCheck() (lib/ethereum-vault-connector/src/EthereumVaultConnector.sol#730-732) ignores return value by vaultStatusChecks.remove(msg.sender) (lib/ethereum-vault-connector/src/EthereumVaultConnector.sol"
+    },
+    {
+      "contract": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/ethereum-vault-connector/src/EthereumVaultConnector.sol:[694, 695, 696, 697] \u2014 EthereumVaultConnector.requireAccountStatusCheck(address) (lib/ethereum-vault-connector/src/EthereumVaultConnector.sol#694-700) ignores return value by accountStatusChecks.insert(account) (lib/ethereum-vault-connector/src/EthereumVaultConne"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.322,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

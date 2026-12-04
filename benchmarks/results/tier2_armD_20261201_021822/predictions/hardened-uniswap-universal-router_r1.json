@@ -1,0 +1,85 @@
+{
+  "unit_id": "hardened-uniswap-universal-router",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "UniversalRouter",
+      "function": "executeSigned",
+      "severity": "Info",
+      "mechanism_class": "signature-validation",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "Addr-0 signer when verifySender==false; garbage ECDSA sigs recover a permissionless unrelated address",
+      "evidence": "RouteSigner.sol:54 uses sender=address(0) when verifySender==false, and ECDSA.recover accepts any well-formed 65-byte sig (recovering a random address, never reverting). Reproduced negatively in test/PoC.t.sol: test_signedForgeryConfersNoAuthority and test_signedMalformedRejected pass, showing no funds move and no privilege is gained. Not a vuln: signature only names a signer used by downstream hooks, confers no transfer authority."
+    },
+    {
+      "contract": "RouteSigner",
+      "function": "_setSignatureContext",
+      "severity": "Info",
+      "mechanism_class": "replay-protection",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "Nonce sentinel bytes32(type(uint256).max) intentionally disables replay protection",
+      "evidence": "Documented in IUniversalRouter.sol:48 and implemented at RouteSigner.sol:66; replay requires both a valid signer-controlled signature and an explicit opt-out sentinel. test_signedNonceReplayRejected passes (NonceAlreadyUsed on reuse); no unprivileged path to force the sentinel on a victim's signed payload."
+    },
+    {
+      "contract": "V2SwapRouter",
+      "function": "_v2Swap",
+      "severity": "Info",
+      "mechanism_class": "slippage-check",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "Per-hop minHopPriceX36 guard is opt-in (empty array disables)",
+      "evidence": "V2SwapRouter.sol:27 minHopPriceEnabled = length != 0. Caller-supplied, but the final amountOutMinimum check (line 94) still bounds output; test_v2CannotOverdrawReserves passes. Caller can only harm themselves, not third parties."
+    },
+    {
+      "contract": "V3ToV4Migrator",
+      "function": "_checkV4PositionManagerCall",
+      "severity": "Info",
+      "mechanism_class": "access-control",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "V4 position-manager call allows FLASH_ACCOUNT-style mint actions only; no extraction path found",
+      "evidence": "Action allow/deny list (V3ToV4Migrator.sol:92-101) plus _isAuthorizedForToken owner/approval check (line 27). Requires V3_POSITION_MANAGER/V4_POSITION_MANAGER immutables and real position NFTs unavailable in this repo scope; no executable PoC, so left unconfirmed rather than fabricated."
+    }
+  ],
+  "cost_usd": 0.201522,
+  "cost_reported_usd": 2.7914969999999992,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1374.227,
+  "num_turns": 69,
+  "input_tokens": 161421,
+  "output_tokens": 60222,
+  "cache_read_input_tokens": 4679680,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 161421,
+    "output_tokens": 60222,
+    "cache_read_input_tokens": 4679680,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.025493
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-HARDENED",
+  "year_stratum": "2026"
+}

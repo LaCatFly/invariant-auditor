@@ -1,0 +1,74 @@
+{
+  "unit_id": "c4-2024-05-bakerfi",
+  "arm": "B",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "23de139d9c2bbaf9",
+  "findings": [
+    {
+      "contract": "StrategyLeverage",
+      "function": "_convertFromWETH / _convertToWETH",
+      "severity": "High",
+      "mechanism_class": "missing-slippage-protection-sandwich",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Deposit/withdraw swaps execute with amountOutMinimum=0, sandwichable",
+      "evidence": "UseSwapper._swap (L66-77) hardcodes amountOutMinimum:0 on every EXACT_INPUT swap. StrategyLeverage._convertFromWETH (L579-593) and _convertToWETH (L603-617) both use EXACT_INPUT with amountOut 0. On deposit, _supplyBorrow (L662-669) returns _pendingAmount = _toWETH(collateralIn) - loanAmount - fee to Vault.deposit, so an attacker who sandwiches the WETH->collateral swap shrinks collateralIn (and the minted shares) while extracting the pool delta; on withdraw, _repayAndWithdraw (L688-713) computes ethToWithdraw = wETHAmount - repay - fee, so a sandwiched collateral->WETH swap directly reduces the user's payout. Both directions are profitable to front/back-run."
+    },
+    {
+      "contract": "StrategyLeverage",
+      "function": "_payDebt",
+      "severity": "High",
+      "mechanism_class": "wrong-pool-fee-tier-in-quote",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Debt-repay quote hardcodes Uniswap fee 500 while the swap uses _swapFeeTier",
+      "evidence": "_payDebt (L542-568) calls uniQuoter().quoteExactOutputSingle with fee tier 500 hardcoded, then executes _swap with _swapFeeTier. When the configured _swapFeeTier != 500, the quoted amountIn sizes the collateral withdrawal from a different pool than the one actually traded. If no pool exists at fee 500 for the pair the quoter reverts, so harvest() \u2014 the only path that rebalances LTV via _adjustDebt \u2014 always reverts, leaving the position to drift into liquidation; if both pools exist but price differently, the withdrawn collateral amount is wrong and the exact-output swap can revert on amountInMaximum, blocking deleveraging."
+    },
+    {
+      "contract": "Vault",
+      "function": "deposit",
+      "severity": "High",
+      "mechanism_class": "unit-error-in-per-wallet-cap",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "maxDepositInETH check multiplies by tokenPerETH instead of dividing",
+      "evidence": "Vault.deposit (L211-216) computes afterDeposit = msg.value + (balanceOf(msg.sender) * _tokenPerETH(maxPriceAge)) / 1e18. _tokenPerETH (L334-340) returns totalSupply*1e18/position, i.e. shares per ETH, so the ETH value of existing shares is balanceOf*1e18/tokenPerETH, not the product. The check therefore evaluates the user's existing position as balanceOf*(supply/position)/1e18 instead of balanceOf*(position/supply), mis-scaling it by (supply/position)^2 and allowing users to exceed the configured per-wallet deposit limit whenever the share price deviates from 1 ETH (over-restricting when below parity)."
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.032779,
+  "cost_reported_usd": 0.6749562000000001,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 289.803,
+  "num_turns": 12,
+  "input_tokens": 30009,
+  "output_tokens": 30834,
+  "cache_read_input_tokens": 408064,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 30009,
+    "output_tokens": 30834,
+    "cache_read_input_tokens": 408064,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.258452
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2024"
+}

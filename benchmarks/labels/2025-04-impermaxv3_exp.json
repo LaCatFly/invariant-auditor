@@ -1,0 +1,14 @@
+{
+  "unit_id": "2025-04-impermaxv3_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "base",
+  "year_stratum": "2025",
+  "label_status": "verified_exploit",
+  "root_contract": "0x5d93f216f17c225a8b5ffa34e74b7133436281ee",
+  "root_contract_name": "ImpermaxV3Borrowable",
+  "root_function": "restructureBadDebt",
+  "mechanism_class": "needs_review",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : ~300k Vulnerable Contract : https://basescan.org/address/0x5d93f216f17c225a8b5ffa34e74b7133436281ee Vulnerable Contract Code : https://basescan.org/address/0x5d93f216f17c225a8b5ffa34e74b7133436281ee#code",
+  "human_spotcheck_status": "pending"
+}

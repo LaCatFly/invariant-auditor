@@ -1,0 +1,125 @@
+{
+  "unit_id": "2026-07-edel-xstock_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/c4/@openzeppelin/contracts-upgradeable-new/utils/math/MathUpgradeable.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/c4/@openzeppelin/contracts-upgradeable-new/utils/math/MathUpgradeable.sol:[55, 56, 57, 58] \u2014 MathUpgradeable.mulDiv(uint256,uint256,uint256) (src/c4/@openzeppelin/contracts-upgradeable-new/utils/math/MathUpgradeable.sol#55-134) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ "
+    },
+    {
+      "contract": "src/c4/@openzeppelin/contracts-upgradeable-new/utils/math/MathUpgradeable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c4/@openzeppelin/contracts-upgradeable-new/utils/math/MathUpgradeable.sol:[55, 56, 57, 58] \u2014 MathUpgradeable.mulDiv(uint256,uint256,uint256) (src/c4/@openzeppelin/contracts-upgradeable-new/utils/math/MathUpgradeable.sol#55-134) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/c4/@openz"
+    },
+    {
+      "contract": "src/c3/contracts/WrappedBackedTokenFactory.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "encode-packed-collision",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "encode-packed-collision",
+      "evidence": "src/c3/contracts/WrappedBackedTokenFactory.sol:[90, 91, 92, 93] \u2014 WrappedBackedTokenFactory.deployToken(WrappedBackedTokenFactory.TokenDeploymentConfiguration) (src/c3/contracts/WrappedBackedTokenFactory.sol#90-134) calls abi.encodePacked() with multiple dynamic arguments:\n\t- salt = keccak256(bytes)(abi.e"
+    },
+    {
+      "contract": "src/c3/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-return",
+      "evidence": "src/c3/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol:[87, 88, 89] \u2014 TransparentUpgradeableProxy.changeAdmin(address) (src/c3/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol#87-89) calls TransparentUpgradeableProxy.ifAdmin() (src/c3/@openzeppelin/contracts/proxy/transparent/Transpar"
+    },
+    {
+      "contract": "src/c3/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-return",
+      "evidence": "src/c3/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol:[63, 64, 65] \u2014 TransparentUpgradeableProxy.admin() (src/c3/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol#63-65) calls TransparentUpgradeableProxy.ifAdmin() (src/c3/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeabl"
+    },
+    {
+      "contract": "src/c3/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-return",
+      "evidence": "src/c3/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol:[107, 108, 109] \u2014 TransparentUpgradeableProxy.upgradeToAndCall(address,bytes) (src/c3/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol#107-109) calls TransparentUpgradeableProxy.ifAdmin() (src/c3/@openzeppelin/contracts/proxy/transpa"
+    },
+    {
+      "contract": "src/c3/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-return",
+      "evidence": "src/c3/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol:[96, 97, 98] \u2014 TransparentUpgradeableProxy.upgradeTo(address) (src/c3/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol#96-98) calls TransparentUpgradeableProxy.ifAdmin() (src/c3/@openzeppelin/contracts/proxy/transparent/Transparen"
+    },
+    {
+      "contract": "src/c3/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-return",
+      "evidence": "src/c3/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol:[46, 47, 48, 49] \u2014 TransparentUpgradeableProxy.ifAdmin() (src/c3/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol#46-52) calls Proxy._fallback() (src/c3/@openzeppelin/contracts/proxy/Proxy.sol#58-61) which halt the execution return(ui"
+    },
+    {
+      "contract": "src/c3/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-return",
+      "evidence": "src/c3/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol:[76, 77, 78] \u2014 TransparentUpgradeableProxy.implementation() (src/c3/@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol#76-78) calls TransparentUpgradeableProxy.ifAdmin() (src/c3/@openzeppelin/contracts/proxy/transparent/TransparentU"
+    },
+    {
+      "contract": "src/c3/@openzeppelin/contracts/proxy/ERC1967/ERC1967Upgrade.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c3/@openzeppelin/contracts/proxy/ERC1967/ERC1967Upgrade.sol:[65, 66, 67, 68] \u2014 ERC1967Upgrade._upgradeToAndCall(address,bytes,bool) (src/c3/@openzeppelin/contracts/proxy/ERC1967/ERC1967Upgrade.sol#65-74) ignores return value by Address.functionDelegateCall(newImplementation,data) (src/c3/@openzeppelin/contracts/proxy/"
+    },
+    {
+      "contract": "src/c3/@openzeppelin/contracts/proxy/ERC1967/ERC1967Upgrade.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c3/@openzeppelin/contracts/proxy/ERC1967/ERC1967Upgrade.sol:[174, 175, 176, 177] \u2014 ERC1967Upgrade._upgradeBeaconToAndCall(address,bytes,bool) (src/c3/@openzeppelin/contracts/proxy/ERC1967/ERC1967Upgrade.sol#174-184) ignores return value by Address.functionDelegateCall(IBeacon(newBeacon).implementation(),data) (src/c3/@ope"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 11.263,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

@@ -1,0 +1,14 @@
+{
+  "unit_id": "2024-10-sashatoken_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "eth",
+  "year_stratum": "2024",
+  "label_status": "verified_exploit",
+  "root_contract": "0xD1456D1b9CEb59abD4423a49D40942a9485CeEF6",
+  "root_contract_name": "SASHA",
+  "root_function": null,
+  "mechanism_class": "needs_review",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : ~249 ETH (~$600K USD) @Analysis",
+  "human_spotcheck_status": "pending"
+}

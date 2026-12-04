@@ -1,0 +1,185 @@
+{
+  "unit_id": "matched-dl-accountable-arbitrum",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "dependencies/openzeppelin-contracts-5.0.2/contracts/proxy/ERC1967/ERC1967Utils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "dependencies/openzeppelin-contracts-5.0.2/contracts/proxy/ERC1967/ERC1967Utils.sol:[173, 174, 175, 176] \u2014 ERC1967Utils.upgradeBeaconToAndCall(address,bytes) (dependencies/openzeppelin-contracts-5.0.2/contracts/proxy/ERC1967/ERC1967Utils.sol#173-182) ignores return value by Address.functionDelegateCall(IBeacon(newBeacon).implementation(),data) ("
+    },
+    {
+      "contract": "dependencies/openzeppelin-contracts-5.0.2/contracts/proxy/ERC1967/ERC1967Utils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "dependencies/openzeppelin-contracts-5.0.2/contracts/proxy/ERC1967/ERC1967Utils.sol:[83, 84, 85, 86] \u2014 ERC1967Utils.upgradeToAndCall(address,bytes) (dependencies/openzeppelin-contracts-5.0.2/contracts/proxy/ERC1967/ERC1967Utils.sol#83-92) ignores return value by Address.functionDelegateCall(newImplementation,data) (dependencies/openzeppelin-"
+    },
+    {
+      "contract": "dependencies/openzeppelin-contracts-5.0.2/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "dependencies/openzeppelin-contracts-5.0.2/contracts/utils/math/Math.sol:[123, 124, 125, 126] \u2014 Math.mulDiv(uint256,uint256,uint256) (dependencies/openzeppelin-contracts-5.0.2/contracts/utils/math/Math.sol#123-202) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (dependencies/"
+    },
+    {
+      "contract": "dependencies/openzeppelin-contracts-5.0.2/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "dependencies/openzeppelin-contracts-5.0.2/contracts/utils/math/Math.sol:[123, 124, 125, 126] \u2014 Math.mulDiv(uint256,uint256,uint256) (dependencies/openzeppelin-contracts-5.0.2/contracts/utils/math/Math.sol#123-202) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (dependencies/openzeppelin-con"
+    },
+    {
+      "contract": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol:[416, 417, 418, 419] \u2014 AccountableFixedTerm._settleAccount(address) (dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol#416-430) uses a dangerous strict equality:\n\t- delta == 0 (dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/A"
+    },
+    {
+      "contract": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol:[293, 294, 295, 296] \u2014 AccountableFixedTerm.pay(uint256) (dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol#293-327) uses a dangerous strict equality:\n\t- totalAmount == 0 (dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/Accoun"
+    },
+    {
+      "contract": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol:[474, 475, 476, 477] \u2014 AccountableFixedTerm.interestData() (dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol#474-490) uses a dangerous strict equality:\n\t- ic.startTime == 0 (dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/Acc"
+    },
+    {
+      "contract": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol:[216, 217, 218, 219] \u2014 AccountableFixedTerm._claimPending(address) (dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol#216-228) uses a dangerous strict equality:\n\t- claimedInterest == 0 (dependencies/credit-vaults-v1-1-0-1.1.0/src/str"
+    },
+    {
+      "contract": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol:[590, 591, 592, 593] \u2014 AccountableFixedTerm._managementFeeFactor() (dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol#590-602) uses a dangerous strict equality:\n\t- timeElapsed == 0 (dependencies/credit-vaults-v1-1-0-1.1.0/src/strateg"
+    },
+    {
+      "contract": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol:[232, 233, 234, 235] \u2014 AccountableFixedTerm.borrow(uint256) (dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol#232-243) uses a dangerous strict equality:\n\t- maxBorrowable == 0 (dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/A"
+    },
+    {
+      "contract": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol:[264, 265, 266, 267] \u2014 AccountableFixedTerm.prepay() (dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol#264-290) uses a dangerous strict equality:\n\t- currentInterval == 1 && _interestParams.lastPaymentInterval == 0 (dependencies/cred"
+    },
+    {
+      "contract": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableStrategy.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableStrategy.sol:[195, 196, 197, 198] \u2014 AccountableStrategy.acceptDefault() (dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableStrategy.sol#195-201) uses a dangerous strict equality:\n\t- block.timestamp < _defaultValidAt || _defaultValidAt == 0 (dependencies/credit"
+    },
+    {
+      "contract": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol:[744, 745, 746, 747] \u2014 AccountableFixedTerm._currentInterval(uint256,uint256,uint256) (dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol#744-752) uses a dangerous strict equality:\n\t- startTime == 0 (dependencies/credit-vaults-v1-1-0-"
+    },
+    {
+      "contract": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol:[660, 661, 662, 663] \u2014 AccountableFixedTerm._prorataFee(uint256,uint256,uint256,uint256,uint256) (dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol#660-670) uses a dangerous strict equality:\n\t- feeRate == 0 || intervals == 0 (depende"
+    },
+    {
+      "contract": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol:[733] \u2014 AccountableFixedTerm._interestPenalties(uint256,uint256,uint256,InterestTotalsCache).daysOverdue (dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol#733) is a local variable never initialized"
+    },
+    {
+      "contract": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol:[53, 54, 55, 56] \u2014 AccountableFixedTerm.initialize(FixedTermInitParams) (dependencies/credit-vaults-v1-1-0-1.1.0/src/strategies/AccountableFixedTerm.sol#53-76) ignores return value by IERC20(params.asset).approve(params.feeManager,type()(uint256).max) (depend"
+    },
+    {
+      "contract": "dependencies/openzeppelin-contracts-5.0.2/contracts/utils/cryptography/SignatureChecker.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "dependencies/openzeppelin-contracts-5.0.2/contracts/utils/cryptography/SignatureChecker.sol:[22, 23, 24, 25] \u2014 SignatureChecker.isValidSignatureNow(address,bytes32,bytes) (dependencies/openzeppelin-contracts-5.0.2/contracts/utils/cryptography/SignatureChecker.sol#22-27) ignores return value by (recovered,error,None) = ECDSA.tryRecover(hash,signature"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 20.754,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

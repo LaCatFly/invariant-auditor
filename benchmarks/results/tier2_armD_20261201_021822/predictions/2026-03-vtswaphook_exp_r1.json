@@ -1,0 +1,83 @@
+{
+  "unit_id": "2026-03-vtswaphook_exp",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "0xbf4b4a83708474528a93c123f817e7f2a0637a88 (VTSwapHook)",
+      "function": "_getUnspecifiedAmount (reachable via BaseCustomCurve.beforeSwap)",
+      "severity": "Critical",
+      "mechanism_class": "Reserve-accounting mismatch: fee-adjusted nonlinear pricing vs pre-fee reserve update",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": true,
+      "title": "Swap prices on fee-adjusted amount but credits internal reserves with the full pre-fee specified amount, enabling an input-free ATH->vATH exact-in / vATH->ATH exact-out round-trip drain",
+      "evidence": "forge test --match-path 'test/PoC.t.sol' -vv (FOUNDRY_PROFILE=poc, fork arbitrum @ 446382719) -> [PASS] testVTSwapHook_DrainTeardown. Cold-context: attacker = makeAddr(\"attacker\") (zero balance), no vm.deal/vm.store; funds originate entirely from PoolManager.take of both currencies. Balance deltas: vATH profit = 1000927094130352357035862 (~1,000,927.09 vATH), ATH profit = 972047045949662008501369 (~972,047.05 ATH), asserted via assertGt(vathProfit,0) and assertGt(athProfit,0). Trace logs confirm helper returns unspecifiedAmount priced after fee (amountAfterFee 1714078336593936733396709) while VTSwapHook.sol:199/207 credits reserve with specifiedAmount (pre-fee)."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "0xbf4b4a83708474528a93c123f817e7f2a0637a88 (VTSwapHook)",
+      "function": "_getUnspecifiedAmount",
+      "severity": "High",
+      "mechanism_class": "Boundary rounding / arithmetic underflow",
+      "gate_confirmed": false,
+      "title": "reserve0/reserve1 subtraction of unspecifiedAmount has no bounds check; a large swap may underflow and revert, freezing pool exits (LIVENESS_FREEZE) \u2014 no forging PoC produced",
+      "evidence": "Not proven by forge test; downgraded per IRON RULE."
+    },
+    {
+      "contract": "0xbf4b4a83708474528a93c123f817e7f2a0637a88 (VTSwapHook)",
+      "function": "_getAmountIn / _mint (addLiquidity)",
+      "severity": "High",
+      "mechanism_class": "LP share accounting / first-depositor inflation",
+      "gate_confirmed": false,
+      "title": "addLiquidity mints shares from helper-computed amounts and only enforces MINIMUM_LIQUIDITY on the first deposit while reserves are internal, not balance-derived; potential share-price manipulation not proven",
+      "evidence": "No passing PoC; downgraded per IRON RULE."
+    },
+    {
+      "contract": "0xbf4b4a83708474528a93c123f817e7f2a0637a88 (VTSwapHook)",
+      "function": "_burn (removeLiquidity)",
+      "severity": "Medium",
+      "mechanism_class": "Liquidity exit rigidity",
+      "gate_confirmed": false,
+      "title": "removeLiquidity requires callerDelta.amount0 > 0 && amount1 > 0; single-sided positions or pools where a leg rounds to zero would revert (liveness), unproven on fork",
+      "evidence": "No passing PoC; downgraded per IRON RULE."
+    }
+  ],
+  "cost_usd": 0.670167,
+  "cost_reported_usd": 7.5163079999999995,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 485.591,
+  "num_turns": 40,
+  "input_tokens": 2345461,
+  "output_tokens": 31995,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 2345461,
+    "output_tokens": 31995,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.020318
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

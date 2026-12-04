@@ -1,0 +1,35 @@
+{
+  "unit_id": "2026-06-topbpool_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/c2/BPool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c2/BPool.sol:[367, 368, 369, 370] \u2014 Reentrancy in BPool.joinPool(uint256,uint256[]) (src/c2/BPool.sol#367-390):\n\tExternal calls:\n\t- _pullUnderlying(t,msg.sender,tokenAmountIn) (src/c2/BPool.sol#386)\n\t\t- xfer = IERC20(erc20).transferFrom(from,address(this),amount) (src/c2/BPoo"
+    },
+    {
+      "contract": "src/c2/BPool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c2/BPool.sol:[392, 393, 394, 395] \u2014 Reentrancy in BPool.exitPool(uint256,uint256[]) (src/c2/BPool.sol#392-420):\n\tExternal calls:\n\t- _pushUnderlying(t,msg.sender,tokenAmountOut) (src/c2/BPool.sol#417)\n\t\t- xfer = IERC20(erc20).transfer(to,amount) (src/c2/BPool.sol#711)\n\tState v"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 9.602,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

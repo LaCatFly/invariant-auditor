@@ -1,0 +1,75 @@
+{
+  "unit_id": "2024-09-doggo_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/DOGGO.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/c0/DOGGO.sol:[318, 319, 320] \u2014 DOGGO.sendETHToFee(uint256) (src/c0/DOGGO.sol#318-320) sends eth to arbitrary user\n\tDangerous calls:\n\t- _taxWallet.transfer(amount) (src/c0/DOGGO.sol#319)"
+    },
+    {
+      "contract": "src/c0/DOGGO.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/DOGGO.sol:[338, 339, 340, 341] \u2014 Reentrancy in DOGGO.enableTrading() (src/c0/DOGGO.sol#338-345):\n\tExternal calls:\n\t- uniswapV2Router.addLiquidityETH{value: address(this).balance}(address(this),balanceOf(address(this)),0,0,owner(),block.timestamp) (src/c0/DOGGO.sol#340)\n\t- "
+    },
+    {
+      "contract": "src/c0/DOGGO.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/DOGGO.sol:[234, 235, 236, 237] \u2014 Reentrancy in DOGGO._transfer(address,address,uint256) (src/c0/DOGGO.sol#234-297):\n\tExternal calls:\n\t- swapTokensForEth(min(amount,min(contractTokenBalance,_maxTaxSwap))) (src/c0/DOGGO.sol#272)\n\t\t- uniswapV2Router.swapExactTokensForETHSuppo"
+    },
+    {
+      "contract": "src/c0/DOGGO.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/DOGGO.sol:[327, 328, 329, 330] \u2014 DOGGO.rescueTokens(address,uint256) (src/c0/DOGGO.sol#327-330) ignores return value by IERC20(_tokenAddr).transfer(_taxWallet,_amount) (src/c0/DOGGO.sol#329)"
+    },
+    {
+      "contract": "src/c0/DOGGO.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/DOGGO.sol:[234, 235, 236, 237] \u2014 DOGGO._transfer(address,address,uint256) (src/c0/DOGGO.sol#234-297) uses a dangerous strict equality:\n\t- block.number == firstBlock (src/c0/DOGGO.sol#243)"
+    },
+    {
+      "contract": "src/c0/DOGGO.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/DOGGO.sol:[338, 339, 340, 341] \u2014 DOGGO.enableTrading() (src/c0/DOGGO.sol#338-345) ignores return value by uniswapV2Router.addLiquidityETH{value: address(this).balance}(address(this),balanceOf(address(this)),0,0,owner(),block.timestamp) (src/c0/DOGGO.sol#340)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.656,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

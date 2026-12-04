@@ -1,0 +1,25 @@
+{
+  "unit_id": "2026-06-aisothpresale_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/Presale.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/Presale.sol:[151, 152, 153, 154] \u2014 Reentrancy in Presale.buy(uint256) (src/c0/Presale.sol#151-168):\n\tExternal calls:\n\t- usdt.safeTransferFrom(msg.sender,address(this),amount) (src/c0/Presale.sol#158)\n\tState variables written after the call(s):\n\t- contributed[msg.sender] += a"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.469,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

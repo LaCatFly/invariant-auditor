@@ -1,0 +1,74 @@
+{
+  "unit_id": "2025-08-bebop_dex_exp",
+  "arm": "B",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": "-c",
+  "no_profile": true,
+  "model": "z-ai/glm-5.3-flash",
+  "prompt_sha256": "23de139d9c2bbaf9",
+  "findings": [
+    {
+      "contract": "JamSettlement",
+      "function": "settle (via JamBalanceManager.transferTokens)",
+      "severity": "Critical",
+      "mechanism_class": "native-token-sell-never-debited / no msg.value accounting",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Native sell amounts are never pulled from the taker; settlement's own ETH is forwarded instead",
+      "evidence": "JamBalanceManager.transferTokens (src/c0/src/JamBalanceManager.sol:58-64): for tokens[i] == NATIVE_TOKEN there is no debit of the payer \u2014 it calls JamTransfer(operator).transferNativeFromContract(receiver, amounts[i]), which sends ETH from the JamSettlement contract to the recipient (JamTransfer.sol:60-63). JamSettlement.settle (JamSettlement.sol:44-45) calls this for the non-permit2 path with sender=order.taker, but msg.value is never checked against the native sellAmounts anywhere in settle/settleInternal/settleBatch. An attacker calls settle{value:0} with a self-signed order (taker == msg.sender skips signature validation, JamValidation.sol:130; executor == 0, JamValidation.sol:138) selling e.g. 1000 native ETH to themselves: the settlement forwards its entire ETH balance to the attacker-chosen balanceRecipient for free, then also pays out the full balance of the 'bought' token (see related full-balance payout issue). Same gap in the buy side: settleInternal (JamSettlement.sol:83) delivers native buy amounts via the same transferTokens branch, debiting the settlement instead of the solver."
+    },
+    {
+      "contract": "JamSettlement",
+      "function": "transferNativeFromContract",
+      "severity": "Critical",
+      "mechanism_class": "unprotected ETH drain (missing access control)",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Public unguarded transferNativeFromContract lets anyone drain all ETH held by JamSettlement",
+      "evidence": "JamTransfer.transferNativeFromContract (src/c0/src/base/JamTransfer.sol:60-63) is declared `public` with no access control and performs `payable(receiver).call{value: amount}(\"\")` from the settlement contract. JamSettlement inherits it and is `payable` (receive() at JamSettlement.sol:24), so it can hold ETH (msg.value from settles, residual balances). Anyone can call JamSettlement.transferNativeFromContract(attacker, address(this).balance) directly and steal the full native balance in one call. It is additionally reachable from attacker-supplied interactions/hooks: JamInteraction.runInteractions/runInteractionsM (JamInteraction.sol:20,30) only forbid interaction.to == balanceManager, not to == address(this), so the drain can also be triggered from inside settle()."
+    },
+    {
+      "contract": "JamSettlement",
+      "function": "settle / transferTokensFromContract",
+      "severity": "High",
+      "mechanism_class": "full-contract-balance payout of buy tokens (leftover fund sweep)",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Dust-priced self-order sweeps the settlement's entire balance of any buy token, incl. other settlements' leftover funds",
+      "evidence": "JamTransfer.transferTokensFromContract (src/c0/src/base/JamTransfer.sol:38-46) with transferExactAmounts=false (used by settle, JamSettlement.sol:49) sets amounts[i] = full balanceOf(address(this)) for each buy token (native: the whole ETH balance, line 40-41) and only requires amounts[i] >= signed buyAmounts[i]. No accounting ties the contract's balance to the current order, so any balance left in the settlement (e.g. unspent remainder of a previous taker's msg.value for native sell \u2014 never refunded, or dust from prior settlements) is claimable: an attacker self-signs an order (taker == msg.sender, executor == 0) selling ~1 wei and buying any held token with buyAmounts = dust; the contract transfers its entire balance of that token to the attacker. Combined with the missing native debit above, this empties all ETH and ERC20 balances the settlement holds."
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.022582,
+  "cost_reported_usd": 0.905851,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 287.996,
+  "num_turns": 16,
+  "input_tokens": 55686,
+  "output_tokens": 18373,
+  "cache_read_input_tokens": 336192,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 55686,
+    "output_tokens": 18373,
+    "cache_read_input_tokens": 336192,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "z-ai/glm-5.3-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.079188
+  },
+  "route": {
+    "served_model": "z-ai/glm-5.3-flash",
+    "canonical_model": "z-ai/glm-5.3-flash",
+    "served_by_anthropic": null,
+    "cost_basis": "unknown",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

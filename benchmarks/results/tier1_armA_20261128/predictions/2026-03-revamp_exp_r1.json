@@ -1,0 +1,25 @@
+{
+  "unit_id": "2026-03-revamp_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/Revamp.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/Revamp.sol:[868, 869, 870, 871] \u2014 Reentrancy in Revamp.delistAsset(address) (src/c0/Revamp.sol#868-887):\n\tExternal calls:\n\t- (success,None) = feeRecipient.call{value: msg.value}() (src/c0/Revamp.sol#874)\n\tState variables written after the call(s):\n\t- delete tokenInfos[token"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.198,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

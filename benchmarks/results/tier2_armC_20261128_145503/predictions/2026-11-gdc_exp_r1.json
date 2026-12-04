@@ -1,0 +1,14 @@
+{
+  "unit_id": "2026-11-gdc_exp",
+  "arm": "C",
+  "status": "timeout",
+  "runner": "claude",
+  "provider_flag": null,
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 180.033,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

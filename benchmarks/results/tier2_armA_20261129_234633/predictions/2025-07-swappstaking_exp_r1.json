@@ -1,0 +1,665 @@
+{
+  "unit_id": "2025-07-swappstaking_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "erc20-interface",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "erc20-interface",
+      "evidence": "flat/Flattened_c2.sol:[654, 655, 656, 657] \u2014 EIP20NonStandardInterface (flat/Flattened_c2.sol#654-716) has incorrect ERC20 function interface:EIP20NonStandardInterface.transferFrom(address,address,uint256) (flat/Flattened_c2.sol#694)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1100, 1101, 1102] \u2014 CToken.transferFrom(address,address,uint256) (flat/Flattened_c2.sol#1100-1102) uses a dangerous strict equality:\n\t- transferTokens(msg.sender,src,dst,amount) == uint256(Error.NO_ERROR) (flat/Flattened_c2.sol#1101)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1199, 1200, 1201, 1202] \u2014 CToken.supplyRatePerBlock() (flat/Flattened_c2.sol#1199-1223) uses a dangerous strict equality:\n\t- require(bool,string)(e4 == MathError.NO_ERROR,supplyRatePerBlock: calculating supplyRate failed) (flat/Flattened_c2.sol#1220)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1729, 1730, 1731, 1732] \u2014 CToken.borrowFresh(address,uint256) (flat/Flattened_c2.sol#1729-1794) uses a dangerous strict equality:\n\t- require(bool,string)(vars.err == Error.NO_ERROR,borrow transfer out failed) (flat/Flattened_c2.sol#1780)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1144, 1145, 1146, 1147] \u2014 CToken.balanceOfUnderlying(address) (flat/Flattened_c2.sol#1144-1149) uses a dangerous strict equality:\n\t- require(bool)(mErr == MathError.NO_ERROR) (flat/Flattened_c2.sol#1147)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1317, 1318, 1319, 1320] \u2014 CToken.exchangeRateStoredInternal() (flat/Flattened_c2.sol#1317-1346) uses a dangerous strict equality:\n\t- totalSupply == 0 (flat/Flattened_c2.sol#1318)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[507, 508, 509, 510] \u2014 Exponential.mulExp(Exponential.Exp,Exponential.Exp) (flat/Flattened_c2.sol#507-527) uses a dangerous strict equality:\n\t- assert(bool)(err2 == MathError.NO_ERROR) (flat/Flattened_c2.sol#524)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[982, 983, 984, 985] \u2014 CToken.constructor(ComptrollerInterface,InterestRateModel,uint256,string,string,uint256) (flat/Flattened_c2.sol#982-1010) uses a dangerous strict equality:\n\t- require(bool,string)(err == uint256(Error.NO_ERROR),Setting comptroller failed) ("
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1189, 1190, 1191, 1192] \u2014 CToken.borrowRatePerBlock() (flat/Flattened_c2.sol#1189-1193) uses a dangerous strict equality:\n\t- require(bool,string)(opaqueErr == 0,borrowRatePerBlock: interestRateModel.borrowRate failed) (flat/Flattened_c2.sol#1191)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1376, 1377, 1378, 1379] \u2014 CToken.accrueInterest() (flat/Flattened_c2.sol#1376-1440) uses a dangerous strict equality:\n\t- assert(bool)(vars.mathErr == MathError.NO_ERROR) (flat/Flattened_c2.sol#1391)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1306, 1307, 1308, 1309] \u2014 CToken.exchangeRateStored() (flat/Flattened_c2.sol#1306-1310) uses a dangerous strict equality:\n\t- require(bool,string)(err == MathError.NO_ERROR,exchangeRateStored: exchangeRateStoredInternal failed) (flat/Flattened_c2.sol#1308)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1249, 1250, 1251, 1252] \u2014 CToken.borrowBalanceStored(address) (flat/Flattened_c2.sol#1249-1253) uses a dangerous strict equality:\n\t- require(bool,string)(err == MathError.NO_ERROR,borrowBalanceStored: borrowBalanceStoredInternal failed) (flat/Flattened_c2.sol#1251)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1844, 1845, 1846, 1847] \u2014 CToken.repayBorrowFresh(address,address,uint256) (flat/Flattened_c2.sol#1844-1921) uses a dangerous strict equality:\n\t- require(bool,string)(vars.err == Error.NO_ERROR,repay borrow transfer in failed) (flat/Flattened_c2.sol#1907)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1089, 1090, 1091] \u2014 CToken.transfer(address,uint256) (flat/Flattened_c2.sol#1089-1091) uses a dangerous strict equality:\n\t- transferTokens(msg.sender,msg.sender,dst,amount) == uint256(Error.NO_ERROR) (flat/Flattened_c2.sol#1090)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[322, 323, 324, 325] \u2014 CarefulMath.divUInt(uint256,uint256) (flat/Flattened_c2.sol#322-328) uses a dangerous strict equality:\n\t- b == 0 (flat/Flattened_c2.sol#323)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[1603, 1604, 1605, 1606] \u2014 CToken.redeemFresh(address,uint256,uint256) (flat/Flattened_c2.sol#1603-1699) uses a dangerous strict equality:\n\t- require(bool,string)(vars.err == Error.NO_ERROR,redeem transfer out failed) (flat/Flattened_c2.sol#1685)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "flat/Flattened_c2.sol:[305, 306, 307, 308] \u2014 CarefulMath.mulUInt(uint256,uint256) (flat/Flattened_c2.sol#305-317) uses a dangerous strict equality:\n\t- a == 0 (flat/Flattened_c2.sol#306)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "flat/Flattened_c2.sol:[1931, 1932, 1933, 1934] \u2014 Reentrancy in CToken.liquidateBorrowInternal(address,uint256,CToken) (flat/Flattened_c2.sol#1931-1946):\n\tExternal calls:\n\t- error = cTokenCollateral.accrueInterest() (flat/Flattened_c2.sol#1938)\n\t- liquidateBorrowFresh(msg.sender,borrower,r"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "flat/Flattened_c2.sol:[1603, 1604, 1605, 1606] \u2014 Reentrancy in CToken.redeemFresh(address,uint256,uint256) (flat/Flattened_c2.sol#1603-1699):\n\tExternal calls:\n\t- allowed = comptroller.redeemAllowed(address(this),redeemer,vars.redeemTokens) (flat/Flattened_c2.sol#1643)\n\tState variables wri"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "flat/Flattened_c2.sol:[1606] \u2014 CToken.redeemFresh(address,uint256,uint256).vars (flat/Flattened_c2.sol#1606) is a local variable never initialized"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "flat/Flattened_c2.sol:[1486] \u2014 CToken.mintFresh(address,uint256).vars (flat/Flattened_c2.sol#1486) is a local variable never initialized"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "flat/Flattened_c2.sol:[1377] \u2014 CToken.accrueInterest().vars (flat/Flattened_c2.sol#1377) is a local variable never initialized"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "flat/Flattened_c2.sol:[1746] \u2014 CToken.borrowFresh(address,uint256).vars (flat/Flattened_c2.sol#1746) is a local variable never initialized"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "flat/Flattened_c2.sol:[1856] \u2014 CToken.repayBorrowFresh(address,address,uint256).vars (flat/Flattened_c2.sol#1856) is a local variable never initialized"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "flat/Flattened_c2.sol:[2378, 2379, 2380, 2381] \u2014 CErc20.constructor(address,ComptrollerInterface,InterestRateModel,uint256,string,string,uint256) (flat/Flattened_c2.sol#2378-2389) ignores return value by EIP20Interface(underlying).totalSupply() (flat/Flattened_c2.sol#2388)"
+    },
+    {
+      "contract": "Staking.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "Staking.sol:[113, 114, 115, 116] \u2014 Staking.deposit(address,uint256,address) (Staking.sol#113-217) ignores return value by IERC20(tokenAddress).transferFrom(msg.sender,address(this),amount) (Staking.sol#129)"
+    },
+    {
+      "contract": "Staking.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "Staking.sol:[363, 364, 365, 366] \u2014 Staking.withdraw(address,uint256) (Staking.sol#363-459) ignores return value by IERC20(tokenAddress).transfer(msg.sender,amount) (Staking.sol#379)"
+    },
+    {
+      "contract": "Staking.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "Staking.sol:[332, 333, 334, 335] \u2014 Staking.getInterest(address) (Staking.sol#332-358) ignores return value by IERC20(tokenAddress).transfer(TEAM_ADDRESS,interest) (Staking.sol#349)"
+    },
+    {
+      "contract": "Staking.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "Staking.sol:[306, 307, 308, 309] \u2014 Staking.getInterestFromCompound(address) (Staking.sol#306-329) ignores return value by IERC20(tokenAddress).transfer(TEAM_ADDRESS,interest) (Staking.sol#325)"
+    },
+    {
+      "contract": "Staking.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "Staking.sol:[487, 488, 489, 490] \u2014 Staking.emergencyWithdraw(address) (Staking.sol#487-501) ignores return value by token.transfer(msg.sender,totalUserBalance) (Staking.sol#498)"
+    },
+    {
+      "contract": "Staking.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "Staking.sol:[59] \u2014 Staking.balanceCheckpoints (Staking.sol#59) is never initialized. It is used in:\n\t- Staking.deposit(address,uint256,address) (Staking.sol#113-217)\n\t- Staking.withdraw(address,uint256) (Staking.sol#363-459)\n\t- Staking.getEpochUserBalance(add"
+    },
+    {
+      "contract": "EIP20NonStandardInterface.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "erc20-interface",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "erc20-interface",
+      "evidence": "EIP20NonStandardInterface.sol:[9, 10, 11, 12] \u2014 EIP20NonStandardInterface (EIP20NonStandardInterface.sol#9-46) has incorrect ERC20 function interface:EIP20NonStandardInterface.transferFrom(address,address,uint256) (EIP20NonStandardInterface.sol#39)"
+    },
+    {
+      "contract": "Staking.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "Staking.sol:[282, 283, 284, 285] \u2014 Staking.checkInterestFromCompound(address) (Staking.sol#282-303) uses a dangerous strict equality:\n\t- cTBalance == 0 (Staking.sol#288)"
+    },
+    {
+      "contract": "Staking.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "Staking.sol:[466, 467, 468, 469] \u2014 Staking.manualEpochInit(address[],uint128) (Staking.sol#466-485) uses a dangerous strict equality:\n\t- epochId == 0 (Staking.sol#472)"
+    },
+    {
+      "contract": "Staking.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "Staking.sol:[113, 114, 115, 116] \u2014 Staking.deposit(address,uint256,address) (Staking.sol#113-217) uses a dangerous strict equality:\n\t- checkpoints[last].epochId == currentEpoch (Staking.sol#185)"
+    },
+    {
+      "contract": "Staking.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "Staking.sol:[363, 364, 365, 366] \u2014 Staking.withdraw(address,uint256) (Staking.sol#363-459) uses a dangerous strict equality:\n\t- checkpoints[last].epochId == currentEpoch (Staking.sol#414)"
+    },
+    {
+      "contract": "Staking.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "Staking.sol:[259, 260, 261, 262] \u2014 Staking._transferToCompound(address,uint256) (Staking.sol#259-263) ignores return value by CTokenInterface(cToken).mint(amount) (Staking.sol#262)"
+    },
+    {
+      "contract": "Staking.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "Staking.sol:[332, 333, 334, 335] \u2014 Staking.getInterest(address) (Staking.sol#332-358) ignores return value by CTokenInterface(cToken).redeem(cBalance) (Staking.sol#340)"
+    },
+    {
+      "contract": "Staking.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "Staking.sol:[306, 307, 308, 309] \u2014 Staking.getInterestFromCompound(address) (Staking.sol#306-329) ignores return value by CTokenInterface(cToken).redeemUnderlying(interest) (Staking.sol#321)"
+    },
+    {
+      "contract": "Staking.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "Staking.sol:[265, 266, 267, 268] \u2014 Staking._redeemFromCompound(address,uint256) (Staking.sol#265-268) ignores return value by CTokenInterface(cToken).redeemUnderlying(amount) (Staking.sol#267)"
+    },
+    {
+      "contract": "src/protocol/pair/ResupplyPairCore.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/protocol/pair/ResupplyPairCore.sol:[1082, 1083, 1084, 1085] \u2014 Reentrancy in ResupplyPairCore.leveragedPosition(address,uint256,uint256,uint256,address[]) (src/protocol/pair/ResupplyPairCore.sol#1082-1149):\n\tExternal call allowing reentrancy:\n\t- ISwapper(_swapperAddress).swap(msg.sender,_borrowAmount,_"
+    },
+    {
+      "contract": "src/protocol/pair/ResupplyPairCore.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/protocol/pair/ResupplyPairCore.sol:[1171, 1172, 1173, 1174] \u2014 Reentrancy in ResupplyPairCore.repayWithCollateral(address,uint256,uint256,address[]) (src/protocol/pair/ResupplyPairCore.sol#1171-1251):\n\tExternal call allowing reentrancy:\n\t- ISwapper(_swapperAddress).swap(msg.sender,_collateralToSwap,_pa"
+    },
+    {
+      "contract": "src/protocol/ResupplyPair.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/protocol/ResupplyPair.sol:[382, 383, 384, 385] \u2014 Reentrancy in ResupplyPair._updateConvexPool(uint256) (src/protocol/ResupplyPair.sol#382-404):\n\tExternal call allowing reentrancy:\n\t- IConvexStaking(_rewards).withdrawAndUnwrap(stakedBalance,false) (src/protocol/ResupplyPair.sol#392)\n\tBalan"
+    },
+    {
+      "contract": "src/protocol/pair/ResupplyPairCore.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/protocol/pair/ResupplyPairCore.sol:[1171, 1172, 1173, 1174] \u2014 ResupplyPairCore.repayWithCollateral(address,uint256,uint256,address[]) (src/protocol/pair/ResupplyPairCore.sol#1171-1251) ignores return value by debtToken.transfer(msg.sender,leftover) (src/protocol/pair/ResupplyPairCore.sol#1247)"
+    },
+    {
+      "contract": "src/protocol/pair/ResupplyPairCore.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/protocol/pair/ResupplyPairCore.sol:[906, 907, 908, 909] \u2014 ResupplyPairCore.redeemCollateral(address,uint256,uint256,address) (src/protocol/pair/ResupplyPairCore.sol#906-968) performs a multiplication on the result of a division:\n\t- valueToRedeem = _amount * (EXCHANGE_PRECISION - _totalFeePct) / EX"
+    },
+    {
+      "contract": "src/libraries/VaultAccount.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/libraries/VaultAccount.sol:[29, 30, 31, 32] \u2014 VaultAccountingLibrary.toAmount(VaultAccount,uint256,bool) (src/libraries/VaultAccount.sol#29-38) performs a multiplication on the result of a division:\n\t- amount = (shares * total.amount) / total.shares (src/libraries/VaultAccount.sol#33)\n"
+    },
+    {
+      "contract": "src/libraries/VaultAccount.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/libraries/VaultAccount.sol:[16, 17, 18, 19] \u2014 VaultAccountingLibrary.toShares(VaultAccount,uint256,bool) (src/libraries/VaultAccount.sol#16-25) performs a multiplication on the result of a division:\n\t- shares = (amount * total.shares) / total.amount (src/libraries/VaultAccount.sol#20)\n"
+    },
+    {
+      "contract": "src/protocol/pair/ResupplyPairCore.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/protocol/pair/ResupplyPairCore.sol:[989, 990, 991, 992] \u2014 ResupplyPairCore.liquidate(address) (src/protocol/pair/ResupplyPairCore.sol#989-1052) performs a multiplication on the result of a division:\n\t- _liquidationAmountInCollateralUnits = ((_totalBorrow.toAmount(_borrowerShares,false) * _exchange"
+    },
+    {
+      "contract": "src/protocol/RewardDistributorMultiEpoch.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/protocol/RewardDistributorMultiEpoch.sol:[224, 225, 226, 227] \u2014 RewardDistributorMultiEpoch._checkpoint(address,address,uint256) (src/protocol/RewardDistributorMultiEpoch.sol#224-257) uses a dangerous strict equality:\n\t- userEpoch != globalEpoch && _userRewardShares(_account) == 0 (src/protocol/RewardDi"
+    },
+    {
+      "contract": "src/protocol/pair/ResupplyPairCore.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/protocol/pair/ResupplyPairCore.sol:[270, 271, 272, 273] \u2014 ResupplyPairCore._isSolvent(address,uint256) (src/protocol/pair/ResupplyPairCore.sol#270-284) uses a dangerous strict equality:\n\t- _borrowerAmount == 0 (src/protocol/pair/ResupplyPairCore.sol#276)"
+    },
+    {
+      "contract": "src/protocol/pair/ResupplyPairCore.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/protocol/pair/ResupplyPairCore.sol:[1171, 1172, 1173, 1174] \u2014 Reentrancy in ResupplyPairCore.repayWithCollateral(address,uint256,uint256,address[]) (src/protocol/pair/ResupplyPairCore.sol#1171-1251):\n\tExternal calls:\n\t- ISwapper(_swapperAddress).swap(msg.sender,_collateralToSwap,_path,address(this)) ("
+    },
+    {
+      "contract": "src/protocol/pair/ResupplyPairCore.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/protocol/pair/ResupplyPairCore.sol:[1082, 1083, 1084, 1085] \u2014 Reentrancy in ResupplyPairCore.leveragedPosition(address,uint256,uint256,uint256,address[]) (src/protocol/pair/ResupplyPairCore.sol#1082-1149):\n\tExternal calls:\n\t- collateralShares = IERC4626(address(collateral)).deposit(_initialUnderlyingA"
+    },
+    {
+      "contract": "src/protocol/pair/ResupplyPairCore.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/protocol/pair/ResupplyPairCore.sol:[906, 907, 908, 909] \u2014 Reentrancy in ResupplyPairCore.redeemCollateral(address,uint256,uint256,address) (src/protocol/pair/ResupplyPairCore.sol#906-968):\n\tExternal calls:\n\t- _increaseRewardEpoch() (src/protocol/pair/ResupplyPairCore.sol#945)\n\t\t- IResupplyRegistry"
+    },
+    {
+      "contract": "src/protocol/pair/ResupplyPairCore.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/protocol/pair/ResupplyPairCore.sol:[833, 834, 835, 836] \u2014 Reentrancy in ResupplyPairCore._repay(VaultAccount,uint128,uint128,address,address) (src/protocol/pair/ResupplyPairCore.sol#833-866):\n\tExternal calls:\n\t- _checkpoint(_borrower) (src/protocol/pair/ResupplyPairCore.sol#841)\n\t\t- IResupplyRegis"
+    },
+    {
+      "contract": "src/protocol/pair/ResupplyPairCore.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/protocol/pair/ResupplyPairCore.sol:[802, 803, 804, 805] \u2014 Reentrancy in ResupplyPairCore.removeCollateral(uint256,address) (src/protocol/pair/ResupplyPairCore.sol#802-817):\n\tExternal calls:\n\t- isSolvent(msg.sender) (src/protocol/pair/ResupplyPairCore.sol#805)\n\t\t- IResupplyRegistry(registry).claimR"
+    },
+    {
+      "contract": "src/protocol/pair/ResupplyPairCore.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/protocol/pair/ResupplyPairCore.sol:[599, 600, 601, 602] \u2014 Reentrancy in ResupplyPairCore._syncUserRedemptions(address) (src/protocol/pair/ResupplyPairCore.sol#599-611):\n\tExternal calls:\n\t- _checkpoint(_account) (src/protocol/pair/ResupplyPairCore.sol#601)\n\t\t- IResupplyRegistry(registry).claimRewar"
+    },
+    {
+      "contract": "src/protocol/pair/ResupplyPairCore.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/protocol/pair/ResupplyPairCore.sol:[989, 990, 991, 992] \u2014 Reentrancy in ResupplyPairCore.liquidate(address) (src/protocol/pair/ResupplyPairCore.sol#989-1052):\n\tExternal calls:\n\t- _isSolventSync(_borrower,_exchangeRate) (src/protocol/pair/ResupplyPairCore.sol#1005)\n\t\t- IResupplyRegistry(registry).c"
+    },
+    {
+      "contract": "src/protocol/pair/ResupplyPairCore.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/protocol/pair/ResupplyPairCore.sol:[677, 678, 679, 680] \u2014 Reentrancy in ResupplyPairCore.borrow(uint256,uint256,address) (src/protocol/pair/ResupplyPairCore.sol#677-701):\n\tExternal calls:\n\t- collateralShares = IERC4626(address(collateral)).deposit(_underlyingAmount,address(this)) (src/protocol/pai"
+    },
+    {
+      "contract": "src/protocol/pair/ResupplyPairCore.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/protocol/pair/ResupplyPairCore.sol:[782, 783, 784, 785] \u2014 Reentrancy in ResupplyPairCore.removeCollateralVault(uint256,address) (src/protocol/pair/ResupplyPairCore.sol#782-796):\n\tExternal calls:\n\t- isSolvent(msg.sender) (src/protocol/pair/ResupplyPairCore.sol#785)\n\t\t- IResupplyRegistry(registry).c"
+    },
+    {
+      "contract": "src/protocol/ResupplyPair.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/protocol/ResupplyPair.sol:[382, 383, 384, 385] \u2014 Reentrancy in ResupplyPair._updateConvexPool(uint256) (src/protocol/ResupplyPair.sol#382-404):\n\tExternal calls:\n\t- IConvexStaking(_rewards).withdrawAndUnwrap(stakedBalance,false) (src/protocol/ResupplyPair.sol#392)\n\t- IConvexStaking(convexB"
+    },
+    {
+      "contract": "src/protocol/ResupplyPair.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/protocol/ResupplyPair.sol:[382, 383, 384, 385] \u2014 ResupplyPair._updateConvexPool(uint256) (src/protocol/ResupplyPair.sol#382-404) ignores return value by (None,None,None,_rewards,None,None) = IConvexStaking(convexBooster).poolInfo(currentPid) (src/protocol/ResupplyPair.sol#386)"
+    },
+    {
+      "contract": "src/protocol/ResupplyPair.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/protocol/ResupplyPair.sol:[413, 414, 415, 416] \u2014 ResupplyPair._unstakeUnderlying(uint256) (src/protocol/ResupplyPair.sol#413-419) ignores return value by (None,None,None,_rewards,None,None) = IConvexStaking(convexBooster).poolInfo(currentPid) (src/protocol/ResupplyPair.sol#416)"
+    },
+    {
+      "contract": "src/protocol/pair/ResupplyPairCore.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/protocol/pair/ResupplyPairCore.sol:[802, 803, 804, 805] \u2014 ResupplyPairCore.removeCollateral(uint256,address) (src/protocol/pair/ResupplyPairCore.sol#802-817) ignores return value by IERC4626(address(collateral)).redeem(_collateralAmount,_receiver,address(this)) (src/protocol/pair/ResupplyPairCore."
+    },
+    {
+      "contract": "src/protocol/ResupplyPair.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/protocol/ResupplyPair.sol:[421, 422, 423, 424] \u2014 ResupplyPair.totalCollateral() (src/protocol/ResupplyPair.sol#421-431) ignores return value by (None,None,None,_rewards,None,None) = IConvexStaking(convexBooster).poolInfo(currentPid) (src/protocol/ResupplyPair.sol#425)"
+    },
+    {
+      "contract": "src/protocol/ResupplyPair.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/protocol/ResupplyPair.sol:[406, 407, 408, 409] \u2014 ResupplyPair._stakeUnderlying(uint256) (src/protocol/ResupplyPair.sol#406-411) ignores return value by IConvexStaking(convexBooster).deposit(currentPid,_amount,true) (src/protocol/ResupplyPair.sol#409)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 12.816,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

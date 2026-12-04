@@ -1,0 +1,15 @@
+{
+  "unit_id": "2024-11-mainnetsettler_exp",
+  "arm": "A",
+  "status": "compile_failed",
+  "compile_status": "compile_failed",
+  "root_contract_hit": false,
+  "stderr_tail": "tderr}\")\ncrytic_compile.platform.exceptions.InvalidCompilation: Invalid solc compilation Error: Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.\n    --> src/c0/src/flat/MainnetFlat.sol:1751:21:\n     |\n1751 |                     recipient,\n     |                     ^^^^^^^^^\n\n\n",
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.992,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

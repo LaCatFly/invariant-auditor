@@ -1,0 +1,76 @@
+{
+  "unit_id": "matched-dl-accountable-arbitrum",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "AccountableFixedTerm",
+      "function": "acceptDefault",
+      "severity": "High",
+      "mechanism_class": "Access-Control / State-Machine Bypass",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": true,
+      "title": "Permissionless acceptDefault() re-freezes covered default, permanently blocking lender exits",
+      "evidence": "forge test --match-contract PoC -vv => [PASS] test_LIVENESS_FREEZE_acceptDefault_blocks_lender_exit (gas 429416); [PASS] test_LIVENESS_FREEZE_repeatable (gas 493464); Suite result: ok. 2 passed; 0 failed. Path: AccountableStrategy.acceptDefault() has NO auth and NO state guard (only block.timestamp vs _defaultValidAt); AccountableFixedTerm.coverDefault() sets LoanState.InDefaultClaims but never clears _defaultValidAt. Test: defaultLoan() -> warp 1d -> unprivileged attacker acceptDefault() => InDefault; safetyModule coverDefault() => InDefaultClaims; lender requestRedeem() succeeds (baseline); attacker acceptDefault() again => InDefault (assertEq passes); lender requestRedeem() now reverts RedeemNotAllowed (vm.expectRevert) and claimInterest() reverts LoanNotOngoing. repeatable test loops 3x cover->re-freeze, each redeem reverts. Cold-context: zero vm.deal/vm.store/vm.mockCall/vm.load/vm.etch; only normal dependency mocks (token/registry/vault/feeManager)."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "AccountableFixedTerm",
+      "function": "setReserveThreshold",
+      "severity": "Medium",
+      "mechanism_class": "Unenforced Invariant (dead state)",
+      "proof_class": "N/A",
+      "gate_confirmed": false,
+      "title": "reserveThreshold is write-only; documented liquidity-ratio invariant never enforced",
+      "evidence": "grep: _loan.reserveThreshold is written only in AccountableStrategy.setReserveThreshold (L239) and initialized to 0 (L429); never read in AccountableFixedTerm borrow/acceptLoan/_borrowable. No PoC produced that converts this into a Critical/High balance break, so not gated."
+    },
+    {
+      "contract": "AccountableFixedTerm",
+      "function": "acceptDefault",
+      "severity": "High",
+      "mechanism_class": "Access-Control / State-Machine Bypass",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Same root cause may re-freeze a Repaid loan (Repaid -> InDefault) if a prior defaultLoan() timer was never cleared",
+      "evidence": "acceptDefault() lacks a state guard and _defaultValidAt is only zeroed by rejectDefault(). Plausible unprivileged flip of a successfully Repaid loan back to InDefault (blocking redemptions valid in Repaid), but this specific path was not executed by a passing PoC; the executed PoC covers the coverDefault path only."
+    }
+  ],
+  "cost_usd": 0.1696,
+  "cost_reported_usd": 3.526635,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1127.796,
+  "num_turns": 44,
+  "input_tokens": 72732,
+  "output_tokens": 162809,
+  "cache_read_input_tokens": 2887680,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 72732,
+    "output_tokens": 162809,
+    "cache_read_input_tokens": 2887680,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.025293
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

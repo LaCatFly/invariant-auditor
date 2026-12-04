@@ -1,0 +1,365 @@
+{
+  "unit_id": "2024-06-crb2_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/ATOKEN.sol:[1392, 1393, 1394, 1395] \u2014 ATOKEN._splitUsdtToken2LdxUserSecond(uint256) (src/c0/ATOKEN.sol#1392-1421) ignores return value by USDT.transfer(user,rewardAmount) (src/c0/ATOKEN.sol#1405)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/ATOKEN.sol:[1348, 1349, 1350, 1351] \u2014 ATOKEN._splitOtherToken2HolderUser(uint256) (src/c0/ATOKEN.sol#1348-1380) ignores return value by USDT.transfer(user,rewardAmount) (src/c0/ATOKEN.sol#1374)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/ATOKEN.sol:[1239, 1240, 1241, 1242] \u2014 ATOKEN._checkHodlerSell(uint256) (src/c0/ATOKEN.sol#1239-1255) ignores return value by USDT.transfer(_fundAddress,newAmount.div(100).mul(7)) (src/c0/ATOKEN.sol#1251)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/ATOKEN.sol:[996, 997, 998, 999] \u2014 ATOKEN._sellToken(address,uint256) (src/c0/ATOKEN.sol#996-1016) ignores return value by USDT.transfer(_marketAddress,newAmount.div(97).mul(2)) (src/c0/ATOKEN.sol#1014)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/ATOKEN.sol:[857, 858, 859, 860] \u2014 UsdtReward.withdraw() (src/c0/ATOKEN.sol#857-863) ignores return value by USDT.transfer(msg.sender,usdtAmount) (src/c0/ATOKEN.sol#860)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/ATOKEN.sol:[877] \u2014 ATOKEN.swapping (src/c0/ATOKEN.sol#877) is never initialized. It is used in:\n\t- ATOKEN._transfer(address,address,uint256) (src/c0/ATOKEN.sol#1074-1171)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/ATOKEN.sol:[1223, 1224, 1225, 1226] \u2014 ATOKEN.getLpBalanceByUsdt(uint256) (src/c0/ATOKEN.sol#1223-1229) performs a multiplication on the result of a division:\n\t- probablyLpAmount = pairTotalAmount.mul(usdtAmount).div(pairUSDTAmount).div(1000).mul(1012) (src/c0/ATOKEN.sol#1226)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/ATOKEN.sol:[927, 928, 929, 930] \u2014 ATOKEN.receive() (src/c0/ATOKEN.sol#927-938) performs a multiplication on the result of a division:\n\t- address(_marketAddress).transfer(msg.value.div(100).mul(2)) (src/c0/ATOKEN.sol#931)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/ATOKEN.sol:[1239, 1240, 1241, 1242] \u2014 ATOKEN._checkHodlerSell(uint256) (src/c0/ATOKEN.sol#1239-1255) performs a multiplication on the result of a division:\n\t- holderUsdtAmount = holderUsdtAmount.add(newAmount.div(100).mul(65)) (src/c0/ATOKEN.sol#1250)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/ATOKEN.sol:[952, 953, 954, 955] \u2014 ATOKEN._buyToken(address,uint256) (src/c0/ATOKEN.sol#952-972) performs a multiplication on the result of a division:\n\t- rewardParent(user,_poolHaveAmount.div(98).mul(3).div(10000).mul(75)) (src/c0/ATOKEN.sol#966)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/ATOKEN.sol:[1074, 1075, 1076, 1077] \u2014 ATOKEN._transfer(address,address,uint256) (src/c0/ATOKEN.sol#1074-1171) performs a multiplication on the result of a division:\n\t- super._transfer(from,address(this),amount.div(100).mul(5)) (src/c0/ATOKEN.sol#1141)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/ATOKEN.sol:[1188, 1189, 1190, 1191] \u2014 ATOKEN._transferFrom(address,address,address,uint256) (src/c0/ATOKEN.sol#1188-1221) performs a multiplication on the result of a division:\n\t- super._transfer(from,address(this),amount.div(100).mul(5)) (src/c0/ATOKEN.sol#1213)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/ATOKEN.sol:[983, 984, 985, 986] \u2014 ATOKEN.sellToken(address,uint256) (src/c0/ATOKEN.sol#983-994) performs a multiplication on the result of a division:\n\t- rewardSun1(user,tokenAmount.div(10000).mul(75)) (src/c0/ATOKEN.sol#991)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/ATOKEN.sol:[1340, 1341, 1342, 1343] \u2014 ATOKEN._splitOtherToken2Holder() (src/c0/ATOKEN.sol#1340-1346) performs a multiplication on the result of a division:\n\t- _splitOtherToken2HolderUser(holderSendAmount.div(5).mul(4)) (src/c0/ATOKEN.sol#1344)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/ATOKEN.sol:[939, 940, 941, 942] \u2014 ATOKEN.buyToken(address,uint256) (src/c0/ATOKEN.sol#939-950) performs a multiplication on the result of a division:\n\t- super._transfer(address(uniswapV2Pair),_deadAddress,buyTokenAmount.div(10).mul(3)) (src/c0/ATOKEN.sol#943)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/ATOKEN.sol:[1461, 1462, 1463, 1464] \u2014 ATOKEN.rewardSun2(address,uint256) (src/c0/ATOKEN.sol#1461-1475) performs a multiplication on the result of a division:\n\t- super._transfer(address(this),sun2List[i_scope_0],amount.mul(super.balanceOf(sun2List[i_scope_0]).div(sunTotal))) (sr"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/ATOKEN.sol:[1423, 1424, 1425, 1426] \u2014 ATOKEN._splitOtherToken2Ldx() (src/c0/ATOKEN.sol#1423-1429) performs a multiplication on the result of a division:\n\t- _splitUsdtToken2LdxUserSecond(ldxSenderAmount.div(5).mul(4)) (src/c0/ATOKEN.sol#1427)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/ATOKEN.sol:[1445, 1446, 1447, 1448] \u2014 ATOKEN.rewardSun1(address,uint256) (src/c0/ATOKEN.sol#1445-1459) performs a multiplication on the result of a division:\n\t- super._transfer(address(this),sun1List[i_scope_0],amount.mul(super.balanceOf(sun1List[i_scope_0]).div(sunTotal))) (sr"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/ATOKEN.sol:[996, 997, 998, 999] \u2014 ATOKEN._sellToken(address,uint256) (src/c0/ATOKEN.sol#996-1016) performs a multiplication on the result of a division:\n\t- USDT.transfer(user,newAmount.div(97).mul(95)) (src/c0/ATOKEN.sol#1013)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/ATOKEN.sol:[1231, 1232, 1233, 1234] \u2014 ATOKEN._swapAndLiquify(uint256) (src/c0/ATOKEN.sol#1231-1237) performs a multiplication on the result of a division:\n\t- _checkHodlerSell(amount.div(10).mul(6)) (src/c0/ATOKEN.sol#1232)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/ATOKEN.sol:[1292, 1293, 1294, 1295] \u2014 ATOKEN._isDelLiquidityV2() (src/c0/ATOKEN.sol#1292-1305) uses a dangerous strict equality:\n\t- bot = reserves0 == amount (src/c0/ATOKEN.sol#1302)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/ATOKEN.sol:[1348, 1349, 1350, 1351] \u2014 Reentrancy in ATOKEN._splitOtherToken2HolderUser(uint256) (src/c0/ATOKEN.sol#1348-1380):\n\tExternal calls:\n\t- USDT.transfer(user,rewardAmount) (src/c0/ATOKEN.sol#1363)\n\tState variables written after the call(s):\n\t- holderUsdtOverAmount = hol"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/ATOKEN.sol:[983, 984, 985, 986] \u2014 Reentrancy in ATOKEN.sellToken(address,uint256) (src/c0/ATOKEN.sol#983-994):\n\tExternal calls:\n\t- destroyPoolToken() (src/c0/ATOKEN.sol#985)\n\t\t- IUniswapV2Pair(uniswapV2Pair).sync() (src/c0/ATOKEN.sol#1065)\n\t- _splitOtherToken2Ldx() (src/c0/"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/ATOKEN.sol:[1074, 1075, 1076, 1077] \u2014 Reentrancy in ATOKEN._transfer(address,address,uint256) (src/c0/ATOKEN.sol#1074-1171):\n\tExternal calls:\n\t- _swapAndLiquify(amount) (src/c0/ATOKEN.sol#1119)\n\t\t- uniswapV2Router.swapExactTokensForTokensSupportingFeeOnTransferTokens(tokenAmoun"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/ATOKEN.sol:[1392, 1393, 1394, 1395] \u2014 Reentrancy in ATOKEN._splitUsdtToken2LdxUserSecond(uint256) (src/c0/ATOKEN.sol#1392-1421):\n\tExternal calls:\n\t- USDT.transfer(user,rewardAmount) (src/c0/ATOKEN.sol#1415)\n\tState variables written after the call(s):\n\t- ldxUsdtOverAmount = ldxU"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tx-origin",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tx-origin",
+      "evidence": "src/c0/ATOKEN.sol:[1188, 1189, 1190, 1191] \u2014 ATOKEN._transferFrom(address,address,address,uint256) (src/c0/ATOKEN.sol#1188-1221) uses tx.origin for authorization: tx.origin != from (src/c0/ATOKEN.sol#1210)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tx-origin",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tx-origin",
+      "evidence": "src/c0/ATOKEN.sol:[1074, 1075, 1076, 1077] \u2014 ATOKEN._transfer(address,address,uint256) (src/c0/ATOKEN.sol#1074-1171) uses tx.origin for authorization: isEndInviter && from == tx.origin (src/c0/ATOKEN.sol#1157)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/ATOKEN.sol:[1449] \u2014 ATOKEN.rewardSun1(address,uint256).sunTotal (src/c0/ATOKEN.sol#1449) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/ATOKEN.sol:[1465] \u2014 ATOKEN.rewardSun2(address,uint256).sunTotal (src/c0/ATOKEN.sol#1465) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/ATOKEN.sol:[1292, 1293, 1294, 1295] \u2014 ATOKEN._isDelLiquidityV2() (src/c0/ATOKEN.sol#1292-1305) ignores return value by (reserves0,None,None) = IUniswapV2Pair(address(uniswapV2Pair)).getReserves() (src/c0/ATOKEN.sol#1295)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/ATOKEN.sol:[898, 899, 900, 901] \u2014 ATOKEN.constructor(address) (src/c0/ATOKEN.sol#898-925) ignores return value by USDT.approve(address(_cakeRouter),10 ** 64) (src/c0/ATOKEN.sol#906)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/ATOKEN.sol:[1279, 1280, 1281, 1282] \u2014 ATOKEN._isAddLiquidityV2(address) (src/c0/ATOKEN.sol#1279-1290) ignores return value by (r0,None,None) = IUniswapV2Pair(address(uniswapV2Pair)).getReserves() (src/c0/ATOKEN.sol#1282)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/ATOKEN.sol:[996, 997, 998, 999] \u2014 ATOKEN._sellToken(address,uint256) (src/c0/ATOKEN.sol#996-1016) ignores return value by reward.withdraw() (src/c0/ATOKEN.sol#1009)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/ATOKEN.sol:[1223, 1224, 1225, 1226] \u2014 ATOKEN.getLpBalanceByUsdt(uint256) (src/c0/ATOKEN.sol#1223-1229) ignores return value by (pairUSDTAmount,pairTokenAmount,None) = IUniswapV2Pair(uniswapV2Pair).getReserves() (src/c0/ATOKEN.sol#1225)"
+    },
+    {
+      "contract": "src/c0/ATOKEN.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/ATOKEN.sol:[1320, 1321, 1322, 1323] \u2014 ATOKEN.swapTokensForThis(uint256) (src/c0/ATOKEN.sol#1320-1332) ignores return value by reward.withdraw() (src/c0/ATOKEN.sol#1331)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 3.566,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

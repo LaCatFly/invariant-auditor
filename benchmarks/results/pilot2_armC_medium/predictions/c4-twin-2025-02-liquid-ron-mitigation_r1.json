@@ -1,0 +1,104 @@
+{
+  "unit_id": "c4-twin-2025-02-liquid-ron-mitigation",
+  "arm": "C",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "40e94825d6de20c4",
+  "findings": [
+    {
+      "contract": "LiquidRon",
+      "function": "finaliseRonRewardsForEpoch",
+      "severity": "High",
+      "mechanism_class": "oracle-price-manipulation",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Locked epoch price is stamped from a manipulable totalAssets, letting the operator devalue pending withdrawals",
+      "evidence": "L282-285 records assets = previewRedeem(lockedShares) then persists LockedPricePerShare. previewRedeem walks totalAssets() (L323-325), which subtracts operatorFeeAmount and calls getTotalRewards() (L304-315) \u2014 both readable/writable by privileged actors in the finalisation block. fetchOperatorFee (L129-134) lets feeRecipient zero operatorFeeAmount right before finalisation, and setOperatorFee (L118-121) is owner-settable up to MAX_OPERATOR_FEE with no timelock (the code's own comment at L299-303 concedes this). Either leg shifts assets/share at the moment the epoch price freezes, so requesters in redeem(uint256) (L439-451) are paid from a price not tied to the state at request time."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "requestWithdrawal",
+      "severity": "High",
+      "mechanism_class": "state-accounting-desync",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Shares are escrowed in the vault but never excluded from totalSupply, so the locked-epoch price double-counts them",
+      "evidence": "requestWithdrawal (L417-426) does _transfer(msg.sender, address(this), _shares) \u2014 the shares stay in totalSupply and remain in the vault's own balance. finaliseRonRewardsForEpoch (L284) then calls _withdraw(address(this), escrow, address(this), assets, lockedShares), which burns them and moves assets out. redeem(uint256) (L446) converts via _convertToAssets(shares, lockLog.assetSupply, lockLog.shareSupply) using only the epoch's lockedShares. Because the pending shares were still counted in totalAssets()/totalSupply throughout the request window, every remaining holder's price is diluted while the requesters' shares were also minted against that inflated supply; the two conversion bases (live ERC4626 vs. frozen epoch ratio) are never reconciled, so the sum of claims is not bounded by escrowed assets."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "deposit",
+      "severity": "High",
+      "mechanism_class": "reentrancy-and-oracle-timing",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Deposit fee is priced off a stale previous-period snapshot that the depositor can front-run",
+      "evidence": "_getDepositFee (RewardTracker L81-92) reads stakedBalance[validPeriod-1] and rewardsClaimed[validPeriod], both only refreshed when _syncTracker runs (L35-43) and only marked valid once every proxy has logged (_logReward L58-65). A depositor calling deposit (L361-376) or mint (L389-403) in a block where latestValidLoggedPeriod is still the prior epoch pays a fee computed from pre-existing stake \u2014 the fee term expectedRewards*_amount/(previousStakedBalance+_amount) shrinks as _amount grows \u2014 so a single large mint just before harvest lands near-zero fee, while ordinary users pay the full amount. previewDeposit (L350-358) further divides by _assets without a zero guard, so a 0-asset preview reverts and the enabled-fee path can be probed off-chain for the cheapest entry point."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "harvestAndDelegateRewards",
+      "severity": "High",
+      "mechanism_class": "accounting-inflation",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Delegated rewards are added to _getTotalStaked without ever being counted against the fee or the proxy balance",
+      "evidence": "harvestAndDelegateRewards (L161-179) computes harvestedAmount as delegateRewards' return, then does _getTotalStaked += harvestedAmount (L176) even though the RON never re-enters the vault \u2014 it is delegated inside the proxy. _logReward is credited harvestedAmount - fee (L177) on top of that. The same rewards therefore inflate totalAssets() twice: once through _getTotalStaked (L295-297) and once through getTotalRewards() (L304-315), which still queries getRewards for every known consensus address. Any subsequent withdraw/redeem (L333-347) or epoch finalisation prices shares against an asset figure that double-counts the delegated amount, letting early exiters extract more than their pro-rata share while the last holders are left short."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "redeem",
+      "severity": "High",
+      "mechanism_class": "escrow-drain-via-shared-balance",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Each epoch's claim pulls from the same escrow WRON balance, so an unfinalised-then-refinalised or overlapped epoch pays out against another epoch's assets",
+      "evidence": "redeem(uint256) (L439-451) calls IERC20(asset()).transferFrom(escrow, address(this), assets) and then _withdrawRONTo(request.receiver, assets). The escrow (Escrow.sol L33-36) holds no per-epoch accounting \u2014 it is a single WRON pot approved to the vault for type(uint256).max (L25). finaliseRonRewardsForEpoch (L284) also routes assets into the same escrow. Because lockedPricePerSharePerEpoch is a flat shares/assets pair with no invariant tying sum(epoch claims) to the escrow's actual balance, two epochs whose finalisations both shipped assets from an under-funded vault will each compute a claim against the same underlying WRON; the later epoch's claimants hit a transferFrom that reverts or, if other deposits sit in escrow, silently spend assets belonging to the live ERC4626 pool."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "withdraw",
+      "severity": "High",
+      "mechanism_class": "balance-drain-via-receive-hook",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Native RON sent to the vault is auto-deposited for the sender while WRON dust from fee paths is swept into the same address",
+      "evidence": "receive() (L536-541) forwards any non-asset caller's msg.value to _depositRONTo(escrow, msg.value) and then Escrow(escrow).deposit(msg.value, msg.sender), minting shares against a vault whose _withdrawRONTo (RonHelper L38-42) pulls WRON out of the vault's own balance. fetchOperatorFee (L129-134) and _withdraw (L511-532) both move WRON around the same contract balance; totalAssets() (L323) counts only super.totalAssets() + stake + rewards - operatorFeeAmount, and getAssetsInVault (L318-320) reads raw balanceOf. Any WRON stranded by a failed downstream call, or transferred directly into the vault, becomes indistinguishable from user deposits and is consumed by the next withdraw, shifting price against honest holders."
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.039623,
+  "cost_reported_usd": 0.9396228,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 465.736,
+  "num_turns": 12,
+  "input_tokens": 25534,
+  "output_tokens": 49056,
+  "cache_read_input_tokens": 423936,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 25534,
+    "output_tokens": 49056,
+    "cache_read_input_tokens": 423936,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.223702
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "NEG-TWIN",
+  "year_stratum": "2025"
+}

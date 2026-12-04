@@ -1,0 +1,105 @@
+{
+  "unit_id": "2025-08-autopooledtradingbot_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/AutoPooledTradingBot.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/c0/AutoPooledTradingBot.sol:[1577, 1578, 1579, 1580] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/c0/AutoPooledTradingBot.sol#1577-1648) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (src/c0/AutoPooledTradingBot.sol#1630)"
+    },
+    {
+      "contract": "src/c0/AutoPooledTradingBot.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/AutoPooledTradingBot.sol:[2970, 2971, 2972, 2973] \u2014 AutoPooledTradingBot.emergencyWithdrawAll() (src/c0/AutoPooledTradingBot.sol#2970-3019) performs a multiplication on the result of a division:\n\t- liquidityETH = (user.shares * tradingPool.totalETH) / tradingPool.totalShares (src/c0/AutoPool"
+    },
+    {
+      "contract": "src/c0/AutoPooledTradingBot.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/AutoPooledTradingBot.sol:[1577, 1578, 1579, 1580] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/c0/AutoPooledTradingBot.sol#1577-1648) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/c0/AutoPooledTradingBot.sol#1615)\n\t- inverse *= 2 - denominator"
+    },
+    {
+      "contract": "src/c0/AutoPooledTradingBot.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/AutoPooledTradingBot.sol:[1688, 1689, 1690, 1691] \u2014 Math.invMod(uint256,uint256) (src/c0/AutoPooledTradingBot.sol#1688-1734) performs a multiplication on the result of a division:\n\t- quotient = gcd / remainder (src/c0/AutoPooledTradingBot.sol#1710)\n\t- (gcd,remainder) = (remainder,gcd - remai"
+    },
+    {
+      "contract": "src/c0/AutoPooledTradingBot.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/AutoPooledTradingBot.sol:[3101, 3102, 3103, 3104] \u2014 AutoPooledTradingBot.performUpkeep(bytes) (src/c0/AutoPooledTradingBot.sol#3101-3127) performs a multiplication on the result of a division:\n\t- tradeAmount = (tradingPool.totalETH * tradingParams.tradeSize) / 100 (src/c0/AutoPooledTradingBo"
+    },
+    {
+      "contract": "src/c0/AutoPooledTradingBot.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/AutoPooledTradingBot.sol:[2919, 2920, 2921, 2922] \u2014 AutoPooledTradingBot.withdrawInvestment(uint256) (src/c0/AutoPooledTradingBot.sol#2919-2947) performs a multiplication on the result of a division:\n\t- withdrawableAmount = (earnings * 90) / 100 (src/c0/AutoPooledTradingBot.sol#2927)\n\t- fee "
+    },
+    {
+      "contract": "src/c0/AutoPooledTradingBot.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/AutoPooledTradingBot.sol:[2820, 2821, 2822, 2823] \u2014 AutoPooledTradingBot._calculateShares(uint256) (src/c0/AutoPooledTradingBot.sol#2820-2825) uses a dangerous strict equality:\n\t- tradingPool.totalETH == 0 (src/c0/AutoPooledTradingBot.sol#2821)"
+    },
+    {
+      "contract": "src/c0/AutoPooledTradingBot.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AutoPooledTradingBot.sol:[3130, 3131, 3132, 3133] \u2014 AutoPooledTradingBot.getLatestPrice() (src/c0/AutoPooledTradingBot.sol#3130-3133) ignores return value by (None,price,None,None,None) = priceFeed.latestRoundData() (src/c0/AutoPooledTradingBot.sol#3131)"
+    },
+    {
+      "contract": "src/c0/AutoPooledTradingBot.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/AutoPooledTradingBot.sol:[3101, 3102, 3103, 3104] \u2014 AutoPooledTradingBot.performUpkeep(bytes) (src/c0/AutoPooledTradingBot.sol#3101-3127) ignores return value by (None,currentPrice,None,None,None) = priceFeed.latestRoundData() (src/c0/AutoPooledTradingBot.sol#3106)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.472,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

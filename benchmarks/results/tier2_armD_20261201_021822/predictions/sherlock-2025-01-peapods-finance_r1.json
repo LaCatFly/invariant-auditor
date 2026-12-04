@@ -1,0 +1,95 @@
+{
+  "unit_id": "sherlock-2025-01-peapods-finance",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "TargetRepo",
+      "function": "n/a",
+      "candidate_severity": "info",
+      "title": "Fail-closed PoC gate not satisfiable in sandbox: target does not build and has no fork/test harness",
+      "mechanism_class": "build_integrity",
+      "file": "foundry.toml",
+      "evidence": "`forge build` fails with 'Found incompatible versions' from vendored src/_npm/@uniswap/v3-periphery. Narrowing src (FOUNDRY_SRC=src) yields unresolved imports: @chainlink/* (no src/_npm/@chainlink dir exists), and src/_npm/@openzeppelin/contracts is v4.9.0 (Ownable has no initialOwner ctor; Math.sol has no Rounding.Floor) while src/contracts/contracts targets OZ v5. src/_npm/@openzeppelin/contracts-upgradeable is v5.0.1, a split-version vendor. `forge build src/contracts/contracts/{TokenRewards,AutoCompoundingPodLp,DecentralizedIndex,WeightedIndex,StakingPoolToken,IndexUtils,Zapper,lvf/LeverageManager,LendingAssetVault}.sol` only succeeds with `--remappings @openzeppelin/contracts/=<external OZ 5.4.0>`, i.e. not a reproducible in-repo baseline. test/ is empty; target_manifest.json has chain 'evm-repo' and fork_block null (no RPC).",
+      "why_not_gated": "No compileable, faithful in-repo build and no fork RPC; therefore no PROFIT_EXTRACTION / SOLVENCY_OR_INVARIANT_BREAK / LIVENESS_FREEZE / PRIVILEGED_BLAST_RADIUS Foundry receipt can be produced. Cannot promote to findings."
+    },
+    {
+      "contract": "AutoCompoundingPodLp",
+      "function": "withdraw/redeem/deposit/mint/_processRewardsToPodLp/_cbr",
+      "candidate_severity": "Low",
+      "title": "ERC4626 share pricing is internal-counter based; convertToShares/Assets read `_totalAssets` recomputed from reward swaps inside user calls",
+      "mechanism_class": "share_price_accounting",
+      "file": "src/contracts/contracts/AutoCompoundingPodLp.sol",
+      "evidence": "L96-113 _cbr() = FACTOR*totalAssets()/supply where totalAssets() returns the internal `_totalAssets` (L75) \u2014 direct ERC20 donation is neutralized (not a balance read), so the classic first-depositor donation inflation is mitigated. L213-231 _processRewardsToPodLp mutates `_totalAssets` via reward->LP swaps at the top of every deposit/mint/withdraw/redeem (L125,149,163,177), so a caller can force a NAV re-mark in the same tx; _pairedLpTokenToPodLp/_tokenToPairedLpToken perform swaps with _amountOutMin=0 in places (L226, L284) relying only on lpSlippage downstream.",
+      "why_not_gated": "No concrete value-extraction sequence identified that survives cold-context: swap outputs feed the same `_totalAssets` used for the caller's own entry/exit (no cross-user gain proven), and slippage-0 swaps are nested under LP slippage. Would need a working DEX-mock harness to attempt PROFIT_EXTRACTION; not buildable here."
+    },
+    {
+      "contract": "LendingAssetVault",
+      "function": "_updateAssetMetadataFromVault/whitelistWithdraw/whitelistDeposit",
+      "candidate_severity": "Low",
+      "title": "Virtual NAV (`_totalAssets`) is adjusted by symmetric vault-CBR ratio math and only whitelisted (owner-approved) vaults can push it",
+      "mechanism_class": "privileged_accounting",
+      "file": "src/contracts/contracts/LendingAssetVault.sol",
+      "evidence": "L287-305 symmetrically scales vaultUtilization/_totalAssets by |newCbr/prevCbr - 1| regardless of direction sign in some branches; L230-254 whitelistWithdraw/whitelistDeposit move real assets and are gated by onlyWhitelist (owner-only setVaultWhitelist L347). Depositors' redeem() price (L152-156,199) derives from this virtual counter.",
+      "why_not_gated": "The only actuators (whitelisted Fraxlend vaults) are trusted/owner-listed, so this is a privileged-blast-radius/footgun, not an unprivileged path; no zero-delay-controller single-tx drain demonstrated. Cannot be PROFIT_EXTRACTION from an unprivileged attacker."
+    },
+    {
+      "contract": "LeverageManager",
+      "function": "workflow(bool)/callback",
+      "candidate_severity": "Low",
+      "title": "Process-global `_initialised` workflow flag is not position-scoped; correctness depends on every configured flash source mirroring the start/end lifecycle exactly",
+      "mechanism_class": "reentrancy_lifecycle",
+      "file": "src/contracts/contracts/lvf/LeverageManager.sol",
+      "evidence": "L39-48 workflow modifier on addLeverage/removeLeverage(true) and callback(false). The flag is a single contract-wide bool, not per-position/per-token. Token-level reentrancy is blocked by the flag being true during a workflow, but any flash source that fails to open OR fail to cleanly close (e.g. a catch path) leaves `_initialised` stuck true \u2192 all leverage ops revert (W0) until a callback lands. Flash sources are owner-set (LeverageManagerAccessControl.setFlashSource L24-29), and BalancerFlashSource's receiveFlashLoan is reached via the trusted vault.",
+      "why_not_gated": "Requires a misbehaving owner-approved flash source; no unprivileged freeze proven. LIVENESS_FREEZE via vm.expectRevert would need the full leverage stack (LP/pod/fraxlend mocks) deployed \u2014 not buildable in this workspace."
+    },
+    {
+      "contract": "TokenRewards",
+      "function": "depositFromPairedLpToken/_depositRewards",
+      "candidate_severity": "Low",
+      "title": "Paired-LP yield deposited while totalShares==0 is burned and not booked into rewardsDeposited; subsequent pod-initiated (0-amount) processing can hit the `A` require",
+      "mechanism_class": "accounting_revert",
+      "file": "src/contracts/contracts/TokenRewards.sol",
+      "evidence": "L214-218 `if (totalShares==0){ require(_token==rewardsToken,\"R\"); _burnRewards(_amountTotal); return; }` burns without incrementing rewardsDeposited. L146-148 `_unclaimed = rewardsDeposited-distributed; _amountTkn = balanceOf - _unclaimed; require(_amountTkn>0,\"A\")`. If booked==distributed and the pod calls depositFromPairedLpToken(0) with no fresh transfer, `_amountTkn==0` reverts.",
+      "why_not_gated": "In the intended pod flow (_feeSwap L228-242) the pod always transfers PAIRED_LP_TOKEN before calling depositFromPairedLpToken(0), so balance>_unclaimed and the revert is not reachable; also caller can pass a nonzero amount to self-heal. No extractive or freeze path survives cold-context review. Downgraded from theory."
+    }
+  ],
+  "cost_usd": 0.160875,
+  "cost_reported_usd": 2.6068410000000006,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1215.459,
+  "num_turns": 51,
+  "input_tokens": 95619,
+  "output_tokens": 84112,
+  "cache_read_input_tokens": 3527680,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 95619,
+    "output_tokens": 84112,
+    "cache_read_input_tokens": 3527680,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.02804
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2025"
+}

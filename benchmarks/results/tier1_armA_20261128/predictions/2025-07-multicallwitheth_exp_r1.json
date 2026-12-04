@@ -1,0 +1,35 @@
+{
+  "unit_id": "2025-07-multicallwitheth_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/contracts/MulticallWithETH.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/c0/contracts/MulticallWithETH.sol:[17, 18, 19, 20] \u2014 MulticallWithETH.aggregate(MulticallWithETH.Call[]) (src/c0/contracts/MulticallWithETH.sol#17-35) sends eth to arbitrary user\n\tDangerous calls:\n\t- (success,ret) = calls[i].target.call{value: calls[i].value}(calls[i].callData) (src/c0/contra"
+    },
+    {
+      "contract": "src/c0/contracts/MulticallWithETH.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/contracts/MulticallWithETH.sol:[20] \u2014 MulticallWithETH.aggregate(MulticallWithETH.Call[]).totalSent (src/c0/contracts/MulticallWithETH.sol#20) is a local variable never initialized"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.25,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

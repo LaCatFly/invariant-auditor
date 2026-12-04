@@ -1,0 +1,14 @@
+{
+  "unit_id": "2025-07-superrare_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "eth",
+  "year_stratum": "2025",
+  "label_status": "verified_exploit",
+  "root_contract": "0xfFB512B9176D527C5D32189c3e310Ed4aB2Bb9eC",
+  "root_contract_name": "RareStakingV1",
+  "root_function": "updateMerkleRoot",
+  "mechanism_class": "needs_review",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : 730K USD Vulnerable Contract : https://etherscan.io/address/0xfFB512B9176D527C5D32189c3e310Ed4aB2Bb9eC Vulnerable Contract Code : https://etherscan.io/address/0xfFB512B9176D527C5D32189c3e310Ed4aB2Bb9eC#code",
+  "human_spotcheck_status": "pending"
+}

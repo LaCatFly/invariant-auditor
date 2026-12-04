@@ -1,0 +1,75 @@
+{
+  "unit_id": "matched-dl-zircuit-staking-eth",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "0xf047ab4c75cebf0eb9ed34ae2c186f3611aeafa6",
+      "function": "depositFor",
+      "severity": "High",
+      "mechanism_class": "fee-on-transfer accounting / solvency undercollateralization",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Fee-on-transfer token credit uses nominal _amount, breaking backing>=claims",
+      "evidence": "forge test --match-contract ArmD --match-test test_feeOnTransferSolvency PASSES: after two 100e18 deposits of a 1% FoT token, pool.balance(a)=balance(b)=100e18 but token.balanceOf(pool)=198e18; after a withdraws, pool holds 98e18 while still owing b 100e18 and b's withdraw reverts (assertLt(backing, claims) holds). EXCLUDED from findings because the invariant break requires the owner (setStakable) to allowlist a non-standard fee-on-transfer token; there is no unprivileged, zero-rigged-state attacker path and no profit extraction, so it is an integration/config hazard, not a confirmed Critical/High."
+    },
+    {
+      "contract": "0xf047ab4c75cebf0eb9ed34ae2c186f3611aeafa6",
+      "function": "migrate",
+      "severity": "High",
+      "mechanism_class": "trusted migrator / approval-residue dependence",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Cross-user safety relies entirely on the Zircuit-authorized migrator being honest",
+      "evidence": "forge test --match-test test_migratorApprovalLeftover PASSES as a negative: exact per-token approve(_amounts[i]) is fully consumed by transferFrom (allowance returns to 0), victim balance untouched. _migrate never resets allowance to 0, so a partial-pull or malicious (but Zircuit-signed) migrator could retain residual allowance over pool-held funds; reachable only through the trusted, signer-authorized migrator, so this is a documented trust assumption rather than an unprivileged exploit. No passing PoC demonstrates extraction of another user's funds by an unprivileged caller."
+    },
+    {
+      "contract": "0xf047ab4c75cebf0eb9ed34ae2c186f3611aeafa6",
+      "function": "migrateWithSig",
+      "severity": "High",
+      "mechanism_class": "privileged controller zero-delay surface",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Owner can swap signer/allowlist/migrator with zero delay, but cannot unilaterally move user funds",
+      "evidence": "forge test --match-test test_ownerMigrateWithSigIsPrivileged PASSES: owner-invoked migrateWithSig with a bogus staker signature reverts SignatureInvalid(); the EIP-712 Migrate structHash binds _user and requires SignatureChecker.isValidSignatureNow(_user, ...), and non-sig migrate() only ever debits balance[*][msg.sender]. Therefore the zero-delay owner surface (setZircuitSigner/setStakable/blockMigrator) has no single-tx path that extracts another user's stake, so it does not qualify as a confirmed PRIVILEGED_BLAST_RADIUS finding."
+    }
+  ],
+  "cost_usd": 0.056648,
+  "cost_reported_usd": 0.9775379999999999,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 412.233,
+  "num_turns": 28,
+  "input_tokens": 35451,
+  "output_tokens": 35295,
+  "cache_read_input_tokens": 1139200,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 35451,
+    "output_tokens": 35295,
+    "cache_read_input_tokens": 1139200,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.014161
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

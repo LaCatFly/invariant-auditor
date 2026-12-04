@@ -1,0 +1,201 @@
+{
+  "unit_id": "sherlock-2024-02-perennial-v2-3",
+  "arm": "A",
+  "status": "compile_failed",
+  "compile_status": "compile_failed",
+  "root_contract_hit": false,
+  "slither_exit": 1,
+  "slither_groups": [
+    {
+      "solc": "0.8.24",
+      "target": "src/perennial-v2/packages/perennial/contracts/Market.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.24",
+      "target": "src/perennial-v2/packages/perennial-vault/contracts/Vault.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.24",
+      "target": "src/perennial-v2/packages/perennial-oracle/contracts/keeper/KeeperOracle.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.24",
+      "target": "src/perennial-v2/packages/perennial-oracle/contracts/OracleFactory.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.24",
+      "target": "src/perennial-v2/packages/perennial/contracts/MarketFactory.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.24",
+      "target": "src/perennial-v2/packages/perennial-oracle/contracts/chainlink/ChainlinkFactory_Arbitrum.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.24",
+      "target": "src/perennial-v2/packages/perennial-oracle/contracts/chainlink/ChainlinkFactory_Optimism.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.24",
+      "target": "src/perennial-v2/packages/perennial-oracle/contracts/metaquants/MetaQuantsFactory_Arbitrum.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.24",
+      "target": "src/perennial-v2/packages/perennial-oracle/contracts/metaquants/MetaQuantsFactory_Optimism.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.24",
+      "target": "src/perennial-v2/packages/perennial-oracle/contracts/pyth/PythFactory_Arbitrum.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.24",
+      "target": "src/perennial-v2/packages/perennial-oracle/contracts/pyth/PythFactory_Optimism.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.24",
+      "target": "src/perennial-v2/packages/perennial-extensions/contracts/MultiInvoker_Arbitrum.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.24",
+      "target": "src/perennial-v2/packages/perennial-extensions/contracts/MultiInvoker_Optimism.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.24",
+      "target": "src/perennial-v2/packages/perennial-oracle/contracts/payoff/PowerHalf.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.24",
+      "target": "src/perennial-v2/packages/perennial-oracle/contracts/payoff/PowerTwo.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.24",
+      "target": "src/perennial-v2/packages/perennial-vault/contracts/VaultFactory.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/root/contracts/access/ProxyOwner.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.17",
+      "target": "src/emptyset-mono/packages/dsu/contracts/DSU.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/emptyset-mono/packages/emptyset-reserve/contracts/USDC.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.17",
+      "target": "src/emptyset-mono/packages/emptyset-reserve/contracts/reserve/MigrationReserve.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.24",
+      "target": "src/perennial-v2/packages/perennial-extensions/contracts/Coordinator.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/root/contracts/attribute/CrossChainOwner/CrossChainOwner_Arbitrum.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/root/contracts/attribute/CrossChainOwner/CrossChainOwner_Optimism.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    }
+  ],
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 11.092,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2024"
+}

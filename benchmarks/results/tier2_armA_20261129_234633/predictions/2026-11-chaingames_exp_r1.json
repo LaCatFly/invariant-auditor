@@ -1,0 +1,195 @@
+{
+  "unit_id": "2026-11-chaingames_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/c4/contracts/libraries/FullMath.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/c4/contracts/libraries/FullMath.sol:[14, 15, 16, 17] \u2014 FullMath.mulDiv(uint256,uint256,uint256) (src/c4/contracts/libraries/FullMath.sol#14-106) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inv = (3 * denominator) ^ 2 (src/c4/contracts/libraries/FullMath.sol#87)"
+    },
+    {
+      "contract": "src/c4/contracts/libraries/TickMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c4/contracts/libraries/TickMath.sol:[23, 24, 25, 26] \u2014 TickMath.getSqrtRatioAtTick(int24) (src/c4/contracts/libraries/TickMath.sol#23-54) performs a multiplication on the result of a division:\n\t- ratio = (ratio * 0xffe5caca7e10e4e61c3624eaa0941cd0) >> 128 (src/c4/contracts/libraries/TickMath.so"
+    },
+    {
+      "contract": "src/c4/contracts/libraries/Tick.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c4/contracts/libraries/Tick.sol:[44, 45, 46, 47] \u2014 Tick.tickSpacingToMaxLiquidityPerTick(int24) (src/c4/contracts/libraries/Tick.sol#44-49) performs a multiplication on the result of a division:\n\t- maxTick = (TickMath.MAX_TICK / tickSpacing) * tickSpacing (src/c4/contracts/libraries/Tick.so"
+    },
+    {
+      "contract": "src/c4/contracts/libraries/FullMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c4/contracts/libraries/FullMath.sol:[14, 15, 16, 17] \u2014 FullMath.mulDiv(uint256,uint256,uint256) (src/c4/contracts/libraries/FullMath.sol#14-106) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/c4/contracts/libraries/FullMath.sol#67)\n\t- inv *= 2 - "
+    },
+    {
+      "contract": "src/c4/contracts/libraries/Oracle.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c4/contracts/libraries/Oracle.sol:[245, 246, 247, 248] \u2014 Oracle.observeSingle(Oracle.Observation[65535],uint32,uint32,int24,uint16,uint128,uint16) (src/c4/contracts/libraries/Oracle.sol#245-287) performs a multiplication on the result of a division:\n\t- (beforeOrAt.tickCumulative + ((atOrAfter.tic"
+    },
+    {
+      "contract": "src/c4/contracts/UniswapV3Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c4/contracts/UniswapV3Pool.sol:[596, 597, 598, 599] \u2014 UniswapV3Pool.swap(address,bool,int256,uint160,bytes) (src/c4/contracts/UniswapV3Pool.sol#596-788) uses a dangerous strict equality:\n\t- state.sqrtPriceX96 == step.sqrtPriceNextX96 (src/c4/contracts/UniswapV3Pool.sol#693)"
+    },
+    {
+      "contract": "src/c4/contracts/UniswapV3Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c4/contracts/UniswapV3Pool.sol:[271, 272, 273, 274] \u2014 UniswapV3Pool.initialize(uint160) (src/c4/contracts/UniswapV3Pool.sol#271-289) uses a dangerous strict equality:\n\t- require(bool,string)(slot0.sqrtPriceX96 == 0,AI) (src/c4/contracts/UniswapV3Pool.sol#272)"
+    },
+    {
+      "contract": "src/c4/contracts/UniswapV3Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c4/contracts/UniswapV3Pool.sol:[848, 849, 850, 851] \u2014 Reentrancy in UniswapV3Pool.collectProtocol(address,uint128,uint128) (src/c4/contracts/UniswapV3Pool.sol#848-868):\n\tExternal calls:\n\t- TransferHelper.safeTransfer(token0,recipient,amount0) (src/c4/contracts/UniswapV3Pool.sol#859)\n\tState var"
+    },
+    {
+      "contract": "src/c4/contracts/UniswapV3Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c4/contracts/UniswapV3Pool.sol:[596, 597, 598, 599] \u2014 Reentrancy in UniswapV3Pool.swap(address,bool,int256,uint160,bytes) (src/c4/contracts/UniswapV3Pool.sol#596-788):\n\tExternal calls:\n\t- TransferHelper.safeTransfer(token1,recipient,uint256(- amount1)) (src/c4/contracts/UniswapV3Pool.sol#773)\n"
+    },
+    {
+      "contract": "src/c4/contracts/UniswapV3Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c4/contracts/UniswapV3Pool.sol:[479] \u2014 UniswapV3Pool.mint(address,int24,int24,uint128,bytes).balance1Before (src/c4/contracts/UniswapV3Pool.sol#479) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c4/contracts/UniswapV3Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c4/contracts/UniswapV3Pool.sol:[642] \u2014 UniswapV3Pool.swap(address,bool,int256,uint160,bytes).step (src/c4/contracts/UniswapV3Pool.sol#642) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c4/contracts/libraries/SqrtPriceMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c4/contracts/libraries/SqrtPriceMath.sol:[49] \u2014 SqrtPriceMath.getNextSqrtPriceFromAmount0RoundingUp(uint160,uint128,uint256,bool).product_scope_0 (src/c4/contracts/libraries/SqrtPriceMath.sol#49) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c4/contracts/UniswapV3Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c4/contracts/UniswapV3Pool.sol:[393] \u2014 UniswapV3Pool._updatePosition(address,int24,int24,int128,int24).flippedUpper (src/c4/contracts/UniswapV3Pool.sol#393) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c4/contracts/UniswapV3Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c4/contracts/UniswapV3Pool.sol:[478] \u2014 UniswapV3Pool.mint(address,int24,int24,uint128,bytes).balance0Before (src/c4/contracts/UniswapV3Pool.sol#478) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c4/contracts/UniswapV3Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c4/contracts/UniswapV3Pool.sol:[392] \u2014 UniswapV3Pool._updatePosition(address,int24,int24,int128,int24).flippedLower (src/c4/contracts/UniswapV3Pool.sol#392) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c4/contracts/libraries/SqrtPriceMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c4/contracts/libraries/SqrtPriceMath.sol:[39] \u2014 SqrtPriceMath.getNextSqrtPriceFromAmount0RoundingUp(uint160,uint128,uint256,bool).product (src/c4/contracts/libraries/SqrtPriceMath.sol#39) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c4/contracts/UniswapV3Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c4/contracts/UniswapV3Pool.sol:[236, 237, 238, 239] \u2014 UniswapV3Pool.observe(uint32[]) (src/c4/contracts/UniswapV3Pool.sol#236-252) ignores return value by observations.observe(_blockTimestamp(),secondsAgos,slot0.tick,slot0.observationIndex,liquidity,slot0.observationCardinality) (src/c4/contra"
+    },
+    {
+      "contract": "src/c1/contracts/ChainTokenMatic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/c1/contracts/ChainTokenMatic.sol:[25, 26, 27, 28] \u2014 Contract locking ether found:\n\tContract ChainTokenMatic (src/c1/contracts/ChainTokenMatic.sol#25-209) has payable functions:\n\t - NetworkAgnostic.executeMetaTransaction(address,bytes,bytes32,bytes32,uint8) (src/c1/contracts/Matic/NetworkAgno"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 7.146,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

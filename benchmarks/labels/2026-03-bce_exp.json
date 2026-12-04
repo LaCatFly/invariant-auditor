@@ -1,0 +1,14 @@
+{
+  "unit_id": "2026-03-bce_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "bsc",
+  "year_stratum": "2026",
+  "label_status": "verified_exploit",
+  "root_contract": "0xcdb189D377AC1cF9D7B1D1a988f2025B99999999",
+  "root_contract_name": "BCE",
+  "root_function": "execute",
+  "mechanism_class": "access_control",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : ~800,000 USDT Vulnerable Contract : 0xcdb189D377AC1cF9D7B1D1a988f2025B99999999 Vulnerable Contract Code : https://bscscan.com/address/0xcdb189D377AC1cF9D7B1D1a988f2025B99999999#code Burn Mechanism ### Lost: 150.2 WBNB ```sh forge test --contracts src/test/2026-03/EST_exp.sol -vvv --evm-version shanghai ``` #### Contract [EST_exp.sol](src/test/2026-03/EST_exp.sol) ### Link r",
+  "human_spotcheck_status": "pending"
+}

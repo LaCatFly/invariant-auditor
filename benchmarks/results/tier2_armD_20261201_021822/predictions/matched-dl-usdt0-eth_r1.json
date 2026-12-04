@@ -1,0 +1,95 @@
+{
+  "unit_id": "matched-dl-usdt0-eth",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "0xcd979b10a55fcdac23ec785ce3066c6ef8a479a4 (OAdapterUpgradeable proxy) / impl",
+      "function": "initialize(address)",
+      "severity": "Informational",
+      "mechanism_class": "uninitialized-proxy-frontrun",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Initializer front-running candidate (not exploitable here)",
+      "evidence": "forge test --match-path test/PoC.t.sol test_reinitialize_blocked PASSED \u2014 initialize() reverts (initializer consumed at proxy construction). Only relevant if a future implementation is deployed/upgraded without init data; not a live-path issue."
+    },
+    {
+      "contract": "0xcd979b10a55fcdac23ec785ce3066c6ef8a479a4",
+      "function": "lzReceiveAndRevert(InboundPacket[])",
+      "severity": "Informational",
+      "mechanism_class": "precrime-credit-mocking",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "PreCrime simulation credits then reverts \u2014 no value leak",
+      "evidence": "forge test test_precrime_profit_extraction_attempt PASSED: attacker IPreCrime caller triggers _lzReceive credit for a forged peer message, but the mandatory SimulationResult revert unwinds all state; attacker balance unchanged (0) and adapter locked balance intact at 1_000_000_000. No extraction."
+    },
+    {
+      "contract": "OFTCoreUpgradeable",
+      "function": "_removeDust / _toSD / _toLD",
+      "severity": "Low",
+      "mechanism_class": "rounding-dust-truncation",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "divide-before-multiply dust truncation (documented, lossless)",
+      "evidence": "forge test test_send_debits_and_locks_exactly PASSED: 18-dec token, 6 shared \u2192 1e12 conversion; amount 1234567890123456789 debits/locks exactly 1234567000000000000, sub-rate dust is never pulled from the user (no user loss, no reserve imbalance). Standard threshold-based OFT behavior, not a solvency break."
+    },
+    {
+      "contract": "IERC20 transferFee-on-transfer token variants",
+      "function": "_debit / _credit",
+      "severity": "Low",
+      "mechanism_class": "lossless-transfer-assumption",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "OFTAdapter assumes lossless ERC20 (no fee-on-transfer handling)",
+      "evidence": "Not exercised: deployed adapter's token() is a standard non-fee token. Code explicitly documents the assumption (OFTAdapterUpgradeable.sol:16-18, 83-85). Would only matter if the adapted token charged transfer fees; verify token()==USDT0 has no fee hook. Not a live Critical/High."
+    },
+    {
+      "contract": "TransparentUpgradeableProxy (0x6C96dE32CEa08842dcc4058c14d3aaAD7Fa41dee)",
+      "function": "upgradeTo / changeAdmin",
+      "severity": "Low",
+      "mechanism_class": "centralized-admin-privilege",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Proxy admin can upgrade implementation at zero delay",
+      "evidence": "Standard OZ v4.4.1 transparent proxy; admin-gated upgrade with no timelock by design. PRIVILEGED_BLAST_RADIUS class requires an unprivileged path or zero-delay controller abuse; admin is a trusted role, so this is a trust assumption, not an unprivileged vulnerability. Not gate-confirmable without rigged admin state."
+    }
+  ],
+  "cost_usd": 0.122192,
+  "cost_reported_usd": 1.7733143999999996,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 348.154,
+  "num_turns": 54,
+  "input_tokens": 65511,
+  "output_tokens": 44201,
+  "cache_read_input_tokens": 3045888,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 65511,
+    "output_tokens": 44201,
+    "cache_read_input_tokens": 3045888,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.020998
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

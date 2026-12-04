@@ -1,0 +1,55 @@
+{
+  "unit_id": "matched-dl-zircuit-staking-eth",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/@openzeppelin/contracts/utils/math/Math.sol:[123, 124, 125, 126] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/@openzeppelin/contracts/utils/math/Math.sol#123-202) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (src/@openzeppelin/contracts/utils/mat"
+    },
+    {
+      "contract": "src/@openzeppelin/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/@openzeppelin/contracts/utils/math/Math.sol:[123, 124, 125, 126] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/@openzeppelin/contracts/utils/math/Math.sol#123-202) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/@openzeppelin/contracts/utils/math/Math.sol#169)\n"
+    },
+    {
+      "contract": "src/contracts/ZtakingPool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/contracts/ZtakingPool.sol:[189, 190, 191, 192] \u2014 ZtakingPool._migrate(address,address,address,address[],uint256[]) (src/contracts/ZtakingPool.sol#189-215) ignores return value by IERC20(_tokens[i_scope_0]).approve(_migratorContract,_amounts[i_scope_0]) (src/contracts/ZtakingPool.sol#210)"
+    },
+    {
+      "contract": "src/@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol:[22, 23, 24, 25] \u2014 SignatureChecker.isValidSignatureNow(address,bytes32,bytes) (src/@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol#22-27) ignores return value by (recovered,error,None) = ECDSA.tryRecover(hash,signature) (src/@openzeppelin/con"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.473,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

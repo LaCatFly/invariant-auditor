@@ -1,0 +1,105 @@
+{
+  "unit_id": "matched-dl-noon-eth",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "USNUpgradeableHyperlane (impl 0x79fd7fe2a8ebcae47798321b2ac97107df3de229, proxy 0xdA67B4284609d2d48e5d10cfAc411572727dc1eD)",
+      "function": "mint(address,uint256) via setAdmin",
+      "severity": "Medium",
+      "mechanism_class": "Centralization / privileged uncapped mint (not unprivileged)",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Admin can mint unlimited supply in one zero-delay transaction",
+      "evidence": "forge test --match-contract Probe2 -vv PASS: test_privileged_adminZeroDelayUncappedMint mints 1_000_000_000e18 in a single tx, no cap, no timelock, no delay. Reachable ONLY by the owner-appointed `admin` (require msg.sender==admin, line 237); NOT reachable by an unprivileged attacker. Excluded from `findings` because the cold-context unprivileged path is closed (test_privileged_attackerCannotMint passes: reverts OnlyAdminCanMint). Privileged-only blast radius, and target_manifest fork_block is null so live admin-of-record cannot be confirmed. This is a design/trust assumption, not an exploitable finding."
+    },
+    {
+      "contract": "USNUpgradeableHyperlane",
+      "function": "_update (mint/burn path) + whitelist gating",
+      "severity": "Low",
+      "mechanism_class": "Configuration footgun: bridging bricked when permissionless==false",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "With permissionless=false and address(0) not whitelisted, mint/burn revert so bridging is frozen",
+      "evidence": "forge test --match-contract Probe -vv PASS: test_probe_permissionlessOff_bridgingReverts_without_zeroWhitelist (mint reverts NotWhitelisted(0x0,..)); test_probe_permissionlessOff_withZeroWhitelist_works (works once 0x0 whitelisted). _update (line 274-282) runs whenNotPaused and whitelist check on every mint/burn, and _burn/_mint are the OFT bridge primitives, so a mis-set owner config freezes exit. Owner-only config error, reversible via addToWhitelist(address(0)) \u2014 not an unprivileged attack; owner path, so unconfirmed."
+    },
+    {
+      "contract": "USNUpgradeableHyperlane",
+      "function": "setRateLimiter",
+      "severity": "Low",
+      "mechanism_class": "Availability/centralization: rateLimiter can be reset to address(0) to disable limits",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Owner can set rateLimiter=address(0), silently disabling all bridge rate limits",
+      "evidence": "setRateLimiter (line 90-94) accepts address(0) (only rejects non-empty non-contract addresses), and _checkAndUpdateRateLimit (line 98-103) treats limiter==0 as unlimited. forge test test_rateLimiterOutboundLz / test_invariant_validHandleMintsExactAndRateLimited PASS showing limiter consulted when set. Owner-only, no unprivileged path; a trust assumption rather than an attack."
+    },
+    {
+      "contract": "USNUpgradeableHyperlane",
+      "function": "sendTokensViaHyperlane",
+      "severity": "Low",
+      "mechanism_class": "Arithmetic/rounding: interchain fee exactness relies on external mailbox",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Candidate fee/refund skim \u2014 REFUTED: contract holds zero ETH after every send",
+      "evidence": "forge test --match-contract PoC PASS: test_noProfit_hyperlaneSend_exactFeeLeavesNoValue and _refundsExcessExactly both assert address(token).balance==0 and alice net change == -requiredFee (exact refund of excess). Underpay reverts (test_noProfit_hyperlaneSend_underpayReverts). Mailbox.dispatch return value is ignored (Slither unused-return) but low-level failure still reverts, so no trapped/stolen ETH. No extraction path; unconfirmed negative."
+    },
+    {
+      "contract": "USNUpgradeableHyperlane",
+      "function": "lzReceive / handle / preCrime",
+      "severity": "Info",
+      "mechanism_class": "Cross-chain auth boundary \u2014 empirically closed",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Forged inbound (LZ/Hyperlane/preCrime) mint paths \u2014 REFUTED",
+      "evidence": "forge test --match-contract PoC PASS (29/29): test_invariant_onlyMailboxCanMintViaHandle (reverts OnlyMailboxAllowed), test_invariant_handleRejectsForgedSender / _UnregisteredOrigin (reverts InvalidRemoteToken), test_invariant_lzReceive_endpointOnly (reverts), test_privileged_attackerCannotPreCrimeMint (lzReceiveSimulate only-self, reverts). No unprivileged mint; supply change exactly matches stated amount in valid handle path."
+    },
+    {
+      "contract": "System-wide",
+      "function": "static analysis triage",
+      "severity": "Info",
+      "mechanism_class": "Slither false positives",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Slither High/Medium are OZ-internal false positives",
+      "evidence": "slither . --json: High incorrect-exp = Math.mulDiv Newton-Raphson `(3*denominator)^2` (intentional xor trick, not exponentiation); High incorrect-return = Proxy._fallback assembly `return(0,returndatasize())` (intentional); Medium divide-before-multiply = standard mulDiv and OFTCore._removeDust intentional dust-floor `(x/rate)*rate`. None reachable as a fund-impacting bug. Workspace src/ diffed byte-for-byte against Etherscan verified bundle (eth_0x79fd7fe2..., eth_0xda67b428...): 75/75 identical, 0 deviations."
+    }
+  ],
+  "cost_usd": 0.181061,
+  "cost_reported_usd": 3.3029783999999998,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1326.024,
+  "num_turns": 54,
+  "input_tokens": 93579,
+  "output_tokens": 129813,
+  "cache_read_input_tokens": 3583488,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 93579,
+    "output_tokens": 129813,
+    "cache_read_input_tokens": 3583488,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.027905
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

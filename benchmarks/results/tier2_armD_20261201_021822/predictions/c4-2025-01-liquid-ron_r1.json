@@ -1,0 +1,86 @@
+{
+  "unit_id": "c4-2025-01-liquid-ron",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "LiquidRon",
+      "function": "onlyOperator (modifier) applied to harvest / harvestAndDelegateRewards / delegateAmount / redelegateAmount / undelegateAmount / finaliseRonRewardsForEpoch",
+      "severity": "High",
+      "mechanism_class": "access-control-inversion",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": true,
+      "title": "Inverted onlyOperator gate kills the operator role and freezes async withdrawals",
+      "evidence": "Modifier at src/src/LiquidRon.sol:90-93 reverts when `msg.sender != owner() || operator[msg.sender]`, so any address the owner explicitly grants operator[addr]=true is DENIED (only owner() passes). Receipt: `FOUNDRY_SRC=src/src forge test --match-path test/PoC.t.sol -vv` => 3 passed, 0 failed. [PASS] test_operatorRoleIsDead_acrossAllOperatorFunctions \u2014 all six onlyOperator entry points revert ErrInvalidOperator for the granted keeper. [PASS] test_userExitFrozen_whenFundsStaked \u2014 owner stakes the vault's full balance (steady state), user calls requestWithdrawal, the designated operator's finaliseRonRewardsForEpoch reverts ErrInvalidOperator, and the user's redeem(epoch) then reverts ErrWithdrawalProcessNotFinalised (LIVENESS_FREEZE: normal exit path reverts via vm.expectRevert). [PASS] test_ownerCanStillOperate_workaround confirms the lock is only relieved by the owner personally operating, i.e. the operator role the protocol introduced is non-functional. Cold-context: no vm.store; vm.deal only funds the user's own deposit, no protocol state forged."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "LiquidRon",
+      "function": "totalAssets / getTotalRewards / fetchOperatorFee",
+      "severity": "Low",
+      "mechanism_class": "accounting",
+      "proof_class": "n/a",
+      "gate_confirmed": false,
+      "title": "Accrued operatorFeeAmount is counted in totalAssets before it is paid out",
+      "evidence": "harvest() adds operatorFeeAmount while the full harvestedAmount is wrapped into the vault balance counted by super.totalAssets(); the pending fee liability is not subtracted until fetchOperatorFee(). Causes a small transient overstatement of share price. Not proven to yield extraction; no passing exploit test."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "finaliseRonRewardsForEpoch",
+      "severity": "Low",
+      "mechanism_class": "liquidity-constraint",
+      "proof_class": "n/a",
+      "gate_confirmed": false,
+      "title": "Epoch finalisation transfers previewRedeem(lockedShares) out of idle vault WRON and reverts if assets are fully staked",
+      "evidence": "finaliseRonRewardsForEpoch() computes assets from totalAssets() (which includes staked+rewards) then SafeERC20.safeTransfer's that much WRON to escrow; if the vault holds no idle WRON this reverts, forcing an undelegate+3-day wait first. Operational friction, not a proven High/Critical break."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "deposit/redeem (ERC4626 share math)",
+      "severity": "Low",
+      "mechanism_class": "erc4626-inflation",
+      "proof_class": "n/a",
+      "gate_confirmed": false,
+      "title": "First-depositor donation/inflation probed but not profitable",
+      "evidence": "Direct WRON donation to shaft share price was tested; attacker redeeming 1 share recovered less than the 1 wei + donation committed (net negative), so no PROFIT_EXTRACTION. _convertToAssets uses a +1/+1 virtual offset. Left unconfirmed as a candidate only."
+    }
+  ],
+  "cost_usd": 0.076182,
+  "cost_reported_usd": 1.6650882,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 809.678,
+  "num_turns": 27,
+  "input_tokens": 37304,
+  "output_tokens": 80843,
+  "cache_read_input_tokens": 1135104,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 37304,
+    "output_tokens": 80843,
+    "cache_read_input_tokens": 1135104,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.014932
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2025"
+}

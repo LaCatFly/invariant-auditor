@@ -1,0 +1,25 @@
+{
+  "unit_id": "2025-06-basepricepool_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/BasePricePool.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-balance",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-balance",
+      "evidence": "src/c0/BasePricePool.sol:[1060, 1061, 1062, 1063] \u2014 Reentrancy in BasePricePool.withdrawGOUT(uint256) (src/c0/BasePricePool.sol#1060-1084):\n\tExternal call allowing reentrancy:\n\t- success = TransferHelper.safeTransferFrom(coinAddress,msg.sender,address(this),amount) (src/c0/BasePricePool.sol#"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.348,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

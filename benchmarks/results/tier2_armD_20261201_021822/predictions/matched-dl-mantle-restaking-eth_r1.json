@@ -1,0 +1,65 @@
+{
+  "unit_id": "matched-dl-mantle-restaking-eth",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "PositionManagerOwnable2StepWithShortcut (0x6DfbE3A1a0e835C125EEBb7712Fffc36c4D93b25)",
+      "function": "execute / batchExecute / withdraw / withdrawAll (and fullDisassemble chain)",
+      "severity": "High",
+      "mechanism_class": "privileged_instant_drain_zero_delay",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Owner can drain all managed funds in one transaction (no timelock); trusted-role only",
+      "evidence": "forge test --match-path test/PoC.t.sol -> test_owner_single_call_arbitrary_drain PASS: owner calls execute(token,0,transfer(owner,balance)) and contract token balance goes to 0 / owner receives the full balance in a single call. Also test_owner_single_tx_exit PASS shows fullDisassemble -> withdrawAll in the same block. FAILS cold-context: msg.sender must be owner() per onlyOwner in ITBContract.execute (src/@itb/quant-common/contracts/solidity8/ITBContract.sol:63) and Withdrawable.withdrawAll (:76). The unprivileged controls test_unprivileged_cannot_execute_arbitrary / cannot_withdraw PASS (revert). Not a gate-confirmed Critical/High because it requires the trusted owner key, which is the protocol's normal privileged-admin model, not an unprivileged attacker path."
+    },
+    {
+      "contract": "PositionManager (0x6DfbE3A1a0e835C125EEBb7712Fffc36c4D93b25)",
+      "function": "completeWithdrawal",
+      "severity": "Medium",
+      "mechanism_class": "accounting_desync_index_not_advanced",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "completeWithdrawal does not advance indexNextWithdrawal, leaving completed shares counted in lptPendingOfWithdraw -> phantom total LPT",
+      "evidence": "forge test --match-path test/PoC.t.sol -> test_complete_withdrawal_direct_desyncs_index PASS: after startWithdrawal(stake) + completeWithdrawal(0,0), lptPendingOfWithdraw() still > 0 while getLPTStaked()==0, so getTotalLPT() over-reports. Downstream, disassemble/fullDisassemble computes lpt_amount from an inflated getLPTStaked() and completeNextWithdrawals re-processes the already-completed index, which the mock reverts ('not pending'). Reachable only by onlyExecutor (trusted) and the function is explicitly annotated 'Should not be used under normal circumstances, will break withdrawal index flow' (PositionManager.sol:234). No unprivileged path and no cold-context PROFIT_EXTRACTION/SOLVENCY receipt, so unconfirmed."
+    }
+  ],
+  "cost_usd": 0.077303,
+  "cost_reported_usd": 1.0983402,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 345.98,
+  "num_turns": 42,
+  "input_tokens": 47060,
+  "output_tokens": 25723,
+  "cache_read_input_tokens": 1904384,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 47060,
+    "output_tokens": 25723,
+    "cache_read_input_tokens": 1904384,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.016185
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

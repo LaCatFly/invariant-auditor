@@ -1,0 +1,14 @@
+{
+  "unit_id": "2026-06-olpc_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "bsc",
+  "year_stratum": "2026",
+  "label_status": "verified_exploit",
+  "root_contract": "0x58815cdf9955121a6274680ab396a36fc9e00000",
+  "root_contract_name": "OLPCToken",
+  "root_function": null,
+  "mechanism_class": "oracle_price_manipulation",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : 1,115,903.66 USDT Vulnerable Contract : 0x58815cdf9955121a6274680ab396a36fc9e00000 Vulnerable Contract Code : https://bscscan.com/address/0x58815cdf9955121a6274680ab396a36fc9e00000#code tract [RoyalRoyalties_exp.sol](src/test/2026-06/RoyalRoyalties_exp.sol) ### Link reference https://x.com/TenArmorAlert/status/2069596801725002121 --- ### 20260622 Aztec Escape Hatch - proof_",
+  "human_spotcheck_status": "pending"
+}

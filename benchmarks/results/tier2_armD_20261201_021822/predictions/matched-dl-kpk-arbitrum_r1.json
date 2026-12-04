@@ -1,0 +1,90 @@
+{
+  "unit_id": "matched-dl-kpk-arbitrum",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "MetaMorphoV1_1 (0x2C609d9CfC9dda2dB5C128B2a665D921ec53579d)",
+      "function": "deposit/mint/_convertToSharesWithTotals",
+      "severity": "Informational",
+      "mechanism_class": "share-price inflation / first-depositor donation",
+      "gate_confirmed": false,
+      "title": "Classic ERC4626 inflation front-run on an 18-decimal asset (mitigated, not exploitable as Critical)",
+      "evidence": "Source is byte-identical in logic to morpho-org/metamorpho-v1.1 (diff shows comment/whitespace only). Virtual-share protection is active (newTotalSupply + 10**_decimalsOffset(), newTotalAssets + 1; SharesMathLib VIRTUAL_SHARES/VIRTUAL_ASSETS for market math). For an 18-decimal asset DECIMALS_OFFSET == 0 so protection is the weaker OZ default; the upstream advisory comment warning about this was stripped from the target but the mitigation code is unchanged. No forge test receipt possible: target_manifest.json fork_block is null and no RPC is configured, so a real fork PoC cannot be executed; a synthetic deployment would require rigged mock state and is not admissible."
+    },
+    {
+      "contract": "MetaMorphoV1_1",
+      "function": "reallocate/submitCap/_setCap",
+      "severity": "Informational",
+      "mechanism_class": "soft supply-cap overrun via interest or donation",
+      "gate_confirmed": false,
+      "title": "Per-market supply cap can be exceeded by accrued interest/donations (documented soft cap)",
+      "evidence": "Code matches upstream. `_supplyMorpho` and `reallocate` compute supplyAssets via toAssetsUp and only revert when supplyAssets + suppliedAssets > cap on the supply path; a market's real exposure can drift above cap purely from interest/donation, which upstream explicitly documents ('exposure to a given market can go beyond the cap in case of interest or donations'). Reverting is not an invariant break and does not yield attacker profit; no PoC."
+    },
+    {
+      "contract": "MetaMorphoV1_1",
+      "function": "_accruedFeeAndAssets / _accrueInterest",
+      "severity": "Informational",
+      "mechanism_class": "lostAssets bad-debt accounting",
+      "gate_confirmed": false,
+      "title": "Bad-debt realization shifts value to remaining holders via lostAssets (by design, canonical)",
+      "evidence": "`newTotalAssets = realTotalAssets + newLostAssets` and `totalInterest = newTotalAssets - lastTotalAssets`; proven non-underflowing because newLostAssets clamps newTotalAssets >= lastTotalAssets in both branches (realTotalAssets < lastTotalAssets-lostAssets vs otherwise). Matches upstream exactly; socialized-loss behavior is the documented design and not a solvency break exploitable for profit."
+    },
+    {
+      "contract": "MetaMorphoV1_1",
+      "function": "skim(address)",
+      "severity": "Informational",
+      "mechanism_class": "permissionless skim of stray balances",
+      "gate_confirmed": false,
+      "title": "skim() lets anyone move the vault's full balance of any token to skimRecipient",
+      "evidence": "`skim` is unpermissioned but only pays `skimRecipient` (owner-set), and the vault normally holds zero idle asset because deposits are pushed to Morpho immediately. This matches upstream and cannot route funds to an attacker; not a Critical/High."
+    },
+    {
+      "contract": "MetaMorphoV1_1",
+      "function": "updateWithdrawQueue/revokePendingMarketRemoval",
+      "severity": "Informational",
+      "mechanism_class": "governance/timelock liveness surface",
+      "gate_confirmed": false,
+      "title": "Curator/guardian role operations (queue edits, cap changes) are privileged, timelocked or guardian-revocable",
+      "evidence": "onlyCuratorRole/onlyGuardianRole/afterTimelock guards verified against upstream; owner-only setFee/setCurator/setSkimRecipient are standard. No zero-delay privileged extraction path (PRIVILEGED_BLAST_RADIUS) is present: caps and fee changes flow through timelock or guardian revoke, and config changes cannot move user principal. No PoC."
+    }
+  ],
+  "cost_usd": 0.146906,
+  "cost_reported_usd": 2.2638575999999992,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 454.708,
+  "num_turns": 51,
+  "input_tokens": 86095,
+  "output_tokens": 65701,
+  "cache_read_input_tokens": 3400192,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 86095,
+    "output_tokens": 65701,
+    "cache_read_input_tokens": 3400192,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.026909
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

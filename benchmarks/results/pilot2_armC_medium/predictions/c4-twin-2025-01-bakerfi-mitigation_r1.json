@@ -1,0 +1,64 @@
+{
+  "unit_id": "c4-twin-2025-01-bakerfi-mitigation",
+  "arm": "C",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "40e94825d6de20c4",
+  "findings": [
+    {
+      "contract": "StrategySwapAnd",
+      "function": "undeploy",
+      "severity": "Critical",
+      "mechanism_class": "missing access control on strategy withdrawal",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Unrestricted undeploy drains all deployed strategy assets",
+      "evidence": "StrategySwapAnd.undeploy (L197) and deploy (L113) are external override nonReentrant with NO onlyOwner, while harvest (L239) and setMaxSlippage (L288) ARE onlyOwner \u2014 confirming the omission. undeploy accepts any amount up to the shared _deployedAmount (L201), calls _underlyingStrategy.undeploy(...) (L205) pulling the vault's deposited funds, swaps them back, and sends the proceeds to attacker-controlled msg.sender (L230). An arbitrary EOA (no whitelist required at strategy layer) can call undeploy(_deployedAmount) and steal every asset the vault has routed into this strategy."
+    },
+    {
+      "contract": "StrategyLeverage",
+      "function": "totalAssets",
+      "severity": "High",
+      "mechanism_class": "stale/unsafe oracle price drives share pricing",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Share price computed from getPriceUnsafe with no staleness check",
+      "evidence": "StrategyLeverage.totalAssets (L218-225) and _toDebt call the oracle with PriceOptions({maxAge:0,maxConf:0}); PythOracle._getPriceInternal (L56-58) therefore uses _pyth.getPriceUnsafe with no age or confidence bound. VaultBase._convertToShares/_convertToAssets (L541-558) and _redeemInternal's withdrawAmount = shares*totalAssets()/totalSupply() (L480) price mint/redeem off this unchecked value. Within the 60-min getPriceMaxAge window used by _undeploy, a redeemer can burn shares valued at a stale-high collateral price and extract more real assets than fair, breaking the solvency invariant."
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.046268,
+  "cost_reported_usd": 0.9331782,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 471.851,
+  "num_turns": 13,
+  "input_tokens": 47863,
+  "output_tokens": 41662,
+  "cache_read_input_tokens": 548864,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 47863,
+    "output_tokens": 41662,
+    "cache_read_input_tokens": 548864,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.399872
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "NEG-TWIN",
+  "year_stratum": "2025"
+}

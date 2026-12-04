@@ -1,0 +1,65 @@
+{
+  "unit_id": "matched-dl-usdt0-eth",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/c1/@layerzerolabs/oft-evm-upgradeable/contracts/oft/OFTCoreUpgradeable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c1/@layerzerolabs/oft-evm-upgradeable/contracts/oft/OFTCoreUpgradeable.sol:[359, 360, 361] \u2014 OFTCoreUpgradeable._removeDust(uint256) (src/c1/@layerzerolabs/oft-evm-upgradeable/contracts/oft/OFTCoreUpgradeable.sol#359-361) performs a multiplication on the result of a division:\n\t- (_amountLD / decimalConversionRate) * decimalConversi"
+    },
+    {
+      "contract": "src/c1/@layerzerolabs/oft-evm-upgradeable/contracts/oft/OFTCoreUpgradeable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c1/@layerzerolabs/oft-evm-upgradeable/contracts/oft/OFTCoreUpgradeable.sol:[98, 99, 100, 101] \u2014 Reentrancy in OFTCoreUpgradeable.__OFTCore_init(address) (src/c1/@layerzerolabs/oft-evm-upgradeable/contracts/oft/OFTCoreUpgradeable.sol#98-102):\n\tExternal calls:\n\t- __OApp_init(_delegate) (src/c1/@layerzerolabs/oft-evm-upgradeable/contract"
+    },
+    {
+      "contract": "src/c1/@layerzerolabs/oapp-evm-upgradeable/contracts/oapp/OAppUpgradeable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c1/@layerzerolabs/oapp-evm-upgradeable/contracts/oapp/OAppUpgradeable.sol:[32, 33, 34, 35] \u2014 Reentrancy in OAppUpgradeable.__OApp_init(address) (src/c1/@layerzerolabs/oapp-evm-upgradeable/contracts/oapp/OAppUpgradeable.sol#32-36):\n\tExternal calls:\n\t- __OAppCore_init(_delegate) (src/c1/@layerzerolabs/oapp-evm-upgradeable/contracts/o"
+    },
+    {
+      "contract": "src/c1/contracts/OAdapterUpgradeable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c1/contracts/OAdapterUpgradeable.sol:[11, 12, 13, 14] \u2014 Reentrancy in OAdapterUpgradeable.initialize(address) (src/c1/contracts/OAdapterUpgradeable.sol#11-14):\n\tExternal calls:\n\t- __OFTAdapter_init(_delegate) (src/c1/contracts/OAdapterUpgradeable.sol#12)\n\t\t- endpoint.setDelegate(_delegate) (src/"
+    },
+    {
+      "contract": "src/c1/@layerzerolabs/oft-evm-upgradeable/contracts/oft/OFTCoreUpgradeable.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c1/@layerzerolabs/oft-evm-upgradeable/contracts/oft/OFTCoreUpgradeable.sol:[245, 246, 247, 248] \u2014 OFTCoreUpgradeable._buildMsgAndOptions(SendParam,uint256) (src/c1/@layerzerolabs/oft-evm-upgradeable/contracts/oft/OFTCoreUpgradeable.sol#245-269) ignores return value by IOAppMsgInspector(inspector).inspect(message,options) (src/c1/@layerz"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 2.194,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

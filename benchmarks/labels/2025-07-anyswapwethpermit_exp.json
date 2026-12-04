@@ -1,0 +1,14 @@
+{
+  "unit_id": "2025-07-anyswapwethpermit_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "eth",
+  "year_stratum": "2025",
+  "label_status": "verified_exploit",
+  "root_contract": "0x6b7a87899490EcE95443e979cA9485CBE7E71522",
+  "root_contract_name": "AnyswapV4Router",
+  "root_function": "AnyswapV4Router",
+  "mechanism_class": "signature_replay_auth",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : 200 WETH Vulnerable Contract : 0x6b7a87899490EcE95443e979cA9485CBE7E71522 Vulnerable Contract Code : https://etherscan.io/address/0x6b7a87899490EcE95443e979cA9485CBE7E71522#code",
+  "human_spotcheck_status": "pending"
+}

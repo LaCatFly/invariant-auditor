@@ -1,0 +1,105 @@
+{
+  "unit_id": "matched-dl-aave-v4-base",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "src/dependencies/openzeppelin/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/dependencies/openzeppelin/Math.sol:[204, 205, 206, 207] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/dependencies/openzeppelin/Math.sol#204-279) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (src/dependencies/openzeppelin/Math.sol#261)"
+    },
+    {
+      "contract": "src/dependencies/openzeppelin/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/dependencies/openzeppelin/Math.sol:[204, 205, 206, 207] \u2014 Math.mulDiv(uint256,uint256,uint256) (src/dependencies/openzeppelin/Math.sol#204-279) performs a multiplication on the result of a division:\n\t- low = low / twos (src/dependencies/openzeppelin/Math.sol#249)\n\t- result = low * inverse (src/dep"
+    },
+    {
+      "contract": "src/libraries/math/WadRayMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/libraries/math/WadRayMath.sol:[191, 192, 193, 194] \u2014 WadRayMath.bpsToRay(uint256) (src/libraries/math/WadRayMath.sol#191-200) performs a multiplication on the result of a division:\n\t- factor_bpsToRay_asm_0 = RAY / PERCENTAGE_FACTOR (src/libraries/math/WadRayMath.sol#193)\n\t- b = a * factor_bps"
+    },
+    {
+      "contract": "src/libraries/math/WadRayMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/libraries/math/WadRayMath.sol:[177, 178, 179, 180] \u2014 WadRayMath.bpsToWad(uint256) (src/libraries/math/WadRayMath.sol#177-186) performs a multiplication on the result of a division:\n\t- factor_bpsToWad_asm_0 = WAD / PERCENTAGE_FACTOR (src/libraries/math/WadRayMath.sol#179)\n\t- b = a * factor_bps"
+    },
+    {
+      "contract": "src/dependencies/openzeppelin/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/dependencies/openzeppelin/Math.sol:[332, 333, 334, 335] \u2014 Math.invMod(uint256,uint256) (src/dependencies/openzeppelin/Math.sol#332-378) performs a multiplication on the result of a division:\n\t- quotient = gcd / remainder (src/dependencies/openzeppelin/Math.sol#354)\n\t- (gcd,remainder) = (remainder,"
+    },
+    {
+      "contract": "src/hub/libraries/AssetLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/hub/libraries/AssetLogic.sol:[153, 154, 155, 156] \u2014 AssetLogic.getDrawnIndex(IHub.Asset) (src/hub/libraries/AssetLogic.sol#153-165) uses a dangerous strict equality:\n\t- lastUpdateTimestamp == block.timestamp || (asset.drawnShares == 0 && asset.premiumShares == 0) (src/hub/libraries/AssetLogi"
+    },
+    {
+      "contract": "src/hub/libraries/AssetLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/hub/libraries/AssetLogic.sol:[141, 142, 143, 144] \u2014 AssetLogic.accrue(IHub.Asset) (src/hub/libraries/AssetLogic.sol#141-150) uses a dangerous strict equality:\n\t- asset.lastUpdateTimestamp == block.timestamp (src/hub/libraries/AssetLogic.sol#142)"
+    },
+    {
+      "contract": "src/hub/Hub.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/hub/Hub.sol:[47, 48, 49, 50] \u2014 Reentrancy in Hub.addAsset(address,uint8,address,address,bytes) (src/hub/Hub.sol#47-112):\n\tExternal calls:\n\t- IBasicInterestRateStrategy(irStrategy).setInterestRateData(assetId,irData) (src/hub/Hub.sol#67)\n\t- restricted() (src/hub/Hub.sol#5"
+    },
+    {
+      "contract": "src/hub/Hub.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/hub/Hub.sol:[137] \u2014 Hub.updateAssetConfig(uint256,IHub.AssetConfig,bytes).spokeConfig (src/hub/Hub.sol#137) is a local variable never initialized"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 14.033,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2026"
+}

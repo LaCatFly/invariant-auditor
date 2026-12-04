@@ -1,0 +1,165 @@
+{
+  "unit_id": "2024-05-gpu_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/GPU.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/GPU.sol:[879, 880, 881, 882] \u2014 UsdtReward.withdraw() (src/c0/GPU.sol#879-885) ignores return value by USDT.transfer(msg.sender,usdtAmount) (src/c0/GPU.sol#882)"
+    },
+    {
+      "contract": "src/c0/GPU.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "src/c0/GPU.sol:[898] \u2014 GPU.swapping (src/c0/GPU.sol#898) is never initialized. It is used in:\n\t- GPU._transfer(address,address,uint256) (src/c0/GPU.sol#982-1039)"
+    },
+    {
+      "contract": "src/c0/GPU.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/GPU.sol:[982, 983, 984, 985] \u2014 GPU._transfer(address,address,uint256) (src/c0/GPU.sol#982-1039) performs a multiplication on the result of a division:\n\t- amount = amount.div(100).mul(99) (src/c0/GPU.sol#1032)"
+    },
+    {
+      "contract": "src/c0/GPU.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/GPU.sol:[1041, 1042, 1043, 1044] \u2014 GPU._transferFrom(address,address,address,uint256) (src/c0/GPU.sol#1041-1081) performs a multiplication on the result of a division:\n\t- super._transfer(from,to,amount.div(100).mul(97)) (src/c0/GPU.sol#1072)"
+    },
+    {
+      "contract": "src/c0/GPU.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/GPU.sol:[962, 963, 964, 965] \u2014 GPU.getLpBalanceByUsdt(uint256) (src/c0/GPU.sol#962-968) performs a multiplication on the result of a division:\n\t- probablyLpAmount = pairTotalAmount.mul(usdtAmount).div(pairUSDTAmount).div(1000).mul(1020) (src/c0/GPU.sol#965)"
+    },
+    {
+      "contract": "src/c0/GPU.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/GPU.sol:[1114, 1115, 1116, 1117] \u2014 GPU._isDelLiquidityV2() (src/c0/GPU.sol#1114-1127) uses a dangerous strict equality:\n\t- bot = reserves0 == amount (src/c0/GPU.sol#1124)"
+    },
+    {
+      "contract": "src/c0/GPU.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/c0/GPU.sol:[888, 889, 890, 891] \u2014 Contract locking ether found:\n\tContract GPU (src/c0/GPU.sol#888-1157) has payable functions:\n\t - GPU.receive() (src/c0/GPU.sol#941)\n\tBut does not have a function to withdraw the ether"
+    },
+    {
+      "contract": "src/c0/GPU.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/GPU.sol:[982, 983, 984, 985] \u2014 Reentrancy in GPU._transfer(address,address,uint256) (src/c0/GPU.sol#982-1039):\n\tExternal calls:\n\t- swapAndLiquify() (src/c0/GPU.sol#1005)\n\t\t- uniswapV2Router.addLiquidity(address(_baseToken),address(this),usdtAmount,tokenAmount,0,0,_tokenO"
+    },
+    {
+      "contract": "src/c0/GPU.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tx-origin",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tx-origin",
+      "evidence": "src/c0/GPU.sol:[1041, 1042, 1043, 1044] \u2014 GPU._transferFrom(address,address,address,uint256) (src/c0/GPU.sol#1041-1081) uses tx.origin for authorization: tx.origin != from (src/c0/GPU.sol#1068)"
+    },
+    {
+      "contract": "src/c0/GPU.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/GPU.sol:[1114, 1115, 1116, 1117] \u2014 GPU._isDelLiquidityV2() (src/c0/GPU.sol#1114-1127) ignores return value by (reserves0,None,None) = IUniswapV2Pair(address(uniswapV2Pair)).getReserves() (src/c0/GPU.sol#1117)"
+    },
+    {
+      "contract": "src/c0/GPU.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/GPU.sol:[962, 963, 964, 965] \u2014 GPU.getLpBalanceByUsdt(uint256) (src/c0/GPU.sol#962-968) ignores return value by (pairUSDTAmount,pairTokenAmount,None) = IUniswapV2Pair(uniswapV2Pair).getReserves() (src/c0/GPU.sol#964)"
+    },
+    {
+      "contract": "src/c0/GPU.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/GPU.sol:[1129, 1130, 1131, 1132] \u2014 GPU.swapTokensForUsdt(uint256) (src/c0/GPU.sol#1129-1142) ignores return value by reward.withdraw() (src/c0/GPU.sol#1141)"
+    },
+    {
+      "contract": "src/c0/GPU.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/GPU.sol:[914, 915, 916, 917] \u2014 GPU.constructor(address) (src/c0/GPU.sol#914-939) ignores return value by USDT.approve(address(0x10ED43C718714eb63d5aA57B78B54704E256024E),10 ** 64) (src/c0/GPU.sol#923)"
+    },
+    {
+      "contract": "src/c0/GPU.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/GPU.sol:[1101, 1102, 1103, 1104] \u2014 GPU._isAddLiquidityV2(address) (src/c0/GPU.sol#1101-1112) ignores return value by (r0,None,None) = IUniswapV2Pair(address(uniswapV2Pair)).getReserves() (src/c0/GPU.sol#1104)"
+    },
+    {
+      "contract": "src/c0/GPU.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/GPU.sol:[1144, 1145, 1146, 1147] \u2014 GPU.addLiquidityUsdt(uint256,uint256) (src/c0/GPU.sol#1144-1155) ignores return value by uniswapV2Router.addLiquidity(address(_baseToken),address(this),usdtAmount,tokenAmount,0,0,_tokenOwner,block.timestamp) (src/c0/GPU.sol#1145-1154)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.956,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

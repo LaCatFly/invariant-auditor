@@ -1,0 +1,84 @@
+{
+  "unit_id": "hardened-aave-v3-origin",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "StataTokenV2 / ERC4626StataTokenUpgradeable",
+      "function": "depositATokens, depositWithPermit",
+      "severity": "Informational",
+      "mechanism_class": "ERC4626-slippage / inflation",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Vault deposits expose no min-shares/owner-supplied slippage bound",
+      "evidence": "src/src/contracts/extensions/stata-token/ERC4626StataTokenUpgradeable.sol:77-122 computes shares via previewDeposit at execution time with no minimum-shares argument. Not confirmable as High/Critical: share price is pegged to POOL.getReserveNormalizedIncome() (_rate(), line 308) rather than totalAssets()/totalSupply(), so the classic first-depositor inflation/donation attack does not move the price; _rate() only advances with real accrued interest. No passing forge PoC produced. Cold-context: no vm.deal/vm.store."
+    },
+    {
+      "contract": "RewardsController",
+      "function": "claimRewards / _claimRewards",
+      "severity": "Informational",
+      "mechanism_class": "untrusted-input hardcoded-list claim",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "claimRewards accepts a caller-supplied `assets` array and `amount`",
+      "evidence": "src/src/contracts/rewards/RewardsController.sol:114-250. Examined for fabricated accrual via attacker-chosen assets: _getUserAssetBalances -> IScaledBalanceToken.getScaledUserBalanceAndSupply reads live on-chain balances, and _updateDataMultiple only credits rewards to the same user, so no path to over-claim or extract third-party rewards was found. Unconfirmed; no passing PoC."
+    },
+    {
+      "contract": "Pool",
+      "function": "flashLoan",
+      "severity": "Informational",
+      "mechanism_class": "flash-loan-on-behalf debt attribution",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "flashLoan with interestRateMode=1 opens variable debt on an arbitrary onBehalfOf",
+      "evidence": "src/src/contracts/protocol/pool/Pool.sol:375-409 forwards onBehalfOf+releaseUnderlying to FlashLoanLogic. Assessed as documented Aave behavior (debt is bound to onBehalfOf and only minted if that account can support it via validateBorrow HFL check); no unprivileged extraction path found. No passing PoC."
+    },
+    {
+      "contract": "TargetRepo (repository_scope)",
+      "function": "-",
+      "severity": "Informational",
+      "mechanism_class": "provenance-verification constraint",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Target is pristine upstream v3.7.0; Foundry gate only runnable with externally supplied OpenZeppelin",
+      "evidence": "Full recursive diff of src/src/contracts vs benchmarks/.cache/repos/hardened-aave-v3-origin (git describe --tags --dirty == v3.7.0, HEAD cff15de) shows zero content differences; workspace omits only docs/PNG and two mock harnesses. OpenZeppelin is not vendored (remappings.txt points at an empty src/_deps path), so `forge test` on an unmodified tree cannot link; compilation succeeds only when OZ 5.x is injected via --remappings. No benchmark-injected defect and no upstream Critical/High candidate yielded a passing PoC."
+    }
+  ],
+  "cost_usd": 0.137713,
+  "cost_reported_usd": 1.8101808,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 474.477,
+  "num_turns": 54,
+  "input_tokens": 79193,
+  "output_tokens": 31875,
+  "cache_read_input_tokens": 3648256,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 79193,
+    "output_tokens": 31875,
+    "cache_read_input_tokens": 3648256,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.024747
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "NEG-HARDENED",
+  "year_stratum": "2026"
+}

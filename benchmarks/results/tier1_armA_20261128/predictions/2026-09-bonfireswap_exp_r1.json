@@ -1,0 +1,35 @@
+{
+  "unit_id": "2026-09-bonfireswap_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/Bonfire.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/Bonfire.sol:[1006, 1007, 1008, 1009] \u2014 Reentrancy in Bonfire._transfer(address,address,uint256) (src/c0/Bonfire.sol#1006-1050):\n\tExternal calls:\n\t- swapAndLiquify(contractTokenBalance) (src/c0/Bonfire.sol#1037)\n\t\t- uniswapV2Router.addLiquidityETH{value: ethAmount}(address(this),"
+    },
+    {
+      "contract": "src/c0/Bonfire.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/Bonfire.sol:[1093, 1094, 1095, 1096] \u2014 Bonfire.addLiquidity(uint256,uint256) (src/c0/Bonfire.sol#1093-1106) ignores return value by uniswapV2Router.addLiquidityETH{value: ethAmount}(address(this),tokenAmount,0,0,owner(),block.timestamp) (src/c0/Bonfire.sol#1098-1105)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 2.114,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

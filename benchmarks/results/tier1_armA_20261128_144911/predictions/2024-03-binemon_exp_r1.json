@@ -1,0 +1,25 @@
+{
+  "unit_id": "2024-03-binemon_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/Binemon.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "locked-ether",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "locked-ether",
+      "evidence": "src/c0/Binemon.sol:[1145, 1146, 1147, 1148] \u2014 Contract locking ether found:\n\tContract Binemon (src/c0/Binemon.sol#1145-1255) has payable functions:\n\t - Binemon.receive() (src/c0/Binemon.sol#1222)\n\tBut does not have a function to withdraw the ether"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 3.45,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

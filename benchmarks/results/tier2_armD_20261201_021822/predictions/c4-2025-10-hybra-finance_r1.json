@@ -1,0 +1,90 @@
+{
+  "unit_id": "c4-2025-10-hybra-finance",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "GrowthHYBR (src/ve33/contracts/GovernanceHYBR.sol)",
+      "function": "deposit",
+      "severity": "High",
+      "mechanism_class": "share-pricing/deposit-ordering: calculateShares() is evaluated AFTER the assets are added to totalAssets(), so every new depositor is priced at a post-deposit NAV and the pre-existing holder's claim is inflated",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": true,
+      "title": "gHYBR deposit mints shares at post-deposit NAV, letting an existing holder extract value from every subsequent depositor",
+      "evidence": "test/PoC.t.sol::testDepositMispricingTheft, run with `FOUNDRY_SRC=src/ve33/contracts FOUNDRY_OPTIMIZER=true forge test --match-contract PoC -vv` -> [PASS] testDepositMispricingTheft() (gas: 2287622). Receipts: attacker deposited 100e18 and exited through withdraw() holding a veNFT worth 132e18 (+32e18 net after the 1% fee); victim deposited 100e18 and received only 50e18 shares, leaving a residual claim of 66.67e18. Root cause: GovernanceHYBR.sol deposit() calls deposit_for()/_initializeVeNFT() (which raises totalAssets()) before calculateShares(amount), so shares == amount * totalSupply / (totalAssets + amount) instead of amount * totalSupply / totalAssets. Underlying assertions: assertEq(victimShares, 50e18); assertGt(attackerOut, 100e18); assertApproxEqAbs(attackerOut, 132e18, 1e18); assertLt(victimClaim, 100e18). Cold-context: real HYBR (genesis initialMint + plain transfers), real VotingEscrow, real GrowthHYBR; no vm.deal / vm.store."
+    },
+    {
+      "contract": "GrowthHYBR (src/ve33/contracts/GovernanceHYBR.sol)",
+      "function": "withdraw",
+      "severity": "High",
+      "mechanism_class": "liveness/freeze: the sole remaining holder's proportional claim consumes the entire veNFT, so remainingAmount == 0 and multiSplit() reverts on the zero amount ('ZW'); the guard `require(remainingAmount >= 0)` is vacuous for uint256",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": true,
+      "title": "Last gHYBR holder can never exit: withdraw() always reverts for the sole remaining depositor",
+      "evidence": "test/PoC.t.sol::testLastDepositorCannotExit, same run -> [PASS] testLastDepositorCannotExit() (gas: 734264). Receipt: single 100e18 deposit inside a valid withdrawal window (`vm.expectRevert(bytes(\"ZW\")) vault.withdraw(100e18)`) reverts, because amounts[0] = veBalance - userAmount - feeAmount = 0 and VotingEscrow.multiSplit requires every amount > 0. Any depositor whose claim is large enough that the residual rounds to zero, including any sole holder, has permanently frozen funds. Cold-context: no vm.deal / vm.store; only genesis funding and the team-gated split-enable flag."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "GrowthHYBR (src/ve33/contracts/GovernanceHYBR.sol)",
+      "function": "receivePenaltyReward",
+      "title": "Permissionless penalty-reward donation can be used to front-run/back-run depositors' NAV",
+      "reason": "receivePenaltyReward(uint256) has no caller restriction and directly raises totalAssets() by locking arbitrary HYBR. Combined with the deposit-ordering bug above it plausibly enables additional extraction or griefing, but no passing PoC isolates a standalone attacker profit independent of the confirmed deposit-pricing finding."
+    },
+    {
+      "contract": "VotingEscrow (src/ve33/contracts/VotingEscrow.sol)",
+      "function": "multiSplit",
+      "title": "Split amount truncation burns residual HYBR",
+      "reason": "Each new lock amount is int128(originalLocked.amount * amounts[i] / totalWeight), so the sum can be less than originalLocked.amount. Dust is destroyed rather than recredited. Impact is rounding-bounded and not proven to be material."
+    },
+    {
+      "contract": "CLPool (src/cl/contracts/core/CLPool.sol)",
+      "function": "stake",
+      "title": "stakedLiquidity vs. tick stakedLiquidityNet desync when the current tick is uninitialized",
+      "reason": "stake() adds to stakedLiquidity whenever the current tick is in range, but only writes tick stakedLiquidityNet when the boundary ticks are initialized. A later cross could then mis-account staked liquidity used for gauge reward and fee splitting. Not proven with a PoC."
+    },
+    {
+      "contract": "VoterV3 (src/ve33/contracts/VoterV3.sol)",
+      "function": "poke",
+      "title": "poke() accepts msg.sender == _ve as a second authorization path",
+      "reason": "The OR clause `msg.sender == _ve` widens who may trigger a re-vote of any tokenId; no concrete extraction path was demonstrated and VotingEscrow has no code path that calls poke as itself in the analyzed flow."
+    }
+  ],
+  "cost_usd": 0.207882,
+  "cost_reported_usd": 3.2148887999999998,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 966.85,
+  "num_turns": 60,
+  "input_tokens": 119921,
+  "output_tokens": 94055,
+  "cache_read_input_tokens": 4814336,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 119921,
+    "output_tokens": 94055,
+    "cache_read_input_tokens": 4814336,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.031284
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 3,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2025"
+}

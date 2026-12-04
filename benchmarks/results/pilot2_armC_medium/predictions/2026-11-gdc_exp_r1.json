@@ -1,0 +1,64 @@
+{
+  "unit_id": "2026-11-gdc_exp",
+  "arm": "C",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "40e94825d6de20c4",
+  "findings": [
+    {
+      "contract": "GDCToken (0x39a90d082e19bD2AC30DA6964D3d2FDa50077777)",
+      "function": "_distributeSellTax / _swapGdcForEth / _addLiquidityEth",
+      "severity": "High",
+      "mechanism_class": "Missing slippage protection (amountOutMin=0) on protocol tax swap and LP add, sandwichable mid-transaction pool mutation",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Tax swap and liquidity add execute with zero slippage guards, allowing MEV/sandwich extraction",
+      "evidence": "GDCToken.sol:819-821 calls swapExactTokensForETHSupportingFeeOnTransferTokens(gdcAmount, 0, path, address(this), block.timestamp) and :828-830 calls addLiquidityETH{value: ethAmount}(address(this), gdcAmount, 0, 0, address(this), block.timestamp) with both minimums zero. Every sell routes ~55% of the 70% tax (swapTotal) through this swap at spot price with no min-output bound. Worse, the same transaction first transfers GDC out of the pair to DEAD/rewardAccount and calls pair.sync() (:771-777, :800-801) before the outer Router computes actual input, so the reserves the tax swap prices against are attacker-movable. A sandwich around the victim sell captures the difference between the untaxed pool price and the swap-cleared price with no protocol-side protection."
+    },
+    {
+      "contract": "GDCToken (0x39a90d082e19bD2AC30DA6964D3d2FDa50077777)",
+      "function": "setTransferWhitelist / setDepositContract / setRewardAccount / setCompanyAccount",
+      "severity": "High",
+      "mechanism_class": "Centralized privilege \u2014 owner whitelist bypasses 70% sell tax, 10% sell cap and buy prohibition; tax redirect",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Owner can whitelist any address to bypass all sell tax/limits and redirect tax flows",
+      "evidence": "In _transfer, transferWhitelist[from]/[to] feeds `exempt` (:613-615) which short-circuits the entire sell branch via `if (exempt) { _rawTransfer(from, to, amount); return; }` (:653-655), skipping _enforceActorAndBlock, the 30s cooldown, the 10% MAX_SELL_BPS cap and the 70% tax (30% user / 70% tax split at :659-668). It also lifts BuyingProhibited for fromPool transfers (:616-620), so an owner-whitelisted address \u2014 unlike ordinary users who are barred from buying \u2014 can both buy and dump. setTransferWhitelist (:498-507) and setDepositContract (:376-402) are onlyOwner with no timelock/cap and auto-whitelist the depositContract. Combined with the 2_000_000_000 ether deployer mint (:343) and owner-settable companyAccount/rewardAccount (:354-373), the owner can move the full deployer allocation through the pool tax-free and redirect all sell-tax BNB, constituting an unmitigated privileged blast radius over the entire liquidity and tax reservoir."
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.047706,
+  "cost_reported_usd": 1.2064932000000002,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 648.535,
+  "num_turns": 10,
+  "input_tokens": 33433,
+  "output_tokens": 66225,
+  "cache_read_input_tokens": 376064,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 33433,
+    "output_tokens": 66225,
+    "cache_read_input_tokens": 376064,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.209608
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

@@ -1,0 +1,29 @@
+{
+  "unit_id": "matched-dl-zircuit-staking-eth",
+  "arm": "C",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "75e1eb1db22700ca",
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.025915,
+  "duration_sec": 294.911,
+  "num_turns": 9,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 21270,
+    "output_tokens": 28647,
+    "cache_read_input_tokens": 283136,
+    "canonical_model": "claude-sonnet-4-6"
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024",
+  "cost_usd_as_recorded": 0.5784558,
+  "cost_basis": "estimated_at_inferred_served_model_rates",
+  "cost_reprice_note": "repriced from deepseek/deepseek-v4-flash rates; superseded figure kept in cost_usd_as_recorded"
+}

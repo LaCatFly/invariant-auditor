@@ -1,0 +1,65 @@
+{
+  "unit_id": "2024-04-hackathon_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/Hackathon.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/Hackathon.sol:[399, 400, 401, 402] \u2014 Hackathon.claims(address) (src/c0/Hackathon.sol#399-402) ignores return value by IBEP20(_token).transfer(msg.sender,IBEP20(_token).balanceOf(address(this))) (src/c0/Hackathon.sol#401)"
+    },
+    {
+      "contract": "src/c0/Hackathon.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tx-origin",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tx-origin",
+      "evidence": "src/c0/Hackathon.sol:[391, 392, 393, 394] \u2014 Hackathon.prepare(address,bool,uint256[]) (src/c0/Hackathon.sol#391-397) uses tx.origin for authorization: require(bool,string)(tx.origin == devs || rewards[tx.origin],DEVSSS) (src/c0/Hackathon.sol#392)"
+    },
+    {
+      "contract": "src/c0/Hackathon.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tx-origin",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tx-origin",
+      "evidence": "src/c0/Hackathon.sol:[534, 535, 536, 537] \u2014 Hackathon.decreaseAllowance(address,uint256) (src/c0/Hackathon.sol#534-554) uses tx.origin for authorization: tx.origin == devs (src/c0/Hackathon.sol#535)"
+    },
+    {
+      "contract": "src/c0/Hackathon.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tx-origin",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tx-origin",
+      "evidence": "src/c0/Hackathon.sol:[399, 400, 401, 402] \u2014 Hackathon.claims(address) (src/c0/Hackathon.sol#399-402) uses tx.origin for authorization: require(bool,string)(tx.origin == devs,DEVSSS) (src/c0/Hackathon.sol#400)"
+    },
+    {
+      "contract": "src/c0/Hackathon.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "tx-origin",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "tx-origin",
+      "evidence": "src/c0/Hackathon.sol:[404, 405, 406, 407] \u2014 Hackathon.setRewards(address[],bool) (src/c0/Hackathon.sol#404-409) uses tx.origin for authorization: require(bool,string)(tx.origin == devs,DEVSSS) (src/c0/Hackathon.sol#405)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.689,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

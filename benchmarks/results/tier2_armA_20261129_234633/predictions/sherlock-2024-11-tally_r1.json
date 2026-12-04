@@ -1,0 +1,161 @@
+{
+  "unit_id": "sherlock-2024-11-tally",
+  "arm": "A",
+  "status": "compile_failed",
+  "compile_status": "compile_failed",
+  "root_contract_hit": false,
+  "slither_exit": 1,
+  "slither_groups": [
+    {
+      "solc": "0.8.38",
+      "target": "src/govstaking/src/GovernanceStaker.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/staker/src/GovernanceStaker.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/govstaking/src/BinaryEligibilityOracleEarningPowerCalculator.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/staker/src/BinaryEligibilityOracleEarningPowerCalculator.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/govstaking/src/extensions/GovernanceStakerOnBehalf.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/staker/src/extensions/GovernanceStakerOnBehalf.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/govstaking/lib/forge-std/src/Script.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/govstaking/lib/forge-std/src/Test.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/govstaking/src/DelegationSurrogate.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/govstaking/src/DelegationSurrogateVotes.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/govstaking/src/extensions/GovernanceStakerDelegateSurrogateVotes.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/govstaking/src/extensions/GovernanceStakerPermitAndStake.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/staker/lib/forge-std/src/Script.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/staker/lib/forge-std/src/Test.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/staker/src/DelegationSurrogate.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/staker/src/DelegationSurrogateVotes.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/staker/src/extensions/GovernanceStakerDelegateSurrogateVotes.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    },
+    {
+      "solc": "0.8.38",
+      "target": "src/staker/src/extensions/GovernanceStakerPermitAndStake.sol",
+      "exit": 1,
+      "doc": false,
+      "detectors": 0,
+      "solc_args": []
+    }
+  ],
+  "findings": [],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 10.233,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2024"
+}

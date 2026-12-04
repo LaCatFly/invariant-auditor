@@ -1,0 +1,85 @@
+{
+  "unit_id": "2024-12-slurpycoin_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/SlurpyCoin.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/SlurpyCoin.sol:[1158, 1159, 1160, 1161] \u2014 Reentrancy in SlurpyCoin.swapEthForTokens(uint256) (src/c0/SlurpyCoin.sol#1158-1176):\n\tExternal calls:\n\t- uniswapV2Router.swapExactETHForTokens{value: ethAmount}(0,path,owner(),block.timestamp) (src/c0/SlurpyCoin.sol#1167-1172)\n\tState varia"
+    },
+    {
+      "contract": "src/c0/SlurpyCoin.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/SlurpyCoin.sol:[1077, 1078, 1079, 1080] \u2014 Reentrancy in SlurpyCoin._transfer(address,address,uint256) (src/c0/SlurpyCoin.sol#1077-1121):\n\tExternal calls:\n\t- BuyOrSell(contractTokenBalance) (src/c0/SlurpyCoin.sol#1108)\n\t\t- uniswapV2Router.swapExactETHForTokens{value: ethAmount}(0,pa"
+    },
+    {
+      "contract": "src/c0/SlurpyCoin.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/SlurpyCoin.sol:[1123, 1124, 1125, 1126] \u2014 Reentrancy in SlurpyCoin.BuyOrSell(uint256) (src/c0/SlurpyCoin.sol#1123-1138):\n\tExternal calls:\n\t- swapEthForTokens(bal) (src/c0/SlurpyCoin.sol#1135)\n\t\t- uniswapV2Router.swapExactETHForTokens{value: ethAmount}(0,path,owner(),block.timestamp"
+    },
+    {
+      "contract": "src/c0/SlurpyCoin.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/SlurpyCoin.sol:[733, 734, 735, 736] \u2014 SlurpyPresale.endPresale(uint256) (src/c0/SlurpyCoin.sol#733-751) ignores return value by s.transfer(s.owner(),s.balanceOf(address(this))) (src/c0/SlurpyCoin.sol#750)"
+    },
+    {
+      "contract": "src/c0/SlurpyCoin.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/SlurpyCoin.sol:[710, 711, 712, 713] \u2014 SlurpyPresale.receive() (src/c0/SlurpyCoin.sol#710-731) ignores return value by s.transfer(_msgSender(),bought) (src/c0/SlurpyCoin.sol#730)"
+    },
+    {
+      "contract": "src/c0/SlurpyCoin.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/SlurpyCoin.sol:[1158, 1159, 1160, 1161] \u2014 SlurpyCoin.swapEthForTokens(uint256) (src/c0/SlurpyCoin.sol#1158-1176) ignores return value by uniswapV2Router.swapExactETHForTokens{value: ethAmount}(0,path,owner(),block.timestamp) (src/c0/SlurpyCoin.sol#1167-1172)"
+    },
+    {
+      "contract": "src/c0/SlurpyCoin.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/SlurpyCoin.sol:[733, 734, 735, 736] \u2014 SlurpyPresale.endPresale(uint256) (src/c0/SlurpyCoin.sol#733-751) ignores return value by s.approve(address(router),type()(uint256).max) (src/c0/SlurpyCoin.sol#739)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.907,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

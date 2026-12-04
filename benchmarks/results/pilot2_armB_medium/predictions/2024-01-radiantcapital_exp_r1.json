@@ -1,0 +1,64 @@
+{
+  "unit_id": "2024-01-radiantcapital_exp",
+  "arm": "B",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "23de139d9c2bbaf9",
+  "findings": [
+    {
+      "contract": "0x88ef6beFeF28dC493990be2A108Ad7Dc8A5124dF",
+      "function": "burn",
+      "severity": "Critical",
+      "mechanism_class": "share-accounting-rounding",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "AToken burn/withdraw share-vs-underlying rounding mismatch drains reserve in thin-liquidity market",
+      "evidence": "burn (L126-140) computes amountScaled = amount.rayDiv(index) with half-up rounding (WadRayMath.rayDiv L103-110: (a*RAY+halfB)/b) while balanceOf/totalSupply (L206-244) use rayMul (also half-up), and _transfer (L362-378) recomputes index then rayDiv again. Because the share<->underlying conversions are independently rounded (and the index is inflated cheaply by repeated self-flash-loan premium accrual when the attacker is the sole supplier of a freshly-activated low-supply reserve), withdraw/burn can return underlying whose rayDiv-derived scaled burn is < the scaled shares actually backing it. The in-repo PoC loops deposit(amount<<1)/withdraw(amount*1.5-1) and drains USDC.balanceOf(aToken) until <1, matching a reserve over-withdrawal; the aToken burn is the point where the scaled amount and transferred underlying diverge."
+    },
+    {
+      "contract": "0x88ef6beFeF28dC493990be2A108Ad7Dc8A5124dF",
+      "function": "_transfer",
+      "severity": "High",
+      "mechanism_class": "reentrancy-stale-state",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "IncentivizedERC20._transfer makes external callbacks before writing balances, allowing stale-balance double-spend",
+      "evidence": "IncentivizedERC20._transfer (L155-182): senderBalance is captured (L161) but _balances[sender] is NOT written until L171; between them the contract makes two external calls, _getIncentivesController().handleActionBefore(sender/recipient) (L165-168). A reentrant call back into transfer() during handleActionBefore observes the pre-decrement balance, moves/copies it, and then the outer frame unconditionally overwrites _balances[sender] = senderBalance, so shares can be duplicated (aToken supply with no matching underlying), breaking reserve solvency/holder redeemability. Exploitability hinges on the configured incentives controller reentering."
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.07223,
+  "cost_reported_usd": 1.4566794,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 626.684,
+  "num_turns": 21,
+  "input_tokens": 69084,
+  "output_tokens": 65027,
+  "cache_read_input_tokens": 913408,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 69084,
+    "output_tokens": 65027,
+    "cache_read_input_tokens": 913408,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.569831
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

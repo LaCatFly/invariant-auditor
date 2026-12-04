@@ -1,0 +1,25 @@
+{
+  "unit_id": "2024-06-jokinthebox_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/JokInTheBoxStaking (1).sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/JokInTheBoxStaking (1).sol:[343, 344, 345, 346] \u2014 JokInTheBoxStaking.stake(uint256,uint256) (src/c0/JokInTheBoxStaking (1).sol#343-360) ignores return value by jokToken.transferFrom(msg.sender,address(this),amount) (src/c0/JokInTheBoxStaking (1).sol#357)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 0.992,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

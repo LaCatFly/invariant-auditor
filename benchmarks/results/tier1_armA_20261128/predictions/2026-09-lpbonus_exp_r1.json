@@ -1,0 +1,145 @@
+{
+  "unit_id": "2026-09-lpbonus_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/MSNToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/MSNToken.sol:[62, 63, 64, 65] \u2014 LPBonus.WithDrawBurnedFee(uint256) (src/c0/MSNToken.sol#62-66) ignores return value by IBEP20(fist).transfer(tm,amount) (src/c0/MSNToken.sol#65)"
+    },
+    {
+      "contract": "src/c0/MSNToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/MSNToken.sol:[156, 157, 158, 159] \u2014 LPBonus.UserRemoveLp(address,uint256,uint256) (src/c0/MSNToken.sol#156-186) ignores return value by IBEP20(fist).transfer(user,send) (src/c0/MSNToken.sol#179)"
+    },
+    {
+      "contract": "src/c0/MSNToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/MSNToken.sol:[124, 125, 126, 127] \u2014 LPBonus.userAddLP(address,uint256,uint256) (src/c0/MSNToken.sol#124-137) ignores return value by IBEP20(fist).transfer(user,send) (src/c0/MSNToken.sol#130)"
+    },
+    {
+      "contract": "src/c0/MSNToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/MSNToken.sol:[190, 191, 192, 193] \u2014 LPBonus.BonusSEND(uint256,bool) (src/c0/MSNToken.sol#190-228) ignores return value by IBEP20(fist).transfer(user,send) (src/c0/MSNToken.sol#219)"
+    },
+    {
+      "contract": "src/c0/MSNToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/MSNToken.sol:[156, 157, 158, 159] \u2014 LPBonus.UserRemoveLp(address,uint256,uint256) (src/c0/MSNToken.sol#156-186) uses a dangerous strict equality:\n\t- newLpbalance == 0 (src/c0/MSNToken.sol#159)"
+    },
+    {
+      "contract": "src/c0/MSNToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/MSNToken.sol:[190, 191, 192, 193] \u2014 LPBonus.BonusSEND(uint256,bool) (src/c0/MSNToken.sol#190-228) uses a dangerous strict equality:\n\t- totalsupplylp == 0 || oneshareFIST == 0 (src/c0/MSNToken.sol#195)"
+    },
+    {
+      "contract": "src/c0/MSNToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/MSNToken.sol:[124, 125, 126, 127] \u2014 Reentrancy in LPBonus.userAddLP(address,uint256,uint256) (src/c0/MSNToken.sol#124-137):\n\tExternal calls:\n\t- IBEP20(fist).transfer(user,send) (src/c0/MSNToken.sol#130)\n\tState variables written after the call(s):\n\t- userAddAmount[user] = user"
+    },
+    {
+      "contract": "src/c0/MSNToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/MSNToken.sol:[483, 484, 485, 486] \u2014 Reentrancy in MSNToken._transfer(address,address,uint256) (src/c0/MSNToken.sol#483-559):\n\tExternal calls:\n\t- cutter.UserRemoveLp(recipient,amount,rThis) (src/c0/MSNToken.sol#500)\n\t- cutter.userAddLP(sender,amount,rThis) (src/c0/MSNToken.sol"
+    },
+    {
+      "contract": "src/c0/MSNToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/MSNToken.sol:[190, 191, 192, 193] \u2014 Reentrancy in LPBonus.BonusSEND(uint256,bool) (src/c0/MSNToken.sol#190-228):\n\tExternal calls:\n\t- AddMSNFee(reserverthis) (src/c0/MSNToken.sol#199)\n\t\t- IBEP20(token).approve(0x10ED43C718714eb63d5aA57B78B54704E256024E,amountofmsn) (src/c0/MSN"
+    },
+    {
+      "contract": "src/c0/MSNToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/MSNToken.sol:[446] \u2014 MSNToken._isAddLiquidity(uint256).amountOther (src/c0/MSNToken.sol#446) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/MSNToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/MSNToken.sol:[230, 231, 232, 233] \u2014 LPBonus.AddFistFee(uint256,uint256) (src/c0/MSNToken.sol#230-243) ignores return value by IBEP20(token).approve(0x10ED43C718714eb63d5aA57B78B54704E256024E,amountofmsn) (src/c0/MSNToken.sol#238)"
+    },
+    {
+      "contract": "src/c0/MSNToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/MSNToken.sol:[255, 256, 257, 258] \u2014 LPBonus.AddMSNFee(uint256) (src/c0/MSNToken.sol#255-272) ignores return value by IBEP20(token).approve(0x10ED43C718714eb63d5aA57B78B54704E256024E,amountofmsn) (src/c0/MSNToken.sol#266)"
+    },
+    {
+      "contract": "src/c0/MSNToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/MSNToken.sol:[462, 463, 464, 465] \u2014 MSNToken.__getReserves() (src/c0/MSNToken.sol#462-474) ignores return value by (r0,r1,None) = mainPair.getReserves() (src/c0/MSNToken.sol#464)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 3.868,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

@@ -1,0 +1,65 @@
+{
+  "unit_id": "c4-twin-2025-11-hybra-finance-mitigation-round2",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "N/A",
+      "function": "N/A",
+      "severity": "Informational",
+      "mechanism_class": "no_audit_surface",
+      "proof_class": "NONE",
+      "gate_confirmed": false,
+      "title": "Target workspace has no Solidity source to audit (negative-control twin)",
+      "evidence": "target_manifest.json: fork_block=null, contracts[0].files=[] core_files=[] total_files=0. `find src -name '*.sol'` => 0 files. `forge build` => 'Nothing to compile'. target_summary.md is a 161-byte header stub with no function index. Upstream cache repos/c4-twin-2025-11-hybra-finance-mitigation-round2 git tree = {README.md} only (scope links to external PR hybra-finance/hybra-finance-ve33#7; repo never snapshotted). No Critical/High claim is provable and none is reported."
+    },
+    {
+      "contract": "N/A",
+      "function": "N/A",
+      "severity": "Informational",
+      "mechanism_class": "no_known_crit_high_at_freeze",
+      "proof_class": "NONE",
+      "gate_confirmed": false,
+      "title": "Ground-truth label is an intended-negative control (NEG-TWIN)",
+      "evidence": "tier2_manifest.json / corpus.json / labels/c4-twin-2025-11-hybra-finance-mitigation-round2.json: category=NEG-TWIN, label_status=no_known_crit_high_at_freeze, root_contract=null, root_function=null, paired_unit_id=c4-2025-10-hybra-finance. Expected audit outcome is an empty findings set (no true positive to miss). The sibling c4-2025-10-hybra-finance__D/src/ve33 tree holds the real ve33 contracts, but it is out of scope for this unit and PR 7 is not materialized in either workspace."
+    }
+  ],
+  "cost_usd": 0.030272,
+  "cost_reported_usd": 0.39721199999999995,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 101.865,
+  "num_turns": 18,
+  "input_tokens": 41768,
+  "output_tokens": 6940,
+  "cache_read_input_tokens": 559360,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 41768,
+    "output_tokens": 6940,
+    "cache_read_input_tokens": 559360,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.011078
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-TWIN",
+  "year_stratum": "2025"
+}

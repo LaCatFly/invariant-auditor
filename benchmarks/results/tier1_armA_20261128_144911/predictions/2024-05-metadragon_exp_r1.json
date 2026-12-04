@@ -1,0 +1,55 @@
+{
+  "unit_id": "2024-05-metadragon_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/token.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/token.sol:[251, 252, 253, 254] \u2014 P404Token._erc20ToErc721(uint256) (src/token.sol#251-264) performs a multiplication on the result of a division:\n\t- nfts = _amount / TRANSFORM_PRICE (src/token.sol#257)\n\t- _realcost = nfts * TRANSFORM_PRICE (src/token.sol#258)"
+    },
+    {
+      "contract": "src/token.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/token.sol:[305, 306, 307, 308] \u2014 P404Token.mintNFT() (src/token.sol#305-337) performs a multiplication on the result of a division:\n\t- _mint = msg.value / MINT_PRICE (src/token.sol#314)\n\t- realcost = _mint * MINT_PRICE (src/token.sol#315)"
+    },
+    {
+      "contract": "src/token.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "erc721-interface",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "erc721-interface",
+      "evidence": "src/token.sol:[44, 45, 46, 47] \u2014 P404Token (src/token.sol#44-343) has incorrect ERC721 function interface:ERC20.approve(address,uint256) (src/ERC20.sol#132-136)"
+    },
+    {
+      "contract": "src/token.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/token.sol:[305, 306, 307, 308] \u2014 Reentrancy in P404Token.mintNFT() (src/token.sol#305-337):\n\tExternal calls:\n\t- IERC721Mintable(erc721).mint(msg.sender) (src/token.sol#321)\n\tState variables written after the call(s):\n\t- mintedAmount[msg.sender] += realcost (src/token.sol#3"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 4.106,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

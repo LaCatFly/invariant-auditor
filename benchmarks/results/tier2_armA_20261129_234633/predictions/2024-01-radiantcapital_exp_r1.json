@@ -1,0 +1,335 @@
+{
+  "unit_id": "2024-01-radiantcapital_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": false,
+  "findings": [
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/BorrowLogic.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/BorrowLogic.sol:[126, 127, 128, 129] \u2014 BorrowLogic.executeRepay(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => DataTypes.EModeCategory),DataTypes.UserConfigurationMap,DataTypes.ExecuteRepayParams) (lib/aave-v3-origin-private/src/contracts/"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/SupplyLogic.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/SupplyLogic.sol:[40, 41, 42, 43] \u2014 SupplyLogic.executeSupply(mapping(address => DataTypes.ReserveData),mapping(uint8 => DataTypes.EModeCategory),DataTypes.UserConfigurationMap,DataTypes.ExecuteSupplyParams) (lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/S"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/FlashLoanLogic.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/FlashLoanLogic.sol:[215, 216, 217, 218] \u2014 FlashLoanLogic._handleFlashLoanRepayment(DataTypes.ReserveData,DataTypes.FlashLoanRepaymentParams) (lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/FlashLoanLogic.sol#215-252) uses arbitrary from in transferFrom: IERC20(pa"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/LiquidationLogic.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/LiquidationLogic.sol:[166, 167, 168, 169] \u2014 LiquidationLogic.executeLiquidationCall(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(address => DataTypes.UserConfigurationMap),mapping(uint8 => DataTypes.EModeCategory),DataTypes.ExecuteLiquidationCallParam"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/pool/Pool.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "uninitialized-state",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-state",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/pool/Pool.sol:[50] \u2014 Pool.RESERVE_INTEREST_RATE_STRATEGY (lib/aave-v3-origin-private/src/contracts/protocol/pool/Pool.sol#50) is never initialized. It is used in:\n\t- Pool.supply(address,uint256,address,uint16) (lib/aave-v3-origin-private/src/contracts/protocol/"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/instances/L2PoolInstance.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unprotected-upgrade",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unprotected-upgrade",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/instances/L2PoolInstance.sol:[14, 15, 16, 17] \u2014 L2PoolInstance (lib/aave-v3-origin-private/src/contracts/instances/L2PoolInstance.sol#14-19) is an upgradeable contract that does not protect its initialize functions: PoolInstance.initialize(IPoolAddressesProvider) (lib/aave-v3-origin-priv"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ReserveLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ReserveLogic.sol:[39, 40, 41, 42] \u2014 ReserveLogic.getNormalizedIncome(DataTypes.ReserveData) (lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ReserveLogic.sol#39-54) uses a dangerous strict equality:\n\t- timestamp == block.timestamp (lib/aave-v3-origin-private"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ReserveLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ReserveLogic.sol:[63, 64, 65, 66] \u2014 ReserveLogic.getNormalizedDebt(DataTypes.ReserveData) (lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ReserveLogic.sol#63-78) uses a dangerous strict equality:\n\t- timestamp == block.timestamp (lib/aave-v3-origin-private/s"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/math/MathUtils.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/math/MathUtils.sol:[50, 51, 52, 53] \u2014 MathUtils.calculateCompoundedInterest(uint256,uint40,uint256) (lib/aave-v3-origin-private/src/contracts/protocol/libraries/math/MathUtils.sol#50-85) uses a dangerous strict equality:\n\t- exp == 0 (lib/aave-v3-origin-private/src/contracts/pro"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ReserveLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ReserveLogic.sol:[85, 86, 87, 88] \u2014 ReserveLogic.updateState(DataTypes.ReserveData,DataTypes.ReserveCache) (lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ReserveLogic.sol#85-101) uses a dangerous strict equality:\n\t- reserveCache.reserveLastUpdateTimestamp "
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol:[259] \u2014 ValidationLogic.validateLiquidationCall(DataTypes.UserConfigurationMap,DataTypes.ReserveData,DataTypes.ReserveData,DataTypes.ValidateLiquidationCallParams).vars (lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLo"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/FlashLoanLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/FlashLoanLogic.sol:[70] \u2014 FlashLoanLogic.executeFlashLoan(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => DataTypes.EModeCategory),DataTypes.UserConfigurationMap,DataTypes.FlashloanParams).vars (lib/aave-v3-origin-private/src/c"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/LiquidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/LiquidationLogic.sol:[173] \u2014 LiquidationLogic.executeLiquidationCall(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(address => DataTypes.UserConfigurationMap),mapping(uint8 => DataTypes.EModeCategory),DataTypes.ExecuteLiquidationCallParam"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/GenericLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/GenericLogic.sol:[75] \u2014 GenericLogic.calculateUserAccountData(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => DataTypes.EModeCategory),DataTypes.CalculateUserAccountDataParams).vars (lib/aave-v3-origin-private/src/contracts/p"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/LiquidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/LiquidationLogic.sol:[593] \u2014 LiquidationLogic._calculateAvailableCollateralToLiquidate(DataTypes.ReserveConfigurationMap,uint256,uint256,uint256,uint256,uint256,uint256,uint256).vars (lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/LiquidationLogic.so"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol:[110] \u2014 ValidationLogic.validateBorrow(mapping(address => DataTypes.ReserveData),mapping(uint8 => DataTypes.EModeCategory),DataTypes.ValidateBorrowParams).vars (lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol#1"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ReserveLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ReserveLogic.sol:[254] \u2014 ReserveLogic.cache(DataTypes.ReserveData).reserveCache (lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ReserveLogic.sol#254) is a local variable never initialized"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol:[253, 254, 255, 256] \u2014 ValidationLogic.validateLiquidationCall(DataTypes.UserConfigurationMap,DataTypes.ReserveData,DataTypes.ReserveData,DataTypes.ValidateLiquidationCallParams) (lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.s"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol:[167, 168, 169, 170] \u2014 ValidationLogic.validateRepay(address,DataTypes.ReserveCache,uint256,DataTypes.InterestRateMode,address,uint256) (lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol#167-190) ignores return value by (isActi"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/LiquidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/LiquidationLogic.sol:[166, 167, 168, 169] \u2014 LiquidationLogic.executeLiquidationCall(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(address => DataTypes.UserConfigurationMap),mapping(uint8 => DataTypes.EModeCategory),DataTypes.ExecuteLiquidationCallParam"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/LiquidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/LiquidationLogic.sol:[469, 470, 471, 472] \u2014 LiquidationLogic._burnCollateralATokens(DataTypes.ReserveData,DataTypes.ExecuteLiquidationCallParams,LiquidationLogic.LiquidationCallLocalVars) (lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/LiquidationLogic.sol#469-492)"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/pool/Pool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/pool/Pool.sol:[485, 486, 487, 488] \u2014 Pool.getUserAccountData(address) (lib/aave-v3-origin-private/src/contracts/protocol/pool/Pool.sol#485-513) ignores return value by PoolLogic.executeGetUserAccountData(_reserves,_reservesList,_eModeCategories,DataTypes.CalculateUserAccountDa"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/PoolLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/PoolLogic.sol:[162, 163, 164, 165] \u2014 PoolLogic.executeGetUserAccountData(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => DataTypes.EModeCategory),DataTypes.CalculateUserAccountDataParams) (lib/aave-v3-origin-private/src/contracts/protocol"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol:[39, 40, 41, 42] \u2014 ValidationLogic.validateSupply(DataTypes.ReserveCache,DataTypes.ReserveData,uint256,address) (lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol#39-64) ignores return value by (isActive,isFrozen,None,isPau"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/BorrowLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/BorrowLogic.sol:[126, 127, 128, 129] \u2014 BorrowLogic.executeRepay(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => DataTypes.EModeCategory),DataTypes.UserConfigurationMap,DataTypes.ExecuteRepayParams) (lib/aave-v3-origin-private/src/contracts/"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol:[304, 305, 306, 307] \u2014 ValidationLogic.validateHealthFactor(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => DataTypes.EModeCategory),DataTypes.UserConfigurationMap,address,uint8,address) (lib/aave-v3-origin-private/src/contr"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/LiquidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/LiquidationLogic.sol:[76, 77, 78, 79] \u2014 LiquidationLogic.executeEliminateDeficit(mapping(address => DataTypes.ReserveData),DataTypes.UserConfigurationMap,DataTypes.ExecuteEliminateDeficitParams) (lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/LiquidationLogic.s"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/LiquidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/LiquidationLogic.sol:[636, 637, 638, 639] \u2014 LiquidationLogic._burnBadDebt(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),DataTypes.UserConfigurationMap,DataTypes.ExecuteLiquidationCallParams) (lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/Li"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol:[196, 197, 198, 199] \u2014 ValidationLogic.validateSetUseReserveAsCollateral(DataTypes.ReserveConfigurationMap) (lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol#196-202) ignores return value by (isActive,None,None,isPaused) = res"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol:[346, 347, 348, 349] \u2014 ValidationLogic.validateHFAndLtv(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => DataTypes.EModeCategory),DataTypes.UserConfigurationMap,address,uint8,address) (lib/aave-v3-origin-private/src/contracts"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol:[72, 73, 74, 75] \u2014 ValidationLogic.validateWithdraw(DataTypes.ReserveCache,uint256,uint256) (lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/ValidationLogic.sol#72-83) ignores return value by (isActive,None,None,isPaused) = reserveCache.rese"
+    },
+    {
+      "contract": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/SupplyLogic.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "lib/aave-v3-origin-private/src/contracts/protocol/libraries/logic/SupplyLogic.sol:[304, 305, 306, 307] \u2014 SupplyLogic.executeSetUserEMode(mapping(address => DataTypes.ReserveData),mapping(uint256 => address),mapping(uint8 => DataTypes.EModeCategory),mapping(address => uint8),DataTypes.UserConfigurationMap,address,address,uint8) (lib/aave-v3-ori"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 5.272,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

@@ -1,0 +1,205 @@
+{
+  "unit_id": "matched-dl-pancakeswap-infinity-base",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/pool-cl/libraries/FullMath.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/pool-cl/libraries/FullMath.sol:[15, 16, 17, 18] \u2014 FullMath.mulDiv(uint256,uint256,uint256) (src/pool-cl/libraries/FullMath.sol#15-103) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inv = (3 * denominator) ^ 2 (src/pool-cl/libraries/FullMath.sol#83)"
+    },
+    {
+      "contract": "src/pool-cl/libraries/BitMath.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/pool-cl/libraries/BitMath.sol:[32, 33, 34, 35] \u2014 BitMath.leastSignificantBit(uint256) (src/pool-cl/libraries/BitMath.sol#32-49) contains an incorrect shift operation: r = 0x8040405543005266443200005020610674053026020000107506200176117077 << x * 0xb6db6db6ddddddddd34d34d349249249210842108c"
+    },
+    {
+      "contract": "src/pool-cl/libraries/TickBitmap.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/pool-cl/libraries/TickBitmap.sol:[49, 50, 51, 52] \u2014 TickBitmap.flipTick(mapping(int16 => uint256),int24,int24) (src/pool-cl/libraries/TickBitmap.sol#49-77) contains an incorrect shift operation: sstore(uint256,uint256)(slot_flipTick_asm_0,sload(uint256)(slot_flipTick_asm_0) ^ 1 << tick & 0xf"
+    },
+    {
+      "contract": "src/pool-cl/libraries/BitMath.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-shift",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-shift",
+      "evidence": "src/pool-cl/libraries/BitMath.sol:[13, 14, 15, 16] \u2014 BitMath.mostSignificantBit(uint256) (src/pool-cl/libraries/BitMath.sol#13-26) contains an incorrect shift operation: r = r | byte(uint256,uint256)(0x1f & 0x8421084210842108cc6318c6db6d54be >> x >> r,0x070606050602050406020302050403010605020"
+    },
+    {
+      "contract": "src/pool-cl/libraries/FullMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/pool-cl/libraries/FullMath.sol:[15, 16, 17, 18] \u2014 FullMath.mulDiv(uint256,uint256,uint256) (src/pool-cl/libraries/FullMath.sol#15-103) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/pool-cl/libraries/FullMath.sol#63)\n\t- inv *= 2 - denominato"
+    },
+    {
+      "contract": "src/pool-cl/libraries/TickMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/pool-cl/libraries/TickMath.sol:[53, 54, 55, 56] \u2014 TickMath.getSqrtRatioAtTick(int24) (src/pool-cl/libraries/TickMath.sol#53-105) performs a multiplication on the result of a division:\n\t- ratio = (ratio * 0xd097f3bdfd2022b8845ad8f792aa5825) >> 128 (src/pool-cl/libraries/TickMath.sol#84)\n\t- "
+    },
+    {
+      "contract": "src/pool-cl/libraries/TickMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/pool-cl/libraries/TickMath.sol:[35, 36, 37, 38] \u2014 TickMath.maxUsableTick(int24) (src/pool-cl/libraries/TickMath.sol#35-39) performs a multiplication on the result of a division:\n\t- (MAX_TICK / tickSpacing) * tickSpacing (src/pool-cl/libraries/TickMath.sol#37)"
+    },
+    {
+      "contract": "src/pool-cl/libraries/TickMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/pool-cl/libraries/TickMath.sol:[42, 43, 44, 45] \u2014 TickMath.minUsableTick(int24) (src/pool-cl/libraries/TickMath.sol#42-46) performs a multiplication on the result of a division:\n\t- (MIN_TICK / tickSpacing) * tickSpacing (src/pool-cl/libraries/TickMath.sol#44)"
+    },
+    {
+      "contract": "src/libraries/CustomRevert.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/libraries/CustomRevert.sol:[13, 14, 15, 16] \u2014 CustomRevert.bubbleUpAndRevertWith(address,bytes4,bytes4) (src/libraries/CustomRevert.sol#13-49) performs a multiplication on the result of a division:\n\t- encodedDataSize_bubbleUpAndRevertWith_asm_0 = returndatasize()() + 31 / 32 * 32 (src/"
+    },
+    {
+      "contract": "src/pool-cl/libraries/CLPool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/pool-cl/libraries/CLPool.sol:[112] \u2014 CLPool.modifyLiquidity(CLPool.State,CLPool.ModifyLiquidityParams).amount0 (src/pool-cl/libraries/CLPool.sol#112) is a local variable never initialized"
+    },
+    {
+      "contract": "src/pool-cl/libraries/CLPool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/pool-cl/libraries/CLPool.sol:[389] \u2014 CLPool._updatePosition(CLPool.State,CLPool.ModifyLiquidityParams,int24).cache (src/pool-cl/libraries/CLPool.sol#389) is a local variable never initialized"
+    },
+    {
+      "contract": "src/pool-cl/libraries/CLPool.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/pool-cl/libraries/CLPool.sol:[113] \u2014 CLPool.modifyLiquidity(CLPool.State,CLPool.ModifyLiquidityParams).amount1 (src/pool-cl/libraries/CLPool.sol#113) is a local variable never initialized"
+    },
+    {
+      "contract": "src/pool-cl/libraries/CLHooks.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/pool-cl/libraries/CLHooks.sol:[182] \u2014 CLHooks.afterSwap(PoolKey,ICLPoolManager.SwapParams,BalanceDelta,bytes,BeforeSwapDelta).hookDelta (src/pool-cl/libraries/CLHooks.sol#182) is a local variable never initialized"
+    },
+    {
+      "contract": "src/pool-cl/libraries/CLHooks.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/pool-cl/libraries/CLHooks.sol:[195, 196, 197, 198] \u2014 CLHooks.beforeDonate(PoolKey,uint256,uint256,bytes) (src/pool-cl/libraries/CLHooks.sol#195-201) ignores return value by Hooks.callHook(hooks,abi.encodeCall(ICLHooks.beforeDonate,(msg.sender,key,amount0,amount1,hookData))) (src/pool-cl/libra"
+    },
+    {
+      "contract": "src/pool-cl/CLPoolManager.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/pool-cl/CLPoolManager.sol:[245, 246, 247, 248] \u2014 CLPoolManager.getFeeGrowthGlobals(PoolId) (src/pool-cl/CLPoolManager.sol#245-251) ignores return value by pools[id].getFeeGrowthGlobals() (src/pool-cl/CLPoolManager.sol#250)"
+    },
+    {
+      "contract": "src/pool-cl/libraries/CLHooks.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/pool-cl/libraries/CLHooks.sol:[203, 204, 205, 206] \u2014 CLHooks.afterDonate(PoolKey,uint256,uint256,bytes) (src/pool-cl/libraries/CLHooks.sol#203-208) ignores return value by Hooks.callHook(hooks,abi.encodeCall(ICLHooks.afterDonate,(msg.sender,key,amount0,amount1,hookData))) (src/pool-cl/librari"
+    },
+    {
+      "contract": "src/pool-cl/libraries/CLHooks.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/pool-cl/libraries/CLHooks.sol:[69, 70, 71, 72] \u2014 CLHooks.beforeModifyLiquidity(PoolKey,ICLPoolManager.ModifyLiquidityParams,bytes) (src/pool-cl/libraries/CLHooks.sol#69-82) ignores return value by Hooks.callHook(hooks,abi.encodeCall(ICLHooks.beforeAddLiquidity,(msg.sender,key,params,hookD"
+    },
+    {
+      "contract": "src/pool-cl/libraries/CLHooks.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/pool-cl/libraries/CLHooks.sol:[61, 62, 63, 64] \u2014 CLHooks.afterInitialize(PoolKey,uint160,int24) (src/pool-cl/libraries/CLHooks.sol#61-67) ignores return value by Hooks.callHook(hooks,abi.encodeCall(ICLHooks.afterInitialize,(msg.sender,key,sqrtPriceX96,tick))) (src/pool-cl/libraries/CLHook"
+    },
+    {
+      "contract": "src/pool-cl/libraries/CLHooks.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/pool-cl/libraries/CLHooks.sol:[53, 54, 55, 56] \u2014 CLHooks.beforeInitialize(PoolKey,uint160) (src/pool-cl/libraries/CLHooks.sol#53-59) ignores return value by Hooks.callHook(hooks,abi.encodeCall(ICLHooks.beforeInitialize,(msg.sender,key,sqrtPriceX96))) (src/pool-cl/libraries/CLHooks.sol#57)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 5.111,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

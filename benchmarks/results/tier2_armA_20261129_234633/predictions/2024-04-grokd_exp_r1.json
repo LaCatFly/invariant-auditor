@@ -1,0 +1,95 @@
+{
+  "unit_id": "2024-04-grokd_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "flat/Flattened_c2.sol:[393, 394, 395, 396] \u2014 ERC1967Utils.upgradeToAndCall(address,bytes) (flat/Flattened_c2.sol#393-402) ignores return value by Address.functionDelegateCall(newImplementation,data) (flat/Flattened_c2.sol#398)"
+    },
+    {
+      "contract": "flat/Flattened_c2.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "flat/Flattened_c2.sol:[483, 484, 485, 486] \u2014 ERC1967Utils.upgradeBeaconToAndCall(address,bytes) (flat/Flattened_c2.sol#483-492) ignores return value by Address.functionDelegateCall(IBeacon(newBeacon).implementation(),data) (flat/Flattened_c2.sol#488)"
+    },
+    {
+      "contract": "src/c0/contracts/GROKD/GrokDToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-eth",
+      "evidence": "src/c0/contracts/GROKD/GrokDToken.sol:[101, 102, 103, 104] \u2014 GROKDToken.process() (src/c0/contracts/GROKD/GrokDToken.sol#101-126) sends eth to arbitrary user\n\tDangerous calls:\n\t- address(labAddress).transfer(rewardAmount.div(10)) (src/c0/contracts/GROKD/GrokDToken.sol#121)\n\t- address(foundationAddres"
+    },
+    {
+      "contract": "src/c0/contracts/GROKD/GrokDToken.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/contracts/GROKD/GrokDToken.sol:[74, 75, 76, 77] \u2014 Reentrancy in GROKDToken._update(address,address,uint256) (src/c0/contracts/GROKD/GrokDToken.sol#74-99):\n\tExternal calls:\n\t- process() (src/c0/contracts/GROKD/GrokDToken.sol#93)\n\t\t- SwapRouter.swapExactTokensForETH(swapAmount,0,path,address"
+    },
+    {
+      "contract": "src/c0/contracts/GROKD/GrokDToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/contracts/GROKD/GrokDToken.sol:[101, 102, 103, 104] \u2014 GROKDToken.process() (src/c0/contracts/GROKD/GrokDToken.sol#101-126) performs a multiplication on the result of a division:\n\t- rewardAmount = bnbAmount.div(2) (src/c0/contracts/GROKD/GrokDToken.sol#119)\n\t- address(marketAddress).transfer(re"
+    },
+    {
+      "contract": "src/c0/contracts/GROKD/GrokDToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/GROKD/GrokDToken.sol:[39, 40, 41, 42] \u2014 GROKDToken.constructor() (src/c0/contracts/GROKD/GrokDToken.sol#39-61) ignores return value by IERC20(WETH).approve(address(SwapRouter),type()(uint256).max) (src/c0/contracts/GROKD/GrokDToken.sol#57)"
+    },
+    {
+      "contract": "src/c0/contracts/GROKD/GrokDToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/GROKD/GrokDToken.sol:[128, 129, 130, 131] \u2014 GROKDToken.isSwap(address,address) (src/c0/contracts/GROKD/GrokDToken.sol#128-155) ignores return value by ISwapPair(from).token0() (src/c0/contracts/GROKD/GrokDToken.sol#136-142)"
+    },
+    {
+      "contract": "src/c0/contracts/GROKD/GrokDToken.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/GROKD/GrokDToken.sol:[101, 102, 103, 104] \u2014 GROKDToken.process() (src/c0/contracts/GROKD/GrokDToken.sol#101-126) ignores return value by SwapRouter.swapExactTokensForETH(swapAmount,0,path,address(this),block.timestamp) (src/c0/contracts/GROKD/GrokDToken.sol#115)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 4.199,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

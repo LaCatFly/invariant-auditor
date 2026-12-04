@@ -1,0 +1,152 @@
+{
+  "tier": "tier3",
+  "pool_into_pr": false,
+  "cases": [
+    {
+      "slug": "40acres",
+      "files": [
+        "CLAUDE.md",
+        "README.md",
+        "audit-report-40acres.html"
+      ]
+    },
+    {
+      "slug": "agio",
+      "files": []
+    },
+    {
+      "slug": "forest-road-vault",
+      "files": [
+        "00_IA_AUDIT_REPORT.md",
+        "00_IA_EXECUTIVE_CONVICTION.md",
+        "00_IA_PRESENTATION.html",
+        "01_RT_CONTRACTS.md",
+        "01_RT_ON_CHAIN_VERIFICATION.md",
+        "02_RT_AUDIT_PLAN.md",
+        "02_RT_SLITHER_TRIAGE.md",
+        "07_TT_EXPLOIT_TRACE.md",
+        "08_PE_VERIFICATION_RECEIPT.md",
+        "WORKSPACE.md"
+      ]
+    },
+    {
+      "slug": "gmx-v2",
+      "files": [
+        "00_IA_AUDIT_REPORT.md",
+        "00_IA_PRESENTATION.html",
+        "01_RT_CONTRACTS.md",
+        "01_RT_ON_CHAIN_VERIFICATION.md",
+        "02_RT_AUDIT_PLAN.md",
+        "02_RT_SLITHER_TRIAGE.md",
+        "03_TT_FORENSIC_REPORT.md",
+        "04_BS_ALLOCATOR_CAPACITY.md",
+        "04_BS_BOUNDARY_SENSITIVITY.md",
+        "05_IA_DIAGRAMS.md",
+        "05_IA_THREAT_MODEL.md",
+        "06_PE_PoC_REPORT.md",
+        "07_TT_EXPLOIT_TRACE.md",
+        "08_PE_VERIFICATION_RECEIPT.md",
+        "08_PE_patch.diff",
+        "WORKSPACE.md",
+        "slither_raw.json",
+        "slither_stderr.log",
+        "triage.json"
+      ]
+    },
+    {
+      "slug": "hastra-auto",
+      "files": [
+        "00_IA_AUDIT_REPORT.md",
+        "00_IA_EXECUTIVE_CONVICTION.md",
+        "WORKSPACE.md"
+      ]
+    },
+    {
+      "slug": "infinifi",
+      "files": [
+        "00_IA_AUDIT_REPORT.md",
+        "00_IA_EXECUTIVE_CONVICTION.md",
+        "00_IA_MANIFEST.json",
+        "00_IA_PRESENTATION.html",
+        "01_RT_CONTRACTS.md",
+        "01_RT_ON_CHAIN_VERIFICATION.md",
+        "02_RT_AUDIT_PLAN.md",
+        "02_RT_PROTOCOL_DECOMPOSITION.md",
+        "03_TT_FORENSIC_REPORT.md",
+        "04_BS_ALLOCATOR_CAPACITY.md",
+        "04_BS_BOUNDARY_SENSITIVITY.md",
+        "05_IA_THREAT_MODEL.md",
+        "07_TT_EXPLOIT_TRACE.md",
+        "WORKSPACE.md"
+      ],
+      "protocol": "infinifi",
+      "target_network": "ethereum",
+      "verified_block": 26218932,
+      "dealBreakerGate": null,
+      "open_issues_count": 0
+    },
+    {
+      "slug": "reale-ngi-plus",
+      "files": [
+        "00_IA_AUDIT_REPORT.md",
+        "00_IA_EXECUTIVE_CONVICTION.md",
+        "00_IA_MANIFEST.json",
+        "00_IA_PRESENTATION.html",
+        "01_RT_CONTRACTS.md",
+        "01_RT_ON_CHAIN_VERIFICATION.md",
+        "02_RT_PROTOCOL_DECOMPOSITION.md",
+        "03_TT_FORENSIC_REPORT.md",
+        "04_BS_ALLOCATOR_CAPACITY.md",
+        "04_BS_BOUNDARY_SENSITIVITY.md",
+        "05_IA_THREAT_MODEL.md",
+        "08_PE_VERIFICATION_RECEIPT.md",
+        "08_PE_patch.diff"
+      ],
+      "protocol": "Reale Assets NGI+",
+      "target_network": null,
+      "verified_block": null,
+      "dealBreakerGate": null,
+      "open_issues_count": 0
+    },
+    {
+      "slug": "shift-defi",
+      "files": [
+        "00_IA_AUDIT_REPORT.md",
+        "00_IA_EXECUTIVE_CONVICTION.md",
+        "00_IA_MANIFEST.json",
+        "00_IA_PRESENTATION.html",
+        "01_RT_CONTRACTS.md",
+        "01_RT_VAULT_CORE_AUDIT.md",
+        "02_RT_CONTAINER_STRATEGY_AUDIT.md",
+        "02_RT_SKILL_GAP_AND_CONTRACT_MAP.md",
+        "02_RT_STRATEGY_LAYER_AUDIT.md",
+        "03_TT_ARCH_BUSINESS_REVIEW.md",
+        "04_BS_BOUNDARY_SENSITIVITY.md",
+        "05_IA_THREAT_MODEL.md",
+        "06_PE_PoC_container_freeze.t.sol",
+        "06_PE_PoC_dust_freeze.t.sol",
+        "06_PE_PoC_short_bridge_delivery.t.sol",
+        "07_TT_EXPLOIT_TRACE.md",
+        "08_PE_VERIFICATION_RECEIPT.md",
+        "08_PE_patch.diff"
+      ],
+      "protocol": {
+        "name": "Shift Vault V1",
+        "slug": "shift-defi",
+        "chain": "ethereum",
+        "chain_id": 1,
+        "vault": "0x1d71c888961c4600cF0E31F6196b4dA7fE72e4B3",
+        "tvl_usd_at_review": 1238245,
+        "review_window": {
+          "start": "2026-10-17",
+          "end": "2026-10-18"
+        },
+        "purpose": "pre-allocation security and architecture review"
+      },
+      "target_network": null,
+      "verified_block": null,
+      "dealBreakerGate": null,
+      "open_issues_count": 0
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "unit_id": "2024-11-matez_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/FullMath.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "src/c0/FullMath.sol:[14, 15, 16, 17] \u2014 FullMath.mulDiv(uint256,uint256,uint256) (src/c0/FullMath.sol#14-106) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inv = (3 * denominator) ^ 2 (src/c0/FullMath.sol#87)"
+    },
+    {
+      "contract": "src/c0/MatezStakingProgram.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/MatezStakingProgram.sol:[224, 225, 226, 227] \u2014 MatezStakingProgram.stake(uint256) (src/c0/MatezStakingProgram.sol#224-249) ignores return value by depositToken.transferFrom(msg.sender,address(this),amntin) (src/c0/MatezStakingProgram.sol#234)"
+    },
+    {
+      "contract": "src/c0/MatezStakingProgram.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/MatezStakingProgram.sol:[355, 356, 357, 358] \u2014 MatezStakingProgram.claim(uint40,uint40,uint256) (src/c0/MatezStakingProgram.sol#355-411) ignores return value by depositToken.transfer(msg.sender,amntin) (src/c0/MatezStakingProgram.sol#407)"
+    },
+    {
+      "contract": "src/c0/FullMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/FullMath.sol:[14, 15, 16, 17] \u2014 FullMath.mulDiv(uint256,uint256,uint256) (src/c0/FullMath.sol#14-106) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (src/c0/FullMath.sol#67)\n\t- inv *= 2 - denominator * inv (src/c0/FullMath.sol#9"
+    },
+    {
+      "contract": "src/c0/TickMath.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/TickMath.sol:[23, 24, 25, 26] \u2014 TickMath.getSqrtRatioAtTick(int24) (src/c0/TickMath.sol#23-54) performs a multiplication on the result of a division:\n\t- ratio = (ratio * 0xa9f746462d870fdf8a65dc1f90e061e5) >> 128 (src/c0/TickMath.sol#40)\n\t- ratio = type()(uint256).max / r"
+    },
+    {
+      "contract": "src/c0/MatezStakingProgram.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "src/c0/MatezStakingProgram.sol:[355, 356, 357, 358] \u2014 MatezStakingProgram.claim(uint40,uint40,uint256) (src/c0/MatezStakingProgram.sol#355-411) performs a multiplication on the result of a division:\n\t- ttldays = (uint40(block.timestamp) - orders[msg.sender][pkgid].timestamp) / intervl (src/c0/"
+    },
+    {
+      "contract": "src/c0/MatezStakingProgram.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/MatezStakingProgram.sol:[224, 225, 226, 227] \u2014 Reentrancy in MatezStakingProgram.stake(uint256) (src/c0/MatezStakingProgram.sol#224-249):\n\tExternal calls:\n\t- depositToken.transferFrom(msg.sender,address(this),amntin) (src/c0/MatezStakingProgram.sol#234)\n\tState variables written after th"
+    },
+    {
+      "contract": "src/c0/MatezStakingProgram.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/MatezStakingProgram.sol:[355, 356, 357, 358] \u2014 Reentrancy in MatezStakingProgram.claim(uint40,uint40,uint256) (src/c0/MatezStakingProgram.sol#355-411):\n\tExternal calls:\n\t- depositToken.transfer(msg.sender,amntout) (src/c0/MatezStakingProgram.sol#363)\n\t- depositToken.transfer(msg.sender,"
+    },
+    {
+      "contract": "src/c0/OracleLibrary.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/OracleLibrary.sol:[146] \u2014 OracleLibrary.getWeightedArithmeticMeanTick(OracleLibrary.WeightedTickData[]).numerator (src/c0/OracleLibrary.sol#146) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/OracleLibrary.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "uninitialized-local",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "uninitialized-local",
+      "evidence": "src/c0/OracleLibrary.sol:[149] \u2014 OracleLibrary.getWeightedArithmeticMeanTick(OracleLibrary.WeightedTickData[]).denominator (src/c0/OracleLibrary.sol#149) is a local variable never initialized"
+    },
+    {
+      "contract": "src/c0/OracleLibrary.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/OracleLibrary.sol:[93, 94, 95, 96] \u2014 OracleLibrary.getBlockStartingTickAndLiquidity(address) (src/c0/OracleLibrary.sol#93-126) ignores return value by (observationTimestamp,tickCumulative,secondsPerLiquidityCumulativeX128,None) = IUniswapV3Pool(pool).observations(observationIn"
+    },
+    {
+      "contract": "src/c0/OracleLibrary.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/OracleLibrary.sol:[74, 75, 76, 77] \u2014 OracleLibrary.getOldestObservationSecondsAgo(address) (src/c0/OracleLibrary.sol#74-88) ignores return value by (observationTimestamp,None,None,initialized) = IUniswapV3Pool(pool).observations((observationIndex + 1) % observationCardinality)"
+    },
+    {
+      "contract": "src/c0/MatezStakingProgram.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/MatezStakingProgram.sol:[69, 70, 71, 72] \u2014 MatezStakingProgram.estimateAmountOut(address,uint128,uint32) (src/c0/MatezStakingProgram.sol#69-120) ignores return value by (tickCumulatives,None) = IUniswapV3Pool(pool).observe(secondsAgos) (src/c0/MatezStakingProgram.sol#87-89)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 7.882,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

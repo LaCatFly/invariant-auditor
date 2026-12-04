@@ -1,0 +1,175 @@
+{
+  "unit_id": "matched-dl-fira-eth",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/fira_bonding/libraries/TokenHelper.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "arbitrary-send-erc20",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "arbitrary-send-erc20",
+      "evidence": "src/fira_bonding/libraries/TokenHelper.sol:[24, 25, 26] \u2014 TokenHelper._transferFrom(IERC20,address,address,uint256) (src/fira_bonding/libraries/TokenHelper.sol#24-26) uses arbitrary from in transferFrom: token.safeTransferFrom(from,to,amount) (src/fira_bonding/libraries/TokenHelper.sol#25)"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "incorrect-exp",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-exp",
+      "evidence": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[144, 145, 146, 147] \u2014 Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#144-223) has bitwise-xor operator ^ instead of the exponentiation operator **: \n\t - inverse = (3 * denominator) ^ 2 (lib/openzeppelin-contracts/c"
+    },
+    {
+      "contract": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol:[128, 129, 130, 131] \u2014 Reentrancy in USDCFW._redeem(address,address,uint256) (src/fira_bonding/StandardizedYield/implementations/USDCFW.sol#128-151):\n\tExternal calls:\n\t- amountTokenOut = _redeemVaultShares(underlyingOut) (src/fira_bonding/StandardizedYield/implem"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[144, 145, 146, 147] \u2014 Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#144-223) performs a multiplication on the result of a division:\n\t- denominator = denominator / twos (lib/openzeppelin-contracts/contracts/utils/m"
+    },
+    {
+      "contract": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "divide-before-multiply",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "divide-before-multiply",
+      "evidence": "lib/openzeppelin-contracts/contracts/utils/math/Math.sol:[243, 244, 245, 246] \u2014 Math.invMod(uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#243-289) performs a multiplication on the result of a division:\n\t- quotient = gcd / remainder (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#2"
+    },
+    {
+      "contract": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol:[295, 296, 297, 298] \u2014 USDCFW._previewDeposit(address,uint256) (src/fira_bonding/StandardizedYield/implementations/USDCFW.sol#295-309) uses a dangerous strict equality:\n\t- total == 0 (src/fira_bonding/StandardizedYield/implementations/USDCFW.sol#304)"
+    },
+    {
+      "contract": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol:[412, 413, 414, 415] \u2014 USDCFW._rehypothecateExcess(uint256,uint256) (src/fira_bonding/StandardizedYield/implementations/USDCFW.sol#412-426) uses a dangerous strict equality:\n\t- assetsToDeposit == 0 (src/fira_bonding/StandardizedYield/implementations/USDCFW.sol#41"
+    },
+    {
+      "contract": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol:[350, 351, 352, 353] \u2014 USDCFW._totalUnderlying() (src/fira_bonding/StandardizedYield/implementations/USDCFW.sol#350-355) uses a dangerous strict equality:\n\t- vaultShares == 0 (src/fira_bonding/StandardizedYield/implementations/USDCFW.sol#351)"
+    },
+    {
+      "contract": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol:[376, 377, 378, 379] \u2014 USDCFW._rehypothecate(bool) (src/fira_bonding/StandardizedYield/implementations/USDCFW.sol#376-409) uses a dangerous strict equality:\n\t- total == 0 (src/fira_bonding/StandardizedYield/implementations/USDCFW.sol#381)"
+    },
+    {
+      "contract": "src/fira_bonding/libraries/TokenHelper.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/fira_bonding/libraries/TokenHelper.sol:[28, 29, 30, 31] \u2014 TokenHelper._transferOut(address,address,uint256) (src/fira_bonding/libraries/TokenHelper.sol#28-36) uses a dangerous strict equality:\n\t- amount == 0 (src/fira_bonding/libraries/TokenHelper.sol#29)"
+    },
+    {
+      "contract": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol:[429, 430, 431, 432] \u2014 USDCFW._rehypothecateShortfall(uint256,uint256) (src/fira_bonding/StandardizedYield/implementations/USDCFW.sol#429-454) uses a dangerous strict equality:\n\t- desiredAssets == 0 (src/fira_bonding/StandardizedYield/implementations/USDCFW.sol#4"
+    },
+    {
+      "contract": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol:[84, 85, 86, 87] \u2014 USDCFW._deposit(address,uint256) (src/fira_bonding/StandardizedYield/implementations/USDCFW.sol#84-119) uses a dangerous strict equality:\n\t- totalBefore == 0 (src/fira_bonding/StandardizedYield/implementations/USDCFW.sol#104)"
+    },
+    {
+      "contract": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol:[193, 194, 195, 196] \u2014 Reentrancy in USDCFW._redeemAssets(address,uint256) (src/fira_bonding/StandardizedYield/implementations/USDCFW.sol#193-233):\n\tExternal calls:\n\t- vault.withdraw(fromVault,receiver,address(this)) (src/fira_bonding/StandardizedYield/implementa"
+    },
+    {
+      "contract": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol:[156, 157, 158, 159] \u2014 Reentrancy in USDCFW._redeemVaultShares(uint256) (src/fira_bonding/StandardizedYield/implementations/USDCFW.sol#156-187):\n\tExternal calls:\n\t- actualSharesMinted = vault.deposit(assetsNeeded,address(this)) (src/fira_bonding/StandardizedYield"
+    },
+    {
+      "contract": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol:[429, 430, 431, 432] \u2014 Reentrancy in USDCFW._rehypothecateShortfall(uint256,uint256) (src/fira_bonding/StandardizedYield/implementations/USDCFW.sol#429-454):\n\tExternal calls:\n\t- sharesBurned = vault.withdraw(withdrawAmount,address(this),address(this)) (src/fira_b"
+    },
+    {
+      "contract": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/fira_bonding/StandardizedYield/implementations/USDCFW.sol:[193, 194, 195, 196] \u2014 USDCFW._redeemAssets(address,uint256) (src/fira_bonding/StandardizedYield/implementations/USDCFW.sol#193-233) ignores return value by vault.withdraw(fromVault,receiver,address(this)) (src/fira_bonding/StandardizedYield/implementations/USDCF"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 3.884,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2026"
+}

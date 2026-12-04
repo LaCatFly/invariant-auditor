@@ -1,0 +1,35 @@
+{
+  "unit_id": "2025-05-betapresale_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/PresaleBEP20.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/PresaleBEP20.sol:[754, 755, 756, 757] \u2014 Reentrancy in PresaleBEP20.deposit() (src/c0/PresaleBEP20.sol#754-769):\n\tExternal calls:\n\t- token.mint(msg.sender,tokenAmount) (src/c0/PresaleBEP20.sol#764)\n\tExternal calls sending eth:\n\t- withdrawAddress.transfer(address(this).balance) (sr"
+    },
+    {
+      "contract": "src/c0/PresaleBEP20.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/PresaleBEP20.sol:[775, 776, 777, 778] \u2014 PresaleBEP20.recoverBEP20(address,uint256) (src/c0/PresaleBEP20.sol#775-778) ignores return value by IBEP20(tokenAddress).transfer(this.owner(),tokenAmount) (src/c0/PresaleBEP20.sol#776)"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.464,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}

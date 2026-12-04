@@ -1,0 +1,14 @@
+{
+  "unit_id": "2024-02-compounduni_exp",
+  "category": "POS-EXPLOIT",
+  "chain": "eth",
+  "year_stratum": "2024",
+  "label_status": "verified_exploit",
+  "root_contract": "0x50ce56A3239671Ab62f185704Caedf626352741e",
+  "root_contract_name": "UniswapAnchoredView",
+  "root_function": "mint",
+  "mechanism_class": "accounting_rounding_math",
+  "proof_class": "PROFIT_EXTRACTION",
+  "raw_excerpt": "@KeyInfo - Total Lost : ~439537 US$ Vulnerable Contract : Compound protocol's price feeder, 0x50ce56A3239671Ab62f185704Caedf626352741e Vulnerable Contract Code : https://etherscan.io/address/0x50ce56A3239671Ab62f185704Caedf626352741e#code",
+  "human_spotcheck_status": "pending"
+}

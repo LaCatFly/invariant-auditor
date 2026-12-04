@@ -1,0 +1,65 @@
+{
+  "unit_id": "2026-06-atm_lp_burn_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/PancakePair.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "weak-prng",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "weak-prng",
+      "evidence": "src/c0/PancakePair.sol:[366, 367, 368, 369] \u2014 PancakePair._update(uint256,uint256,uint112,uint112) (src/c0/PancakePair.sol#366-379) uses a weak PRNG: \"blockTimestamp = uint32(block.timestamp % 2 ** 32) (src/c0/PancakePair.sol#368)\""
+    },
+    {
+      "contract": "src/c0/PancakePair.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/PancakePair.sol:[337, 338, 339, 340] \u2014 PancakePair._safeTransfer(address,address,uint256) (src/c0/PancakePair.sol#337-340) uses a dangerous strict equality:\n\t- require(bool,string)(success && (data.length == 0 || abi.decode(data,(bool))),Pancake: TRANSFER_FAILED) (src/c0/Pancake"
+    },
+    {
+      "contract": "src/c0/PancakePair.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "incorrect-equality",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "incorrect-equality",
+      "evidence": "src/c0/PancakePair.sol:[403, 404, 405, 406] \u2014 PancakePair.mint(address) (src/c0/PancakePair.sol#403-424) uses a dangerous strict equality:\n\t- _totalSupply == 0 (src/c0/PancakePair.sol#412)"
+    },
+    {
+      "contract": "src/c0/PancakePair.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/PancakePair.sol:[452, 453, 454, 455] \u2014 Reentrancy in PancakePair.swap(uint256,uint256,address,bytes) (src/c0/PancakePair.sol#452-480):\n\tExternal calls:\n\t- _safeTransfer(_token0,to,amount0Out) (src/c0/PancakePair.sol#463)\n\t\t- (success,data) = token.call(abi.encodeWithSelector(SEL"
+    },
+    {
+      "contract": "src/c0/PancakePair.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-no-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-no-eth",
+      "evidence": "src/c0/PancakePair.sol:[427, 428, 429, 430] \u2014 Reentrancy in PancakePair.burn(address) (src/c0/PancakePair.sol#427-449):\n\tExternal calls:\n\t- _safeTransfer(_token0,to,amount0) (src/c0/PancakePair.sol#441)\n\t\t- (success,data) = token.call(abi.encodeWithSelector(SELECTOR,to,value)) (src/c0/"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 1.728,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2026"
+}

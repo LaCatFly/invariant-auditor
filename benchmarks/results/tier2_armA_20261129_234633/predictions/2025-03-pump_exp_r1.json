@@ -1,0 +1,135 @@
+{
+  "unit_id": "2025-03-pump_exp",
+  "arm": "A",
+  "status": "ok",
+  "compile_status": "compiled",
+  "root_contract_hit": true,
+  "findings": [
+    {
+      "contract": "src/c0/contracts/Token.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/contracts/Token.sol:[83, 84, 85, 86] \u2014 Reentrancy in Token.buyToken(uint256,address,uint16,address) (src/c0/contracts/Token.sol#83-154):\n\tExternal calls:\n\t- sellsman = _checkBondingCurveState(sellsman) (src/c0/contracts/Token.sol#89)\n\t\t- ! IIPShare(IPump(manager).getIPShare()).i"
+    },
+    {
+      "contract": "src/c0/contracts/Token.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c0/contracts/Token.sol:[156, 157, 158, 159] \u2014 Reentrancy in Token.sellToken(uint256,uint256,address,uint16) (src/c0/contracts/Token.sol#156-203):\n\tExternal calls:\n\t- sellsman = _checkBondingCurveState(sellsman) (src/c0/contracts/Token.sol#157)\n\t\t- ! IIPShare(IPump(manager).getIPShare()"
+    },
+    {
+      "contract": "src/c0/contracts/Token.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c0/contracts/Token.sol:[83, 84, 85, 86] \u2014 Token.buyToken(uint256,address,uint16,address) (src/c0/contracts/Token.sol#83-154) ignores return value by this.transfer(receiver,actualAmount) (src/c0/contracts/Token.sol#127)"
+    },
+    {
+      "contract": "src/c0/contracts/Token.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c0/contracts/Token.sol:[218, 219, 220, 221] \u2014 Token._makeLiquidityPool() (src/c0/contracts/Token.sol#218-234) ignores return value by router.addLiquidityETH{value: address(this).balance}(address(this),liquidityAmount,0,0,BlackHole,block.timestamp + 300) (src/c0/contracts/Token.sol#223-"
+    },
+    {
+      "contract": "src/c1/contracts/Token.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c1/contracts/Token.sol:[83, 84, 85, 86] \u2014 Reentrancy in Token.buyToken(uint256,address,uint16,address) (src/c1/contracts/Token.sol#83-154):\n\tExternal calls:\n\t- sellsman = _checkBondingCurveState(sellsman) (src/c1/contracts/Token.sol#89)\n\t\t- ! IIPShare(IPump(manager).getIPShare()).i"
+    },
+    {
+      "contract": "src/c1/contracts/Token.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c1/contracts/Token.sol:[156, 157, 158, 159] \u2014 Reentrancy in Token.sellToken(uint256,uint256,address,uint16) (src/c1/contracts/Token.sol#156-203):\n\tExternal calls:\n\t- sellsman = _checkBondingCurveState(sellsman) (src/c1/contracts/Token.sol#157)\n\t\t- ! IIPShare(IPump(manager).getIPShare()"
+    },
+    {
+      "contract": "src/c1/contracts/Token.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c1/contracts/Token.sol:[83, 84, 85, 86] \u2014 Token.buyToken(uint256,address,uint16,address) (src/c1/contracts/Token.sol#83-154) ignores return value by this.transfer(receiver,actualAmount) (src/c1/contracts/Token.sol#127)"
+    },
+    {
+      "contract": "src/c1/contracts/Token.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c1/contracts/Token.sol:[218, 219, 220, 221] \u2014 Token._makeLiquidityPool() (src/c1/contracts/Token.sol#218-234) ignores return value by router.addLiquidityETH{value: address(this).balance}(address(this),liquidityAmount,0,0,BlackHole,block.timestamp + 300) (src/c1/contracts/Token.sol#223-"
+    },
+    {
+      "contract": "src/c2/contracts/Token.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c2/contracts/Token.sol:[156, 157, 158, 159] \u2014 Reentrancy in Token.sellToken(uint256,uint256,address,uint16) (src/c2/contracts/Token.sol#156-203):\n\tExternal calls:\n\t- sellsman = _checkBondingCurveState(sellsman) (src/c2/contracts/Token.sol#157)\n\t\t- ! IIPShare(IPump(manager).getIPShare()"
+    },
+    {
+      "contract": "src/c2/contracts/Token.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "reentrancy-eth",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "reentrancy-eth",
+      "evidence": "src/c2/contracts/Token.sol:[83, 84, 85, 86] \u2014 Reentrancy in Token.buyToken(uint256,address,uint16,address) (src/c2/contracts/Token.sol#83-154):\n\tExternal calls:\n\t- sellsman = _checkBondingCurveState(sellsman) (src/c2/contracts/Token.sol#89)\n\t\t- ! IIPShare(IPump(manager).getIPShare()).i"
+    },
+    {
+      "contract": "src/c2/contracts/Token.sol",
+      "function": "",
+      "severity": "High",
+      "mechanism_class": "unchecked-transfer",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unchecked-transfer",
+      "evidence": "src/c2/contracts/Token.sol:[83, 84, 85, 86] \u2014 Token.buyToken(uint256,address,uint16,address) (src/c2/contracts/Token.sol#83-154) ignores return value by this.transfer(receiver,actualAmount) (src/c2/contracts/Token.sol#127)"
+    },
+    {
+      "contract": "src/c2/contracts/Token.sol",
+      "function": "",
+      "severity": "Medium",
+      "mechanism_class": "unused-return",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "unused-return",
+      "evidence": "src/c2/contracts/Token.sol:[218, 219, 220, 221] \u2014 Token._makeLiquidityPool() (src/c2/contracts/Token.sol#218-234) ignores return value by router.addLiquidityETH{value: address(this).balance}(address(this),liquidityAmount,0,0,BlackHole,block.timestamp + 300) (src/c2/contracts/Token.sol#223-"
+    }
+  ],
+  "unconfirmed_findings": [],
+  "cost_usd": 0.0,
+  "duration_sec": 10.27,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2025"
+}
