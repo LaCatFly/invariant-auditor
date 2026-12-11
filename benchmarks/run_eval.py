@@ -111,6 +111,158 @@ def strip_blinding_headers(sol_text: str) -> str:
     return "\n".join(out_lines) + "\n"
 
 
+_SOL_CODECOMMENT_RE = re.compile(
+    r"//[^\n]*|/\*.*?\*/|\"(?:[^\"\\\n]|\\.)*\"|'(?:[^'\\\n]|\\.)*'",
+    re.DOTALL,
+)
+_SOL_TYPE_DECL_RES = (
+    re.compile(r"\b(?:abstract\s+)?(?:contract|interface|library)\s+([A-Za-z_$][A-Za-z0-9_$]*)"),
+    re.compile(r"\b(?:struct|enum)\s+([A-Za-z_$][A-Za-z0-9_$]*)"),
+)
+_FN_DECL_RE = re.compile(
+    r"\bfunction\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*\(([^)]*)\)([^{;]*)", re.DOTALL
+)
+_SOL_IDENT_RE = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]*")
+_SOL_KEYWORDS = frozenset(
+    """pragma solidity import from as contract interface library abstract function modifier
+    event error struct enum mapping returns return public private internal external pure view
+    payable virtual override memory storage calldata if else for while do break continue new
+    delete emit revert try catch constructor receive fallback assembly unchecked let true false
+    is using type immutable constant indexed anonymous address bool string bytes uint int
+    msg tx block this super""".split()
+)
+
+
+def _blank_comments_and_strings(text: str) -> str:
+    """Replace comments and string literals with spaces, preserving offsets and newlines."""
+    def _blank(m: "re.Match[str]") -> str:
+        return "".join(ch if ch == "\n" else " " for ch in m.group(0))
+
+    return _SOL_CODECOMMENT_RE.sub(_blank, text)
+
+
+_VISIBILITY_RE = re.compile(
+    r"\b(public|external|internal|private)\b"
+)
+
+
+def _internal_function_names(masked_files: Dict[str, str]) -> Set[str]:
+    """Names of functions that are internal/private (or have no visibility, i.e. default internal).
+
+    Public and external names are omitted: Arm D forks real bytecode and their selectors are
+    ABI-fixed, so renaming them would break the fork PoC.
+    """
+    names: Set[str] = set()
+    for text in masked_files.values():
+        for m in _FN_DECL_RE.finditer(text):
+            name, _params, tail = m.group(1), m.group(2), m.group(3)
+            vis = _VISIBILITY_RE.search(tail)
+            if vis and vis.group(1) in ("public", "external"):
+                continue
+            names.add(name)
+    return names
+
+
+def blind_identifiers(files: Dict[str, str]) -> Tuple[Dict[str, str], Dict[str, str]]:
+    """Rename Solidity declarations consistently across a unit's files.
+
+    File renaming alone leaves `contract Vault` and `function _liquidate` intact, so a model
+    that memorised an exploit still reads the real names. This rewrites every declared
+    contract/interface/library, struct/enum, and internal/private function to a stable opaque
+    token in all files at once so cross-file references stay coherent.
+
+    Deliberately NOT renamed:
+    - public/external functions: Arm D forks real bytecode and their selectors are ABI-fixed,
+      so a renamed name could never hit the live contract and the fork PoC would be invalid;
+    - `error` and `event` declarations: their names feed 4-byte selectors that a fork PoC
+      matches in `expectRevert`, so renaming them breaks the proof path;
+    - revert strings and comments: left intact, since stripping them buys little and risks
+      changing semantics.
+
+    Returns (rewritten files, reverse map of blinded -> original). The reverse map is what
+    lets the judge score a finding that cites `zBlind3z` against the real label.
+    """
+    masked = {p: _blank_comments_and_strings(t) for p, t in files.items()}
+
+    declared: Dict[str, int] = {}
+    for text in masked.values():
+        for rx in _SOL_TYPE_DECL_RES:
+            for m in rx.finditer(text):
+                name = m.group(1)
+                if name and name not in _SOL_KEYWORDS:
+                    declared[name] = declared.get(name, 0) + 1
+
+    internal_fns = _internal_function_names(masked)
+    for name in internal_fns:
+        if name not in _SOL_KEYWORDS:
+            declared[name] = declared.get(name, 0) + 1
+
+    mapping = {name: f"zBlind{k}z" for k, name in enumerate(sorted(declared))}
+    if not mapping:
+        return dict(files), {}
+
+    out: Dict[str, str] = {}
+    for path, text in files.items():
+        mask = masked[path]
+        chunks: List[str] = []
+        cursor = 0
+        for m in _SOL_IDENT_RE.finditer(mask):
+            token = m.group(0)
+            new = mapping.get(token)
+            if new is None:
+                continue
+            chunks.append(text[cursor:m.start()])
+            chunks.append(new)
+            cursor = m.end()
+        chunks.append(text[cursor:])
+        out[path] = "".join(chunks)
+
+    return out, {v: k for k, v in mapping.items()}
+
+
+def unblind_finding(obj: Any, reverse: Dict[str, str]) -> Any:
+    """Restore real identifiers in a finding dict so scoring runs against the true label.
+
+    Only the opaque `zBlindNz` tokens this module emits are replaced, and only in string
+    values, so a token the model invented is left alone rather than mapped by accident.
+    """
+    if not reverse:
+        return obj
+    if isinstance(obj, str):
+        return re.sub(r"zBlind\d+z", lambda m: reverse.get(m.group(0), m.group(0)), obj)
+    if isinstance(obj, list):
+        return [unblind_finding(v, reverse) for v in obj]
+    if isinstance(obj, dict):
+        return {k: unblind_finding(v, reverse) for k, v in obj.items()}
+    return obj
+
+
+def _load_blind_reverse(ws_dir: Path) -> Dict[str, str]:
+    p = ws_dir / "blind_map.json"
+    if not p.is_file():
+        return {}
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return {}
+    rev = data.get("reverse")
+    return rev if isinstance(rev, dict) else {}
+
+
+def apply_identifier_blinding(src_dir: Path, ws_dir: Path) -> Dict[str, str]:
+    """Blind in-source identifiers across every `.sol` under `src_dir` and record the reverse map."""
+    paths = sorted(p for p in src_dir.rglob("*.sol") if p.is_file())
+    files = {str(p): p.read_text(encoding="utf-8", errors="replace") for p in paths}
+    rewritten, reverse = blind_identifiers(files)
+    for p_str, text in rewritten.items():
+        Path(p_str).write_text(text, encoding="utf-8")
+    if reverse:
+        (ws_dir / "blind_map.json").write_text(
+            json.dumps({"reverse": reverse}, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+    return reverse
+
+
 def _safe_relpath(raw_key: str, idx: int, blind_names: bool) -> Path:
     if blind_names:
         return Path(f"Contract_{idx:02d}.sol")
@@ -1092,6 +1244,9 @@ def prepare_unit_workspace(
     }
     (ws_dir / "target_manifest.json").write_text(json.dumps(target_manifest, indent=2) + "\n", encoding="utf-8")
     write_target_summary(ws_dir, manifest_contracts)
+
+    if blind_names:
+        apply_identifier_blinding(src_dir, ws_dir)
 
     # Per-arm CLAUDE.md & Foundry hygiene:
     # - Remove stale foundry.toml on non-D arms when lib/ is absent so Slither targets src/ directly.
@@ -2292,6 +2447,12 @@ def run_llm_arm(
         usage_for_cost["cache_read_input_tokens"],
         usage_for_cost["cache_creation_input_tokens"],
     )
+    blind_reverse = _load_blind_reverse(ws_dir)
+    findings_final = _sanitize_findings(parsed.get("findings") or [])
+    unconfirmed_final = _sanitize_findings(parsed.get("unconfirmed_findings") or [])
+    if blind_reverse:
+        findings_final = unblind_finding(findings_final, blind_reverse)
+        unconfirmed_final = unblind_finding(unconfirmed_final, blind_reverse)
     return {
         "unit_id": unit["unit_id"],
         "arm": arm,
@@ -2301,8 +2462,8 @@ def run_llm_arm(
         "no_profile": no_profile,
         "model": model or "default",
         "prompt_sha256": prompt_hash,
-        "findings": _sanitize_findings(parsed.get("findings") or []),
-        "unconfirmed_findings": _sanitize_findings(parsed.get("unconfirmed_findings") or []),
+        "findings": findings_final,
+        "unconfirmed_findings": unconfirmed_final,
         "cost_usd": (reported_cost if reported_cost > 0 else cost_from_usage) if billed else cost_from_usage,
         "cost_reported_usd": reported_cost or None,
         "cost_basis": "billed" if billed else "estimated_at_served_model_rates",

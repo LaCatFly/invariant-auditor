@@ -2189,6 +2189,123 @@ class TestSolcPragmaSelection(unittest.TestCase):
         self.assertTrue(run_eval._version_satisfies("0.7.6", "^0.7.0 || ^0.8.0"))
 
 
+class TestIdentifierBlinding(unittest.TestCase):
+    SRC = '''pragma solidity ^0.8.20;
+// @title SecretVault
+/// mentions SecretVault in a comment which must also be renamed
+contract SecretVault {
+    event FlashLoanExecuted(address borrower, uint256 amount);
+    error UnauthorizedCaller();
+    struct Loan { uint256 amount; }
+    mapping(address => uint256) private balances;
+    function flashLoan(uint256 a) external { _execute(a); }
+    function _execute(uint256 a) internal { balances[msg.sender] += a; }
+    function _secret() private view returns (uint256) { return balances[msg.sender]; }
+}
+'''
+
+    def test_renames_types_and_internal_fns_but_preserves_abi_surface(self):
+        out, reverse = run_eval.blind_identifiers({"A.sol": self.SRC})
+        text = out["A.sol"]
+        self.assertNotIn("contract SecretVault", text)
+        self.assertNotIn("_execute", text)
+        self.assertNotIn("_secret", text)
+        self.assertNotIn("struct Loan", text)
+        # Public function, error and event names feed ABI selectors; a fork PoC depends on them.
+        self.assertIn("function flashLoan(uint256 a) external", text)
+        self.assertIn("error UnauthorizedCaller()", text)
+        self.assertIn("event FlashLoanExecuted", text)
+        # Same token everywhere: the external call site equals the internal declaration.
+        self.assertEqual(reverse[text.split("function ")[2].split("(")[0].strip()], "_execute")
+
+    def test_same_identifier_gets_same_token_across_files(self):
+        helper = 'pragma solidity ^0.8.20;\ncontract Helper { function route(SecretVault v) external { v.flashLoan(1); } }'
+        out, reverse = run_eval.blind_identifiers({"A.sol": self.SRC, "B.sol": helper})
+        token = next(k for k, v in reverse.items() if v == "SecretVault")
+        self.assertIn(f"contract {token}", out["A.sol"])
+        self.assertIn(f"route({token} v)", out["B.sol"])
+
+    def test_unblind_finding_restores_real_names_only_for_emitted_tokens(self):
+        reverse = {"zBlind0z": "Vault", "zBlind1z": "_liquidate"}
+        finding = {
+            "contract": "zBlind0z",
+            "function": "zBlind1z",
+            "evidence": "zBlind0z.zBlind1z drains funds; user typed zBlind9z literally",
+        }
+        fixed = run_eval.unblind_finding(finding, reverse)
+        self.assertEqual(fixed["contract"], "Vault")
+        self.assertEqual(fixed["function"], "_liquidate")
+        self.assertIn("Vault._liquidate drains funds", fixed["evidence"])
+        # A token the model invented is not in the map and must survive untouched.
+        self.assertIn("zBlind9z", fixed["evidence"])
+
+    def test_blinding_is_selector_safe_on_the_fork_source(self):
+        """Public names must survive; renaming them would break Arm D's fork PoC."""
+        out, _ = run_eval.blind_identifiers({"A.sol": self.SRC})
+        self.assertIn("balances[msg.sender]", out["A.sol"])
+
+
+class TestNegForkPins(unittest.TestCase):
+    """Guards benchmarks/neg_fork_pins.json invariants.
+
+    The sidecar exists so pins can be published without flipping has_fork in a
+    scored run that predates them. If someone later folds these into the manifest,
+    this test should be updated together with the claim being made.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.path = ROOT_DIR / "benchmarks" / "neg_fork_pins.json"
+        cls.pins = json.loads(cls.path.read_text(encoding="utf-8"))
+        cls.manifest = json.loads(
+            (ROOT_DIR / "benchmarks" / "tier2_manifest.json").read_text(encoding="utf-8")
+        )
+
+    def test_every_pin_points_at_a_neg_matched_unit(self):
+        cats = {u["unit_id"]: u["category"] for u in self.manifest["units"]}
+        for uid in self.pins["units"]:
+            self.assertEqual(cats[uid], "NEG-MATCHED", f"{uid} is not NEG-MATCHED")
+
+    def test_pin_blocks_are_nonzero_integers(self):
+        for uid, p in self.pins["units"].items():
+            self.assertIsInstance(p["block"], int, uid)
+            self.assertGreater(p["block"], 0, uid)
+
+    def test_temporal_match_governs_the_pin_basis(self):
+        for uid, p in self.pins["units"].items():
+            expected = "audit_date" if p["temporal_match"] else "first_deployment"
+            self.assertEqual(p["pin_basis"], expected, uid)
+
+    def test_post_audit_pins_never_claim_contemporaneity(self):
+        for uid, p in self.pins["units"].items():
+            if not p["temporal_match"]:
+                self.assertGreaterEqual(p["block"], p["deploy_block"], uid)
+
+    def test_manifest_fork_block_untouched_for_negatives(self):
+        for u in self.manifest["units"]:
+            if u["category"] == "NEG-MATCHED":
+                self.assertIsNone(
+                    u["fork_block"],
+                    f"{u['unit_id']} fork_block was set; this changes has_fork for a "
+                    "pre-existing run and must be a deliberate decision with a re-run",
+                )
+
+    def test_counts_match_the_maps(self):
+        c = self.pins["counts"]
+        units = self.pins["units"]
+        self.assertEqual(c["resolved"], len(units))
+        self.assertEqual(c["unresolved"], len(self.pins["unresolved"]))
+        self.assertEqual(
+            c["temporal_match"], sum(1 for v in units.values() if v["temporal_match"])
+        )
+        self.assertEqual(c["post_audit_only"], c["resolved"] - c["temporal_match"])
+
+    def test_unresolved_entries_name_a_reason(self):
+        for r in self.pins["unresolved"]:
+            self.assertTrue(r["reason"].strip(), r["unit_id"])
+            self.assertEqual(r["chain"], "bsc", r["unit_id"])
+
+
 class TestProgressLogger(unittest.TestCase):
     def test_progress_logger_suppresses_repetition_and_highlights_important_events(self):
         logger = run_eval._ProgressLogger("D", verbose=False, milestone_every=5)

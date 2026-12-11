@@ -1,0 +1,373 @@
+{
+ "_doc": "Fork-block pins for NEG-MATCHED units. Sidecar, NOT merged into tier2_manifest.json fork_block: the scored run predates these pins, and setting fork_block would flip has_fork to true for units whose state the gate never actually ran against. Each pin is the block whose timestamp is closest to the audit date at which at least one closure address has code, verified by eth_getCode. temporal_match=true means the recorded contract was live at the audit date; false means it was only deployed later, so the pin is post-audit state and must not be presented as contemporaneous.",
+ "method": {
+  "date_block": "first block whose timestamp <= audit date (binary search from head)",
+  "deploy_block": "first block where a closure address returns non-empty eth_getCode",
+  "verification": "eth_getCode on every closure address at the candidate block",
+  "rpcs": {
+   "eth": "alchemy (RPC_URL key from .env)",
+   "arbitrum": "alchemy",
+   "base": "alchemy",
+   "bsc": "unresolved - public archive endpoints 403 on historical eth_getCode"
+  }
+ },
+ "units": {
+  "matched-dl-3jane-lending-eth": {
+   "chain": "eth",
+   "audit_date": "2025-09-03",
+   "block": 23278858,
+   "closure_address_with_code": "0xde6e08ac208088cc62812ba30608d852c6b0ecbc",
+   "temporal_match": true,
+   "deploy_block": 23214680,
+   "pin_basis": "audit_date"
+  },
+  "matched-dl-aave-v4-base": {
+   "chain": "base",
+   "audit_date": "2026-03-30",
+   "block": 51478826,
+   "closure_address_with_code": "0xa4d5947Eb727A052bae69C593FfC84247EC9864E",
+   "temporal_match": false,
+   "deploy_block": 51478826,
+   "pin_basis": "first_deployment"
+  },
+  "matched-dl-accountable-arbitrum": {
+   "chain": "arbitrum",
+   "audit_date": "2025-12-04",
+   "block": 431669930,
+   "closure_address_with_code": "0x2A7F22f81A3d301b8f0EAf4f09a78558c91Fc69a",
+   "temporal_match": false,
+   "deploy_block": 431669930,
+   "pin_basis": "first_deployment"
+  },
+  "matched-dl-aerodrome-slipstream-base": {
+   "chain": "base",
+   "audit_date": "2024-04-25",
+   "block": 13843704,
+   "closure_address_with_code": "0x5e7BB104d84c7CB9B682AaC2F3d509f5F406809A",
+   "temporal_match": false,
+   "deploy_block": 13843704,
+   "pin_basis": "first_deployment"
+  },
+  "matched-dl-alchemix-v3-arbitrum": {
+   "chain": "arbitrum",
+   "audit_date": "2026-04-23",
+   "block": 455325280,
+   "closure_address_with_code": "0x8c7C0C380bA4eE38461eb5a6b82e5d930EC11Ca2",
+   "temporal_match": true,
+   "deploy_block": 452291174,
+   "pin_basis": "audit_date"
+  },
+  "matched-dl-arrakis-modular-arbitrum": {
+   "chain": "arbitrum",
+   "audit_date": "2024-10-23",
+   "block": 266638660,
+   "closure_address_with_code": "0x820FB8127a689327C863de8433278d6181123982",
+   "temporal_match": true,
+   "deploy_block": 243467827,
+   "pin_basis": "audit_date"
+  },
+  "matched-dl-avant-aveth-eth": {
+   "chain": "eth",
+   "audit_date": "2025-10-24",
+   "block": 23643619,
+   "closure_address_with_code": "0x9469470C9878bf3d6d0604831d9A3A366156f7EE",
+   "temporal_match": true,
+   "deploy_block": 23120616,
+   "pin_basis": "audit_date"
+  },
+  "matched-dl-brickken-base": {
+   "chain": "base",
+   "audit_date": "2024-01-24",
+   "block": 11819801,
+   "closure_address_with_code": "0x278D7bdc2451B0Fa4087A68ce084a86cB91D4d83",
+   "temporal_match": false,
+   "deploy_block": 11819801,
+   "pin_basis": "first_deployment"
+  },
+  "matched-dl-d2-finance-arbitrum": {
+   "chain": "arbitrum",
+   "audit_date": "2024-07-05",
+   "block": 228835409,
+   "closure_address_with_code": "0x27D22Eb71f00495Eccc89Bb02c2B68E6988C6A42",
+   "temporal_match": true,
+   "deploy_block": 162664300,
+   "pin_basis": "audit_date"
+  },
+  "matched-dl-fira-eth": {
+   "chain": "eth",
+   "audit_date": "2026-01-27",
+   "block": 24649369,
+   "closure_address_with_code": "0x62F5366C9E21A95326C461a098a408e034e017b3",
+   "temporal_match": false,
+   "deploy_block": 24649369,
+   "pin_basis": "first_deployment"
+  },
+  "matched-dl-iaero-protocol-base": {
+   "chain": "base",
+   "audit_date": "2025-11-24",
+   "block": 52688124,
+   "closure_address_with_code": "0x3f5bF3EdAc59d650D8fDf9657a71F2f904A3a4Ee",
+   "temporal_match": false,
+   "deploy_block": 52688124,
+   "pin_basis": "first_deployment"
+  },
+  "matched-dl-kpk-arbitrum": {
+   "chain": "arbitrum",
+   "audit_date": "2025-10-16",
+   "block": 389953875,
+   "closure_address_with_code": "0x2C609d9CfC9dda2dB5C128B2a665D921ec53579d",
+   "temporal_match": true,
+   "deploy_block": 385077039,
+   "pin_basis": "audit_date"
+  },
+  "matched-dl-lagoon-arbitrum": {
+   "chain": "arbitrum",
+   "audit_date": "2024-12-23",
+   "block": 314548016,
+   "closure_address_with_code": "0x99CD0b8b32B15922f0754Fddc21323b5278c5261",
+   "temporal_match": false,
+   "deploy_block": 314548016,
+   "pin_basis": "first_deployment"
+  },
+  "matched-dl-lombard-lbtc-eth": {
+   "chain": "eth",
+   "audit_date": "2024-09-04",
+   "block": 21393138,
+   "closure_address_with_code": "0x838f0c257ab27856ee9be57f776b186140834b58",
+   "temporal_match": false,
+   "deploy_block": 21393138,
+   "pin_basis": "first_deployment"
+  },
+  "matched-dl-m0-eth": {
+   "chain": "eth",
+   "audit_date": "2024-10-15",
+   "block": 20967244,
+   "closure_address_with_code": "0xf7f9638cb444d65e5a40bf5ff98ebe4ff319f04e",
+   "temporal_match": true,
+   "deploy_block": 19818447,
+   "pin_basis": "audit_date"
+  },
+  "matched-dl-mantle-restaking-eth": {
+   "chain": "eth",
+   "audit_date": "2024-11-13",
+   "block": 21175045,
+   "closure_address_with_code": "0x6DfbE3A1a0e835C125EEBb7712Fffc36c4D93b25",
+   "temporal_match": true,
+   "deploy_block": 20693341,
+   "pin_basis": "audit_date"
+  },
+  "matched-dl-mitosis-arbitrum": {
+   "chain": "arbitrum",
+   "audit_date": "2024-05-14",
+   "block": 231104418,
+   "closure_address_with_code": "0x7E8cffBe165c6905a8AceC0f37B341c00353e8BA",
+   "temporal_match": false,
+   "deploy_block": 231104418,
+   "pin_basis": "first_deployment"
+  },
+  "matched-dl-noon-eth": {
+   "chain": "eth",
+   "audit_date": "2025-02-03",
+   "block": 21762264,
+   "closure_address_with_code": "0xdA67B4284609d2d48e5d10cfAc411572727dc1eD",
+   "temporal_match": true,
+   "deploy_block": 20884046,
+   "pin_basis": "audit_date"
+  },
+  "matched-dl-pancakeswap-infinity-base": {
+   "chain": "base",
+   "audit_date": "2025-05-05",
+   "block": 30544106,
+   "closure_address_with_code": "0xa0ffb9c1ce1fe56963b0321b32e7a0302114058b",
+   "temporal_match": false,
+   "deploy_block": 30544106,
+   "pin_basis": "first_deployment"
+  },
+  "matched-dl-piku-finance-eth": {
+   "chain": "eth",
+   "audit_date": "2025-11-19",
+   "block": 23829427,
+   "closure_address_with_code": "0x098697bA3Fee4eA76294C5d6A466a4e3b3E95FE6",
+   "temporal_match": true,
+   "deploy_block": 23195672,
+   "pin_basis": "audit_date"
+  },
+  "matched-dl-reservoir-protocol-arbitrum": {
+   "chain": "arbitrum",
+   "audit_date": "2024-11-11",
+   "block": 410963715,
+   "closure_address_with_code": "0xbeeff1D5dE8F79ff37a151681100B039661da518",
+   "temporal_match": false,
+   "deploy_block": 410963715,
+   "pin_basis": "first_deployment"
+  },
+  "matched-dl-seamless-v2-base": {
+   "chain": "base",
+   "audit_date": "2025-06-09",
+   "block": 31318926,
+   "closure_address_with_code": "0x38Ba21C6Bf31dF1b1798FCEd07B4e9b07C5ec3a8",
+   "temporal_match": true,
+   "deploy_block": 31051780,
+   "pin_basis": "audit_date"
+  },
+  "matched-dl-stargate-v2-arbitrum": {
+   "chain": "arbitrum",
+   "audit_date": "2024-07-02",
+   "block": 227802141,
+   "closure_address_with_code": "0xA45B5130f36CDcA45667738e2a258AB09f4A5f7F",
+   "temporal_match": true,
+   "deploy_block": 215658702,
+   "pin_basis": "audit_date"
+  },
+  "matched-dl-symbiotic-eth": {
+   "chain": "eth",
+   "audit_date": "2024-06-11",
+   "block": 20064866,
+   "closure_address_with_code": "0x1BC8FCFbE6Aa17e4A7610F51B888f34583D202Ec",
+   "temporal_match": true,
+   "deploy_block": 20011312,
+   "pin_basis": "audit_date"
+  },
+  "matched-dl-usd-ai-arbitrum": {
+   "chain": "arbitrum",
+   "audit_date": "2025-05-19",
+   "block": 338131540,
+   "closure_address_with_code": "0x0A1a1A107E45b7Ced86833863f482BC5f4ed82EF",
+   "temporal_match": true,
+   "deploy_block": 336209932,
+   "pin_basis": "audit_date"
+  },
+  "matched-dl-usdt0-eth": {
+   "chain": "eth",
+   "audit_date": "2025-03-13",
+   "block": 22034224,
+   "closure_address_with_code": "0x6C96dE32CEa08842dcc4058c14d3aaAD7Fa41dee",
+   "temporal_match": true,
+   "deploy_block": 21580781,
+   "pin_basis": "audit_date"
+  },
+  "matched-dl-yield-basis-eth": {
+   "chain": "eth",
+   "audit_date": "2025-09-25",
+   "block": 23436334,
+   "closure_address_with_code": "0x370a449FeBb9411c95bf897021377fe0B7D100c0",
+   "temporal_match": true,
+   "deploy_block": 23371071,
+   "pin_basis": "audit_date"
+  },
+  "matched-dl-zircuit-finance-base": {
+   "chain": "base",
+   "audit_date": "2026-02-25",
+   "block": 42594126,
+   "closure_address_with_code": "0xf7E745658fa6f1fe8f2CAb47861a273991Cd3374",
+   "temporal_match": true,
+   "deploy_block": 41366365,
+   "pin_basis": "audit_date"
+  },
+  "matched-dl-zircuit-staking-eth": {
+   "chain": "eth",
+   "audit_date": "2024-03-04",
+   "block": 19358079,
+   "closure_address_with_code": "0xf047ab4c75cebf0eb9ed34ae2c186f3611aeafa6",
+   "temporal_match": true,
+   "deploy_block": 19237243,
+   "pin_basis": "audit_date"
+  },
+  "matched-ethena-susde-eth": {
+   "chain": "eth",
+   "audit_date": "2024-02-19",
+   "block": 19258093,
+   "closure_address_with_code": "0x9D39A5DE30e57443BfF2A8307A4256c8797A3497",
+   "temporal_match": true,
+   "deploy_block": 18571359,
+   "pin_basis": "audit_date"
+  },
+  "matched-etherfi-liquiditypool-eth": {
+   "chain": "eth",
+   "audit_date": "2024-01-15",
+   "block": 19008564,
+   "closure_address_with_code": "0x308861A430be4cce5502d0A12724771Fc6DaF216",
+   "temporal_match": true,
+   "deploy_block": 17664317,
+   "pin_basis": "audit_date"
+  },
+  "matched-euler-v2-evc-eth": {
+   "chain": "eth",
+   "audit_date": "2024-08-29",
+   "block": 20630526,
+   "closure_address_with_code": "0x0C9a3dd6b8F28529d72d7f9cE918D493519EE383",
+   "temporal_match": true,
+   "deploy_block": 20529207,
+   "pin_basis": "audit_date"
+  },
+  "matched-fluid-liquidity-eth": {
+   "chain": "eth",
+   "audit_date": "2024-02-20",
+   "block": 19265202,
+   "closure_address_with_code": "0x52Aa899454998Be5b000Ad077a46Bbe360F4e497",
+   "temporal_match": true,
+   "deploy_block": 19239106,
+   "pin_basis": "audit_date"
+  },
+  "matched-morpho-blue-eth": {
+   "chain": "eth",
+   "audit_date": "2024-01-03",
+   "block": 18923123,
+   "closure_address_with_code": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+   "temporal_match": true,
+   "deploy_block": 18883124,
+   "pin_basis": "audit_date"
+  }
+ },
+ "unresolved": [
+  {
+   "unit_id": "matched-dl-bitway-earn-bsc",
+   "chain": "bsc",
+   "audit_date": "2026-03-12",
+   "reason": "no reachable archive RPC serving historical eth_getCode",
+   "would_be_deploy_block": 65058900
+  },
+  {
+   "unit_id": "matched-dl-flying-tulip-ftusd-bsc",
+   "chain": "bsc",
+   "audit_date": "2026-04-27",
+   "reason": "no reachable archive RPC serving historical eth_getCode",
+   "would_be_deploy_block": 123614874
+  },
+  {
+   "unit_id": "matched-dl-flying-tulip-lend-bsc",
+   "chain": "bsc",
+   "audit_date": "2026-01-26",
+   "reason": "no reachable archive RPC serving historical eth_getCode",
+   "would_be_deploy_block": 115757612
+  },
+  {
+   "unit_id": "matched-dl-rank-trading-bsc",
+   "chain": "bsc",
+   "audit_date": "2025-04-23",
+   "reason": "no reachable archive RPC serving historical eth_getCode",
+   "would_be_deploy_block": 50622957
+  },
+  {
+   "unit_id": "matched-dl-unitas-usdu-bsc",
+   "chain": "bsc",
+   "audit_date": "2025-06-20",
+   "reason": "no reachable archive RPC serving historical eth_getCode",
+   "would_be_deploy_block": 69058962
+  },
+  {
+   "unit_id": "matched-dl-yieldnest-bsc",
+   "chain": "bsc",
+   "audit_date": "2024-05-15",
+   "reason": "no reachable archive RPC serving historical eth_getCode",
+   "would_be_deploy_block": 42243781
+  }
+ ],
+ "counts": {
+  "neg_matched_total": 40,
+  "resolved": 34,
+  "temporal_match": 23,
+  "post_audit_only": 11,
+  "unresolved": 6
+ }
+}

@@ -32,6 +32,10 @@ out/
 cache/
 broadcast/
 
+# Self-contained PoC fixtures vendor their deps so they build offline.
+!benchmarks/pocs/**/lib/
+!benchmarks/pocs/**/lib/**
+
 # Security Scanners temporary files
 slither.json
 slither-report.json
@@ -41,6 +45,13 @@ recon_output.json
 # Audit outputs and generated artifacts
 output/
 benchmarks/.cache/
+
+# Benchmark run scratch: retry archives and pre-adjudication judgment snapshots.
+# Both are superseded by the run's final predictions/judgments.json and only add noise to a diff.
+benchmarks/results/**/_quarantine_cascade/
+benchmarks/results/**/quarantine_transport_*/
+benchmarks/results/**/judgments.pre-gateadj.json
+logs/
 
 # Environment and secrets
 .env

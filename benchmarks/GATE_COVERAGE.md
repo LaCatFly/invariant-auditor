@@ -51,6 +51,13 @@ timestamps. The bug is real. It is also dormant on the deployed vault (`feeRates
 determination required an out-of-tree PoC harness we wrote by hand — the benchmark's own gate
 could not reach it, because the unit ships with `fork_block: null`.
 
+The harness is now a committed regression fixture at
+`benchmarks/pocs/matched-dl-lagoon-arbitrum/` (self-contained: verified-source snapshot,
+relative remappings, minimal `test/Lib.sol` instead of forge-std). Run it with
+`cd benchmarks/pocs/matched-dl-lagoon-arbitrum && forge test --match-path test/PoC.t.sol`
+→ `2 passed; 0 failed`. It is not part of the scored run (the run predates it); it is the
+reference for what a gate receipt on a negative would look like.
+
 ## Why this matters for the paper
 
 It reframes the contribution, honestly:
@@ -84,6 +91,28 @@ Pick one, in increasing cost:
 - This does **not** say Arm D's findings are fabricated. Its 7 gate hits on negatives may be
   genuine defects (lagoon's was). The point is the harness can't tell, and neither can a reader.
 - This does **not** invalidate the positive-side gate. 45/45 positives are fork-pinned.
-- The lagoon PoC is not a corpus unit fix — it is a one-off local harness at
-  `benchmarks/.cache/workspaces/matched-dl-lagoon-arbitrum__D/test/PoC.t.sol` that is not part
-  of the committed run (the run predates it).
+- The lagoon PoC is a one-off harness, not a corpus unit fix. It lives at
+  `benchmarks/pocs/matched-dl-lagoon-arbitrum/` and is not part of the committed run.
+
+## Pin work in progress (2026-12-11)
+
+Attempted to give NEG-MATCHED units a `fork_block` at their audit date. Two problems surfaced:
+
+1. **Closure addresses are not always live at the audit date.** Of 40 NEG-MATCHED units, 25
+   have **no code** at the address recorded in the manifest at the block whose timestamp ≤ the
+   audit date — the closure address (often a proxy or a later deployment) did not exist then.
+   Pinning those at the audit date is impossible; they can only be pinned at their first
+   deployment block, which is *after* the audit window. That is a temporal mismatch, not a fix.
+2. **Transport failures masquerade as misses.** The first pass left 23 units unresolved with
+   `len: None`; retrying with backoff resolved 7 more. A "miss" is only trustworthy after a
+   successful `eth_getCode` returns `0x` on all closure addresses at that block.
+
+Per-chain archive RPC that works: Alchemy (`eth`/`arbitrum`/`base`) from `.env` `RPC_URL`;
+BSC needs `https://bsc-mainnet.public.blastapi.io` (dataseed returns "missing trie node",
+publicnode 403s historical `eth_getCode`).
+
+The honest close for item 1 is therefore **not** "pin all 40 at the audit date" — for a quarter
+of them that state never existed. The defensible options are (a) pin the subset that *is* live
+at its audit date, and label the rest "no contemporaneous state", or (b) pin at deploy block and
+label the FPR check "at post-deployment state" explicitly. Either way the "gate-asserted, not
+gate-verified" row is the thing to publish.
