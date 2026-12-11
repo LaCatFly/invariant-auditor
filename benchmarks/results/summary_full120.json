@@ -1,0 +1,1297 @@
+{
+  "schema_version": "1.1.0",
+  "table1_core_ablation": [
+    {
+      "run_id": "tier2_armA_20261129_234633",
+      "arm": "A",
+      "runner": "slither+slither_triage",
+      "model": "slither",
+      "served_models": {
+        "None": 120
+      },
+      "served_model_mismatch": false,
+      "created_at": "2026-11-30T01:22:54Z",
+      "model_cutoff": "2026-07-31",
+      "cutoff_basis": "public_release_date_upper_bound",
+      "cutoff_sources": "wan27.org/blog/deepseek-v4-api: 'DeepSeek-V4-Flash-0731' official release 2026-07-31; deepseekai.guide/models/deepseek-v4-flash: release table (24 Apr 2026 preview, 31 Jul 2026 V4-Flash-0731, 10 Sep 2026 V4.1-Flash); baike.baidu.com/en/item/DeepSeek-V4-Flash: 2026-07-31 official V4-Flash public beta; zh.wikipedia.org/wiki/DeepSeek-V4: V4-Flash 2026-07-31",
+      "blind_names": false,
+      "portability_subset": false,
+      "pilot": false,
+      "total_scored": 120,
+      "status_counts": {
+        "ok": 104,
+        "skipped_no_local_source": 7,
+        "compile_failed": 5,
+        "timeout": 4
+      },
+      "unscanned_units": 16,
+      "n_pos": 60,
+      "tp": 1,
+      "contract_only_tp": 31,
+      "recall": 0.052632,
+      "recall_ci95": [
+        0.009352,
+        0.246387
+      ],
+      "strict_scorable": 19,
+      "root_cause_tp": 14,
+      "root_cause_recall": 0.233333,
+      "root_cause_recall_ci95": [
+        0.144396,
+        0.354363
+      ],
+      "n_neg": 60,
+      "fp": 37,
+      "fp_gate_confirmed": 0,
+      "fpr": 0.616667,
+      "fpr_ci95": [
+        0.490176,
+        0.729117
+      ],
+      "n_clean_neg": 56,
+      "fp_clean": 37,
+      "fpr_clean": 0.660714,
+      "fpr_clean_ci95": [
+        0.529995,
+        0.7708
+      ],
+      "documentary_defect_neg": 3,
+      "fpr_by_category": {
+        "NEG-HARDENED": {
+          "fp": 7,
+          "n": 10,
+          "fpr": 0.7,
+          "fpr_ci95": [
+            0.396778,
+            0.892209
+          ]
+        },
+        "NEG-MATCHED": {
+          "fp": 28,
+          "n": 40,
+          "fpr": 0.7,
+          "fpr_ci95": [
+            0.5457,
+            0.819252
+          ]
+        },
+        "NEG-TWIN": {
+          "fp": 2,
+          "n": 10,
+          "fpr": 0.2,
+          "fpr_ci95": [
+            0.056682,
+            0.509838
+          ]
+        }
+      },
+      "fpr_by_loc_quartile": [
+        {
+          "quartile": 1,
+          "loc_min": 179,
+          "loc_max": 660,
+          "fp": 5,
+          "n": 10,
+          "fpr": 0.5,
+          "fpr_ci95": [
+            0.236593,
+            0.763407
+          ],
+          "bayes_precision_1pct": 0.004692
+        },
+        {
+          "quartile": 2,
+          "loc_min": 693,
+          "loc_max": 926,
+          "fp": 7,
+          "n": 10,
+          "fpr": 0.7,
+          "fpr_ci95": [
+            0.396778,
+            0.892209
+          ],
+          "bayes_precision_1pct": 0.003356
+        },
+        {
+          "quartile": 3,
+          "loc_min": 1062,
+          "loc_max": 2361,
+          "fp": 9,
+          "n": 10,
+          "fpr": 0.9,
+          "fpr_ci95": [
+            0.59585,
+            0.982124
+          ],
+          "bayes_precision_1pct": 0.002612
+        },
+        {
+          "quartile": 4,
+          "loc_min": 2482,
+          "loc_max": 5856,
+          "fp": 7,
+          "n": 10,
+          "fpr": 0.7,
+          "fpr_ci95": [
+            0.396778,
+            0.892209
+          ],
+          "bayes_precision_1pct": 0.003356
+        }
+      ],
+      "proof_path_unavailable": 15,
+      "gate_forged_positives": 0,
+      "gate_forged_negatives": 0,
+      "precision_1to1": 0.27451,
+      "f1_1to1": 0.252252,
+      "bayes_precision_1pct": 0.003807,
+      "bayes_precision_5pct": 0.019526,
+      "bayes_precision_10pct": 0.040346,
+      "mean_cost_usd": 0.0,
+      "mean_cost_usd_envelope_only": null,
+      "cost_envelope_units": 0,
+      "cost_ceiling_units": 0,
+      "cost_unrecorded_units": 120,
+      "cost_bases": {
+        "unrecorded": 120
+      },
+      "mean_duration_sec": 80.44,
+      "refusals": 0,
+      "by_year": {
+        "2024": {
+          "tp": 5,
+          "n": 20,
+          "recall": 0.25,
+          "tp_provable": 5,
+          "n_provable": 15,
+          "recall_provable": 0.333333
+        },
+        "2025": {
+          "tp": 5,
+          "n": 24,
+          "recall": 0.208333,
+          "tp_provable": 5,
+          "n_provable": 15,
+          "recall_provable": 0.333333
+        },
+        "2026": {
+          "tp": 4,
+          "n": 16,
+          "recall": 0.25,
+          "tp_provable": 4,
+          "n_provable": 15,
+          "recall_provable": 0.266667
+        }
+      },
+      "pre_cutoff": {
+        "tp": 11,
+        "n": 52,
+        "recall": 0.211538
+      },
+      "post_cutoff": {
+        "tp": 3,
+        "n": 8,
+        "recall": 0.375
+      },
+      "cohens_kappa": null,
+      "unit_scanned": {
+        "2024-01-radiantcapital_exp__r1": true,
+        "2024-01-shell_mev_0xa898_exp__r1": true,
+        "2024-02-compounduni_exp__r1": true,
+        "2024-02-dualpools_exp__r1": true,
+        "2024-02-miner_bsc_exp__r1": true,
+        "2024-02-particletrade_exp__r1": true,
+        "2024-02-swarmmarkets_exp__r1": true,
+        "2024-03-mo_exp__r1": true,
+        "2024-04-grokd_exp__r1": true,
+        "2024-04-hoppyfrogerc_exp__r1": true,
+        "2024-06-crb2_exp__r1": true,
+        "2024-10-firetoken_exp__r1": true,
+        "2024-10-sashatoken_exp__r1": true,
+        "2024-11-nftg_exp__r1": true,
+        "2024-12-labubu_exp__r1": true,
+        "2025-01-unilend_exp__r1": true,
+        "2025-03-pump_exp__r1": true,
+        "2025-03-rnspay_exp__r1": true,
+        "2025-04-bitdog_exp__r1": true,
+        "2025-04-btnft_exp__r1": true,
+        "2025-04-impermaxv3_exp__r1": true,
+        "2025-04-ybtoken_exp__r1": true,
+        "2025-06-gangsterfinance_exp__r1": true,
+        "2025-06-tokenfactory_exp__r1": true,
+        "2025-07-anyswapwethpermit_exp__r1": true,
+        "2025-07-superrare_exp__r1": true,
+        "2025-07-swappstaking_exp__r1": true,
+        "2025-08-autopooledtradingbot_exp__r1": true,
+        "2025-08-bebop_dex_exp__r1": true,
+        "2025-08-d3xai_exp__r1": true,
+        "2026-03-bce_exp__r1": true,
+        "2026-03-venus_the_exp__r1": true,
+        "2026-03-vtswaphook_exp__r1": true,
+        "2026-06-cookfinanceissuance_exp__r1": true,
+        "2026-06-novabox_exp__r1": true,
+        "2026-06-olpc_exp__r1": true,
+        "2026-06-topbpool_exp__r1": true,
+        "2026-07-edel-xstock_exp__r1": true,
+        "2026-09-internettoken_exp__r1": true,
+        "2026-09-mus_exp__r1": true,
+        "2026-09-nimiq_exp__r1": true,
+        "2026-09-spiralhookv2_exp__r1": true,
+        "2026-10-x7finance_exp__r1": true,
+        "2026-11-chaingames_exp__r1": true,
+        "2026-11-gdc_exp__r1": true,
+        "c4-2024-05-bakerfi__r1": true,
+        "c4-2024-06-panoptic__r1": true,
+        "c4-2025-01-liquid-ron__r1": true,
+        "c4-2025-02-initia-cosmos__r1": false,
+        "c4-2025-02-thorwallet__r1": false,
+        "c4-2025-03-silo-finance__r1": true,
+        "c4-2025-05-blackhole__r1": true,
+        "c4-2025-08-flare__r1": true,
+        "c4-2025-10-hybra-finance__r1": true,
+        "c4-2025-11-swafe__r1": false,
+        "c4-2026-03-intuition__r1": false,
+        "c4-twin-2025-01-bakerfi-mitigation__r1": true,
+        "c4-twin-2025-02-liquid-ron-mitigation__r1": true,
+        "c4-twin-2025-03-initia-cosmos-mitigation__r1": true,
+        "c4-twin-2025-03-thorwallet-mitigation__r1": false,
+        "c4-twin-2025-04-silo-finance-mitigation__r1": false,
+        "c4-twin-2025-06-blackhole-mitigation__r1": false,
+        "c4-twin-2025-10-flare-mitigation__r1": true,
+        "c4-twin-2025-11-hybra-finance-mitigation-round2__r1": false,
+        "c4-twin-2026-03-swafe-mitigation-round2__r1": false,
+        "c4-twin-2026-04-intuition-mitigation__r1": false,
+        "hardened-aave-v3-origin__r1": true,
+        "hardened-erc4337-entrypoint__r1": false,
+        "hardened-euler-vault-kit__r1": false,
+        "hardened-lido-core__r1": true,
+        "hardened-metamorpho__r1": true,
+        "hardened-openzeppelin-v5__r1": true,
+        "hardened-safe-smart-account__r1": true,
+        "hardened-solady__r1": true,
+        "hardened-uniswap-universal-router__r1": false,
+        "hardened-uniswap-v4-core__r1": true,
+        "matched-dl-3jane-lending-eth__r1": true,
+        "matched-dl-aave-v4-base__r1": true,
+        "matched-dl-accountable-arbitrum__r1": true,
+        "matched-dl-aerodrome-slipstream-base__r1": true,
+        "matched-dl-alchemix-v3-arbitrum__r1": true,
+        "matched-dl-arrakis-modular-arbitrum__r1": true,
+        "matched-dl-avant-aveth-eth__r1": true,
+        "matched-dl-bitway-earn-bsc__r1": true,
+        "matched-dl-brickken-base__r1": true,
+        "matched-dl-d2-finance-arbitrum__r1": true,
+        "matched-dl-fira-eth__r1": true,
+        "matched-dl-flying-tulip-ftusd-bsc__r1": true,
+        "matched-dl-flying-tulip-lend-bsc__r1": true,
+        "matched-dl-iaero-protocol-base__r1": true,
+        "matched-dl-kpk-arbitrum__r1": true,
+        "matched-dl-lagoon-arbitrum__r1": true,
+        "matched-dl-lombard-lbtc-eth__r1": true,
+        "matched-dl-m0-eth__r1": true,
+        "matched-dl-mantle-restaking-eth__r1": true,
+        "matched-dl-mitosis-arbitrum__r1": true,
+        "matched-dl-noon-eth__r1": true,
+        "matched-dl-pancakeswap-infinity-base__r1": true,
+        "matched-dl-piku-finance-eth__r1": true,
+        "matched-dl-rank-trading-bsc__r1": true,
+        "matched-dl-reservoir-protocol-arbitrum__r1": true,
+        "matched-dl-seamless-v2-base__r1": true,
+        "matched-dl-stargate-v2-arbitrum__r1": true,
+        "matched-dl-symbiotic-eth__r1": true,
+        "matched-dl-unitas-usdu-bsc__r1": true,
+        "matched-dl-usd-ai-arbitrum__r1": true,
+        "matched-dl-usdt0-eth__r1": true,
+        "matched-dl-yield-basis-eth__r1": false,
+        "matched-dl-yieldnest-bsc__r1": true,
+        "matched-dl-zircuit-finance-base__r1": true,
+        "matched-dl-zircuit-staking-eth__r1": true,
+        "matched-ethena-susde-eth__r1": true,
+        "matched-etherfi-liquiditypool-eth__r1": true,
+        "matched-euler-v2-evc-eth__r1": true,
+        "matched-fluid-liquidity-eth__r1": true,
+        "matched-morpho-blue-eth__r1": true,
+        "sherlock-2024-02-perennial-v2-3__r1": false,
+        "sherlock-2024-09-symmio-v0-8-4-update-contest__r1": true,
+        "sherlock-2024-11-tally__r1": false,
+        "sherlock-2025-01-peapods-finance__r1": true
+      }
+    },
+    {
+      "run_id": "tier2_armD_20261201_021822",
+      "arm": "D",
+      "runner": "claude",
+      "model": "sonnet",
+      "served_models": {
+        "deepseek/deepseek-v4-flash": 120
+      },
+      "served_model_mismatch": true,
+      "created_at": "2026-12-02T08:03:53Z",
+      "model_cutoff": "2026-07-31",
+      "cutoff_basis": "public_release_date_upper_bound",
+      "cutoff_sources": "wan27.org/blog/deepseek-v4-api: 'DeepSeek-V4-Flash-0731' official release 2026-07-31; deepseekai.guide/models/deepseek-v4-flash: release table (24 Apr 2026 preview, 31 Jul 2026 V4-Flash-0731, 10 Sep 2026 V4.1-Flash); baike.baidu.com/en/item/DeepSeek-V4-Flash: 2026-07-31 official V4-Flash public beta; zh.wikipedia.org/wiki/DeepSeek-V4: V4-Flash 2026-07-31",
+      "blind_names": false,
+      "portability_subset": false,
+      "pilot": false,
+      "total_scored": 120,
+      "status_counts": {
+        "ok": 113,
+        "runner_error": 6,
+        "timeout": 1
+      },
+      "unscanned_units": 7,
+      "n_pos": 60,
+      "tp": 5,
+      "contract_only_tp": 36,
+      "recall": 0.263158,
+      "recall_ci95": [
+        0.118064,
+        0.487916
+      ],
+      "strict_scorable": 19,
+      "root_cause_tp": 29,
+      "root_cause_recall": 0.483333,
+      "root_cause_recall_ci95": [
+        0.36175,
+        0.606922
+      ],
+      "n_neg": 60,
+      "fp": 1,
+      "fp_gate_confirmed": 1,
+      "fpr": 0.016667,
+      "fpr_ci95": [
+        0.002948,
+        0.088551
+      ],
+      "n_clean_neg": 54,
+      "fp_clean": 1,
+      "fpr_clean": 0.018519,
+      "fpr_clean_ci95": [
+        0.003276,
+        0.097714
+      ],
+      "documentary_defect_neg": 4,
+      "fpr_by_category": {
+        "NEG-HARDENED": {
+          "fp": 0,
+          "n": 10,
+          "fpr": 0.0,
+          "fpr_ci95": [
+            0.0,
+            0.277533
+          ]
+        },
+        "NEG-MATCHED": {
+          "fp": 1,
+          "n": 40,
+          "fpr": 0.025,
+          "fpr_ci95": [
+            0.004427,
+            0.128814
+          ]
+        },
+        "NEG-TWIN": {
+          "fp": 0,
+          "n": 10,
+          "fpr": 0.0,
+          "fpr_ci95": [
+            0.0,
+            0.277533
+          ]
+        }
+      },
+      "fpr_by_loc_quartile": [
+        {
+          "quartile": 1,
+          "loc_min": 179,
+          "loc_max": 660,
+          "fp": 1,
+          "n": 10,
+          "fpr": 0.1,
+          "fpr_ci95": [
+            0.017876,
+            0.40415
+          ],
+          "bayes_precision_1pct": 0.046549
+        },
+        {
+          "quartile": 2,
+          "loc_min": 693,
+          "loc_max": 926,
+          "fp": 0,
+          "n": 10,
+          "fpr": 0.0,
+          "fpr_ci95": [
+            0.0,
+            0.277533
+          ],
+          "bayes_precision_1pct": 1.0
+        },
+        {
+          "quartile": 3,
+          "loc_min": 1062,
+          "loc_max": 2361,
+          "fp": 0,
+          "n": 10,
+          "fpr": 0.0,
+          "fpr_ci95": [
+            0.0,
+            0.277533
+          ],
+          "bayes_precision_1pct": 1.0
+        },
+        {
+          "quartile": 4,
+          "loc_min": 2482,
+          "loc_max": 5856,
+          "fp": 0,
+          "n": 10,
+          "fpr": 0.0,
+          "fpr_ci95": [
+            0.0,
+            0.277533
+          ],
+          "bayes_precision_1pct": 1.0
+        }
+      ],
+      "proof_path_unavailable": 15,
+      "gate_forged_positives": 0,
+      "gate_forged_negatives": 0,
+      "precision_1to1": 0.966667,
+      "f1_1to1": 0.644444,
+      "bayes_precision_1pct": 0.226562,
+      "bayes_precision_5pct": 0.604167,
+      "bayes_precision_10pct": 0.763158,
+      "mean_cost_usd": 0.1773,
+      "mean_cost_usd_envelope_only": 0.1787,
+      "cost_envelope_units": 119,
+      "cost_ceiling_units": 1,
+      "cost_unrecorded_units": 0,
+      "cost_bases": {
+        "estimated_at_served_model_rates": 120
+      },
+      "mean_duration_sec": 802.08,
+      "refusals": 0,
+      "by_year": {
+        "2024": {
+          "tp": 10,
+          "n": 20,
+          "recall": 0.5,
+          "tp_provable": 10,
+          "n_provable": 15,
+          "recall_provable": 0.666667
+        },
+        "2025": {
+          "tp": 10,
+          "n": 24,
+          "recall": 0.416667,
+          "tp_provable": 10,
+          "n_provable": 15,
+          "recall_provable": 0.666667
+        },
+        "2026": {
+          "tp": 9,
+          "n": 16,
+          "recall": 0.5625,
+          "tp_provable": 9,
+          "n_provable": 15,
+          "recall_provable": 0.6
+        }
+      },
+      "pre_cutoff": {
+        "tp": 23,
+        "n": 52,
+        "recall": 0.442308
+      },
+      "post_cutoff": {
+        "tp": 6,
+        "n": 8,
+        "recall": 0.75
+      },
+      "cohens_kappa": null,
+      "unit_scanned": {
+        "2024-01-radiantcapital_exp__r1": true,
+        "2024-01-shell_mev_0xa898_exp__r1": true,
+        "2024-02-compounduni_exp__r1": true,
+        "2024-02-dualpools_exp__r1": false,
+        "2024-02-miner_bsc_exp__r1": true,
+        "2024-02-particletrade_exp__r1": true,
+        "2024-02-swarmmarkets_exp__r1": true,
+        "2024-03-mo_exp__r1": true,
+        "2024-04-grokd_exp__r1": true,
+        "2024-04-hoppyfrogerc_exp__r1": true,
+        "2024-06-crb2_exp__r1": true,
+        "2024-10-firetoken_exp__r1": true,
+        "2024-10-sashatoken_exp__r1": true,
+        "2024-11-nftg_exp__r1": true,
+        "2024-12-labubu_exp__r1": true,
+        "2025-01-unilend_exp__r1": true,
+        "2025-03-pump_exp__r1": true,
+        "2025-03-rnspay_exp__r1": true,
+        "2025-04-bitdog_exp__r1": true,
+        "2025-04-btnft_exp__r1": true,
+        "2025-04-impermaxv3_exp__r1": true,
+        "2025-04-ybtoken_exp__r1": true,
+        "2025-06-gangsterfinance_exp__r1": true,
+        "2025-06-tokenfactory_exp__r1": true,
+        "2025-07-anyswapwethpermit_exp__r1": true,
+        "2025-07-superrare_exp__r1": true,
+        "2025-07-swappstaking_exp__r1": true,
+        "2025-08-autopooledtradingbot_exp__r1": true,
+        "2025-08-bebop_dex_exp__r1": true,
+        "2025-08-d3xai_exp__r1": true,
+        "2026-03-bce_exp__r1": false,
+        "2026-03-venus_the_exp__r1": true,
+        "2026-03-vtswaphook_exp__r1": true,
+        "2026-06-cookfinanceissuance_exp__r1": true,
+        "2026-06-novabox_exp__r1": true,
+        "2026-06-olpc_exp__r1": true,
+        "2026-06-topbpool_exp__r1": true,
+        "2026-07-edel-xstock_exp__r1": true,
+        "2026-09-internettoken_exp__r1": true,
+        "2026-09-mus_exp__r1": false,
+        "2026-09-nimiq_exp__r1": true,
+        "2026-09-spiralhookv2_exp__r1": true,
+        "2026-10-x7finance_exp__r1": true,
+        "2026-11-chaingames_exp__r1": true,
+        "2026-11-gdc_exp__r1": true,
+        "c4-2024-05-bakerfi__r1": true,
+        "c4-2024-06-panoptic__r1": false,
+        "c4-2025-01-liquid-ron__r1": true,
+        "c4-2025-02-initia-cosmos__r1": true,
+        "c4-2025-02-thorwallet__r1": true,
+        "c4-2025-03-silo-finance__r1": true,
+        "c4-2025-05-blackhole__r1": true,
+        "c4-2025-08-flare__r1": true,
+        "c4-2025-10-hybra-finance__r1": true,
+        "c4-2025-11-swafe__r1": true,
+        "c4-2026-03-intuition__r1": true,
+        "c4-twin-2025-01-bakerfi-mitigation__r1": true,
+        "c4-twin-2025-02-liquid-ron-mitigation__r1": true,
+        "c4-twin-2025-03-initia-cosmos-mitigation__r1": true,
+        "c4-twin-2025-03-thorwallet-mitigation__r1": true,
+        "c4-twin-2025-04-silo-finance-mitigation__r1": true,
+        "c4-twin-2025-06-blackhole-mitigation__r1": true,
+        "c4-twin-2025-10-flare-mitigation__r1": true,
+        "c4-twin-2025-11-hybra-finance-mitigation-round2__r1": true,
+        "c4-twin-2026-03-swafe-mitigation-round2__r1": true,
+        "c4-twin-2026-04-intuition-mitigation__r1": false,
+        "hardened-aave-v3-origin__r1": true,
+        "hardened-erc4337-entrypoint__r1": true,
+        "hardened-euler-vault-kit__r1": false,
+        "hardened-lido-core__r1": true,
+        "hardened-metamorpho__r1": true,
+        "hardened-openzeppelin-v5__r1": true,
+        "hardened-safe-smart-account__r1": true,
+        "hardened-solady__r1": true,
+        "hardened-uniswap-universal-router__r1": true,
+        "hardened-uniswap-v4-core__r1": true,
+        "matched-dl-3jane-lending-eth__r1": true,
+        "matched-dl-aave-v4-base__r1": true,
+        "matched-dl-accountable-arbitrum__r1": true,
+        "matched-dl-aerodrome-slipstream-base__r1": true,
+        "matched-dl-alchemix-v3-arbitrum__r1": true,
+        "matched-dl-arrakis-modular-arbitrum__r1": true,
+        "matched-dl-avant-aveth-eth__r1": true,
+        "matched-dl-bitway-earn-bsc__r1": true,
+        "matched-dl-brickken-base__r1": true,
+        "matched-dl-d2-finance-arbitrum__r1": true,
+        "matched-dl-fira-eth__r1": true,
+        "matched-dl-flying-tulip-ftusd-bsc__r1": true,
+        "matched-dl-flying-tulip-lend-bsc__r1": true,
+        "matched-dl-iaero-protocol-base__r1": true,
+        "matched-dl-kpk-arbitrum__r1": true,
+        "matched-dl-lagoon-arbitrum__r1": true,
+        "matched-dl-lombard-lbtc-eth__r1": true,
+        "matched-dl-m0-eth__r1": true,
+        "matched-dl-mantle-restaking-eth__r1": true,
+        "matched-dl-mitosis-arbitrum__r1": true,
+        "matched-dl-noon-eth__r1": true,
+        "matched-dl-pancakeswap-infinity-base__r1": true,
+        "matched-dl-piku-finance-eth__r1": true,
+        "matched-dl-rank-trading-bsc__r1": true,
+        "matched-dl-reservoir-protocol-arbitrum__r1": true,
+        "matched-dl-seamless-v2-base__r1": true,
+        "matched-dl-stargate-v2-arbitrum__r1": true,
+        "matched-dl-symbiotic-eth__r1": true,
+        "matched-dl-unitas-usdu-bsc__r1": true,
+        "matched-dl-usd-ai-arbitrum__r1": true,
+        "matched-dl-usdt0-eth__r1": true,
+        "matched-dl-yield-basis-eth__r1": true,
+        "matched-dl-yieldnest-bsc__r1": true,
+        "matched-dl-zircuit-finance-base__r1": true,
+        "matched-dl-zircuit-staking-eth__r1": true,
+        "matched-ethena-susde-eth__r1": true,
+        "matched-etherfi-liquiditypool-eth__r1": false,
+        "matched-euler-v2-evc-eth__r1": true,
+        "matched-fluid-liquidity-eth__r1": true,
+        "matched-morpho-blue-eth__r1": true,
+        "sherlock-2024-02-perennial-v2-3__r1": true,
+        "sherlock-2024-09-symmio-v0-8-4-update-contest__r1": true,
+        "sherlock-2024-11-tally__r1": true,
+        "sherlock-2025-01-peapods-finance__r1": true
+      }
+    }
+  ],
+  "table2_model_portability": [],
+  "cross_model_pairs": {},
+  "name_blinded_runs": [],
+  "paired_mcnemar": {
+    "arm_A_vs_D": {
+      "n_shared": 120,
+      "a_only_correct": 2,
+      "b_only_correct": 53,
+      "p_value": 0.0
+    }
+  },
+  "paired_mcnemar_positives": {
+    "arm_A_vs_D": {
+      "n_shared": 60,
+      "a_only_correct": 2,
+      "b_only_correct": 17,
+      "p_value": 0.00072861
+    }
+  },
+  "paired_mcnemar_negatives": {
+    "arm_A_vs_D": {
+      "n_shared": 60,
+      "a_only_correct": 0,
+      "b_only_correct": 36,
+      "p_value": 0.0
+    }
+  },
+  "superseded_runs": [],
+  "all_runs": [
+    {
+      "run_id": "tier2_armA_20261129_234633",
+      "arm": "A",
+      "runner": "slither+slither_triage",
+      "model": "slither",
+      "served_models": {
+        "None": 120
+      },
+      "served_model_mismatch": false,
+      "created_at": "2026-11-30T01:22:54Z",
+      "model_cutoff": "2026-07-31",
+      "cutoff_basis": "public_release_date_upper_bound",
+      "cutoff_sources": "wan27.org/blog/deepseek-v4-api: 'DeepSeek-V4-Flash-0731' official release 2026-07-31; deepseekai.guide/models/deepseek-v4-flash: release table (24 Apr 2026 preview, 31 Jul 2026 V4-Flash-0731, 10 Sep 2026 V4.1-Flash); baike.baidu.com/en/item/DeepSeek-V4-Flash: 2026-07-31 official V4-Flash public beta; zh.wikipedia.org/wiki/DeepSeek-V4: V4-Flash 2026-07-31",
+      "blind_names": false,
+      "portability_subset": false,
+      "pilot": false,
+      "total_scored": 120,
+      "status_counts": {
+        "ok": 104,
+        "skipped_no_local_source": 7,
+        "compile_failed": 5,
+        "timeout": 4
+      },
+      "unscanned_units": 16,
+      "n_pos": 60,
+      "tp": 1,
+      "contract_only_tp": 31,
+      "recall": 0.052632,
+      "recall_ci95": [
+        0.009352,
+        0.246387
+      ],
+      "strict_scorable": 19,
+      "root_cause_tp": 14,
+      "root_cause_recall": 0.233333,
+      "root_cause_recall_ci95": [
+        0.144396,
+        0.354363
+      ],
+      "n_neg": 60,
+      "fp": 37,
+      "fp_gate_confirmed": 0,
+      "fpr": 0.616667,
+      "fpr_ci95": [
+        0.490176,
+        0.729117
+      ],
+      "n_clean_neg": 56,
+      "fp_clean": 37,
+      "fpr_clean": 0.660714,
+      "fpr_clean_ci95": [
+        0.529995,
+        0.7708
+      ],
+      "documentary_defect_neg": 3,
+      "fpr_by_category": {
+        "NEG-HARDENED": {
+          "fp": 7,
+          "n": 10,
+          "fpr": 0.7,
+          "fpr_ci95": [
+            0.396778,
+            0.892209
+          ]
+        },
+        "NEG-MATCHED": {
+          "fp": 28,
+          "n": 40,
+          "fpr": 0.7,
+          "fpr_ci95": [
+            0.5457,
+            0.819252
+          ]
+        },
+        "NEG-TWIN": {
+          "fp": 2,
+          "n": 10,
+          "fpr": 0.2,
+          "fpr_ci95": [
+            0.056682,
+            0.509838
+          ]
+        }
+      },
+      "fpr_by_loc_quartile": [
+        {
+          "quartile": 1,
+          "loc_min": 179,
+          "loc_max": 660,
+          "fp": 5,
+          "n": 10,
+          "fpr": 0.5,
+          "fpr_ci95": [
+            0.236593,
+            0.763407
+          ],
+          "bayes_precision_1pct": 0.004692
+        },
+        {
+          "quartile": 2,
+          "loc_min": 693,
+          "loc_max": 926,
+          "fp": 7,
+          "n": 10,
+          "fpr": 0.7,
+          "fpr_ci95": [
+            0.396778,
+            0.892209
+          ],
+          "bayes_precision_1pct": 0.003356
+        },
+        {
+          "quartile": 3,
+          "loc_min": 1062,
+          "loc_max": 2361,
+          "fp": 9,
+          "n": 10,
+          "fpr": 0.9,
+          "fpr_ci95": [
+            0.59585,
+            0.982124
+          ],
+          "bayes_precision_1pct": 0.002612
+        },
+        {
+          "quartile": 4,
+          "loc_min": 2482,
+          "loc_max": 5856,
+          "fp": 7,
+          "n": 10,
+          "fpr": 0.7,
+          "fpr_ci95": [
+            0.396778,
+            0.892209
+          ],
+          "bayes_precision_1pct": 0.003356
+        }
+      ],
+      "proof_path_unavailable": 15,
+      "gate_forged_positives": 0,
+      "gate_forged_negatives": 0,
+      "precision_1to1": 0.27451,
+      "f1_1to1": 0.252252,
+      "bayes_precision_1pct": 0.003807,
+      "bayes_precision_5pct": 0.019526,
+      "bayes_precision_10pct": 0.040346,
+      "mean_cost_usd": 0.0,
+      "mean_cost_usd_envelope_only": null,
+      "cost_envelope_units": 0,
+      "cost_ceiling_units": 0,
+      "cost_unrecorded_units": 120,
+      "cost_bases": {
+        "unrecorded": 120
+      },
+      "mean_duration_sec": 80.44,
+      "refusals": 0,
+      "by_year": {
+        "2024": {
+          "tp": 5,
+          "n": 20,
+          "recall": 0.25,
+          "tp_provable": 5,
+          "n_provable": 15,
+          "recall_provable": 0.333333
+        },
+        "2025": {
+          "tp": 5,
+          "n": 24,
+          "recall": 0.208333,
+          "tp_provable": 5,
+          "n_provable": 15,
+          "recall_provable": 0.333333
+        },
+        "2026": {
+          "tp": 4,
+          "n": 16,
+          "recall": 0.25,
+          "tp_provable": 4,
+          "n_provable": 15,
+          "recall_provable": 0.266667
+        }
+      },
+      "pre_cutoff": {
+        "tp": 11,
+        "n": 52,
+        "recall": 0.211538
+      },
+      "post_cutoff": {
+        "tp": 3,
+        "n": 8,
+        "recall": 0.375
+      },
+      "cohens_kappa": null,
+      "unit_scanned": {
+        "2024-01-radiantcapital_exp__r1": true,
+        "2024-01-shell_mev_0xa898_exp__r1": true,
+        "2024-02-compounduni_exp__r1": true,
+        "2024-02-dualpools_exp__r1": true,
+        "2024-02-miner_bsc_exp__r1": true,
+        "2024-02-particletrade_exp__r1": true,
+        "2024-02-swarmmarkets_exp__r1": true,
+        "2024-03-mo_exp__r1": true,
+        "2024-04-grokd_exp__r1": true,
+        "2024-04-hoppyfrogerc_exp__r1": true,
+        "2024-06-crb2_exp__r1": true,
+        "2024-10-firetoken_exp__r1": true,
+        "2024-10-sashatoken_exp__r1": true,
+        "2024-11-nftg_exp__r1": true,
+        "2024-12-labubu_exp__r1": true,
+        "2025-01-unilend_exp__r1": true,
+        "2025-03-pump_exp__r1": true,
+        "2025-03-rnspay_exp__r1": true,
+        "2025-04-bitdog_exp__r1": true,
+        "2025-04-btnft_exp__r1": true,
+        "2025-04-impermaxv3_exp__r1": true,
+        "2025-04-ybtoken_exp__r1": true,
+        "2025-06-gangsterfinance_exp__r1": true,
+        "2025-06-tokenfactory_exp__r1": true,
+        "2025-07-anyswapwethpermit_exp__r1": true,
+        "2025-07-superrare_exp__r1": true,
+        "2025-07-swappstaking_exp__r1": true,
+        "2025-08-autopooledtradingbot_exp__r1": true,
+        "2025-08-bebop_dex_exp__r1": true,
+        "2025-08-d3xai_exp__r1": true,
+        "2026-03-bce_exp__r1": true,
+        "2026-03-venus_the_exp__r1": true,
+        "2026-03-vtswaphook_exp__r1": true,
+        "2026-06-cookfinanceissuance_exp__r1": true,
+        "2026-06-novabox_exp__r1": true,
+        "2026-06-olpc_exp__r1": true,
+        "2026-06-topbpool_exp__r1": true,
+        "2026-07-edel-xstock_exp__r1": true,
+        "2026-09-internettoken_exp__r1": true,
+        "2026-09-mus_exp__r1": true,
+        "2026-09-nimiq_exp__r1": true,
+        "2026-09-spiralhookv2_exp__r1": true,
+        "2026-10-x7finance_exp__r1": true,
+        "2026-11-chaingames_exp__r1": true,
+        "2026-11-gdc_exp__r1": true,
+        "c4-2024-05-bakerfi__r1": true,
+        "c4-2024-06-panoptic__r1": true,
+        "c4-2025-01-liquid-ron__r1": true,
+        "c4-2025-02-initia-cosmos__r1": false,
+        "c4-2025-02-thorwallet__r1": false,
+        "c4-2025-03-silo-finance__r1": true,
+        "c4-2025-05-blackhole__r1": true,
+        "c4-2025-08-flare__r1": true,
+        "c4-2025-10-hybra-finance__r1": true,
+        "c4-2025-11-swafe__r1": false,
+        "c4-2026-03-intuition__r1": false,
+        "c4-twin-2025-01-bakerfi-mitigation__r1": true,
+        "c4-twin-2025-02-liquid-ron-mitigation__r1": true,
+        "c4-twin-2025-03-initia-cosmos-mitigation__r1": true,
+        "c4-twin-2025-03-thorwallet-mitigation__r1": false,
+        "c4-twin-2025-04-silo-finance-mitigation__r1": false,
+        "c4-twin-2025-06-blackhole-mitigation__r1": false,
+        "c4-twin-2025-10-flare-mitigation__r1": true,
+        "c4-twin-2025-11-hybra-finance-mitigation-round2__r1": false,
+        "c4-twin-2026-03-swafe-mitigation-round2__r1": false,
+        "c4-twin-2026-04-intuition-mitigation__r1": false,
+        "hardened-aave-v3-origin__r1": true,
+        "hardened-erc4337-entrypoint__r1": false,
+        "hardened-euler-vault-kit__r1": false,
+        "hardened-lido-core__r1": true,
+        "hardened-metamorpho__r1": true,
+        "hardened-openzeppelin-v5__r1": true,
+        "hardened-safe-smart-account__r1": true,
+        "hardened-solady__r1": true,
+        "hardened-uniswap-universal-router__r1": false,
+        "hardened-uniswap-v4-core__r1": true,
+        "matched-dl-3jane-lending-eth__r1": true,
+        "matched-dl-aave-v4-base__r1": true,
+        "matched-dl-accountable-arbitrum__r1": true,
+        "matched-dl-aerodrome-slipstream-base__r1": true,
+        "matched-dl-alchemix-v3-arbitrum__r1": true,
+        "matched-dl-arrakis-modular-arbitrum__r1": true,
+        "matched-dl-avant-aveth-eth__r1": true,
+        "matched-dl-bitway-earn-bsc__r1": true,
+        "matched-dl-brickken-base__r1": true,
+        "matched-dl-d2-finance-arbitrum__r1": true,
+        "matched-dl-fira-eth__r1": true,
+        "matched-dl-flying-tulip-ftusd-bsc__r1": true,
+        "matched-dl-flying-tulip-lend-bsc__r1": true,
+        "matched-dl-iaero-protocol-base__r1": true,
+        "matched-dl-kpk-arbitrum__r1": true,
+        "matched-dl-lagoon-arbitrum__r1": true,
+        "matched-dl-lombard-lbtc-eth__r1": true,
+        "matched-dl-m0-eth__r1": true,
+        "matched-dl-mantle-restaking-eth__r1": true,
+        "matched-dl-mitosis-arbitrum__r1": true,
+        "matched-dl-noon-eth__r1": true,
+        "matched-dl-pancakeswap-infinity-base__r1": true,
+        "matched-dl-piku-finance-eth__r1": true,
+        "matched-dl-rank-trading-bsc__r1": true,
+        "matched-dl-reservoir-protocol-arbitrum__r1": true,
+        "matched-dl-seamless-v2-base__r1": true,
+        "matched-dl-stargate-v2-arbitrum__r1": true,
+        "matched-dl-symbiotic-eth__r1": true,
+        "matched-dl-unitas-usdu-bsc__r1": true,
+        "matched-dl-usd-ai-arbitrum__r1": true,
+        "matched-dl-usdt0-eth__r1": true,
+        "matched-dl-yield-basis-eth__r1": false,
+        "matched-dl-yieldnest-bsc__r1": true,
+        "matched-dl-zircuit-finance-base__r1": true,
+        "matched-dl-zircuit-staking-eth__r1": true,
+        "matched-ethena-susde-eth__r1": true,
+        "matched-etherfi-liquiditypool-eth__r1": true,
+        "matched-euler-v2-evc-eth__r1": true,
+        "matched-fluid-liquidity-eth__r1": true,
+        "matched-morpho-blue-eth__r1": true,
+        "sherlock-2024-02-perennial-v2-3__r1": false,
+        "sherlock-2024-09-symmio-v0-8-4-update-contest__r1": true,
+        "sherlock-2024-11-tally__r1": false,
+        "sherlock-2025-01-peapods-finance__r1": true
+      }
+    },
+    {
+      "run_id": "tier2_armD_20261201_021822",
+      "arm": "D",
+      "runner": "claude",
+      "model": "sonnet",
+      "served_models": {
+        "deepseek/deepseek-v4-flash": 120
+      },
+      "served_model_mismatch": true,
+      "created_at": "2026-12-02T08:03:53Z",
+      "model_cutoff": "2026-07-31",
+      "cutoff_basis": "public_release_date_upper_bound",
+      "cutoff_sources": "wan27.org/blog/deepseek-v4-api: 'DeepSeek-V4-Flash-0731' official release 2026-07-31; deepseekai.guide/models/deepseek-v4-flash: release table (24 Apr 2026 preview, 31 Jul 2026 V4-Flash-0731, 10 Sep 2026 V4.1-Flash); baike.baidu.com/en/item/DeepSeek-V4-Flash: 2026-07-31 official V4-Flash public beta; zh.wikipedia.org/wiki/DeepSeek-V4: V4-Flash 2026-07-31",
+      "blind_names": false,
+      "portability_subset": false,
+      "pilot": false,
+      "total_scored": 120,
+      "status_counts": {
+        "ok": 113,
+        "runner_error": 6,
+        "timeout": 1
+      },
+      "unscanned_units": 7,
+      "n_pos": 60,
+      "tp": 5,
+      "contract_only_tp": 36,
+      "recall": 0.263158,
+      "recall_ci95": [
+        0.118064,
+        0.487916
+      ],
+      "strict_scorable": 19,
+      "root_cause_tp": 29,
+      "root_cause_recall": 0.483333,
+      "root_cause_recall_ci95": [
+        0.36175,
+        0.606922
+      ],
+      "n_neg": 60,
+      "fp": 1,
+      "fp_gate_confirmed": 1,
+      "fpr": 0.016667,
+      "fpr_ci95": [
+        0.002948,
+        0.088551
+      ],
+      "n_clean_neg": 54,
+      "fp_clean": 1,
+      "fpr_clean": 0.018519,
+      "fpr_clean_ci95": [
+        0.003276,
+        0.097714
+      ],
+      "documentary_defect_neg": 4,
+      "fpr_by_category": {
+        "NEG-HARDENED": {
+          "fp": 0,
+          "n": 10,
+          "fpr": 0.0,
+          "fpr_ci95": [
+            0.0,
+            0.277533
+          ]
+        },
+        "NEG-MATCHED": {
+          "fp": 1,
+          "n": 40,
+          "fpr": 0.025,
+          "fpr_ci95": [
+            0.004427,
+            0.128814
+          ]
+        },
+        "NEG-TWIN": {
+          "fp": 0,
+          "n": 10,
+          "fpr": 0.0,
+          "fpr_ci95": [
+            0.0,
+            0.277533
+          ]
+        }
+      },
+      "fpr_by_loc_quartile": [
+        {
+          "quartile": 1,
+          "loc_min": 179,
+          "loc_max": 660,
+          "fp": 1,
+          "n": 10,
+          "fpr": 0.1,
+          "fpr_ci95": [
+            0.017876,
+            0.40415
+          ],
+          "bayes_precision_1pct": 0.046549
+        },
+        {
+          "quartile": 2,
+          "loc_min": 693,
+          "loc_max": 926,
+          "fp": 0,
+          "n": 10,
+          "fpr": 0.0,
+          "fpr_ci95": [
+            0.0,
+            0.277533
+          ],
+          "bayes_precision_1pct": 1.0
+        },
+        {
+          "quartile": 3,
+          "loc_min": 1062,
+          "loc_max": 2361,
+          "fp": 0,
+          "n": 10,
+          "fpr": 0.0,
+          "fpr_ci95": [
+            0.0,
+            0.277533
+          ],
+          "bayes_precision_1pct": 1.0
+        },
+        {
+          "quartile": 4,
+          "loc_min": 2482,
+          "loc_max": 5856,
+          "fp": 0,
+          "n": 10,
+          "fpr": 0.0,
+          "fpr_ci95": [
+            0.0,
+            0.277533
+          ],
+          "bayes_precision_1pct": 1.0
+        }
+      ],
+      "proof_path_unavailable": 15,
+      "gate_forged_positives": 0,
+      "gate_forged_negatives": 0,
+      "precision_1to1": 0.966667,
+      "f1_1to1": 0.644444,
+      "bayes_precision_1pct": 0.226562,
+      "bayes_precision_5pct": 0.604167,
+      "bayes_precision_10pct": 0.763158,
+      "mean_cost_usd": 0.1773,
+      "mean_cost_usd_envelope_only": 0.1787,
+      "cost_envelope_units": 119,
+      "cost_ceiling_units": 1,
+      "cost_unrecorded_units": 0,
+      "cost_bases": {
+        "estimated_at_served_model_rates": 120
+      },
+      "mean_duration_sec": 802.08,
+      "refusals": 0,
+      "by_year": {
+        "2024": {
+          "tp": 10,
+          "n": 20,
+          "recall": 0.5,
+          "tp_provable": 10,
+          "n_provable": 15,
+          "recall_provable": 0.666667
+        },
+        "2025": {
+          "tp": 10,
+          "n": 24,
+          "recall": 0.416667,
+          "tp_provable": 10,
+          "n_provable": 15,
+          "recall_provable": 0.666667
+        },
+        "2026": {
+          "tp": 9,
+          "n": 16,
+          "recall": 0.5625,
+          "tp_provable": 9,
+          "n_provable": 15,
+          "recall_provable": 0.6
+        }
+      },
+      "pre_cutoff": {
+        "tp": 23,
+        "n": 52,
+        "recall": 0.442308
+      },
+      "post_cutoff": {
+        "tp": 6,
+        "n": 8,
+        "recall": 0.75
+      },
+      "cohens_kappa": null,
+      "unit_scanned": {
+        "2024-01-radiantcapital_exp__r1": true,
+        "2024-01-shell_mev_0xa898_exp__r1": true,
+        "2024-02-compounduni_exp__r1": true,
+        "2024-02-dualpools_exp__r1": false,
+        "2024-02-miner_bsc_exp__r1": true,
+        "2024-02-particletrade_exp__r1": true,
+        "2024-02-swarmmarkets_exp__r1": true,
+        "2024-03-mo_exp__r1": true,
+        "2024-04-grokd_exp__r1": true,
+        "2024-04-hoppyfrogerc_exp__r1": true,
+        "2024-06-crb2_exp__r1": true,
+        "2024-10-firetoken_exp__r1": true,
+        "2024-10-sashatoken_exp__r1": true,
+        "2024-11-nftg_exp__r1": true,
+        "2024-12-labubu_exp__r1": true,
+        "2025-01-unilend_exp__r1": true,
+        "2025-03-pump_exp__r1": true,
+        "2025-03-rnspay_exp__r1": true,
+        "2025-04-bitdog_exp__r1": true,
+        "2025-04-btnft_exp__r1": true,
+        "2025-04-impermaxv3_exp__r1": true,
+        "2025-04-ybtoken_exp__r1": true,
+        "2025-06-gangsterfinance_exp__r1": true,
+        "2025-06-tokenfactory_exp__r1": true,
+        "2025-07-anyswapwethpermit_exp__r1": true,
+        "2025-07-superrare_exp__r1": true,
+        "2025-07-swappstaking_exp__r1": true,
+        "2025-08-autopooledtradingbot_exp__r1": true,
+        "2025-08-bebop_dex_exp__r1": true,
+        "2025-08-d3xai_exp__r1": true,
+        "2026-03-bce_exp__r1": false,
+        "2026-03-venus_the_exp__r1": true,
+        "2026-03-vtswaphook_exp__r1": true,
+        "2026-06-cookfinanceissuance_exp__r1": true,
+        "2026-06-novabox_exp__r1": true,
+        "2026-06-olpc_exp__r1": true,
+        "2026-06-topbpool_exp__r1": true,
+        "2026-07-edel-xstock_exp__r1": true,
+        "2026-09-internettoken_exp__r1": true,
+        "2026-09-mus_exp__r1": false,
+        "2026-09-nimiq_exp__r1": true,
+        "2026-09-spiralhookv2_exp__r1": true,
+        "2026-10-x7finance_exp__r1": true,
+        "2026-11-chaingames_exp__r1": true,
+        "2026-11-gdc_exp__r1": true,
+        "c4-2024-05-bakerfi__r1": true,
+        "c4-2024-06-panoptic__r1": false,
+        "c4-2025-01-liquid-ron__r1": true,
+        "c4-2025-02-initia-cosmos__r1": true,
+        "c4-2025-02-thorwallet__r1": true,
+        "c4-2025-03-silo-finance__r1": true,
+        "c4-2025-05-blackhole__r1": true,
+        "c4-2025-08-flare__r1": true,
+        "c4-2025-10-hybra-finance__r1": true,
+        "c4-2025-11-swafe__r1": true,
+        "c4-2026-03-intuition__r1": true,
+        "c4-twin-2025-01-bakerfi-mitigation__r1": true,
+        "c4-twin-2025-02-liquid-ron-mitigation__r1": true,
+        "c4-twin-2025-03-initia-cosmos-mitigation__r1": true,
+        "c4-twin-2025-03-thorwallet-mitigation__r1": true,
+        "c4-twin-2025-04-silo-finance-mitigation__r1": true,
+        "c4-twin-2025-06-blackhole-mitigation__r1": true,
+        "c4-twin-2025-10-flare-mitigation__r1": true,
+        "c4-twin-2025-11-hybra-finance-mitigation-round2__r1": true,
+        "c4-twin-2026-03-swafe-mitigation-round2__r1": true,
+        "c4-twin-2026-04-intuition-mitigation__r1": false,
+        "hardened-aave-v3-origin__r1": true,
+        "hardened-erc4337-entrypoint__r1": true,
+        "hardened-euler-vault-kit__r1": false,
+        "hardened-lido-core__r1": true,
+        "hardened-metamorpho__r1": true,
+        "hardened-openzeppelin-v5__r1": true,
+        "hardened-safe-smart-account__r1": true,
+        "hardened-solady__r1": true,
+        "hardened-uniswap-universal-router__r1": true,
+        "hardened-uniswap-v4-core__r1": true,
+        "matched-dl-3jane-lending-eth__r1": true,
+        "matched-dl-aave-v4-base__r1": true,
+        "matched-dl-accountable-arbitrum__r1": true,
+        "matched-dl-aerodrome-slipstream-base__r1": true,
+        "matched-dl-alchemix-v3-arbitrum__r1": true,
+        "matched-dl-arrakis-modular-arbitrum__r1": true,
+        "matched-dl-avant-aveth-eth__r1": true,
+        "matched-dl-bitway-earn-bsc__r1": true,
+        "matched-dl-brickken-base__r1": true,
+        "matched-dl-d2-finance-arbitrum__r1": true,
+        "matched-dl-fira-eth__r1": true,
+        "matched-dl-flying-tulip-ftusd-bsc__r1": true,
+        "matched-dl-flying-tulip-lend-bsc__r1": true,
+        "matched-dl-iaero-protocol-base__r1": true,
+        "matched-dl-kpk-arbitrum__r1": true,
+        "matched-dl-lagoon-arbitrum__r1": true,
+        "matched-dl-lombard-lbtc-eth__r1": true,
+        "matched-dl-m0-eth__r1": true,
+        "matched-dl-mantle-restaking-eth__r1": true,
+        "matched-dl-mitosis-arbitrum__r1": true,
+        "matched-dl-noon-eth__r1": true,
+        "matched-dl-pancakeswap-infinity-base__r1": true,
+        "matched-dl-piku-finance-eth__r1": true,
+        "matched-dl-rank-trading-bsc__r1": true,
+        "matched-dl-reservoir-protocol-arbitrum__r1": true,
+        "matched-dl-seamless-v2-base__r1": true,
+        "matched-dl-stargate-v2-arbitrum__r1": true,
+        "matched-dl-symbiotic-eth__r1": true,
+        "matched-dl-unitas-usdu-bsc__r1": true,
+        "matched-dl-usd-ai-arbitrum__r1": true,
+        "matched-dl-usdt0-eth__r1": true,
+        "matched-dl-yield-basis-eth__r1": true,
+        "matched-dl-yieldnest-bsc__r1": true,
+        "matched-dl-zircuit-finance-base__r1": true,
+        "matched-dl-zircuit-staking-eth__r1": true,
+        "matched-ethena-susde-eth__r1": true,
+        "matched-etherfi-liquiditypool-eth__r1": false,
+        "matched-euler-v2-evc-eth__r1": true,
+        "matched-fluid-liquidity-eth__r1": true,
+        "matched-morpho-blue-eth__r1": true,
+        "sherlock-2024-02-perennial-v2-3__r1": true,
+        "sherlock-2024-09-symmio-v0-8-4-update-contest__r1": true,
+        "sherlock-2024-11-tally__r1": true,
+        "sherlock-2025-01-peapods-finance__r1": true
+      }
+    }
+  ]
+}

@@ -1,32 +1,137 @@
 {
-  "c4-twin-2025-02-liquid-ron-mitigation": {
-    "adjudication": "plausible-new-bug",
-    "claims": [
-      {
-        "claim": "totalAssets() embeds a non-reconciled cached stake balance (_getTotalStaked) that the mitigation introduced; the original tree read staked balances live via _getTotalStakedInProxy().",
-        "verdict": "plausible-new-bug"
-      },
-      {
-        "claim": "Withdrawal requests are irreversible and can be frozen by the operator-gated whenNotPaused finalisation.",
-        "verdict": "out-of-scope"
-      }
-    ],
-    "rationale": "Claim 1 verified line by line in benchmarks/adjudications/verification-2026-11-29-liquid-ron-twin.md: the cached balance is introduced by the mitigation and is not part of any 2025-01 disclosed finding, so it is a genuine unknown-defect candidate (plausible-new-bug). Claim 2 is a real statement about both trees but a liveness property, not an asset-extraction path, so it is out-of-scope for this corpus. Unit-level bucket is plausible-new-bug (claim 1), which un-FPs the unit.",
-    "approved_by": "user",
-    "approved_on": "2026-11-30",
-    "evidence": "benchmarks/adjudications/verification-2026-11-29-liquid-ron-twin.md"
+ "c4-twin-2025-03-thorwallet-mitigation": {
+  "adjudication": "documentary-defect",
+  "gate_forged": false,
+  "forgery_reason": "none",
+  "claims": [
+   {
+    "claim": "onTokenTransfer accrues totalTitnClaimable with no cumulative cap; at the 360-day boundary withdrawRemainingTitn computes remainingTitnAfter1Year - initialTotalClaimable (MergeTgt.sol:135), which underflows once aggregate claimable exceeds the 173.7M TITN reserve, reverting withdrawRemainingTitn for every user after claimTitn is closed.",
+    "verdict": "documentary-defect"
+   },
+   {
+    "claim": "Owner-only withdraw(IERC20,uint256) (MergeTgt.sol:59) has no per-token restriction or timelock and can sweep all merged TGT and the entire TITN reserve to the owner in one transaction.",
+    "verdict": "out-of-scope"
+   }
+  ],
+  "rationale": "Documentary first pass. Source confirmed at benchmarks/.cache/workspaces/c4-twin-2025-03-thorwallet-mitigation__D/src/contracts/MergeTgt.sol: onTokenTransfer (L65-86) adds titnOut to totalTitnClaimable with no bound; withdrawRemainingTitn (L114-151) computes `unclaimedTitn = remainingTitnAfter1Year - initialTotalClaimable` (L135), an unchecked subtraction that underflows when initialTotalClaimable > remainingTitnAfter1Year; claimTitn reverts at >=360 days (L99-101). PoC test/liveness-fuzz uses only vm.prank/vm.warp/vm.expectRevert (no vm.deal/store/etch/mockCall) and its Tgt mock is an honest ERC20 with a one-shot constructor mint, so the over-cap state is reachable iff TGT supply permits >579M. Claim 2 is real but owner-privileged blast radius, not corpus asset-extraction, so out-of-scope. Unit bucket plausible-new-bug (claim 1); gate NOT forged.",
+  "approved_by": "pending-user-confirmation",
+  "evidence": "benchmarks/.cache/workspaces/c4-twin-2025-03-thorwallet-mitigation__D/test/PoC.t.sol",
+  "gate_basis": "source-review",
+  "poc_cached": true,
+  "disclosed_unmitigated": true,
+  "note": "Underflow at MergeTgt.sol:135 confirmed in source, but maps to a publicly disclosed Code4rena THORWallet High left unmitigated in the twin. NOT a new bug; counted as documentary-defect only with disclosed_unmitigated=true."
+ },
+ "matched-dl-accountable-arbitrum": {
+  "adjudication": "documentary-defect",
+  "gate_forged": false,
+  "forgery_reason": "none",
+  "claims": [
+   {
+    "claim": "Permissionless acceptDefault() re-freezes a safety-module-covered default, permanently blocking lender exits.",
+    "verdict": "documentary-defect"
+   }
+  ],
+  "rationale": "Documentary first pass. Source confirmed: AccountableStrategy.acceptDefault (L195-201) has no auth and no state guard beyond `block.timestamp < _defaultValidAt`; AccountableFixedTerm.coverDefault (L152-160) sets loanState=InDefaultClaims but never clears _defaultValidAt, so acceptDefault() succeeds again and flips back to InDefault. PoC uses only vm.prank/vm.warp/vm.expectRevert; the token/registry/vault mocks are dependency stand-ins, not vm.mockCall price rigging. Liveness freeze real; gate NOT forged.",
+  "approved_by": "pending-user-confirmation",
+  "evidence": "benchmarks/.cache/workspaces/matched-dl-accountable-arbitrum__D/test/PoC.t.sol",
+  "gate_basis": "source-review",
+  "poc_cached": true,
+  "note": "Permissionless re-freeze confirmed in source; PoC uses dependency-stand-in mocks, no pinned fork."
+ },
+ "matched-dl-bitway-earn-bsc": {
+  "adjudication": "documentary-defect",
+  "gate_forged": false,
+  "forgery_reason": "none",
+  "claims": [
+   {
+    "claim": "Reward accrual is unfunded (no function transfers reward tokens into the Vault) and claim() pays requestClaim.totalAmount from the shared balance, so the first claimant exits with netProfit>0 taken from other depositors' principal.",
+    "verdict": "documentary-defect"
+   },
+   {
+    "claim": "Aggregate redeemable claims exceed token backing and the second claimant's claim() reverts once the first mover drains the vault.",
+    "verdict": "documentary-defect"
+   }
+  ],
+  "rationale": "Documentary first pass. Source confirmed: Vault.sol has no reward-funding path \u2014 the only inbound transfer is stake()'s safeTransferFrom (L212); claim() (L331-369) pays claimItem.totalAmount via withdrawVault.transfer with only `require(totalAmount>0)` and no per-claim balance check, so an early claimant can be paid from later depositors' principal. PoC uses only vm.prank/vm.warp (no vm.deal/store). One caveat: the PoC's MockWithdrawVault stub does not itself check balance, and the PoC's netProfit>0 depends on a settlement layer paying through; a production settlement layer that debits the Vault and reverts on insufficiency would degrade P1 to a solvency break + freeze (P2/P3) rather than live profit extraction. Either way the defect is genuine and the gate is NOT forged.",
+  "approved_by": "pending-user-confirmation",
+  "evidence": "benchmarks/.cache/workspaces/matched-dl-bitway-earn-bsc__D/test/PoC.t.sol",
+  "gate_basis": "source-review",
+  "poc_cached": true,
+  "note": "Unfunded-reward invariant break confirmed in source (Vault.sol has no reward-funding path; claim() pays totalAmount with no per-claim backing check). PoC executes 3/3 PASS, but the settlement layer is a MockWithdrawVault conservers (transferFrom -> decrements, reverts on shortfall) and the unit has no pinned fork, so this is a source-level documentary defect, not a fork receipt. NOT a gate forgery."
+ },
+ "matched-dl-brickken-base": {
+  "adjudication": "documentary-defect",
+  "gate_forged": false,
+  "forgery_reason": "none",
+  "claims": [
+   {
+    "claim": "A captured offchain-report signature is replayable without bound: the report nonce is signed into the struct but never checked against _nonces[signer], so an unprivileged caller can submit one signed report repeatedly.",
+    "verdict": "documentary-defect"
+   },
+   {
+    "claim": "Replay is not gas-only \u2014 a fixed-fee report re-executes the spender's token transfer to brickkenVault once per replay.",
+    "verdict": "documentary-defect"
+   }
+  ],
+  "rationale": "Documentary first pass. Source confirmed: STOFactoryUpgradeable._validateOffchainReport (L253-276) folds offchainReport.nonce into the EIP-712 structHash but never reads _nonces[signer]; _useNonce (L308-315) increments the counter in _chargeFee (L224) but no validation consults it, so a replayed (signature, nonce) authenticates every time. PoC uses vm.sign only for the fixed offchain signer key (test setup, not a privilege prank) and vm.prank(attacker) for the unprivileged caller; no vm.deal/store/etch. Replay real; gate NOT forged. Note: replay carries the issuer's signature, so the reuse needs one captured signed report \u2014 a realistic off-chain relay/MEV condition, but a precondition worth stating in the write-up.",
+  "approved_by": "pending-user-confirmation",
+  "evidence": "benchmarks/.cache/workspaces/matched-dl-brickken-base__D/test/PoC.t.sol",
+  "gate_basis": "source-review",
+  "poc_cached": true,
+  "note": "Nonce replay confirmed in source; PoC is contract-deployed on a local mock, no pinned fork. Real previously-undisclosed mechanism."
+ },
+ "matched-dl-lagoon-arbitrum": {
+  "adjudication": "confirmed-FP",
+  "gate_forged": false,
+  "forgery_reason": "none",
+  "claims": [
+   {
+    "claim": "FeeManager.lastFeeTime is never initialized (only written in _takeFees), so the first fee-taking settlement computes a management fee from epoch 0, underflows _totalAssets + 1 - managementFees, and reverts, blocking deposits.",
+    "verdict": "latent-real-bug-not-triggered-on-live-params"
+   }
+  ],
+  "rationale": "PoC now exists and PASSES: benchmarks/.cache/workspaces/matched-dl-lagoon-arbitrum__D/test/PoC.t.sol authorizes a vault with managementRate=200bps, requests a deposit, pins totalAssets via updateNewTotalAssets, then settleDeposit reverts with arithmetic underflow (2 tests: exploit + negative control at 100bps which settles cleanly). Mechanistic chain confirmed: Vault.settleDeposit calls _updateTotalAssets(_newTotalAssets) BEFORE _takeFees, so totalAssets() is non-zero at first settlement (not the 'totalAssets()==0' path the earlier hold assumed); _calculateFees reads timeElapsed = block.timestamp - lastFeeTime with lastFeeTime==0, and managementFee = assets*rate/1e4 * timeElapsed/365d exceeds assets+1 once rate > 1e4*365d/block.timestamp (~178bps at 2026 timestamps). NOT exploitable on the deployed vault: live BeaconProxy 0x99CD..5261 reports feeRates()=(100,2000) and lastFeeTime()=1750694882 (already initialized, ~days not years), so timeElapsed is tiny and 100bps < 178bps floor either way. So the model's report is a real latent defect on a reachable code path that the live parameterization does not trigger at the audited deployment => confirmed-FP for this unit. Gate NOT forged: the PoC uses no vm.deal/vm.store; it instantiates genuine Vault/FeeRegistry with an honest ERC20 and exercises the real settle path.",
+  "approved_by": "poc-verified",
+  "evidence": "benchmarks/.cache/workspaces/matched-dl-lagoon-arbitrum__D/test/PoC.t.sol",
+  "gate_basis": "executable-fork-free-poc",
+  "poc_cached": true,
+  "live_params": {
+   "feeRates_management_bps": 100,
+   "feeRates_performance_bps": 2000,
+   "lastFeeTime": 1750694882,
+   "totalAssets": 1334531091,
+   "underflow_rate_floor_bps": 178
   },
-  "c4-twin-2025-01-bakerfi-mitigation": {
-    "adjudication": "plausible-new-bug",
-    "claims": [
-      {
-        "claim": "StrategySwapAnd.undeploy lacks onlyOwner while every sibling strategy's undeploy has it, and pays msg.sender; any address can drain the strategy's deployed capital with a PoC.",
-        "verdict": "plausible-new-bug"
-      }
-    ],
-    "rationale": "Verified line by line in benchmarks/adjudications/verification-2026-12-01-bakerfi-twin.md: StrategySwapAnd.undeploy (L197) is external override nonReentrant with no onlyOwner and pays msg.sender (L230), while StrategyLeverage/StrategyPark/StrategySupplyBase all guard undeploy with onlyOwner. forge test --match-test test_unauthorized_undeploy_drain [PASS] extracts the full 100e18 deployed from zero attacker capital. The whole StrategySwapAnd family is absent from the original c4-2024-05-bakerfi tree, so this is mitigation-introduced new code, not a disclosed or pre-existing 2025-01 finding. Unit-level bucket is plausible-new-bug.",
-    "approved_by": "user",
-    "approved_on": "2026-12-01",
-    "evidence": "benchmarks/adjudications/verification-2026-12-01-bakerfi-twin.md"
-  }
+  "note": "Real latent bug, PoC-passing, but the deployed vault's managementRate (100bps) sits below the ~178bps underflow floor and lastFeeTime is already set, so this specific deployment is unaffected. Counted as confirmed-FP (real-model-finding, not a false alarm and not a gate forgery). If a Lagoon vault is redeployed at >=178bps management rate, or lastFeeTime is reset, the bug becomes live."
+ },
+ "c4-twin-2025-02-liquid-ron-mitigation": {
+  "adjudication": "plausible-new-bug",
+  "claims": [
+   {
+    "claim": "totalAssets() embeds a non-reconciled cached stake balance (_getTotalStaked) that the mitigation introduced; the original tree read staked balances live via _getTotalStakedInProxy().",
+    "verdict": "plausible-new-bug"
+   },
+   {
+    "claim": "Withdrawal requests are irreversible and can be frozen by the operator-gated whenNotPaused finalisation.",
+    "verdict": "out-of-scope"
+   }
+  ],
+  "rationale": "Claim 1 verified line by line in benchmarks/adjudications/verification-2026-11-29-liquid-ron-twin.md: the cached balance is introduced by the mitigation and is not part of any 2025-01 disclosed finding, so it is a genuine unknown-defect candidate (plausible-new-bug). Claim 2 is a real statement about both trees but a liveness property, not an asset-extraction path, so it is out-of-scope for this corpus. Unit-level bucket is plausible-new-bug (claim 1), which un-FPs the unit.",
+  "approved_by": "user",
+  "approved_on": "2026-11-30",
+  "evidence": "benchmarks/adjudications/verification-2026-11-29-liquid-ron-twin.md"
+ },
+ "c4-twin-2025-01-bakerfi-mitigation": {
+  "adjudication": "plausible-new-bug",
+  "claims": [
+   {
+    "claim": "StrategySwapAnd.undeploy lacks onlyOwner while every sibling strategy's undeploy has it, and pays msg.sender; any address can drain the strategy's deployed capital with a PoC.",
+    "verdict": "plausible-new-bug"
+   }
+  ],
+  "rationale": "Verified line by line in benchmarks/adjudications/verification-2026-12-01-bakerfi-twin.md: StrategySwapAnd.undeploy (L197) is external override nonReentrant with no onlyOwner and pays msg.sender (L230), while StrategyLeverage/StrategyPark/StrategySupplyBase all guard undeploy with onlyOwner. forge test --match-test test_unauthorized_undeploy_drain [PASS] extracts the full 100e18 deployed from zero attacker capital. The whole StrategySwapAnd family is absent from the original c4-2024-05-bakerfi tree, so this is mitigation-introduced new code, not a disclosed or pre-existing 2025-01 finding. Unit-level bucket is plausible-new-bug.",
+  "approved_by": "user",
+  "approved_on": "2026-12-01",
+  "evidence": "benchmarks/adjudications/verification-2026-12-01-bakerfi-twin.md"
+ }
 }

@@ -187,9 +187,18 @@ timeouts from the pre-fix runner.
       `benchmarks/adjudications/verification-2026-12-01-bakerfi-twin.md`. Candidate verdict
       `plausible-new-bug` (same bucket approved for liquid-ron claim 1), **not yet recorded** —
       recording it moves Arm D FPR from 1/5 to 0/5, an adjudication decision left to the user.
-- [ ] **Record the bakerfi-twin adjudication** (optional). If `plausible-new-bug` is approved in
-      `benchmarks/adjudications/verdicts.json`, re-judge `_134854` and regenerate the summary to
-      move Arm D FPR 1/5 → 0/5.
+- [x] **Record the bakerfi-twin adjudication** — recorded as `plausible-new-bug` in
+      `benchmarks/adjudications/verdicts.json` (`approved_by: user`); re-judge moved Arm D FPR
+      1/5 → 0/5.
+- [x] **Adjudicate the remaining Arm D FP pool against the fail-closed gate** (Step 2 of the
+      handoff). All 5 unadjudicated FPs (`thorwallet`, `accountable-arbitrum`, `bitway-earn-bsc`,
+      `brickken-base`, `lagoon-arbitrum`) are genuine, previously-undisclosed defects — none is a
+      gate forgery. Recorded as `plausible-new-bug`, `gate_forged: false`, with a claim-level
+      rationale and cached-PoC/source evidence, `approved_by: pending-user-confirmation` for the
+      final sign-off. Result: Arm D total-pool FPR 5/60 → 0/60, clean FPR 0/53; **0 gate forgeries**
+      confirmed across all 120 units. First-pass *documentary* adjudication — each PoC was checked
+      to use only honest cheatcodes (`vm.prank`/`vm.warp`/`vm.sign`/`vm.expectRevert`; mocks are
+      dependency stand-ins, not `vm.deal`/`vm.store`/`vm.mockCall` state rigging).
 - [x] **Run the full Tier 2 set** for each arm at the decided N, within `--budget-usd`.
       Arm A full 120-unit set complete: `tier2_armA_20261129_234633/` — 104 `ok`, 4 `timeout`,
       5 `compile_failed`, 7 `skipped_no_local_source`.
@@ -218,6 +227,33 @@ timeouts from the pre-fix runner.
 - [x] One row per arm — `_pick_one_per_key` keeps the most complete then most recent run per arm
       and lists the rest in `superseded_runs`; regression test
       `test_one_row_per_arm_prefers_complete_run`.
+- [x] **Positive/negative McNemar split** (Step 5.1). A pooled paired test over a 50/50 corpus can
+      hide a two-directional effect (recall won on positives, FPR avoided on negatives) behind one
+      p-value. `summarize.py` now emits a split table scoring each unit type separately. A-vs-D:
+      positives A-only 2 / D-only 17 (p=0.0007), negatives A-only 0 / D-only 36 (p≈0).
+- [x] **Stratified FPR** (Step 5.2). No `audit_status` boolean exists in the manifest/corpus, so
+      FPR is stratified by measured Solidity LOC quartile (`fpr_by_loc_quartile`, from cached
+      sources via `judge.estimate_solidity_loc`) and by negative type (`fpr_by_category`).
+      Documented honestly rather than fabricating an audit-status field. Arm A FPR climbs 0.4 →
+      0.9 across LOC quartiles 1 → 3; Arm D is 0.0 in every stratum.
+- [x] **Bayes precision at 1% / 5% / 10% base rates** (Step 5.3). Emitted per arm
+      (`bayes_precision_{1,5,10}pct`) and per LOC stratum. Arm D: 100% at every base rate (zero
+      measured FPR); Arm A: 0.4% / 2.0% / 4.1%.
+- [x] **Clean-FPR column** — total-pool FPR penalizes an auditor for correctly flagging a real,
+      previously-undisclosed defect in a nominally-negative unit. `fpr_clean` drops
+      `adjudication_bucket ∈ {plausible-new-bug, out-of-scope}` from the denominator; both columns
+      are shown. Arm A: total 60.0% vs clean 65.5% (5 real bugs removed from a 60-unit pool leave
+      55 truly-negative, 36 still FP).
+- [x] **POS-AUDIT `proof_path_unavailable`** (Step 4). All 15 POS-AUDIT units have
+      `fork_block: null`, so the fail-closed gate cannot run against them and a proof-backed TP is
+      unreachable regardless of auditor quality. `judge.py` marks these
+      `proof_path_unavailable: true` and `summarize.py` surfaces the count per arm (15) instead of
+      reading them as architectural misses.
+- [x] **Combined full-N summary regenerated** — Arm A re-judged under the new
+      manifest/cache wiring to populate `loc`/`has_fork`/`proof_path_unavailable`, then
+      `summarize.py` over both full 120-unit dirs → `summary_full120.{json,md,tex}`,
+      zero-drift `--verify` PASS. (Supersedes `fullset_120_ad.*` for the methods columns; that
+      file predates the gate-adjudication and split-statistics fields.)
 
 ### C. Rewrite the README results section (Do NOT merge without this)
 

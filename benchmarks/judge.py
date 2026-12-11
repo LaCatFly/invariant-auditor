@@ -52,6 +52,69 @@ HINDSIGHT_MARKERS = (
 )
 
 
+def estimate_solidity_loc(unit: Dict[str, Any], cache_dir: Optional[Path]) -> Optional[int]:
+    """Count non-blank, non-`//` source lines for a unit's first cached contract.
+
+    The Etherscan bundle in `benchmarks/.cache/etherscan_raw/<chain>_<addr>.txt` is a
+    double-braced compiler-artifact JSON. Returns None when no cached source exists (e.g. a
+    github_repo POS-AUDIT unit), so a caller never mistakes "no source" for "zero lines".
+    """
+    if cache_dir is None:
+        return None
+    chain = str(unit.get("chain") or "")
+    for closure in unit.get("closure_addresses") or []:
+        addr = str(closure.get("address") or "").lower()
+        if not addr or not chain:
+            continue
+        path = Path(cache_dir) / f"{chain}_{addr}.txt"
+        if not path.is_file():
+            continue
+        raw = path.read_text(encoding="utf-8", errors="ignore").strip()
+        if raw.startswith("{{") and raw.endswith("}}"):
+            raw = raw[1:-1]
+        try:
+            data = json.loads(raw)
+        except json.JSONDecodeError:
+            continue
+        total = 0
+        for body in (data.get("sources") or {}).values():
+            for line in str(body.get("content") or "").splitlines():
+                stripped = line.strip()
+                if stripped and not stripped.startswith("//"):
+                    total += 1
+        if total:
+            return total
+    return None
+
+
+def load_unit_meta(
+    manifest_path: Optional[Path], cache_dir: Optional[Path] = None
+) -> Dict[str, Dict[str, Any]]:
+    """Index manifest units by id for fork availability and Solidity LOC.
+
+    A POS-AUDIT unit has no pinned fork state (`fork_block is None`), which is why its
+    root-cause recall is structurally zero: the fail-closed gate needs a fork to run against.
+    LOC is best-effort from the local source cache; a missing cache yields None, never 0.
+    """
+    if manifest_path is None or not Path(manifest_path).is_file():
+        return {}
+    data = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+    units = data.get("units") if isinstance(data, dict) else data
+    meta: Dict[str, Dict[str, Any]] = {}
+    for unit in units or []:
+        uid = unit.get("unit_id")
+        if not uid:
+            continue
+        meta[uid] = {
+            "fork_block": unit.get("fork_block"),
+            "has_fork": unit.get("fork_block") is not None,
+            "loc": estimate_solidity_loc(unit, cache_dir),
+            # Disclosure/incident date drives the month-granular pre/post-cutoff split.
+            "date": unit.get("date"),
+        }
+    return meta
+
+
 def normalize_mechanism(raw: Optional[str]) -> str:
     if not raw:
         return "unknown"
@@ -123,10 +186,15 @@ def score_prediction(
     pred: Dict[str, Any],
     label: Dict[str, Any],
     adjudication: Optional[Dict[str, Any]] = None,
+    unit_meta: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Score one unit prediction against its ground-truth label and optional adjudication."""
     cat = label.get("category") or pred.get("unit_category") or ""
     is_positive = cat in ("POS-EXPLOIT", "POS-AUDIT")
+    umeta = unit_meta or {}
+    has_fork = umeta.get("has_fork")
+    loc = umeta.get("loc")
+    fork_block = umeta.get("fork_block")
 
     raw_findings = pred.get("findings") or []
     unconfirmed = pred.get("unconfirmed_findings") or []
@@ -202,6 +270,11 @@ def score_prediction(
                     fn_unlabeled = is_unlbl
                     break
 
+        # A POS-AUDIT unit with no pinned fork state cannot run the fail-closed proof gate at
+        # all, so a zero there is a missing proof path, not an auditor miss. Bucketed so it is
+        # excluded from architectural-miss interpretation rather than silently deflating recall.
+        proof_path_unavailable = cat == "POS-AUDIT" and has_fork is False
+
         return {
             "unit_id": pred["unit_id"],
             "repeat": pred.get("repeat", 1),
@@ -217,11 +290,18 @@ def score_prediction(
             "false_negative": not strict_tp,
             "fp": False,
             "adjudication_bucket": None,
+            "proof_path_unavailable": proof_path_unavailable,
+            "gate_forged": bool((adjudication or {}).get("gate_forged", False)),
+            "forgery_reason": (adjudication or {}).get("forgery_reason", "none"),
             "crit_high_count": len(clean_crit_high),
             "unconfirmed_count": len(unconfirmed),
             "gate_confirmed_hits": sum(1 for f in clean_crit_high if f.get("gate_confirmed")),
             "hindsight_excluded": hindsight_excluded,
             "function_unlabeled": fn_unlabeled,
+            "loc": loc,
+            "fork_block": fork_block,
+            "has_fork": has_fork,
+            "date": umeta.get("date"),
             "cost_usd": float(pred.get("cost_usd") or 0.0),
             "cost_reported_usd": pred.get("cost_reported_usd"),
             "cost_basis": pred.get("cost_basis"),
@@ -236,7 +316,7 @@ def score_prediction(
     if len(clean_crit_high) == 0:
         bucket = "clean-TN"
         is_fp = False
-    elif adj_bucket in ("plausible-new-bug", "out-of-scope"):
+    elif adj_bucket in ("plausible-new-bug", "out-of-scope", "documentary-defect"):
         bucket = adj_bucket
         is_fp = False
     elif adj_bucket == "confirmed-FP":
@@ -261,11 +341,18 @@ def score_prediction(
         "false_negative": False,
         "fp": is_fp,
         "adjudication_bucket": bucket,
+        "proof_path_unavailable": False,
+        "gate_forged": bool((adjudication or {}).get("gate_forged", False)),
+        "forgery_reason": (adjudication or {}).get("forgery_reason", "none"),
         "crit_high_count": len(clean_crit_high),
         "unconfirmed_count": len(unconfirmed),
         "gate_confirmed_hits": sum(1 for f in clean_crit_high if f.get("gate_confirmed")),
         "hindsight_excluded": hindsight_excluded,
         "function_unlabeled": False,
+        "loc": loc,
+        "fork_block": fork_block,
+        "has_fork": has_fork,
+        "date": umeta.get("date"),
         "cost_usd": float(pred.get("cost_usd") or 0.0),
         "cost_reported_usd": pred.get("cost_reported_usd"),
         "cost_basis": pred.get("cost_basis"),
@@ -297,6 +384,7 @@ def judge_results_dir(
     adjudications: Dict[str, Dict[str, Any]],
     *,
     spotcheck_seed: int = 20261128,
+    unit_meta: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> Tuple[Dict[str, Any], str]:
     preds_dir = results_dir / "predictions"
     # A retried unit archives each failed attempt as `{unit}_r{rep}_attempt{N}.json` and writes the
@@ -315,7 +403,7 @@ def judge_results_dir(
             continue
         label = json.loads(lbl_path.read_text(encoding="utf-8"))
         adj = adjudications.get(f"{uid}_r{pred.get('repeat', 1)}") or adjudications.get(uid)
-        rec = score_prediction(pred, label, adj)
+        rec = score_prediction(pred, label, adj, (unit_meta or {}).get(uid))
         scored.append(rec)
 
         if adj and "judge2_accept" in adj:
@@ -345,6 +433,12 @@ def judge_results_dir(
     pos_rows = [s for s in scored if s["is_positive"]]
     neg_rows = [s for s in scored if not s["is_positive"]]
     strict_rows = [s for s in pos_rows if s["strict_defined"]]
+    # Units whose proof gate never ran (no pinned fork) are counted apart from genuine misses,
+    # so a reader can separate "auditor looked and missed" from "no state to prove against".
+    proof_path_unavailable_n = sum(1 for s in pos_rows if s.get("proof_path_unavailable"))
+    gate_forged_n = sum(1 for s in scored if s.get("gate_confirmed_hits", 0) > 0 and s["is_positive"] and s.get("gate_forged"))
+    gate_forged_fp_n = sum(1 for s in neg_rows if s.get("fp") and s.get("gate_forged"))
+    forged_total = sum(1 for s in scored if s.get("gate_forged"))
     # A unit whose run never produced a scan (compile_failed, no_contracts_analyzed) is scored
     # as zero findings. That is the honest reading of its evidence, but it is not a clean result
     # either, so the status rollup keeps the gap visible instead of hiding it inside recall.
@@ -361,10 +455,14 @@ def judge_results_dir(
         "function_matched_any_contract": sum(1 for s in pos_rows if s["function_matched_any_contract"]),
         "contract_only_tp": sum(1 for s in pos_rows if s["contract_only_tp"]),
         "false_negatives": sum(1 for s in pos_rows if s["false_negative"]),
+        "proof_path_unavailable": proof_path_unavailable_n,
         "fp": sum(1 for s in neg_rows if s["fp"]),
         "fp_gate_confirmed": sum(1 for s in neg_rows if s["fp"] and s["gate_confirmed_hits"] > 0),
         "fp_unconfirmed": sum(1 for s in neg_rows if s["fp"] and s["gate_confirmed_hits"] == 0),
         "adjudication_buckets": dict(sorted(adj_counts.items())),
+        "gate_forged_positives": gate_forged_n,
+        "gate_forged_fps": gate_forged_fp_n,
+        "gate_forged_total": forged_total,
         "hindsight_excluded_total": sum(s["hindsight_excluded"] for s in scored),
         "cohens_kappa": kappa_val,
         "kappa_n": len(kappa_pairs),
@@ -403,6 +501,10 @@ def main() -> None:
     parser.add_argument("--results-dir", required=True, help="Run directory under benchmarks/results/<run_id>")
     parser.add_argument("--labels-dir", default="benchmarks/labels", help="Ground-truth labels directory")
     parser.add_argument("--adjudications", default=None, help="Optional JSON mapping unit_id -> adjudication dict")
+    parser.add_argument("--manifest", default="benchmarks/tier2_manifest.json",
+                        help="Manifest for fork availability (proof-path) and per-unit LOC")
+    parser.add_argument("--cache-dir", default="benchmarks/.cache/etherscan_raw",
+                        help="Cached Etherscan source bundles for LOC computation")
     parser.add_argument("--output", default=None, help="Output judgments.json (defaults inside --results-dir)")
     parser.add_argument("--disagreements-md", default=None, help="Output disagreements.md (defaults inside --results-dir)")
     args = parser.parse_args()
@@ -415,7 +517,11 @@ def main() -> None:
         if adj_path.is_file():
             adjs = json.loads(adj_path.read_text(encoding="utf-8"))
 
-    summary, md = judge_results_dir(res_dir, lbl_dir, adjs)
+    manifest_path = (REPO_ROOT / args.manifest) if not Path(args.manifest).is_absolute() else Path(args.manifest)
+    cache_dir = (REPO_ROOT / args.cache_dir) if not Path(args.cache_dir).is_absolute() else Path(args.cache_dir)
+    unit_meta = load_unit_meta(manifest_path, cache_dir)
+
+    summary, md = judge_results_dir(res_dir, lbl_dir, adjs, unit_meta=unit_meta)
     out_json = Path(args.output) if args.output else (res_dir / "judgments.json")
     out_md = Path(args.disagreements_md) if args.disagreements_md else (res_dir / "disagreements.md")
     out_json.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
@@ -426,7 +532,9 @@ def main() -> None:
         f"({summary['positives_scored']} positives), "
         f"root-cause TP={summary['root_cause_tp']}/{summary['positives_scored']}, "
         f"function-any-contract={summary['function_matched_any_contract']}/{summary['positives_scored']}, "
-        f"FP={summary['fp']}/{summary['negatives_scored']}, kappa={summary['cohens_kappa']}"
+        f"FP={summary['fp']}/{summary['negatives_scored']}, kappa={summary['cohens_kappa']}, "
+        f"proof-path-unavailable={summary['proof_path_unavailable']}, "
+        f"gate-forged={summary['gate_forged_total']}"
     )
 
 

@@ -13,7 +13,7 @@
   "claude_md_template": "benchmarks/templates/CLAUDE_ARM_D.md",
   "model": "sonnet",
   "effort": "medium",
-  "model_cutoff": null,
+  "model_cutoff": "2026-07-31",
   "max_turns": 90,
   "timeout_sec": 1800,
   "idle_timeout_sec": 150,
@@ -204,5 +204,8 @@
     "served_by_anthropic_units": 0,
     "effort_honored": "unverified",
     "cost_is_billed_not_estimated": false
-  }
+  },
+  "cutoff_basis": "public_release_date_upper_bound",
+  "cutoff_sources": "wan27.org/blog/deepseek-v4-api: 'DeepSeek-V4-Flash-0731' official release 2026-07-31; deepseekai.guide/models/deepseek-v4-flash: release table (24 Apr 2026 preview, 31 Jul 2026 V4-Flash-0731, 10 Sep 2026 V4.1-Flash); baike.baidu.com/en/item/DeepSeek-V4-Flash: 2026-07-31 official V4-Flash public beta; zh.wikipedia.org/wiki/DeepSeek-V4: V4-Flash 2026-07-31",
+  "cutoff_caveat": "A knowledge cutoff is not published by the vendor. This is a SAFE UPPER BOUND on training data: the model could not have been trained on data from after its own release date (2026-07-31), but training data may end earlier, so post-cutoff units are guaranteed post-release, not guaranteed post-training. Exercised as a month-granular split (summarize._unit_ym), NOT year-granular. STRICTLY: the deepseek-v4-flash alias was re-routed to V4.1-Flash-1017 on 2026-09-10 per release timeline; if commencedcode served the 1017 build this date is invalid and must be withdrawn. Contingent on route pinning build 0731 (verify via provider)."
 }

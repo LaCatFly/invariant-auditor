@@ -54,12 +54,85 @@ def bayes_precision(recall: float, fpr: float, prevalence: float) -> float:
     return round(num / den, 6) if den > 0.0 else 0.0
 
 
+def _unit_ym(r: Dict[str, Any]) -> Optional[str]:
+    """Incident month for a scored record as 'YYYY-MM', or None when unknown.
+
+    Falls back to the year stratum's December so a unit with a year but no month still lands
+    on the correct side of a coarser cutoff rather than being dropped from both buckets.
+    """
+    dt = str(r.get("date") or "")
+    if len(dt) >= 7 and dt[:4].isdigit():
+        return dt[:7]
+    yr = str(r.get("year_stratum") or "")
+    return f"{yr}-12" if yr.isdigit() else None
+
+
 def _fmt_pct_ci(k: int, n: int) -> str:
     if n == 0:
         return "—"
     p = 100.0 * k / n
     lo, hi = wilson_ci(k, n)
     return f"{p:.1f}% [{lo * 100:.1f}–{hi * 100:.1f}%]"
+
+
+def _loc_quartiles(neg_recs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """FPR stratified by code size, in equal-count LOC quartiles.
+
+    A reader must be able to rule out that a false-positive rate is just a code-size or
+    code-quality artifact. Units with no cached source (github_repo POS-AUDIT/NEG units) carry
+    `loc: None` and are excluded here, not bucketed as zero. Buckets are rank-based so the
+    strata stay balanced when LOC is heavily skewed.
+    """
+    with_loc = sorted(
+        (r for r in neg_recs if isinstance(r.get("loc"), int) and r["loc"] > 0),
+        key=lambda r: r["loc"],
+    )
+    n = len(with_loc)
+    if n == 0:
+        return []
+    n_q = min(4, n)
+    out: List[Dict[str, Any]] = []
+    for q in range(n_q):
+        lo_i = (q * n) // n_q
+        hi_i = ((q + 1) * n) // n_q
+        bucket = with_loc[lo_i:hi_i]
+        if not bucket:
+            continue
+        k = sum(1 for r in bucket if r.get("fp"))
+        m = len(bucket)
+        out.append(
+            {
+                "quartile": q + 1,
+                "loc_min": bucket[0]["loc"],
+                "loc_max": bucket[-1]["loc"],
+                "fp": k,
+                "n": m,
+                "fpr": round(k / m, 6),
+                "fpr_ci95": list(wilson_ci(k, m)),
+                "bayes_precision_1pct": None,  # filled by caller where recall is in scope
+            }
+        )
+    return out
+
+
+def _fpr_by_category(neg_recs: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
+    """FPR per negative unit type, the only audit-status signal in the corpus.
+
+    The manifest carries no audited/unaudited boolean, so the honest axis is the negative's
+    type: `NEG-HARDENED` (audited upstream release), `NEG-TWIN` (post-audit mitigation fork),
+    `NEG-MATCHED` (live deployed, audit status unknown). Reporting per type keeps the code-size
+    and audit-provenance differences visible instead of pooling them into one FPR.
+    """
+    by_cat: Dict[str, List[Dict[str, Any]]] = collections.defaultdict(list)
+    for r in neg_recs:
+        by_cat[str(r.get("category") or "unknown")].append(r)
+    out: Dict[str, Dict[str, Any]] = {}
+    for cat in sorted(by_cat):
+        rows = by_cat[cat]
+        k = sum(1 for r in rows if r.get("fp"))
+        m = len(rows)
+        out[cat] = {"fp": k, "n": m, "fpr": round(k / m, 6), "fpr_ci95": list(wilson_ci(k, m))}
+    return out
 
 
 def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str, Any]:
@@ -76,6 +149,20 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
     c_tp = sum(1 for r in pos if r.get("contract_only_tp"))
     fp = sum(1 for r in neg if r.get("fp"))
     fp_gate = sum(1 for r in neg if r.get("fp") and r.get("gate_confirmed_hits", 0) > 0)
+    proof_path_unavailable = sum(1 for r in pos if r.get("proof_path_unavailable"))
+    gate_forged_pos = sum(1 for r in pos if r.get("gate_forged"))
+    gate_forged_neg = sum(1 for r in neg if r.get("gate_forged"))
+    # Two negative denominators. `clean` drops units an adjudication confirmed carry a real
+    # defect (they are bugs, not true negatives) — the FPR an auditor's precision should use.
+    # `documentary-defect` is a defect asserted from source review without an executable
+    # fork receipt (the unit has no pinned fork); it leaves the denominator the same way but is
+    # counted separately so a reader can see the evidential basis, not just a shrunken pool.
+    EXCLUDED_FROM_CLEAN = ("plausible-new-bug", "out-of-scope", "documentary-defect")
+    clean_neg = [r for r in neg if r.get("adjudication_bucket") not in EXCLUDED_FROM_CLEAN]
+    n_clean = len(clean_neg)
+    fp_clean = sum(1 for r in clean_neg if r.get("fp"))
+    fpr_clean = fp_clean / n_clean if n_clean else 0.0
+    documentary_neg = sum(1 for r in neg if r.get("adjudication_bucket") == "documentary-defect")
 
     rec = tp / n_strict if n_strict else 0.0
     rc_rec = rc_tp / n_pos if n_pos else 0.0
@@ -84,23 +171,43 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
     prec_bal = (rc_tp / (rc_tp + fp)) if (rc_tp + fp) > 0 else 0.0
     f1_bal = (2.0 * prec_bal * rc_rec / (prec_bal + rc_rec)) if (prec_bal + rc_rec) > 0 else 0.0
 
-    # Year & cutoff strata on positives
+    loc_quartiles = _loc_quartiles(neg)
+    for bucket in loc_quartiles:
+        bucket["bayes_precision_1pct"] = bayes_precision(rc_rec, bucket["fpr"], 0.01)
+
+    # Year & cutoff strata on positives.
+    # `model_cutoff` is "YYYY-MM" or "YYYY-MM-DD"; compare at month granularity so a
+    # 2026-07-31 cutoff does not silently pull January-July 2026 units into "post-cutoff".
     cutoff_raw = str(meta.get("model_cutoff") or "")
-    cutoff_yr = int(cutoff_raw[:4]) if cutoff_raw[:4].isdigit() else None
+    cutoff_ym = cutoff_raw[:7] if len(cutoff_raw) >= 7 else None
     by_year: Dict[str, Dict[str, Any]] = {}
     pre_k = pre_n = post_k = post_n = 0
     for yr in ("2024", "2025", "2026"):
         yr_pos = [r for r in pos if str(r.get("year_stratum")) == yr]
         yk = sum(1 for r in yr_pos if r.get("root_cause_tp"))
         yn = len(yr_pos)
-        by_year[yr] = {"tp": yk, "n": yn, "recall": round(yk / yn, 6) if yn else None}
-        if cutoff_yr is not None and yn:
-            if int(yr) < cutoff_yr:
-                pre_k += yk
-                pre_n += yn
-            else:
-                post_k += yk
-                post_n += yn
+        # `recall` is the pooled figure; `recall_provable` removes units whose proof gate could
+        # not run (no pinned fork), so a POS-AUDIT-heavy year is not read as an auditor miss.
+        provable = [r for r in yr_pos if not r.get("proof_path_unavailable")]
+        pk = sum(1 for r in provable if r.get("root_cause_tp"))
+        by_year[yr] = {
+            "tp": yk,
+            "n": yn,
+            "recall": round(yk / yn, 6) if yn else None,
+            "tp_provable": pk,
+            "n_provable": len(provable),
+            "recall_provable": round(pk / len(provable), 6) if provable else None,
+        }
+
+    # Month-granular pre/post cut. Units are placed by incident `date` (YYYY-MM); a unit with
+    # no date falls back to its year stratum boundary so it is never silently dropped.
+    cut_pos = [r for r in pos if cutoff_ym is not None and _unit_ym(r) is not None]
+    pre = [r for r in cut_pos if _unit_ym(r) < cutoff_ym]
+    post = [r for r in cut_pos if _unit_ym(r) >= cutoff_ym]
+    pre_k = sum(1 for r in pre if r.get("root_cause_tp"))
+    pre_n = len(pre)
+    post_k = sum(1 for r in post if r.get("root_cause_tp"))
+    post_n = len(post)
 
     total_n = len(recs)
     refusals = sum(1 for r in recs if r.get("prediction_status") == "refused")
@@ -126,6 +233,15 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
     unit_outcomes = {
         f"{r['unit_id']}__r{r.get('repeat', 1)}": (bool(r["root_cause_tp"]) if r["is_positive"] else not bool(r["fp"]))
         for r in recs
+    }
+    # Pooled McNemar over 50/50 prevalence can hide two opposite effects (recall gained on
+    # positives vs FPR avoided on negatives). Reporting the two strata separately keeps a
+    # significance claim from depending on the corpus's positive/negative balance.
+    unit_outcomes_pos = {
+        f"{r['unit_id']}__r{r.get('repeat', 1)}": bool(r["root_cause_tp"]) for r in pos
+    }
+    unit_outcomes_neg = {
+        f"{r['unit_id']}__r{r.get('repeat', 1)}": not bool(r["fp"]) for r in neg
     }
     # A unit that never produced a scan (timeout, runner_error, compile failure) scores zero
     # findings. On a negative that reads as a correct TN and on a positive as a miss, but it is
@@ -157,6 +273,8 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
         "served_model_mismatch": model_mismatch,
         "created_at": meta.get("created_at"),
         "model_cutoff": meta.get("model_cutoff"),
+        "cutoff_basis": meta.get("cutoff_basis"),
+        "cutoff_sources": meta.get("cutoff_sources"),
         "blind_names": bool(meta.get("blind_names", False)),
         "portability_subset": bool(meta.get("portability_subset", False)),
         "pilot": bool(meta.get("pilot", False)),
@@ -177,8 +295,19 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
         "fp_gate_confirmed": fp_gate,
         "fpr": round(fpr, 6),
         "fpr_ci95": list(wilson_ci(fp, n_neg)),
+        "n_clean_neg": n_clean,
+        "fp_clean": fp_clean,
+        "fpr_clean": round(fpr_clean, 6),
+        "fpr_clean_ci95": list(wilson_ci(fp_clean, n_clean)),
+        "documentary_defect_neg": documentary_neg,
+        "fpr_by_category": _fpr_by_category(neg),
+        "fpr_by_loc_quartile": loc_quartiles,
+        "proof_path_unavailable": proof_path_unavailable,
+        "gate_forged_positives": gate_forged_pos,
+        "gate_forged_negatives": gate_forged_neg,
         "precision_1to1": round(prec_bal, 6),
         "f1_1to1": round(f1_bal, 6),
+        "bayes_precision_1pct": bayes_precision(rc_rec, fpr, 0.01),
         "bayes_precision_5pct": bayes_precision(rc_rec, fpr, 0.05),
         "bayes_precision_10pct": bayes_precision(rc_rec, fpr, 0.10),
         "mean_cost_usd": round(mean_cost, 4),
@@ -196,13 +325,20 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
         "post_cutoff": {"tp": post_k, "n": post_n, "recall": round(post_k / post_n, 6) if post_n else None},
         "cohens_kappa": judgments.get("cohens_kappa"),
         "unit_outcomes": unit_outcomes,
+        "unit_outcomes_pos": unit_outcomes_pos,
+        "unit_outcomes_neg": unit_outcomes_neg,
         "unit_scanned": unit_scanned,
     }
 
 
-def _paired_mcnemar(run_a: Dict[str, Any], run_b: Dict[str, Any], scanned_only: bool = False) -> Dict[str, Any]:
-    oa = run_a.get("unit_outcomes") or {}
-    ob = run_b.get("unit_outcomes") or {}
+def _paired_mcnemar(
+    run_a: Dict[str, Any],
+    run_b: Dict[str, Any],
+    scanned_only: bool = False,
+    outcomes_key: str = "unit_outcomes",
+) -> Dict[str, Any]:
+    oa = run_a.get(outcomes_key) or {}
+    ob = run_b.get(outcomes_key) or {}
     shared = sorted(set(oa.keys()) & set(ob.keys()))
     if scanned_only:
         # A unit neither run actually scanned cannot testify that the two models agree. Pairing
@@ -335,21 +471,108 @@ def build_summary(results_dirs: List[Path]) -> Dict[str, Any]:
     # Strip internal unit_outcomes from emitted JSON summary but compute paired McNemar first
     t1_by_arm = {r["arm"]: r for r in table1_runs}
     mcnemar_pairs: Dict[str, Any] = {}
+    mcnemar_pos: Dict[str, Any] = {}
+    mcnemar_neg: Dict[str, Any] = {}
     for a_key, b_key in (("C", "D"), ("B", "D"), ("A", "D")):
         if a_key in t1_by_arm and b_key in t1_by_arm:
-            mcnemar_pairs[f"arm_{a_key}_vs_{b_key}"] = _paired_mcnemar(t1_by_arm[a_key], t1_by_arm[b_key])
+            ra, rb = t1_by_arm[a_key], t1_by_arm[b_key]
+            mcnemar_pairs[f"arm_{a_key}_vs_{b_key}"] = _paired_mcnemar(ra, rb)
+            pos_stat = _paired_mcnemar(ra, rb, outcomes_key="unit_outcomes_pos")
+            if pos_stat["n_shared"]:
+                mcnemar_pos[f"arm_{a_key}_vs_{b_key}"] = pos_stat
+            neg_stat = _paired_mcnemar(ra, rb, outcomes_key="unit_outcomes_neg")
+            if neg_stat["n_shared"]:
+                mcnemar_neg[f"arm_{a_key}_vs_{b_key}"] = neg_stat
 
-    clean_runs = [{k: v for k, v in r.items() if k != "unit_outcomes"} for r in runs]
+    internal_keys = ("unit_outcomes", "unit_outcomes_pos", "unit_outcomes_neg")
+    clean_runs = [{k: v for k, v in r.items() if k not in internal_keys} for r in runs]
     return {
-        "schema_version": "1.0.0",
-        "table1_core_ablation": [{k: v for k, v in r.items() if k != "unit_outcomes"} for r in table1_runs],
-        "table2_model_portability": [{k: v for k, v in r.items() if k != "unit_outcomes"} for r in table2_runs],
+        "schema_version": "1.1.0",
+        "table1_core_ablation": [{k: v for k, v in r.items() if k not in internal_keys} for r in table1_runs],
+        "table2_model_portability": [{k: v for k, v in r.items() if k not in internal_keys} for r in table2_runs],
         "cross_model_pairs": _cross_model_pairs(runs),
-        "name_blinded_runs": [{k: v for k, v in r.items() if k != "unit_outcomes"} for r in blind_runs],
+        "name_blinded_runs": [{k: v for k, v in r.items() if k not in internal_keys} for r in blind_runs],
         "paired_mcnemar": mcnemar_pairs,
+        "paired_mcnemar_positives": mcnemar_pos,
+        "paired_mcnemar_negatives": mcnemar_neg,
         "superseded_runs": t1_dropped + t2_dropped,
         "all_runs": clean_runs,
     }
+
+
+def _emit_fpr_strata(rows: List[Dict[str, Any]]) -> List[str]:
+    """FPR by code-size quartile and by negative type, per arm with data."""
+    out: List[str] = []
+    have = [r for r in rows if r.get("fpr_by_loc_quartile") or r.get("fpr_by_category")]
+    if not have:
+        return out
+    out.extend(["## Stratified FPR (Table 1 arms)", ""])
+    for r in have:
+        qrows = r.get("fpr_by_loc_quartile") or []
+        if qrows:
+            out.extend(
+                [
+                    f"**Arm {r['arm']} — FPR by Solidity LOC quartile** "
+                    f"(units with cached source only):",
+                    "",
+                    "| Quartile | LOC range | FP / N | FPR (95% CI) |",
+                    "|---|---|---:|---|",
+                ]
+            )
+            for q in qrows:
+                out.append(
+                    f"| Q{q['quartile']} | {q['loc_min']}–{q['loc_max']} | "
+                    f"{q['fp']} / {q['n']} | {_fmt_pct_ci(q['fp'], q['n'])} |"
+                )
+            out.append("")
+        catrows = r.get("fpr_by_category") or {}
+        if catrows:
+            out.extend(
+                [
+                    f"**Arm {r['arm']} — FPR by negative type**:",
+                    "",
+                    "| Negative type | FP / N | FPR (95% CI) |",
+                    "|---|---:|---|",
+                ]
+            )
+            for cat in sorted(catrows):
+                c = catrows[cat]
+                out.append(f"| `{cat}` | {c['fp']} / {c['n']} | {_fmt_pct_ci(c['fp'], c['n'])} |")
+            out.append("")
+    out.append(
+        "_The corpus carries no audited/unaudited boolean, so negative *type* is the only "
+        "audit-provenance axis: `NEG-HARDENED` is an audited upstream release, `NEG-TWIN` a "
+        "post-audit mitigation fork, `NEG-MATCHED` a live deployment of unknown audit status. "
+        "Quartiles use only units with cached source; github-repo units have no LOC here._"
+    )
+    out.append("")
+    return out
+
+
+def _emit_cutoff_strata(rows: List[Dict[str, Any]]) -> List[str]:
+    """Root-cause recall split at the recorded model cutoff, month-granular per unit date."""
+    have = [r for r in rows if r.get("model_cutoff") and r.get("pre_cutoff")]
+    if not have:
+        return []
+    out: List[str] = ["## Pre/Post Cutoff Recall (month-granular, by incident date)", ""]
+    basis = have[0].get("cutoff_basis") or "unspecified"
+    cutoff = have[0].get("model_cutoff")
+    out.append(
+        f"Model cutoff `{cutoff}` (basis: `{basis}`). Units are placed by incident month; a "
+        "cutoff mid-year splits that year's units, not the whole year. A unit dated on/after the "
+        "cutoff is guaranteed post-**release** — a safe upper bound on training data, not proof it "
+        "was post-training (the vendor publishes no knowledge cutoff)."
+    )
+    out.append("")
+    out.extend(["| Arm | Pre-cutoff TP / N | Pre Recall | Post-cutoff TP / N | Post Recall |", "|---|---:|---:|---:|---:|"])
+    for r in have:
+        pre, post = r["pre_cutoff"], r["post_cutoff"]
+        out.append(
+            f"| Arm {r['arm']} | {pre['tp']} / {pre['n']} | {_fmt_pct_ci(pre['tp'], pre['n'])} | "
+            f"{post['tp']} / {post['n']} | {_fmt_pct_ci(post['tp'], post['n'])} |"
+        )
+    out.append("")
+    return out
 
 
 def render_summary_md(summary: Dict[str, Any]) -> str:
@@ -362,8 +585,8 @@ def render_summary_md(summary: Dict[str, Any]) -> str:
             return
         lines.extend(
             [
-                "| Arm | Model | Root-Cause Recall (95% CI) | Strict Recall (95% CI) | FPR (95% CI) | 1:1 F1 | Bayes Prec @5% | Mean Cost | Mean Time |",
-                "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+                "| Arm | Model | Root-Cause Recall (95% CI) | Strict Recall (95% CI) | FPR (95% CI) | Clean FPR (95% CI) | 1:1 F1 | Bayes Prec @1% | Bayes Prec @5% | Mean Cost | Mean Time |",
+                "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
             ]
         )
         for r in rows:
@@ -375,6 +598,8 @@ def render_summary_md(summary: Dict[str, Any]) -> str:
             rc_cell = _fmt_pct_ci(r['root_cause_tp'], r['n_pos'])
             if r.get("unscanned_units"):
                 rc_cell += f"‡({r['unscanned_units']})"
+            if r.get("proof_path_unavailable"):
+                rc_cell += f"¶({r['proof_path_unavailable']})"
             # Report the model that actually answered. A proxy can serve a different backend than
             # the requested alias; showing only the alias would attribute results to a model the
             # run never called. `§` marks a declared/served mismatch.
@@ -386,7 +611,9 @@ def render_summary_md(summary: Dict[str, Any]) -> str:
             lines.append(
                 f"| Arm {r['arm']} | {model_cell} | {rc_cell} | "
                 f"{_fmt_pct_ci(r['tp'], r['strict_scorable'])} | {_fmt_pct_ci(r['fp'], r['n_neg'])} | "
+                f"{_fmt_pct_ci(r['fp_clean'], r['n_clean_neg'])} | "
                 f"{r['f1_1to1'] * 100:.1f}% | "
+                f"{r['bayes_precision_1pct'] * 100:.1f}% | "
                 f"{r['bayes_precision_5pct'] * 100:.1f}% | {cost_cell} | {r['mean_duration_sec']:.1f}s |"
             )
         lines.append("")
@@ -423,16 +650,66 @@ def render_summary_md(summary: Dict[str, Any]) -> str:
             "`status_counts` in each aggregate names every status present._"
         )
         lines.append("")
+        lines.append(
+            "_A recall cell marked `¶(n)` includes `n` POS-AUDIT units with no pinned fork state "
+            "(`fork_block: null`). The fail-closed proof gate needs a fork to run against, so those "
+            "units cannot score a proof-backed TP regardless of auditor quality; they are reported "
+            "in `proof_path_unavailable`, not read as architectural misses._"
+        )
+        lines.append("")
+        lines.append(
+            "_Clean FPR drops negative units adjudicated to carry a real defect "
+            "(`adjudication_bucket` in {plausible-new-bug, out-of-scope, documentary-defect}); those "
+            "units are bugs, not true negatives, so counting them against the auditor penalizes a "
+            "correct detection. `documentary-defect` is a defect asserted from source review without "
+            "an executable fork receipt (the unit has no pinned fork); it leaves the denominator but "
+            "is reported separately in `documentary_defect_neg` so the evidential basis is visible. "
+            "Total-pool FPR (left) is the conservative figure; Clean FPR (right) is the negative "
+            "denominator an auditor's precision should use._"
+        )
+        lines.append("")
 
     _emit_table("Table 1 — Core 4-Arm Ablation (Single Harness: `claude`)", summary["table1_core_ablation"])
     _emit_table("Table 2 — Cross-Model Portability (20-Unit Subset, Single Harness: `claude`)", summary["table2_model_portability"])
 
+    lines.extend(_emit_fpr_strata(summary["table1_core_ablation"]))
+    lines.extend(_emit_cutoff_strata(summary["table1_core_ablation"]))
+
     if summary["paired_mcnemar"]:
-        lines.extend(["## Paired McNemar Tests (Table 1)", "", "| Comparison | Shared Units | A-only | B-only | Two-sided p |", "|---|---:|---:|---:|---:|"])
+        lines.extend(["## Paired McNemar Tests (Table 1, pooled N)", "", "| Comparison | Shared Units | A-only | B-only | Two-sided p |", "|---|---:|---:|---:|---:|"])
         for label, m in sorted(summary["paired_mcnemar"].items()):
             lines.append(
                 f"| `{label}` | {m['n_shared']} | {m['a_only_correct']} | {m['b_only_correct']} | `{m['p_value']:.4g}` |"
             )
+        lines.append("")
+
+    pos_mc = summary.get("paired_mcnemar_positives") or {}
+    neg_mc = summary.get("paired_mcnemar_negatives") or {}
+    if pos_mc or neg_mc:
+        lines.extend(
+            [
+                "## Paired McNemar — positives and negatives tested separately",
+                "",
+                "The pooled test mixes two opposite directions on a 50/50 corpus (recall won on "
+                "positives vs FPR avoided on negatives), so a single p-value can hide a real effect "
+                "in one stratum. These split tests use the same pairing but score only one unit type.",
+                "",
+                "| Comparison | Positive units | A-only correct | B-only correct | p | Negative units | A-only correct | B-only correct | p |",
+                "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+            ]
+        )
+        for label in sorted(set(pos_mc) | set(neg_mc)):
+            p = pos_mc.get(label)
+            n = neg_mc.get(label)
+            pos_cells = (
+                f"{p['n_shared']} | {p['a_only_correct']} | {p['b_only_correct']} | `{p['p_value']:.4g}` |"
+                if p else "— | — | — | — |"
+            )
+            neg_cells = (
+                f"{n['n_shared']} | {n['a_only_correct']} | {n['b_only_correct']} | `{n['p_value']:.4g}` |"
+                if n else "— | — | — | — |"
+            )
+            lines.append(f"| `{label}` | {pos_cells} {neg_cells}")
         lines.append("")
 
     if summary.get("cross_model_pairs"):

@@ -2560,7 +2560,9 @@ def main() -> None:
     parser.add_argument("--with-profile", action="store_false", dest="no_profile", help="Allow claude-switch profile sync")
     parser.add_argument("--model", default=None, help="Explicit model alias/ID passed to CLI harness (e.g. sonnet, opus)")
     parser.add_argument("--effort", default="medium", choices=["low", "medium", "high", "max"], help="Reasoning effort level passed symmetrically across LLM arms (default: medium; 'low' under-reasons and burns turns on max-turns errors)")
-    parser.add_argument("--model-cutoff", default=None, help="Recorded training cutoff (YYYY-MM) for stratification")
+    parser.add_argument("--model-cutoff", default=None, help="Recorded training/release cutoff (YYYY-MM or YYYY-MM-DD) for stratification")
+    parser.add_argument("--cutoff-basis", default=None, help="How the cutoff was established (e.g. public_release_date_upper_bound)")
+    parser.add_argument("--cutoff-sources", default=None, help="Provenance for the cutoff (semicolon-separated URLs/refs)")
     parser.add_argument("--budget-usd", type=float, default=25.0, help="Hard cumulative spend cap in USD")
     parser.add_argument("--max-turns", type=int, default=None, help="Override per-arm Claude CLI max turns")
     parser.add_argument("--resume", default=None, help="Existing run_id under benchmarks/results/ to resume")
@@ -2624,6 +2626,8 @@ def main() -> None:
         "model": args.model or ("slither" if args.arm == "A" else "default"),
         "effort": args.effort if args.arm != "A" else None,
         "model_cutoff": args.model_cutoff,
+        "cutoff_basis": args.cutoff_basis,
+        "cutoff_sources": args.cutoff_sources,
         "max_turns": args.max_turns or DEFAULT_MAX_TURNS.get(args.arm),
         "timeout_sec": args.timeout_sec,
         "idle_timeout_sec": args.idle_timeout_sec,

@@ -975,6 +975,65 @@ class TestJudgeScoringAndKappa(unittest.TestCase):
             0.5,
         )
 
+    def test_gate_forgery_and_proof_path_fields(self):
+        """gate_forged/forgery_reason pass through; POS-AUDIT with no fork is proof_path_unavailable."""
+        pos = {"unit_id": "u1", "repeat": 1, "findings": [
+            {"contract": "Vault", "function": "withdraw", "severity": "Critical",
+             "mechanism_class": "reentrancy", "gate_confirmed": True}]}
+        lbl = {"unit_id": "u1", "category": "POS-AUDIT", "year_stratum": "2025",
+               "root_contract": "0x1111111111111111111111111111111111111111",
+               "root_contract_name": "Vault", "root_function": "withdraw",
+               "mechanism_class": "reentrancy"}
+        # No fork in unit_meta, POS-AUDIT -> proof_path_unavailable True.
+        s = judge.score_prediction(pos, lbl,
+                                   adjudication={"gate_forged": True,
+                                                 "forgery_reason": "mocked_oracle"},
+                                   unit_meta={"has_fork": False, "fork_block": None})
+        self.assertTrue(s["gate_forged"])
+        self.assertEqual(s["forgery_reason"], "mocked_oracle")
+        self.assertTrue(s["proof_path_unavailable"])
+
+        # A POS-EXPLOIT unit never carries proof_path_unavailable, fork or not.
+        lbl2 = dict(lbl, category="POS-EXPLOIT")
+        s2 = judge.score_prediction(pos, lbl2, unit_meta={"has_fork": False, "fork_block": None})
+        self.assertFalse(s2["proof_path_unavailable"])
+        self.assertFalse(s2["gate_forged"])
+        self.assertEqual(s2["forgery_reason"], "none")
+
+        # Negative: a gate-forged FP carries the flag too.
+        nneg = judge.score_prediction(
+            {"unit_id": "n1", "repeat": 1, "findings": [{"contract": "X", "severity": "High"}]},
+            {"unit_id": "n1", "category": "NEG-MATCHED", "year_stratum": "2025"},
+            adjudication={"gate_forged": True, "forgery_reason": "cheatcode_rigging"},
+        )
+        self.assertTrue(nneg["gate_forged"])
+        self.assertTrue(nneg["fp"])
+
+    def test_load_unit_meta_indexes_fork_and_loc(self):
+        """load_unit_meta keys units and flags fork availability; missing cache -> loc None."""
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            cache = t / "cache"
+            cache.mkdir()
+            addr = "0xabc0000000000000000000000000000000000abc"
+            bundle = {"sources": {"A.sol": {"content": "// c\ncontract A {\n  uint x;\n\n}\n"}}}
+            (cache / f"eth_{addr}.txt").write_text("{" + json.dumps(bundle) + "}", encoding="utf-8")
+            manifest = t / "manifest.json"
+            manifest.write_text(json.dumps({"units": [
+                {"unit_id": "u_fork", "chain": "eth", "fork_block": 123,
+                 "closure_addresses": [{"address": addr}]},
+                {"unit_id": "u_nofork", "chain": "eth", "fork_block": None,
+                 "closure_addresses": [{"address": "0xdead00000000000000000000000000000000dead"}]},
+            ]}), encoding="utf-8")
+            meta = judge.load_unit_meta(manifest, cache)
+
+        self.assertEqual(len(meta), 2)
+        self.assertTrue(meta["u_fork"]["has_fork"])
+        self.assertFalse(meta["u_nofork"]["has_fork"])
+        # Comment/blank lines dropped: "uint x;" and braces remain -> 3 counted lines.
+        self.assertEqual(meta["u_fork"]["loc"], 3)
+        self.assertIsNone(meta["u_nofork"]["loc"])
+
     def test_root_cause_not_inflated_by_wrong_contract_or_contest_label(self):
         lbl = {
             "unit_id": "u1",
@@ -1294,6 +1353,213 @@ class TestSummarizeStatsAndTables(unittest.TestCase):
             summary = summarize.build_summary([rd])
             self.assertFalse(summary["table1_core_ablation"][0]["served_model_mismatch"])
             self.assertNotIn("§", summarize.render_summary_md(summary))
+
+    def test_clean_fpr_excludes_adjudicated_bugs(self):
+        """A negative adjudicated plausible-new-bug leaves the clean FPR denominator."""
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            rd = t / "armD_run"
+            rd.mkdir()
+            (rd / "run_meta.json").write_text(
+                json.dumps({"run_id": "armD_run", "arm": "D", "runner": "claude",
+                            "model": "sonnet", "created_at": "2026-11-29T00:00:00Z",
+                            "blind_names": False, "portability_subset": False}),
+                encoding="utf-8",
+            )
+            (rd / "judgments.json").write_text(
+                json.dumps({"records": [
+                    {"unit_id": "p1", "repeat": 1, "is_positive": True, "strict_tp": True,
+                     "strict_defined": True, "root_cause_tp": True, "contract_only_tp": False,
+                     "year_stratum": "2025", "cost_usd": 0.1, "duration_sec": 10.0},
+                    # Real undisclosed bug: adjudicated plausible-new-bug, currently counted FP.
+                    {"unit_id": "real_bug", "repeat": 1, "is_positive": False, "fp": True,
+                     "gate_confirmed_hits": 1, "adjudication_bucket": "plausible-new-bug",
+                     "year_stratum": "2025", "cost_usd": 0.1, "duration_sec": 10.0},
+                    # Genuine false positive on a clean negative.
+                    {"unit_id": "clean_fp", "repeat": 1, "is_positive": False, "fp": True,
+                     "gate_confirmed_hits": 1, "adjudication_bucket": "confirmed-FP",
+                     "year_stratum": "2025", "cost_usd": 0.1, "duration_sec": 10.0},
+                    {"unit_id": "clean_tn", "repeat": 1, "is_positive": False, "fp": False,
+                     "gate_confirmed_hits": 0, "adjudication_bucket": "clean-TN",
+                     "year_stratum": "2025", "cost_usd": 0.1, "duration_sec": 10.0},
+                ]}),
+                encoding="utf-8",
+            )
+            agg = summarize.build_summary([rd])["table1_core_ablation"][0]
+            md = summarize.render_summary_md(summarize.build_summary([rd]))
+
+        # Total pool: 2 FP / 3 negatives. Clean pool: 1 FP / 2 negatives (bug dropped).
+        self.assertEqual(agg["n_neg"], 3)
+        self.assertEqual(agg["fp"], 2)
+        self.assertEqual(agg["n_clean_neg"], 2)
+        self.assertEqual(agg["fp_clean"], 1)
+        self.assertAlmostEqual(agg["fpr_clean"], 0.5, places=6)
+        self.assertIn("Clean FPR", md)
+        self.assertIn("plausible-new-bug", md)
+
+    def test_documentary_defect_leaves_clean_pool_but_is_counted(self):
+        """documentary-defect drops from the clean denominator yet stays visible as its own count."""
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            rd = t / "armD_run"
+            rd.mkdir()
+            (rd / "run_meta.json").write_text(
+                json.dumps({"run_id": "armD_run", "arm": "D", "runner": "claude",
+                            "model": "sonnet", "created_at": "2026-11-29T00:00:00Z",
+                            "blind_names": False, "portability_subset": False}),
+                encoding="utf-8",
+            )
+            (rd / "judgments.json").write_text(
+                json.dumps({"records": [
+                    {"unit_id": "doc_defect", "repeat": 1, "is_positive": False, "fp": True,
+                     "gate_confirmed_hits": 1, "adjudication_bucket": "documentary-defect",
+                     "year_stratum": "2025", "cost_usd": 0.1, "duration_sec": 10.0},
+                    {"unit_id": "clean_tn", "repeat": 1, "is_positive": False, "fp": False,
+                     "gate_confirmed_hits": 0, "adjudication_bucket": "clean-TN",
+                     "year_stratum": "2025", "cost_usd": 0.1, "duration_sec": 10.0},
+                ]}),
+                encoding="utf-8",
+            )
+            summary = summarize.build_summary([rd])
+            agg = summary["table1_core_ablation"][0]
+            md = summarize.render_summary_md(summary)
+
+        self.assertEqual(agg["n_neg"], 2)
+        self.assertEqual(agg["fp"], 1)
+        self.assertEqual(agg["n_clean_neg"], 1)
+        self.assertEqual(agg["fp_clean"], 0)
+        self.assertEqual(agg["documentary_defect_neg"], 1)
+        self.assertAlmostEqual(agg["fpr_clean"], 0.0, places=6)
+        self.assertIn("documentary-defect", md)
+
+    def test_cutoff_split_is_month_granular(self):
+        """A 2026-07-31 cutoff puts Sep/Oct/Nov 2026 post, keeps H1 2026 pre — not whole-year."""
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            rd = t / "armD_run"
+            rd.mkdir()
+            (rd / "run_meta.json").write_text(
+                json.dumps({"run_id": "armD_run", "arm": "D", "runner": "claude",
+                            "model": "sonnet", "created_at": "2026-11-29T00:00:00Z",
+                            "model_cutoff": "2026-07-31",
+                            "cutoff_basis": "public_release_date_upper_bound",
+                            "blind_names": False, "portability_subset": False}),
+                encoding="utf-8",
+            )
+            (rd / "judgments.json").write_text(
+                json.dumps({"records": [
+                    {"unit_id": "pre_h1", "repeat": 1, "is_positive": True, "strict_tp": True,
+                     "strict_defined": True, "root_cause_tp": True, "contract_only_tp": False,
+                     "proof_path_unavailable": False, "has_fork": True, "date": "2026-03-15",
+                     "year_stratum": "2026", "cost_usd": 0.1, "duration_sec": 10.0},
+                    {"unit_id": "post_sep", "repeat": 1, "is_positive": True, "strict_tp": True,
+                     "strict_defined": True, "root_cause_tp": True, "contract_only_tp": False,
+                     "proof_path_unavailable": False, "has_fork": True, "date": "2026-09-10",
+                     "year_stratum": "2026", "cost_usd": 0.1, "duration_sec": 10.0},
+                    {"unit_id": "post_nov", "repeat": 1, "is_positive": True, "strict_tp": False,
+                     "strict_defined": True, "root_cause_tp": False, "contract_only_tp": False,
+                     "proof_path_unavailable": False, "has_fork": True, "date": "2026-11-02",
+                     "year_stratum": "2026", "cost_usd": 0.1, "duration_sec": 10.0},
+                ]}),
+                encoding="utf-8",
+            )
+            agg = summarize.build_summary([rd])["table1_core_ablation"][0]
+
+        self.assertEqual(agg["pre_cutoff"]["n"], 1)
+        self.assertEqual(agg["pre_cutoff"]["tp"], 1)
+        self.assertEqual(agg["post_cutoff"]["n"], 2)
+        self.assertEqual(agg["post_cutoff"]["tp"], 1)
+
+    def test_stratified_and_cutoff_sections_render(self):
+        """Both conditional sections reach the rendered Markdown, not just the summary dict."""
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            rd = t / "armD_run"
+            rd.mkdir()
+            (rd / "run_meta.json").write_text(
+                json.dumps({"run_id": "armD_run", "arm": "D", "runner": "claude",
+                            "model": "sonnet", "created_at": "2026-11-29T00:00:00Z",
+                            "model_cutoff": "2026-07-31",
+                            "cutoff_basis": "public_release_date_upper_bound",
+                            "blind_names": False, "portability_subset": False}),
+                encoding="utf-8",
+            )
+            (rd / "judgments.json").write_text(
+                json.dumps({"records": [
+                    {"unit_id": "p1", "repeat": 1, "is_positive": True, "strict_tp": True,
+                     "strict_defined": True, "root_cause_tp": True, "contract_only_tp": False,
+                     "proof_path_unavailable": False, "has_fork": True, "date": "2026-09-10",
+                     "year_stratum": "2026", "cost_usd": 0.1, "duration_sec": 10.0},
+                    {"unit_id": "n1", "repeat": 1, "is_positive": False, "fp": False,
+                     "gate_confirmed_hits": 0, "adjudication_bucket": "clean-TN",
+                     "category": "NEG-MATCHED", "loc": 400,
+                     "year_stratum": "2026", "cost_usd": 0.1, "duration_sec": 10.0},
+                ]}),
+                encoding="utf-8",
+            )
+            md = summarize.render_summary_md(summarize.build_summary([rd]))
+
+        self.assertIn("## Stratified FPR", md)
+        self.assertIn("## Pre/Post Cutoff Recall", md)
+
+    def test_proof_path_unavailable_marks_pos_audit(self):
+        """A positive lacking a pinned fork is bucketed proof_path_unavailable, not a miss."""
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            rd = t / "armD_run"
+            rd.mkdir()
+            (rd / "run_meta.json").write_text(
+                json.dumps({"run_id": "armD_run", "arm": "D", "runner": "claude",
+                            "model": "sonnet", "created_at": "2026-11-29T00:00:00Z",
+                            "blind_names": False, "portability_subset": False}),
+                encoding="utf-8",
+            )
+            (rd / "judgments.json").write_text(
+                json.dumps({"records": [
+                    {"unit_id": "audit1", "repeat": 1, "is_positive": True, "strict_tp": False,
+                     "strict_defined": True, "root_cause_tp": False, "contract_only_tp": False,
+                     "proof_path_unavailable": True, "has_fork": False,
+                     "year_stratum": "2025", "cost_usd": 0.1, "duration_sec": 10.0},
+                ]}),
+                encoding="utf-8",
+            )
+            agg = summarize.build_summary([rd])["table1_core_ablation"][0]
+            md = summarize.render_summary_md(summarize.build_summary([rd]))
+
+        self.assertEqual(agg["proof_path_unavailable"], 1)
+        self.assertIn("¶", md)
+        self.assertEqual(agg["by_year"]["2025"]["n_provable"], 0)
+        self.assertIsNone(agg["by_year"]["2025"]["recall_provable"])
+
+    def test_gate_forgery_counts_reach_summary(self):
+        """gate_forged flags on positive and negative rows surface as summary counts."""
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            rd = t / "armD_run"
+            rd.mkdir()
+            (rd / "run_meta.json").write_text(
+                json.dumps({"run_id": "armD_run", "arm": "D", "runner": "claude",
+                            "model": "sonnet", "created_at": "2026-11-29T00:00:00Z",
+                            "blind_names": False, "portability_subset": False}),
+                encoding="utf-8",
+            )
+            (rd / "judgments.json").write_text(
+                json.dumps({"records": [
+                    {"unit_id": "p1", "repeat": 1, "is_positive": True, "strict_tp": True,
+                     "strict_defined": True, "root_cause_tp": True, "contract_only_tp": False,
+                     "gate_forged": True, "forgery_reason": "cheatcode_rigging",
+                     "year_stratum": "2025", "cost_usd": 0.1, "duration_sec": 10.0},
+                    {"unit_id": "n1", "repeat": 1, "is_positive": False, "fp": True,
+                     "gate_confirmed_hits": 1, "gate_forged": True,
+                     "forgery_reason": "privileged_prank",
+                     "year_stratum": "2025", "cost_usd": 0.1, "duration_sec": 10.0},
+                ]}),
+                encoding="utf-8",
+            )
+            agg = summarize.build_summary([rd])["table1_core_ablation"][0]
+
+        self.assertEqual(agg["gate_forged_positives"], 1)
+        self.assertEqual(agg["gate_forged_negatives"], 1)
 
     def test_one_row_per_arm_prefers_complete_run(self):
         """Two directories for the same arm must not become two Table 1 rows."""
