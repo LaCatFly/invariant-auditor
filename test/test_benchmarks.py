@@ -2306,6 +2306,125 @@ class TestNegForkPins(unittest.TestCase):
             self.assertEqual(r["chain"], "bsc", r["unit_id"])
 
 
+class TestWorkspaceReset(unittest.TestCase):
+    """A fresh unit must never inherit a previous run's PoC.
+
+    Cached workspaces are materialized additively. A stale `test/PoC.t.sol` from an earlier
+    run survived into a new Arm D run, and the agent ran it and cited its test names as a
+    gate receipt for its own analysis. The published 2026-12-01 run has three such units.
+    """
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.cache = Path(self.tmp.name)
+        (self.cache / "etherscan_raw").mkdir(parents=True, exist_ok=True)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _unit(self):
+        return {
+            "unit_id": "unit-x",
+            "chain": "eth",
+            "source": {"kind": "etherscan"},
+            "closure_addresses": [],
+        }
+
+    def test_stale_test_dir_is_removed_before_a_fresh_arm_d_unit(self):
+        ws = self.cache / "workspaces" / "unit-x__D"
+        (ws / "test").mkdir(parents=True)
+        (ws / "test" / "PoC.t.sol").write_text("// stale\n", encoding="utf-8")
+        (ws / "out").mkdir()
+        (ws / "out" / "PoC.t.sol").write_text("// stale\n", encoding="utf-8")
+        (ws / "cache").mkdir()
+        (ws / "cache" / "x").write_text("stale", encoding="utf-8")
+
+        run_eval.prepare_unit_workspace(self._unit(), self.cache, arm="D")
+
+        self.assertFalse((ws / "test" / "PoC.t.sol").exists(), "stale PoC survived")
+        self.assertTrue((ws / "test").is_dir(), "fresh test/ must exist for the agent")
+        self.assertFalse((ws / "out").exists(), "stale build output survived")
+        self.assertFalse((ws / "cache").exists(), "stale foundry cache survived")
+
+
+class TestForkPinPlumbing(unittest.TestCase):
+    """Guards the --fork-pins path from selection through subprocess env.
+
+    The pins must reach the agent (in-memory merge into target_manifest.json) and the judge
+    (has_fork becomes true) without ever editing the frozen manifest.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.pins_path = ROOT_DIR / "benchmarks" / "neg_fork_pins.json"
+        cls.pins = json.loads(cls.pins_path.read_text(encoding="utf-8"))["units"]
+
+    def test_apply_fork_pins_merges_block_into_unpinned_negative(self):
+        uid, pin = next(iter(self.pins.items()))
+        units = [{"unit_id": uid, "category": "NEG-MATCHED", "fork_block": None}]
+        merged = run_eval.apply_fork_pins(units, self.pins_path)
+        self.assertEqual(merged[0]["fork_block"], pin["block"])
+        self.assertEqual(merged[0]["fork_pin_temporal_match"], pin["temporal_match"])
+        # The input unit must not be mutated: the manifest-derived dict is shared downstream.
+        self.assertIsNone(units[0]["fork_block"])
+
+    def test_apply_fork_pins_never_overrides_an_existing_fork_block(self):
+        uid = next(iter(self.pins))
+        units = [{"unit_id": uid, "category": "NEG-MATCHED", "fork_block": 123}]
+        merged = run_eval.apply_fork_pins(units, self.pins_path)
+        self.assertEqual(merged[0]["fork_block"], 123)
+
+    def test_apply_fork_pins_is_a_noop_without_a_sidecar(self):
+        units = [{"unit_id": "matched-morpho-blue-eth", "fork_block": None}]
+        self.assertEqual(run_eval.apply_fork_pins(units, None), units)
+
+    def test_missing_sidecar_path_fails_loud(self):
+        with self.assertRaises(SystemExit):
+            run_eval.apply_fork_pins([{"unit_id": "x"}], ROOT_DIR / "benchmarks" / "nope.json")
+
+    def test_judge_sees_has_fork_true_for_pinned_negatives(self):
+        meta = judge.load_unit_meta(
+            ROOT_DIR / "benchmarks" / "tier2_manifest.json", None, self.pins_path
+        )
+        for uid, pin in self.pins.items():
+            self.assertTrue(meta[uid]["has_fork"], uid)
+            self.assertEqual(meta[uid]["fork_block"], pin["block"], uid)
+            self.assertEqual(meta[uid]["fork_pin_source"], "pin_sidecar", uid)
+            self.assertEqual(meta[uid]["fork_pin_temporal_match"], pin["temporal_match"], uid)
+
+    def test_judge_still_reports_no_fork_for_pos_audit(self):
+        meta = judge.load_unit_meta(
+            ROOT_DIR / "benchmarks" / "tier2_manifest.json", None, self.pins_path
+        )
+        manifest = json.loads((ROOT_DIR / "benchmarks" / "tier2_manifest.json").read_text(encoding="utf-8"))
+        for u in manifest["units"]:
+            if u["category"] == "POS-AUDIT":
+                self.assertFalse(meta[u["unit_id"]]["has_fork"], u["unit_id"])
+
+    def test_judge_without_sidecar_leaves_negatives_unforked(self):
+        meta = judge.load_unit_meta(ROOT_DIR / "benchmarks" / "tier2_manifest.json", None, None)
+        for uid in self.pins:
+            self.assertFalse(meta[uid]["has_fork"], uid)
+
+    def test_secret_url_redaction_keeps_host_and_blanks_key(self):
+        key = "a" * 32
+        text = f"RPC=https://eth-mainnet.g.alchemy.com/v2/{key} failed"
+        out = run_eval._sanitize_paths(text)
+        self.assertIn("eth-mainnet.g.alchemy.com", out)
+        self.assertNotIn(key, out)
+        self.assertIn("<REDACTED>", out)
+
+    def test_secret_url_redaction_leaves_short_paths_alone(self):
+        text = "see https://arb1.arbitrum.io/rpc for docs"
+        self.assertEqual(run_eval._sanitize_paths(text), text)
+
+    def test_alchemy_chain_rpc_never_returns_a_bare_key(self):
+        rpc = run_eval._alchemy_chain_rpc()
+        for env_key, url in rpc.items():
+            self.assertTrue(url.startswith("https://"), env_key)
+            self.assertIn(".g.alchemy.com/v2/", url, env_key)
+
+
 class TestProgressLogger(unittest.TestCase):
     def test_progress_logger_suppresses_repetition_and_highlights_important_events(self):
         logger = run_eval._ProgressLogger("D", verbose=False, milestone_every=5)

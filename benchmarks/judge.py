@@ -87,27 +87,50 @@ def estimate_solidity_loc(unit: Dict[str, Any], cache_dir: Optional[Path]) -> Op
     return None
 
 
+def load_fork_pins(pins_path: Optional[Path]) -> Dict[str, Dict[str, Any]]:
+    """Read the negative-unit fork-pin sidecar: unit_id -> {block, chain, ...}."""
+    if pins_path is None or not Path(pins_path).is_file():
+        return {}
+    data = json.loads(Path(pins_path).read_text(encoding="utf-8"))
+    return data.get("units") or {}
+
+
 def load_unit_meta(
-    manifest_path: Optional[Path], cache_dir: Optional[Path] = None
+    manifest_path: Optional[Path],
+    cache_dir: Optional[Path] = None,
+    pins_path: Optional[Path] = None,
 ) -> Dict[str, Dict[str, Any]]:
     """Index manifest units by id for fork availability and Solidity LOC.
 
     A POS-AUDIT unit has no pinned fork state (`fork_block is None`), which is why its
     root-cause recall is structurally zero: the fail-closed gate needs a fork to run against.
     LOC is best-effort from the local source cache; a missing cache yields None, never 0.
+
+    Negatives get their fork block from the pin sidecar, never from the manifest: the manifest
+    is the frozen record of the run that produced the predictions, and flipping `fork_block`
+    there would silently rewrite `has_fork` for a run that predates the pins.
     """
     if manifest_path is None or not Path(manifest_path).is_file():
         return {}
     data = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
     units = data.get("units") if isinstance(data, dict) else data
+    pins = load_fork_pins(pins_path)
     meta: Dict[str, Dict[str, Any]] = {}
     for unit in units or []:
         uid = unit.get("unit_id")
         if not uid:
             continue
+        fork_block = unit.get("fork_block")
+        pin = pins.get(uid)
+        if fork_block is None and pin and pin.get("block"):
+            fork_block = pin["block"]
         meta[uid] = {
-            "fork_block": unit.get("fork_block"),
-            "has_fork": unit.get("fork_block") is not None,
+            "fork_block": fork_block,
+            "has_fork": fork_block is not None,
+            "fork_pin_source": "pin_sidecar" if (unit.get("fork_block") is None and pin) else (
+                "manifest" if fork_block is not None else None
+            ),
+            "fork_pin_temporal_match": pin.get("temporal_match") if pin else None,
             "loc": estimate_solidity_loc(unit, cache_dir),
             # Disclosure/incident date drives the month-granular pre/post-cutoff split.
             "date": unit.get("date"),
@@ -503,6 +526,8 @@ def main() -> None:
     parser.add_argument("--adjudications", default=None, help="Optional JSON mapping unit_id -> adjudication dict")
     parser.add_argument("--manifest", default="benchmarks/tier2_manifest.json",
                         help="Manifest for fork availability (proof-path) and per-unit LOC")
+    parser.add_argument("--fork-pins", default=None,
+                        help="Fork-pin sidecar for negative units (benchmarks/neg_fork_pins.json)")
     parser.add_argument("--cache-dir", default="benchmarks/.cache/etherscan_raw",
                         help="Cached Etherscan source bundles for LOC computation")
     parser.add_argument("--output", default=None, help="Output judgments.json (defaults inside --results-dir)")
@@ -519,7 +544,10 @@ def main() -> None:
 
     manifest_path = (REPO_ROOT / args.manifest) if not Path(args.manifest).is_absolute() else Path(args.manifest)
     cache_dir = (REPO_ROOT / args.cache_dir) if not Path(args.cache_dir).is_absolute() else Path(args.cache_dir)
-    unit_meta = load_unit_meta(manifest_path, cache_dir)
+    pins_path = None
+    if args.fork_pins:
+        pins_path = (REPO_ROOT / args.fork_pins) if not Path(args.fork_pins).is_absolute() else Path(args.fork_pins)
+    unit_meta = load_unit_meta(manifest_path, cache_dir, pins_path)
 
     summary, md = judge_results_dir(res_dir, lbl_dir, adjs, unit_meta=unit_meta)
     out_json = Path(args.output) if args.output else (res_dir / "judgments.json")

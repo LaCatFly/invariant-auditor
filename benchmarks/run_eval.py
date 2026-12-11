@@ -32,12 +32,33 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 
+_SECRET_URL_RE = re.compile(r"https?://[^\s\"'<>]*")
+
+
+def _redact_secret_urls(text: str) -> str:
+    """Redact API keys inside URLs before persisting model output.
+
+    A pinned-fork run hands the agent an RPC URL in its environment. If the model echoes it in
+    evidence, the key would land in a committed prediction file. Keep the host, blank the key.
+    """
+    def _one(m: "re.Match[str]") -> str:
+        url = m.group(0)
+        parts = url.split("/")
+        # Alchemy/Infura-style keys are the last path segment and are long, opaque tokens.
+        if len(parts) >= 5 and len(parts[-1]) >= 20:
+            return "/".join(parts[:-1] + ["<REDACTED>"])
+        return url
+
+    return _SECRET_URL_RE.sub(_one, text)
+
+
 def _sanitize_paths(text: str) -> str:
-    """Redact machine-local filesystem paths before persisting any benchmark output."""
+    """Redact machine-local filesystem paths and secret-bearing URLs before persisting any benchmark output."""
     if not text:
         return ""
     out = text.replace(str(REPO_ROOT), "<REPO_ROOT>").replace(str(Path.home()), "<HOME>")
-    return re.sub(r"/(Users|home)/[a-zA-Z0-9_.-]+", "<HOME>", out)
+    out = re.sub(r"/(Users|home)/[a-zA-Z0-9_.-]+", "<HOME>", out)
+    return _redact_secret_urls(out)
 
 
 def _sanitize_findings(findings: Any) -> List[Dict[str, Any]]:
@@ -1253,6 +1274,13 @@ def prepare_unit_workspace(
     # - Populate minimal foundry.toml + test/ + forge-std symlink on Arm D for local fork PoCs.
     foundry_toml = ws_dir / "foundry.toml"
     if arm == "D":
+        # A prior run's PoC.t.sol must never survive into a fresh unit: the agent would `forge
+        # test` it, see a green receipt for someone else's exploit, and claim it as its own.
+        # `out/` and `cache/` are build products of that PoC and go with it.
+        for stale_dir in ("test", "out", "cache"):
+            d = ws_dir / stale_dir
+            if d.is_dir():
+                shutil.rmtree(d, ignore_errors=True)
         (ws_dir / "test").mkdir(exist_ok=True)
         if not foundry_toml.exists():
             foundry_toml.write_text(
@@ -2362,6 +2390,9 @@ def run_llm_arm(
         max_turns=max_turns,
     )
     t0 = time.monotonic()
+    # Arm D's fork PoC needs a reachable archive endpoint. Give it every chain we can reach so
+    # the agent never invents one; the workspace CLAUDE.md names the block, this names the URL.
+    child_env = _arm_d_child_env() if arm == "D" else None
     proc = subprocess.Popen(
         cmd,
         cwd=str(ws_dir),
@@ -2370,6 +2401,7 @@ def run_llm_arm(
         stderr=subprocess.PIPE,
         text=True,
         bufsize=1,
+        env=child_env,
     )
     debug_lines: Optional[List[Dict[str, Any]]] = [] if debug_events_path else None
     events, stream_usage, exit_reason = _iter_stream_events(
@@ -2377,8 +2409,11 @@ def run_llm_arm(
     )
     if debug_events_path and debug_lines is not None:
         try:
+            # With a pinned-fork run the agent's environment holds a live RPC key, and tool
+            # output echoes it. Redact before persisting, since .events.jsonl is not gitignored.
             debug_events_path.write_text(
-                "\n".join(json.dumps(e) for e in debug_lines) + "\n", encoding="utf-8"
+                _sanitize_paths("\n".join(json.dumps(e) for e in debug_lines)) + "\n",
+                encoding="utf-8",
             )
         except OSError:
             pass
@@ -2669,6 +2704,76 @@ class _ProgressLogger:
         return self._flush_streak_lines()
 
 
+def load_fork_pins(pins_path: Path) -> Dict[str, Dict[str, Any]]:
+    data = json.loads(pins_path.read_text(encoding="utf-8"))
+    return data.get("units") or {}
+
+
+def apply_fork_pins(units: List[Dict[str, Any]], pins_path: Optional[Path]) -> List[Dict[str, Any]]:
+    """Merge negative-unit fork pins into each unit's `fork_block`, in memory only.
+
+    The manifest is the frozen record of the run that produced the predictions. A pin lives
+    in a sidecar because setting `fork_block` on the manifest would silently flip `has_fork`
+    for a run that predates the pins. Pins are applied here, at selection time, so the
+    workspace's `target_manifest.json` is the only place the agent sees one.
+    """
+    if pins_path is None:
+        return units
+    if not pins_path.is_file():
+        raise SystemExit(f"--fork-pins: no such file: {pins_path}")
+    pins = load_fork_pins(pins_path)
+    out: List[Dict[str, Any]] = []
+    for unit in units:
+        pin = pins.get(unit.get("unit_id"))
+        if pin and pin.get("block") is not None and unit.get("fork_block") is None:
+            merged = dict(unit)
+            merged["fork_block"] = pin["block"]
+            merged["fork_pin_basis"] = pin.get("pin_basis")
+            merged["fork_pin_temporal_match"] = pin.get("temporal_match")
+            out.append(merged)
+        else:
+            out.append(unit)
+    return out
+
+
+def _arm_d_child_env() -> Dict[str, str]:
+    """Environment for an Arm D subprocess: OURS plus reachable per-chain archive RPCs."""
+    env = dict(os.environ)
+    env.update(_alchemy_chain_rpc())
+    env.setdefault("FOUNDRY_DISABLE_NIGHTLY_WARNING", "1")
+    return env
+
+
+def _alchemy_chain_rpc() -> Dict[str, str]:
+    """Derive per-chain archive RPC URLs from the Alchemy key in `RPC_URL`.
+
+    Arm D needs a reachable archive endpoint to `createSelectFork` against. Without one the
+    agent invents endpoints (observed: `--fork-url bsc`, `https://eth.drpc.org`). Only the
+    key is derived; the value never reaches stdout or a persisted artifact.
+    """
+    try:
+        sys.path.insert(0, str(REPO_ROOT / "scripts" / "intel"))
+        from env_loader import parse_dotenv_file  # type: ignore
+
+        values = parse_dotenv_file(REPO_ROOT / ".env")
+    except Exception:
+        return {}
+    base = values.get("RPC_URL") or os.environ.get("RPC_URL") or ""
+    m = re.match(r"https?://[^/]*(?:alchemy|infura)[^/]*/[^/]*/+([A-Za-z0-9_-]{16,})", base)
+    if not m:
+        return {}
+    key = m.group(1)
+    out: Dict[str, str] = {}
+    for chain, host in (
+        ("eth", "eth-mainnet"),
+        ("arbitrum", "arb-mainnet"),
+        ("base", "base-mainnet"),
+    ):
+        env_key = "RPC_URL" if chain == "eth" else f"{chain.upper()}_RPC_URL"
+        out[env_key] = f"https://{host}.g.alchemy.com/v2/{key}"
+    return out
+
+
 def resolve_workers(arm: str, workers: Optional[int]) -> int:
     """Arm A may compile in parallel; LLM arms share one proxy and must serialize (Step 6)."""
     if workers is None:
@@ -2704,6 +2809,10 @@ def select_units(args: argparse.Namespace) -> List[Dict[str, Any]]:
             raise SystemExit(f"unknown unit_id(s) for tier {args.tier}: {', '.join(sorted(missing))}")
     if args.max_units is not None:
         units = units[: args.max_units]
+    pins_arg = getattr(args, "fork_pins", None)
+    if pins_arg:
+        pins_path = (REPO_ROOT / pins_arg) if not Path(pins_arg).is_absolute() else Path(pins_arg)
+        units = apply_fork_pins(units, pins_path)
     return units
 
 
@@ -2730,6 +2839,8 @@ def main() -> None:
     parser.add_argument("--max-units", type=int, default=None, help="Optional unit cap")
     parser.add_argument("--unit-id", action="append", default=None, metavar="UNIT_ID",
                         help="Restrict to this unit_id (repeatable); applied after tier/pilot selection")
+    parser.add_argument("--fork-pins", default=None,
+                        help="Merge this fork-pin sidecar's block into unit['fork_block'] for negatives")
     parser.add_argument("--dry-run", action="store_true", help="Materialize workspaces without executing paid LLM calls")
     parser.add_argument("--workers", type=int, default=None, help="Concurrent workers; default 2 for Arm A, 1 for LLM arms so they never contend for one proxy")
     parser.add_argument(
@@ -2806,6 +2917,27 @@ def main() -> None:
         "prompt_sha256": hashlib.sha256(ARM_PROMPTS.get(args.arm, "armA").encode()).hexdigest()[:16],
         "unit_count": len(units),
         "unit_ids": [u["unit_id"] for u in units],
+        "fork_pins_sidecar": args.fork_pins,
+        "fork_pins_sha256": (
+            hashlib.sha256(
+                ((REPO_ROOT / args.fork_pins) if not Path(args.fork_pins).is_absolute() else Path(args.fork_pins)).read_bytes()
+            ).hexdigest()[:16]
+            if args.fork_pins
+            else None
+        ),
+        # A pinned negative proves the gate is *checked*, not that it was passed. Record which
+        # pins are contemporaneous with the audit date so a post-deployment pin is never read
+        # as evidence of the state that existed when the protocol was audited.
+        "fork_pins_applied": [
+            {
+                "unit_id": u["unit_id"],
+                "fork_block": u["fork_block"],
+                "pin_basis": u.get("fork_pin_basis"),
+                "temporal_match": u.get("fork_pin_temporal_match"),
+            }
+            for u in units
+            if u.get("fork_pin_basis")
+        ],
     }
     (results_dir / "run_meta.json").write_text(json.dumps(run_meta, indent=2) + "\n", encoding="utf-8")
 
