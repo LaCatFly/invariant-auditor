@@ -29,7 +29,7 @@ Items 1–2 are code (PR #4). Items 3–4 are the remaining work.
 |---|---|---|
 | 2024+ corpus (526 raw → 468 eligible POS-EXPLOIT, 61 negatives) | `benchmarks/corpus.json`, `FUNNEL.md` | funnel committed, 3 year strata |
 | Tier 2 120-unit manifest (45 POS-EXPLOIT, 15 POS-AUDIT, 60 NEG) | `benchmarks/tier2_manifest.json` | 10 pilot, 20 portability |
-| Four-arm runner with watchdog + stream-json | `benchmarks/run_eval.py` | 24 unit tests |
+| Four-arm runner with watchdog + stream-json | `benchmarks/run_eval.py` | 73 unit tests |
 | Root-cause judge + Cohen's kappa + 20% spot-check queue | `benchmarks/judge.py` | scored pilot_armA |
 | Statistical summarizer (Wilson CI, McNemar, Bayes precision) | `benchmarks/summarize.py` | zero-drift `--verify` |
 | Correct cost accounting (served-model rates, envelope usage) | `run_eval.py`, `recost.py` | 8 records $4.11 → $0.25 |
