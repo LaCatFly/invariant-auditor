@@ -206,9 +206,9 @@ timeouts from the pre-fix runner.
       than an undisclosed bug); `confirmed-FP` — `lagoon-arbitrum`, backed by
       `benchmarks/pocs/` and `gate_basis: executable-fork-free-poc`. `documentary-defect` units
       leave the clean-FPR denominator but are counted in `documentary_defect_neg` (4 on Arm D), so
-      the pool shrinks visibly instead of silently. **Still pending:** all four
-      `documentary-defect` verdicts carry `approved_by: pending-user-confirmation`; only
-      `lagoon-arbitrum` is `poc-verified`. Current scored effect is Arm D total FPR 1/60 and clean
+      the pool shrinks visibly instead of silently. **Approved 2026-12-12:** all four
+      `documentary-defect` verdicts carry `approved_by: user`; `lagoon-arbitrum` is
+      `poc-verified`. Current scored effect is Arm D total FPR 1/60 and clean
       FPR 1/54 (1.9%) — the earlier `5/60 → 0/60, 0/53` figures are void.
 - [x] **Arm D was single-backend; an earlier "8 units on a different model" claim was wrong.**
       The 8 contaminated units re-run on 2026-12-11 were reported by `_route_facts` as
