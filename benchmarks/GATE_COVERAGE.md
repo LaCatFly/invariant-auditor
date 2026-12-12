@@ -21,12 +21,16 @@ From `summary_full120.json` → `table1_core_ablation[].gate_coverage`:
 | | Arm A | Arm D |
 |---|---:|---:|
 | Positives with pinned fork | 45 / 60 | 45 / 60 |
-| Negatives with pinned fork | 0 / 60 | **34 / 60** |
-| Negatives temporally matched to audit date | 0 | **23** |
+| Negatives with pinned fork | 0 / 60 | **40 / 60** |
+| Negatives temporally matched to listing date | 0 | **24** |
 | Negatives carrying `gate_confirmed_hits > 0` | 0 | **6** |
-| …of those, fork-backed | 0 | **3** |
+| …of those, fork-backed | 0 | **4** |
 
-By category (positive side): POS-EXPLOIT **45 / 45** pinned, POS-AUDIT **0 / 15**. Fork pins
+By category (positive side): POS-EXPLOIT **45 / 45** pinned, POS-AUDIT **0 / 15**. The POS-AUDIT
+zero is structural, not an omission: all 15 are `github_repo` units with `contract_count: 0` and
+no closure addresses, so there is no deployed target and a fork is undefined for them (one,
+`initia-cosmos`, is not even EVM). POS-AUDIT recall therefore carries no gate evidence by
+construction, and the paper should say so rather than presenting it as unpinned coverage. Fork pins
 enter through `benchmarks/neg_fork_pins.json` via `judge.py --fork-pins`; `fork_pin_source` on
 each record says whether the block came from the manifest or the pin sidecar.
 
@@ -35,27 +39,28 @@ each record says whether the block came from the manifest or the pin sidecar.
 1. **Positive-side gate claim is fully backed.** All 45 POS-EXPLOIT units carry a manifest fork
    block, so every proof-backed TP on those units was produced against real chain state.
 
-2. **POS-AUDIT recall is not gate evidence.** 0/15 POS-AUDIT units have a fork. Their 15
-   `proof_path_unavailable` units score no proof-backed TP by construction. POS-AUDIT recall
-   says nothing about the gate either way.
+2. **POS-AUDIT recall is not gate evidence.** 0/15 POS-AUDIT units have a fork — structurally, as
+   above. Their 15 `proof_path_unavailable` units score no proof-backed TP by construction.
+   POS-AUDIT recall says nothing about the gate either way.
 
-3. **Negative-side gate claim is replay-checked where possible, and nothing survived.** 34 of 60
-   negatives have a pinned block (23 of them live at their audit date). The 6 negatives claiming a
-   gate-confirmed hit split 3 fork-backed / 3 unpinned:
+3. **Negative-side gate claim is replay-checked where possible, and nothing survived.** 40 of 60
+   negatives have a pinned block (24 of them live at their listing date). The 6 negatives claiming
+   a gate-confirmed hit split 4 fork-backed / 2 unpinned:
 
-   | unit | hits | has_fork |
-   |---|---:|---|
-   | `matched-dl-accountable-arbitrum` | 1 | True |
-   | `matched-dl-brickken-base` | 1 | True |
-   | `matched-dl-lagoon-arbitrum` | 1 | True |
-   | `c4-twin-2025-01-bakerfi-mitigation` | 1 | False |
-   | `c4-twin-2025-03-thorwallet-mitigation` | 2 | False |
-   | `matched-dl-bitway-earn-bsc` | 3 | False |
+   | unit | hits | has_fork | temporal | replayed |
+   |---|---:|---|---|---|
+   | `matched-dl-accountable-arbitrum` | 1 | True | False | retracted |
+   | `matched-dl-brickken-base` | 1 | True | False | retracted |
+   | `matched-dl-lagoon-arbitrum` | 1 | True | False | retracted |
+   | `matched-dl-bitway-earn-bsc` | 3 | True | **True** | not yet |
+   | `c4-twin-2025-01-bakerfi-mitigation` | 1 | False | — | — |
+   | `c4-twin-2025-03-thorwallet-mitigation` | 2 | False | — | — |
 
-   The 3 unpinned ones remain the auditor's self-report. The 3 fork-backed ones were the only
-   negative-side gate hits a reviewer could replay, and all 3 **were replayed on 2026-12-12 and
-   all 3 gate claims were retracted** (`$0.38`; `GATE_REPLAY.md`). No negative-side gate hit now
-   survives replay.
+   The 2 unpinned ones (both NEG-TWIN, so they ship no deployed target) remain the auditor's
+   self-report. Three of the four fork-backed ones **were replayed on 2026-12-12 and all 3 gate
+   claims were retracted** (`$0.38`; `GATE_REPLAY.md`). `matched-dl-bitway-earn-bsc` carries the
+   largest single block — 3 of the 9 negative-side hits — at the only contemporaneous pin in the
+   group, and is the last negative-side gate claim a reviewer could replay.
 
 ## The one negative chased to ground
 
@@ -126,9 +131,16 @@ All 40 NEG-MATCHED units are pinned. Two constraints surfaced and both are refle
    (often a proxy or later deployment) did not exist then. Those are pinned at first deployment
    with `pin_basis: "first_deployment"` and `temporal_match: false`; they cannot support a
    contemporaneous claim. Deploy dates run from +6 days (aerodrome-slipstream-base) to +400 days
-   (reservoir-protocol-arbitrum) after the audit date, so for the far end the manifest address may
-   not even be the audited code. **This is a dataset defect in the manifest's designated contract,
-   not a pin defect** — no RPC can pin a block whose state never held the contract.
+   (reservoir-protocol-arbitrum) after the manifest date. **The root cause is the manifest's
+   `date` field, not the designated contract: for NEG-MATCHED units that date is DefiLlama's
+   `listedAt` timestamp, not an audit date.** Verified against `api.llama.fi/protocol/<slug>` on
+   three of the four far-end units — `listedAt` matches the manifest `date` to the day for
+   aave-v4 (2026-03-30), iaero-protocol (2025-11-24) and reservoir-protocol (2024-11-11). A
+   protocol can be listed on DefiLlama before the contract it is tracked by is deployed, so
+   "deployed after the audit date" mislabels the cause. No manifest correction is available or
+   needed: the closure addresses are the right contracts, and no RPC can pin a block whose state
+   did not yet hold them. Read the temporal column as "pinned at or before DefiLlama's listing
+   date", and do not describe a first_deployment pin as evidence about the audited state.
 2. **Transport failures masquerade as misses.** The first pass left 6 BSC units unresolved on a
    reported "403". That was a **User-Agent block**, not a capability gap: `blastapi` returns 403 to
    a bare `urllib` request and 200 to any browser UA, and `api.zan.top/bsc-mainnet` needs no UA at

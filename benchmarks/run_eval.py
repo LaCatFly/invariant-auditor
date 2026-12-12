@@ -2780,8 +2780,15 @@ def _arm_d_child_env() -> Dict[str, str]:
     """Environment for an Arm D subprocess: OURS plus reachable per-chain archive RPCs."""
     env = dict(os.environ)
     env.update(_alchemy_chain_rpc())
+    env.setdefault("BSC_RPC_URL", BSC_ARCHIVE_RPC)
     env.setdefault("FOUNDRY_DISABLE_NIGHTLY_WARNING", "1")
     return env
+
+
+# Alchemy carries no BSC, and the BSC endpoints that do carry deep archive state are picky:
+# blastapi answers 403 to anything without a browser User-Agent, which forge does not send.
+# zan serves the same depth with no UA at all, so it is the only safe default here.
+BSC_ARCHIVE_RPC = "https://api.zan.top/bsc-mainnet"
 
 
 def _alchemy_chain_rpc() -> Dict[str, str]:
