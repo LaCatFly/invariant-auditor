@@ -220,7 +220,7 @@ timeouts from the pre-fix runner.
       the transport breaker never tripped). **Superseded by `tier2_armD_20261211_spliced/`**:
       8 units had inherited a prior run's `test/` directory, so their PoC receipts were not
       their own; re-run clean after the `prepare_unit_workspace` purge fix (`875e3f3`), 8/8
-      complete at $16.65. Scored **28/60 root-cause recall, 1/60 FPR (1.8% clean FPR)**. A vs D
+      complete at $16.65. Scored **28/60 root-cause recall, 1/60 FPR (1.9% clean FPR)**. A vs D
       at N=120 in README Table 3 (`benchmarks/results/summary_full120.{json,md,tex}`). Arms B
       and C remain at the 10-unit pilot.
 - [x] **Table 2 portability** — 20-unit subset run on `z-ai/glm-5.3-flash` (Arm B) and Slither
