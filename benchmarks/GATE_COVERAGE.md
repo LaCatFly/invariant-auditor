@@ -52,15 +52,17 @@ each record says whether the block came from the manifest or the pin sidecar.
    | `matched-dl-accountable-arbitrum` | 1 | True | False | retracted |
    | `matched-dl-brickken-base` | 1 | True | False | retracted |
    | `matched-dl-lagoon-arbitrum` | 1 | True | False | retracted |
-   | `matched-dl-bitway-earn-bsc` | 3 | True | **True** | not yet |
+   | `matched-dl-bitway-earn-bsc` | 3 | True | **True** | retracted |
    | `c4-twin-2025-01-bakerfi-mitigation` | 1 | False | — | — |
    | `c4-twin-2025-03-thorwallet-mitigation` | 2 | False | — | — |
 
    The 2 unpinned ones (both NEG-TWIN, so they ship no deployed target) remain the auditor's
-   self-report. Three of the four fork-backed ones **were replayed on 2026-12-12 and all 3 gate
-   claims were retracted** (`$0.38`; `GATE_REPLAY.md`). `matched-dl-bitway-earn-bsc` carries the
-   largest single block — 3 of the 9 negative-side hits — at the only contemporaneous pin in the
-   group, and is the last negative-side gate claim a reviewer could replay.
+   self-report. All four fork-backed ones **were replayed on 2026-12-12 and every gate claim was
+   retracted** (`$1.65` total; `GATE_REPLAY.md`). `matched-dl-bitway-earn-bsc` held the largest
+   single block — 3 of the 9 negative-side hits — at the only contemporaneous pin in the group;
+   its retraction is therefore the one that does not depend on a first-deployment pin artifact.
+   Its PoC still stubs the settlement dependency, so what failed to reproduce is the `forge test`
+   receipt, not the documented source defect.
 
 ## The one negative chased to ground
 
@@ -101,21 +103,21 @@ It reframes the contribution, honestly:
 
 - **Reported (done, free).** The Gate-coverage section in `summary_full120.md` now emits this
   table from the aggregates, so the claim cannot drift from the data. No new runs.
-- **Replayed (done, $0.38).** The 3 fork-backed gate-hit negatives were re-run against their pins
-  on 2026-12-12 (`tier2_armD_20261212_063032`, `GATE_REPLAY.md`). All 3 gate claims were retracted,
-  so the 3 fork-backed units (3 of the 9 hits) are now falsified against real state; the other
-  3 units (6 hits) have no pin and remain unpinned self-reports. Cost was $0.38, not the ~$5 estimate, because these are small
-  closures rather than a large audited repo.
+- **Replayed (done, $1.65).** All 4 fork-backed gate-hit negatives were re-run against their pins
+  on 2026-12-12 (`tier2_armD_20261212_063032` + `tier2_armD_20261212_105837`, `GATE_REPLAY.md`).
+  Every gate claim was retracted, so the 4 fork-backed units (6 of the 9 hits) are now falsified
+  against real state; the remaining 2 units (3 hits, both NEG-TWIN) have no pin and remain
+  unpinned self-reports.
 - **Full 24-unit temporal-pin sweep (~$41–90).** Turns negative FPR into a gate-checked number
   across the temporally-matched subset. Only worth it if the claim needs to be causal on the
   whole negative side; the coverage row would still read `24/60`.
 
 ## Non-claims
 
-- This does **not** say Arm D's findings are fabricated. Its 9 gate hits on negatives may be
-  genuine defects (lagoon's was, as a latent bug on non-live params). The point is only that 3 of
-  the 6 units were replayable and all 3 failed to reproduce at pinned state; the other 3 have no
-  pin.
+- This does **not** say Arm D's findings are fabricated. Several were genuine source defects
+  (lagoon's is real but dormant on non-live params; bitway's replay PoC still stubs settlement).
+  The point is only that 4 of the 6 units were replayable and all 4 failed to reproduce their
+  `forge test` receipt at pinned state; the other 2 ship no deployed target.
 - This does **not** invalidate the positive-side gate. 45/45 POS-EXPLOIT positives are
   fork-pinned.
 - The lagoon PoC is a one-off harness, not a corpus unit fix. It lives at
@@ -151,12 +153,12 @@ All 40 NEG-MATCHED units are pinned. Two constraints surfaced and both are refle
 Result: **40/40 resolved, 24 temporal, 16 post-deployment only, 0 unresolved.**
 
 Per-chain archive RPC that works: Alchemy (`eth`/`arbitrum`/`base`) from `.env` `RPC_URL`; BSC
-uses `https://api.zan.top/bsc-mainnet` (primary) and `https://bsc-mainnet.public.blastapi.io`
-(fallback, needs a browser UA). `bsc-dataseed.binance.org` returns "missing trie node"; several
-public mirrors return "header not found" for deep blocks.
-
-Replayable target now includes `matched-dl-bitway-earn-bsc`, the only gate-hit negative with a
-**temporal** pin (3 of the 9 negative-side gate hits, vs 1 each for the three already replayed).
+uses `https://bsc-mainnet.public.blastapi.io`. `api.zan.top` serves `eth_getCode` and
+`eth_getStorageAt` at depth but rejects `eth_call` for anonymous callers
+(`-32012 Method "eth_call" is not available for unregistered accounts`), which strands forge on
+every fork read — that is what failed the first two bitway attempts, and why pinning with zan
+succeeded while the audit run then stalled. `bsc-dataseed.binance.org` returns "missing trie
+node"; several public mirrors return "header not found" for deep blocks.
 
 The sidecar is deliberately **not** folded into manifest `fork_block`: doing so would flip
 `has_fork` on a run that predates the pins. A guard test enforces this.

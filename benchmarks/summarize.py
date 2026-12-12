@@ -612,8 +612,10 @@ def _emit_cutoff_strata(rows: List[Dict[str, Any]]) -> List[str]:
     return out
 
 
-def _gate_replay_coverage() -> Tuple[Optional[str], Optional[str], Dict[str, str], Set[str]]:
-    """(run_id, date, unit_id -> replay_bucket, replayed_unit_ids) for the gate replay.
+def _gate_replay_coverage() -> Tuple[
+    Optional[str], Optional[str], Dict[str, str], Set[str], List[str]
+]:
+    """(run_id, date, unit_id -> replay_bucket, replayed_unit_ids, run_ids) for the gate replay.
 
     The `replayed_unit_ids` set is what separates "replayed and survived the replay" from "never
     replayed". Without it, a unit that is fork-backed but outside the replay is silently counted
@@ -621,14 +623,21 @@ def _gate_replay_coverage() -> Tuple[Optional[str], Optional[str], Dict[str, str
     """
     path = REPO_ROOT / "benchmarks" / "gate_replay.json"
     if not path.is_file():
-        return None, None, {}, set()
+        return None, None, {}, set(), []
     replay = json.loads(path.read_text(encoding="utf-8"))
     units = replay.get("units", [])
+    # A replay can grow past its first run; each unit records the run that retracted it, and
+    # the top-level `replay_runs` lists them all. Falling back to `replay_run` keeps the older
+    # single-run sidecar readable.
+    runs = replay.get("replay_runs") or (
+        [replay["replay_run"]] if replay.get("replay_run") else []
+    )
     return (
         replay.get("replay_run"),
         replay.get("replayed_on"),
         {u["unit_id"]: u.get("replay_bucket", "") for u in units if u.get("gate_claim_retracted")},
         {u["unit_id"] for u in units},
+        runs,
     )
 
 
@@ -662,7 +671,7 @@ def _emit_gate_coverage(rows: List[Dict[str, Any]]) -> List[str]:
     # A replay can retract a fork-backed gate hit: the pinned state no longer reproduces it. The
     # counts below come from the published judgments, so without this the summary would keep
     # asserting a gate claim that a later run refuted.
-    replay_run, replay_date, retracted, replayed_ids = _gate_replay_coverage()
+    replay_run, replay_date, retracted, replayed_ids, _runs = _gate_replay_coverage()
     out = [
         "## Gate coverage — what the fail-closed gate could be checked against",
         "",
@@ -727,8 +736,10 @@ def _emit_gate_coverage(rows: List[Dict[str, Any]]) -> List[str]:
             )
             out.append("")
     if any(r["gate_coverage"]["gate_hit_neg_fork_backed"] for r in have):
+        runs = _gate_replay_coverage()[4]
+        run_note = f"`{replay_run}`" if len(runs) <= 1 else " + ".join(f"`{r}`" for r in sorted(runs))
         out.append(
-            f"_Replay `{replay_run}` ({replay_date}) could not reproduce these hits on the pinned "
+            f"_Replay {run_note} ({replay_date}) could not reproduce these hits on the pinned "
             f"state; see [`GATE_REPLAY.md`](GATE_REPLAY.md) for each unit's outcome._"
         )
         out.append("")

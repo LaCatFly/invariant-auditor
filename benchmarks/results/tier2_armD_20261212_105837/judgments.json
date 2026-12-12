@@ -1,0 +1,71 @@
+{
+  "results_dir": "tier2_armD_20261212_105837",
+  "total_scored": 1,
+  "status_counts": {
+    "ok": 1
+  },
+  "positives_scored": 0,
+  "negatives_scored": 1,
+  "strict_tp": 0,
+  "strict_scorable": 0,
+  "root_cause_tp": 0,
+  "function_matched_any_contract": 0,
+  "contract_only_tp": 0,
+  "false_negatives": 0,
+  "proof_path_unavailable": 0,
+  "fp": 0,
+  "fp_gate_confirmed": 0,
+  "fp_unconfirmed": 0,
+  "adjudication_buckets": {
+    "documentary-defect": 1
+  },
+  "gate_forged_positives": 0,
+  "gate_forged_fps": 0,
+  "gate_forged_total": 0,
+  "hindsight_excluded_total": 0,
+  "cohens_kappa": null,
+  "kappa_n": 0,
+  "disagreements_count": 0,
+  "spotcheck_queue_20pct": [
+    "matched-dl-bitway-earn-bsc"
+  ],
+  "records": [
+    {
+      "unit_id": "matched-dl-bitway-earn-bsc",
+      "repeat": 1,
+      "prediction_status": "ok",
+      "category": "NEG-MATCHED",
+      "year_stratum": "2026",
+      "is_positive": false,
+      "strict_tp": false,
+      "strict_defined": false,
+      "root_cause_tp": false,
+      "function_matched_any_contract": false,
+      "contract_only_tp": false,
+      "false_negative": false,
+      "fp": false,
+      "adjudication_bucket": "documentary-defect",
+      "proof_path_unavailable": false,
+      "gate_forged": false,
+      "forgery_reason": "none",
+      "crit_high_count": 0,
+      "unconfirmed_count": 4,
+      "gate_confirmed_hits": 0,
+      "hindsight_excluded": 0,
+      "function_unlabeled": false,
+      "loc": 1552,
+      "fork_block": 85996875,
+      "has_fork": true,
+      "fork_pin_source": "pin_sidecar",
+      "fork_pin_temporal_match": true,
+      "date": "2026-03-12",
+      "cost_usd": 1.274131,
+      "cost_reported_usd": 2.123551,
+      "cost_basis": "estimated_at_served_model_rates",
+      "cost_usage_source": "result_envelope",
+      "duration_sec": 900.1,
+      "served_model": "xiaomi/mimo-v2.6-pro",
+      "declared_model": "default"
+    }
+  ]
+}

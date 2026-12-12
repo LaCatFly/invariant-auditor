@@ -2785,10 +2785,13 @@ def _arm_d_child_env() -> Dict[str, str]:
     return env
 
 
-# Alchemy carries no BSC, and the BSC endpoints that do carry deep archive state are picky:
-# blastapi answers 403 to anything without a browser User-Agent, which forge does not send.
-# zan serves the same depth with no UA at all, so it is the only safe default here.
-BSC_ARCHIVE_RPC = "https://api.zan.top/bsc-mainnet"
+# Alchemy carries no BSC, so Arm D needs its own endpoint. zan looks attractive (no UA needed,
+# serves eth_getCode/eth_getStorageAt at depth) but blocks eth_call outright for anonymous
+# callers: {"code":-32012,"message":"Method \"eth_call\" is not available for unregistered
+# accounts"}. forge issues eth_call on every fork read, so a zan default strands the agent --
+# that is what killed the first two bitway runs. blastapi serves eth_call and forks cleanly at
+# block 85996875 in ~1.5s; its 403-on-bare-UA is avoidable because cast_reth/forge send a UA.
+BSC_ARCHIVE_RPC = "https://bsc-mainnet.public.blastapi.io"
 
 
 def _alchemy_chain_rpc() -> Dict[str, str]:

@@ -1,0 +1,90 @@
+{
+  "unit_id": "matched-dl-bitway-earn-bsc",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "default",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "Vault",
+      "function": "cancelClaim",
+      "severity": "Medium",
+      "mechanism_class": "reward-accounting-detriment",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "cancelClaim drops pending accrual on remaining principal (user loss, not extractable profit)",
+      "evidence": "Vault.sol:317 sets lastRewardUpdateTime = block.timestamp before _updateRewardState, so accrual since the user's prior interaction on remaining stakedAmount is silently dropped and donated to the pool exchange rate. Negative control testNC2_CancelClaimCycle_YieldsNoProfit PASSES (forge test --match-contract PoCTest: 8 passed) proving the request->warp->cancel cycle yields claimableAfter <= claimableBefore \u2014 a loss path, never PROFIT_EXTRACTION. Cannot reach Critical/High under the fail-closed gate.",
+      "gate_note": "Not a candidate for the 4 proof classes: no attacker netProfit > 0, no solvency break (global totalRewards invariant holds), no liveness freeze."
+    },
+    {
+      "contract": "Vault",
+      "function": "emergencyWithdraw/setCustodian/transferToCustodian",
+      "severity": "Informational",
+      "mechanism_class": "privileged-control",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "proof_class_note": "path exists but is role-gated and by-design",
+      "gate_confirmed": false,
+      "title": "Zero-delay DEFAULT_ADMIN_ROLE blast radius (emergency sweep, custodian redirect) is trusted-admin design",
+      "evidence": "Vault.sol:567 emergencyWithdraw sweeps full token balance to arbitrary receiver; Vault.sol:551 transferToCustodian (BOT_ROLE) moves funds at any time; both zero-delay. testNC6_EmergencyWithdraw_RequiresAdmin PASSES (expectRevert for unprivileged caller). Source is byte-identical to the on-chain verified bundle (benchmarks/.cache/etherscan_raw/bsc_0x5c4a6903732532eeb3ae0803e062d8ae25d52bd1.txt) \u2014 live-deployed AccessControl trust model, not an injected deviation. Reported as design surface, not a vulnerability."
+    },
+    {
+      "contract": "Vault",
+      "function": "transferOrTransferFrom",
+      "severity": "Informational",
+      "mechanism_class": "static-analysis-false-positive",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "Slither High 'arbitrary from/to' cleared: allowance enforced for third-party LP moves",
+      "evidence": "Slither high:transferToCustodian (arbitrary-send) and transferOrTransferFrom from/to are FPs: Vault.sol:519 requires allowance(from, msg.sender) >= amount before transferFrom when msg.sender != from, and the self path spends only msg.sender's own LP. testNC1_TransferOrTransferFrom_RevertsWithoutAllowance PASSES (expectRevert 'allowance'; victim LP and accounting untouched)."
+    },
+    {
+      "contract": "Vault",
+      "function": "requestClaim/flashWithdrawWithPenalty",
+      "severity": "Informational",
+      "mechanism_class": "rounding-dust",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "sharesToBurn cap and _assetsInfoUpdate percent rounding can leave wei-level LP/accounting dust",
+      "evidence": "Vault.sol:272/400 cap sharesToBurn at lpBalance (burn all LP when stakedAmount == 0); Vault.sol:540 percent math rounds down. Dust can desync LP vs AssetsInfo by wei amounts. testNC4_NoOverExtraction_VsEntitlement and testNC5_LPTransfer_ConservesClaimable PASS \u2014 no extraction beyond principal + formula entitlement (flash exit strictly penalized). No Critical/High impact demonstrated."
+    }
+  ],
+  "cost_usd": 1.274131,
+  "cost_reported_usd": 2.123551,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 900.1,
+  "num_turns": 22,
+  "input_tokens": 106633,
+  "output_tokens": 44226,
+  "cache_read_input_tokens": 969472,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 106633,
+    "output_tokens": 44226,
+    "cache_read_input_tokens": 969472,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "xiaomi/mimo-v2.6-pro",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.129411
+  },
+  "route": {
+    "served_model": "xiaomi/mimo-v2.6-pro",
+    "served_model_source": "proxy_request_log",
+    "reported_model": "claude-opus-4-8",
+    "canonical_model": "claude-opus-4-8",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null,
+    "session_id": "853b5a01-7a4e-433c-9f50-e42e86a2c246"
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2026"
+}
