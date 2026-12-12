@@ -1482,6 +1482,20 @@ class TestSummarizeStatsAndTables(unittest.TestCase):
         self.assertIn("Gate coverage", md)
         self.assertIn("gate-asserted, not gate-verified", md)
         self.assertIn("POS-AUDIT 0/1", md)
+        # The unit is fork-backed but is not one the replay re-ran, so its hit still stands.
+        # Counting every replay row against every arm would report a fabricated 0 here.
+        self.assertEqual(agg["gate_coverage"]["gate_hit_neg_fork_backed_ids"], ["n_backed"])
+        self.assertIn("| 1 |", md)
+
+    def test_survives_replay_cell_is_na_when_nothing_was_fork_backed(self):
+        """No fork-backed hit means no claim to retract; `0` there reads as checked-and-failed."""
+        self.assertEqual(summarize._survives_cell(0, 0), "n/a")
+        self.assertEqual(summarize._survives_cell(0, 3), "n/a")
+
+    def test_survives_replay_cell_subtracts_only_that_arms_retractions(self):
+        self.assertEqual(summarize._survives_cell(3, 3), "0")
+        self.assertEqual(summarize._survives_cell(3, 1), "2")
+        self.assertEqual(summarize._survives_cell(2, 0), "2")
 
     def test_gate_coverage_section_absent_without_fork_data(self):
         """No legacy run should sprout a coverage section that reads as zero coverage."""

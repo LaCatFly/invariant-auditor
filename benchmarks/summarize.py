@@ -178,9 +178,11 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
     fork_neg = sum(1 for r in neg if r.get("has_fork"))
     fork_temporal_neg = sum(1 for r in neg if r.get("fork_pin_temporal_match"))
     gate_hit_neg = sum(1 for r in neg if r.get("gate_confirmed_hits", 0) > 0)
-    gate_hit_neg_fork_backed = sum(
-        1 for r in neg if r.get("gate_confirmed_hits", 0) > 0 and r.get("has_fork")
+    gate_hit_neg_fork_backed_ids = sorted(
+        r["unit_id"] for r in neg
+        if r.get("gate_confirmed_hits", 0) > 0 and r.get("has_fork")
     )
+    gate_hit_neg_fork_backed = len(gate_hit_neg_fork_backed_ids)
 
     rec = tp / n_strict if n_strict else 0.0
     rc_rec = rc_tp / n_pos if n_pos else 0.0
@@ -326,6 +328,7 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
             "fork_temporal_neg": fork_temporal_neg,
             "gate_hit_neg": gate_hit_neg,
             "gate_hit_neg_fork_backed": gate_hit_neg_fork_backed,
+            "gate_hit_neg_fork_backed_ids": gate_hit_neg_fork_backed_ids,
             "fork_pos_by_category": dict(collections.Counter(
                 str(r.get("category") or "unknown") for r in pos if r.get("has_fork")
             )),
@@ -630,6 +633,17 @@ def _gate_replay_retractions() -> Tuple[Optional[str], Optional[str], Dict[str, 
     )
 
 
+def _survives_cell(fork_backed: int, retracted: int) -> str:
+    """Gate hits still standing after replay; `n/a` when no hit was fork-backed at all.
+
+    Zero and not-applicable are different claims. An arm with no fork-backed gate hit never had
+    a claim the replay could test, so writing `0` there reads as "checked, all retracted".
+    """
+    if not fork_backed:
+        return "n/a"
+    return str(fork_backed - retracted)
+
+
 def _emit_gate_coverage(rows: List[Dict[str, Any]]) -> List[str]:
     """Report what the fail-closed gate could actually be checked against, per arm.
 
@@ -655,10 +669,11 @@ def _emit_gate_coverage(rows: List[Dict[str, Any]]) -> List[str]:
     ]
     for r in have:
         g = r["gate_coverage"]
-        # Replay covers the 120-unit corpus, not every table in this summary. An arm with no
-        # fork-backed gate hit cannot have had one retracted, so the note stays out of its row.
-        arm_retracted = len(retracted) if g["gate_hit_neg_fork_backed"] else 0
-        survives = g["gate_hit_neg_fork_backed"] - min(arm_retracted, g["gate_hit_neg_fork_backed"])
+        # Only a hit this arm actually produced, on a unit the replay actually re-ran, can be
+        # retracted. Counting every replay row against every arm would understate an arm whose
+        # fork-backed hits lie outside the replay's unit set.
+        arm_retracted = len(set(g.get("gate_hit_neg_fork_backed_ids") or ()) & set(retracted))
+        survives = _survives_cell(g["gate_hit_neg_fork_backed"], arm_retracted)
         out.append(
             f"| Arm {r['arm']} | {g['fork_pos']} / {g['n_pos']} | {g['fork_neg']} / {g['n_neg']} | "
             f"{g['fork_temporal_neg']} | {g['gate_hit_neg']} | {g['gate_hit_neg_fork_backed']} | "
@@ -668,6 +683,7 @@ def _emit_gate_coverage(rows: List[Dict[str, Any]]) -> List[str]:
     for r in have:
         g = r["gate_coverage"]
         unpinned = g["gate_hit_neg"] - g["gate_hit_neg_fork_backed"]
+        arm_retracted = len(set(g.get("gate_hit_neg_fork_backed_ids") or ()) & set(retracted))
         if unpinned:
             if g["gate_hit_neg_fork_backed"]:
                 attributable = g["gate_hit_neg"] - unpinned - arm_retracted
@@ -960,8 +976,8 @@ def render_summary_tex(summary: Dict[str, Any]) -> str:
         )
         for r in gc_rows:
             g = r["gate_coverage"]
-            arm_retracted = len(retracted) if g["gate_hit_neg_fork_backed"] else 0
-            survives = g["gate_hit_neg_fork_backed"] - min(arm_retracted, g["gate_hit_neg_fork_backed"])
+            arm_retracted = len(set(g.get("gate_hit_neg_fork_backed_ids") or ()) & set(retracted))
+            survives = _survives_cell(g["gate_hit_neg_fork_backed"], arm_retracted)
             lines.append(
                 f"Arm {r['arm']} & {g['fork_pos']}/{g['n_pos']} & {g['fork_neg']}/{g['n_neg']} & "
                 f"{g['fork_temporal_neg']} & {g['gate_hit_neg']} & {g['gate_hit_neg_fork_backed']} & "

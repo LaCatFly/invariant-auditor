@@ -64,6 +64,7 @@
         "fork_temporal_neg": 23,
         "gate_hit_neg": 0,
         "gate_hit_neg_fork_backed": 0,
+        "gate_hit_neg_fork_backed_ids": [],
         "fork_pos_by_category": {
           "POS-EXPLOIT": 45
         },
@@ -395,6 +396,11 @@
         "fork_temporal_neg": 23,
         "gate_hit_neg": 6,
         "gate_hit_neg_fork_backed": 3,
+        "gate_hit_neg_fork_backed_ids": [
+          "matched-dl-accountable-arbitrum",
+          "matched-dl-brickken-base",
+          "matched-dl-lagoon-arbitrum"
+        ],
         "fork_pos_by_category": {
           "POS-EXPLOIT": 45
         },
@@ -757,6 +763,7 @@
         "fork_temporal_neg": 23,
         "gate_hit_neg": 0,
         "gate_hit_neg_fork_backed": 0,
+        "gate_hit_neg_fork_backed_ids": [],
         "fork_pos_by_category": {
           "POS-EXPLOIT": 45
         },
@@ -1088,6 +1095,11 @@
         "fork_temporal_neg": 23,
         "gate_hit_neg": 6,
         "gate_hit_neg_fork_backed": 3,
+        "gate_hit_neg_fork_backed_ids": [
+          "matched-dl-accountable-arbitrum",
+          "matched-dl-brickken-base",
+          "matched-dl-lagoon-arbitrum"
+        ],
         "fork_pos_by_category": {
           "POS-EXPLOIT": 45
         },

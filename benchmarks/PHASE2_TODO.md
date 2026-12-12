@@ -191,14 +191,24 @@ timeouts from the pre-fix runner.
       `benchmarks/adjudications/verdicts.json` (`approved_by: user`); re-judge moved Arm D FPR
       1/5 → 0/5.
 - [x] **Adjudicate the remaining Arm D FP pool against the fail-closed gate** (Step 2 of the
-      handoff). All 5 unadjudicated FPs (`thorwallet`, `accountable-arbitrum`, `bitway-earn-bsc`,
-      `brickken-base`, `lagoon-arbitrum`) are genuine, previously-undisclosed defects — none is a
-      gate forgery. Recorded as `plausible-new-bug`, `gate_forged: false`, with a claim-level
-      rationale and cached-PoC/source evidence, `approved_by: pending-user-confirmation` for the
-      final sign-off. Result: Arm D total-pool FPR 5/60 → 0/60, clean FPR 0/53; **0 gate forgeries**
-      confirmed across all 120 units. First-pass *documentary* adjudication — each PoC was checked
-      to use only honest cheatcodes (`vm.prank`/`vm.warp`/`vm.sign`/`vm.expectRevert`; mocks are
-      dependency stand-ins, not `vm.deal`/`vm.store`/`vm.mockCall` state rigging).
+      handoff). First pass (2026-12-11) recorded all 5 unadjudicated FPs (`thorwallet`,
+      `accountable-arbitrum`, `bitway-earn-bsc`, `brickken-base`, `lagoon-arbitrum`) as
+      `plausible-new-bug`, `gate_forged: false`, on a documentary source review. **That first pass
+      is superseded** — the final buckets are 4 × `documentary-defect` and 1 × `confirmed-FP`
+      (`lagoon`, via a separate-pin fork PoC), and the FPR effect below no longer holds. See the
+      "Adjudication reclassified" entry further down for the current values.
+- [x] **Adjudication reclassified, and 4 of 5 still await sign-off.** The reclassification
+      (2026-12-11) replaced two of the first-pass buckets. Current state in
+      `benchmarks/adjudications/verdicts.json`: `documentary-defect` — `accountable-arbitrum`,
+      `bitway-earn-bsc`, `brickken-base`, `thorwallet` (the last also flagged
+      `disclosed_unmitigated: true`, since it matches a public Code4rena THORWallet High rather
+      than an undisclosed bug); `confirmed-FP` — `lagoon-arbitrum`, backed by
+      `benchmarks/pocs/` and `gate_basis: executable-fork-free-poc`. `documentary-defect` units
+      leave the clean-FPR denominator but are counted in `documentary_defect_neg` (4 on Arm D), so
+      the pool shrinks visibly instead of silently. **Still pending:** all four
+      `documentary-defect` verdicts carry `approved_by: pending-user-confirmation`; only
+      `lagoon-arbitrum` is `poc-verified`. Current scored effect is Arm D total FPR 1/60 and clean
+      FPR 1/54 (1.9%) — the earlier `5/60 → 0/60, 0/53` figures are void.
 - [x] **Arm D was single-backend; an earlier "8 units on a different model" claim was wrong.**
       The 8 contaminated units re-run on 2026-12-11 were reported by `_route_facts` as
       `claude-sonnet-4-6`, which suggested the proxy re-routed between the Dec-2 base run and the

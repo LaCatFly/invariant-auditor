@@ -61,6 +61,7 @@
         "fork_temporal_neg": 0,
         "gate_hit_neg": 0,
         "gate_hit_neg_fork_backed": 0,
+        "gate_hit_neg_fork_backed_ids": [],
         "fork_pos_by_category": {},
         "pos_by_category": {
           "POS-EXPLOIT": 3,
@@ -226,6 +227,7 @@
         "fork_temporal_neg": 0,
         "gate_hit_neg": 0,
         "gate_hit_neg_fork_backed": 0,
+        "gate_hit_neg_fork_backed_ids": [],
         "fork_pos_by_category": {},
         "pos_by_category": {
           "POS-EXPLOIT": 3,
@@ -390,6 +392,7 @@
         "fork_temporal_neg": 0,
         "gate_hit_neg": 0,
         "gate_hit_neg_fork_backed": 0,
+        "gate_hit_neg_fork_backed_ids": [],
         "fork_pos_by_category": {},
         "pos_by_category": {
           "POS-EXPLOIT": 3,
@@ -554,6 +557,7 @@
         "fork_temporal_neg": 0,
         "gate_hit_neg": 2,
         "gate_hit_neg_fork_backed": 0,
+        "gate_hit_neg_fork_backed_ids": [],
         "fork_pos_by_category": {},
         "pos_by_category": {
           "POS-EXPLOIT": 3,
@@ -720,6 +724,7 @@
         "fork_temporal_neg": 0,
         "gate_hit_neg": 0,
         "gate_hit_neg_fork_backed": 0,
+        "gate_hit_neg_fork_backed_ids": [],
         "fork_pos_by_category": {},
         "pos_by_category": {
           "POS-EXPLOIT": 7,
@@ -896,6 +901,7 @@
         "fork_temporal_neg": 0,
         "gate_hit_neg": 0,
         "gate_hit_neg_fork_backed": 0,
+        "gate_hit_neg_fork_backed_ids": [],
         "fork_pos_by_category": {},
         "pos_by_category": {
           "POS-EXPLOIT": 7,
@@ -1164,6 +1170,7 @@
         "fork_temporal_neg": 0,
         "gate_hit_neg": 0,
         "gate_hit_neg_fork_backed": 0,
+        "gate_hit_neg_fork_backed_ids": [],
         "fork_pos_by_category": {},
         "pos_by_category": {
           "POS-EXPLOIT": 3,
@@ -1329,6 +1336,7 @@
         "fork_temporal_neg": 0,
         "gate_hit_neg": 0,
         "gate_hit_neg_fork_backed": 0,
+        "gate_hit_neg_fork_backed_ids": [],
         "fork_pos_by_category": {},
         "pos_by_category": {
           "POS-EXPLOIT": 3,
@@ -1493,6 +1501,7 @@
         "fork_temporal_neg": 0,
         "gate_hit_neg": 0,
         "gate_hit_neg_fork_backed": 0,
+        "gate_hit_neg_fork_backed_ids": [],
         "fork_pos_by_category": {},
         "pos_by_category": {
           "POS-EXPLOIT": 3,
@@ -1658,6 +1667,7 @@
         "fork_temporal_neg": 0,
         "gate_hit_neg": 0,
         "gate_hit_neg_fork_backed": 0,
+        "gate_hit_neg_fork_backed_ids": [],
         "fork_pos_by_category": {},
         "pos_by_category": {
           "POS-EXPLOIT": 3,
@@ -1801,6 +1811,7 @@
         "fork_temporal_neg": 0,
         "gate_hit_neg": 1,
         "gate_hit_neg_fork_backed": 0,
+        "gate_hit_neg_fork_backed_ids": [],
         "fork_pos_by_category": {},
         "pos_by_category": {
           "POS-EXPLOIT": 3,
@@ -1965,6 +1976,7 @@
         "fork_temporal_neg": 0,
         "gate_hit_neg": 2,
         "gate_hit_neg_fork_backed": 0,
+        "gate_hit_neg_fork_backed_ids": [],
         "fork_pos_by_category": {},
         "pos_by_category": {
           "POS-EXPLOIT": 3,
@@ -2131,6 +2143,7 @@
         "fork_temporal_neg": 0,
         "gate_hit_neg": 0,
         "gate_hit_neg_fork_backed": 0,
+        "gate_hit_neg_fork_backed_ids": [],
         "fork_pos_by_category": {},
         "pos_by_category": {
           "POS-EXPLOIT": 7,
@@ -2305,6 +2318,7 @@
         "fork_temporal_neg": 0,
         "gate_hit_neg": 0,
         "gate_hit_neg_fork_backed": 0,
+        "gate_hit_neg_fork_backed_ids": [],
         "fork_pos_by_category": {},
         "pos_by_category": {
           "POS-EXPLOIT": 7,

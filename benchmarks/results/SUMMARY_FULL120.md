@@ -29,7 +29,7 @@ The gate is only falsifiable where a unit has pinned chain state. Elsewhere a `g
 
 | Arm | Positives with pinned fork | Negatives with pinned fork | Negatives temporally matched | Gate-hit negatives | of those, fork-backed | surviving replay |
 |---|---:|---:|---:|---:|---:|---:|
-| Arm A | 45 / 60 | 34 / 60 | 23 | 0 | 0 | 0 |
+| Arm A | 45 / 60 | 34 / 60 | 23 | 0 | 0 | n/a |
 | Arm D | 45 / 60 | 34 / 60 | 23 | 6 | 3 | 0 |
 
 _**Arm D**: 3 of 6 negatives carrying a gate-confirmed hit have no pinned fork, so that hit is gate-asserted, not gate-verified. Of 3 fork-backed, 3 were retracted on replay. The negative-side gate claim rests on none — replay retracted every fork-backed one._
