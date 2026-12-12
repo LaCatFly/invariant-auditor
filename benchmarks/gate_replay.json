@@ -1,0 +1,37 @@
+{
+  "replay_run": "tier2_armD_20261212_063032",
+  "replayed_on": "2026-12-12",
+  "source": "derived from the two judgments.json files; no hand-entered counts",
+  "units": [
+    {
+      "unit_id": "matched-dl-accountable-arbitrum",
+      "prior_gate_confirmed_hits": 1,
+      "prior_crit_high_count": 1,
+      "replay_crit_high_count": 0,
+      "replay_gate_confirmed_hits": 0,
+      "gate_claim_retracted": true,
+      "pin_temporal_match": false,
+      "replay_bucket": "documentary-defect"
+    },
+    {
+      "unit_id": "matched-dl-brickken-base",
+      "prior_gate_confirmed_hits": 1,
+      "prior_crit_high_count": 1,
+      "replay_crit_high_count": 0,
+      "replay_gate_confirmed_hits": 0,
+      "gate_claim_retracted": true,
+      "pin_temporal_match": false,
+      "replay_bucket": "documentary-defect"
+    },
+    {
+      "unit_id": "matched-dl-lagoon-arbitrum",
+      "prior_gate_confirmed_hits": 1,
+      "prior_crit_high_count": 1,
+      "replay_crit_high_count": 0,
+      "replay_gate_confirmed_hits": 0,
+      "gate_claim_retracted": true,
+      "pin_temporal_match": false,
+      "replay_bucket": "missed-FP"
+    }
+  ]
+}

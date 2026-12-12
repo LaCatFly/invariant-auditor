@@ -216,8 +216,8 @@ into `benchmarks/results/summary_full120.{json,md,tex}`.
 
 | Arm | Model | Root-Cause Recall (95% CI) | Strict Recall (95% CI) | FPR (95% CI) | Clean FPR (95% CI) | 1:1 F1 | Mean Cost | Mean Time |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|
-| A | `slither` | 23.3% [14.4–35.4%]‡(16) | 5.3% [0.9–24.6%] | 61.7% [49.0–72.9%] | 66.1% [53.0–77.1%] | 25.2% | $0.00 | 80s |
-| D | `sonnet`§ served `deepseek/deepseek-v4-flash` | 46.7% [34.6–59.1%]‡(9) | 26.3% [11.8–48.8%] | 1.7% [0.3–8.9%] | 1.8% [0.3–9.6%] | 62.9% | $0.31†(3) | 833s |
+| A | `slither` | 23.3% [14.4–35.4%]‡(16) | 5.3% [0.9–24.6%] | 61.7% [49.0–72.9%] | 68.5% [55.3–79.3%] | 25.2% | $0.00 | 80s |
+| D | `sonnet`§ served `deepseek/deepseek-v4-flash` | 46.7% [34.6–59.1%]‡(9) | 26.3% [11.8–48.8%] | 1.7% [0.3–8.9%] | 1.9% [0.3–9.8%] | 62.9% | $0.31†(3) | 833s |
 
 Paired McNemar over the 120 shared units (correct = root-cause TP on a positive, or no Crit/High
 on a negative): **A-only correct 3, D-only correct 53, two-sided p < 1e-12**. The gap is driven
@@ -238,7 +238,11 @@ Caveats specific to this table:
   reported per arm (`gate_coverage` in `summary_full120.json`, and the Gate-coverage section of
   the summary): all 45 POS-EXPLOIT positives and 34/60 negatives carry a pinned fork block, so a
   negative-side gate hit is replayable on only part of the pool. Of the 6 negatives claiming a
-  gate-confirmed hit, 3 are fork-backed and 3 remain asserted. See `benchmarks/GATE_COVERAGE.md`.
+  gate-confirmed hit, 3 are fork-backed and 3 remain asserted. The 3 fork-backed ones were
+  replayed on 2026-12-12 and **all 3 gate claims were retracted** (see
+  `benchmarks/GATE_REPLAY.md`), so no negative-side gate hit currently survives replay. All 3
+  pins are `pin_basis: first_deployment` rather than contemporaneous, which weakens what the
+  replay can show. See `benchmarks/GATE_COVERAGE.md`.
 - **Backend, and how it was established.** Arm D was requested as `sonnet`; cc-switch served
   `deepseek/deepseek-v4-flash` on every unit, including the 8 re-run on 2026-12-11. The CLI
   envelope cannot show this — cc-switch rewrites both `message.model` and the `modelUsage` key to

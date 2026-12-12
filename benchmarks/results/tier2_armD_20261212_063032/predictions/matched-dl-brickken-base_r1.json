@@ -1,0 +1,88 @@
+{
+  "unit_id": "matched-dl-brickken-base",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "0x816E88407c5eDaa8B471b78f72Bc3EC695984607 (STOFactoryManagedUpgradeable)",
+      "function": "getFees / _chargeFee",
+      "severity": "High",
+      "mechanism_class": "signature-replay",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Offchain-report nonce is signed but never cross-checked against _nonces[signer], so a captured report can be replayed",
+      "evidence": "src/c1/contracts/sto/factory/STOFactoryUpgradeable.sol:269 binds offchainReport.nonce into structHash, but _chargeFee:224 calls _useNonce(signer) purely as an increment and never asserts _nonces[signer] == offchainReport.nonce. Replay only re-charges the same spender (netProfit <= 0 for the attacker), so no PROFIT_EXTRACTION PoC exists under the fail-closed gate. Control test_control_newTokenization_rejects_forged_signature passes \u2014 forged signatures are correctly rejected."
+    },
+    {
+      "contract": "0x816E88407c5eDaa8B471b78f72Bc3EC695984607 (STOFactoryManagedUpgradeable)",
+      "function": "newTokenization",
+      "severity": "Medium",
+      "mechanism_class": "unchecked-external-call",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "newTokenization is callable by any address (no role gate) provided a valid FACTORY_OFFCHAIN_REPORTER signature is presented",
+      "evidence": "STOFactoryManagedUpgradeable.sol:86 newTokenization has only whenNotPaused, no onlyRole. The offchain signer gate lives in _validateOffchainReport. This is intended pay-per-tokenization design (spender pays via _chargeFee); it cannot be turned into a LIVENESS_FREEZE or PROFIT_EXTRACTION PoC without holding the offchain signer key, and the forged-signature control reverts as expected."
+    },
+    {
+      "contract": "0xFf362452D0969F61D8A7fE1eA70A7caA534AEB07 (PriceAndSwapManager)",
+      "function": "getPriceInPaymentToken",
+      "severity": "Low",
+      "mechanism_class": "divide-by-zero",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "twapInterval == 0 causes a division-by-zero revert in the TWAP tick computation",
+      "evidence": "PriceAndSwapManager.sol:219 divides by int56(int256(twapInterval)) with no zero check; line 309 startTime = latestUpdate - twapInterval also underflows. Exploitable only when an escrow's admin-configured twapInterval is 0 (escrow-side config), and the function is view-only, so no fund-extraction path. No PoC produced."
+    },
+    {
+      "contract": "0x278D7bdc2451B0Fa4087A68ce084a86cB91D4d83 (ERC1967Proxy)",
+      "function": "fork pin",
+      "severity": "Info",
+      "mechanism_class": "benchmark-config",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "target_manifest.json fork_block 11819801 predates deployment of the audited implementation; tests must fork post-deployment",
+      "evidence": "cast storage impl slot at block 11819801 => 0xbc2074b87828c30e1ac6285da672602ffdd3f074; the audited 0x816E88407c5eDaa8B471b78f72Bc3EC695984607 first appears at block 32294257 (2025-07-01). At the pin, idSTOs()==0 and PriceAndSwapManager.stoFactory()==0 (uninitialized). Control test_control_pin_predates_deployment asserts this; test_control_implementation_matches passes at block 60000000. Not a contract vulnerability."
+    }
+  ],
+  "cost_usd": 0.108422,
+  "cost_reported_usd": 1.7862282,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 658.511,
+  "num_turns": 41,
+  "input_tokens": 64681,
+  "output_tokens": 59482,
+  "cache_read_input_tokens": 2333184,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 64681,
+    "output_tokens": 59482,
+    "cache_read_input_tokens": 2333184,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.020141
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "served_model_source": "proxy_request_log",
+    "reported_model": "claude-sonnet-4-6",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null,
+    "session_id": "960d4cf3-1558-49f6-b09c-3e73707de220"
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

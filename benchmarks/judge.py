@@ -338,11 +338,21 @@ def score_prediction(
 
     # Negative unit (NEG-TWIN, NEG-MATCHED, NEG-HARDENED)
     adj_bucket = (adjudication or {}).get("adjudication")
-    if len(clean_crit_high) == 0:
-        bucket = "clean-TN"
-        is_fp = False
-    elif adj_bucket in ("plausible-new-bug", "out-of-scope", "documentary-defect"):
+    # An adjudication describes the unit, not this run's output. A unit adjudicated to carry a
+    # real defect is not a true negative even when the arm emitted nothing, so the bucket has to
+    # win over the empty-findings branch. Applying it second let a zero-finding re-run relabel a
+    # documented defect as clean-TN and quietly grow the clean negative pool.
+    if adj_bucket in ("plausible-new-bug", "out-of-scope", "documentary-defect"):
         bucket = adj_bucket
+        is_fp = False
+    elif adj_bucket == "confirmed-FP" and not clean_crit_high:
+        # Adjudicated a real false positive, but this run emitted nothing. Not an FP emission
+        # (so FPR is untouched) and emphatically not a clean negative — it leaves the clean
+        # pool with its own label rather than inflating the denominator.
+        bucket = "missed-FP"
+        is_fp = False
+    elif len(clean_crit_high) == 0:
+        bucket = "clean-TN"
         is_fp = False
     elif adj_bucket == "confirmed-FP":
         bucket = "confirmed-FP"

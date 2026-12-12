@@ -4,8 +4,8 @@
 
 | Arm | Model | Root-Cause Recall (95% CI) | Strict Recall (95% CI) | FPR (95% CI) | Clean FPR (95% CI) | 1:1 F1 | Bayes Prec @1% | Bayes Prec @5% | Mean Cost | Mean Time |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Arm A | `slither` | 23.3% [14.4–35.4%]‡(16)¶(15) | 5.3% [0.9–24.6%] | 61.7% [49.0–72.9%] | 66.1% [53.0–77.1%] | 25.2% | 0.4% | 2.0% | $0.00 | 80.4s |
-| Arm D | `sonnet`§ served `deepseek/deepseek-v4-flash` | 46.7% [34.6–59.1%]‡(9)¶(15) | 26.3% [11.8–48.8%] | 1.7% [0.3–8.9%] | 1.8% [0.3–9.6%] | 62.9% | 22.0% | 59.6% | $0.31†(3) | 833.0s |
+| Arm A | `slither` | 23.3% [14.4–35.4%]‡(16)¶(15) | 5.3% [0.9–24.6%] | 61.7% [49.0–72.9%] | 68.5% [55.3–79.3%] | 25.2% | 0.4% | 2.0% | $0.00 | 80.4s |
+| Arm D | `sonnet`§ served `deepseek/deepseek-v4-flash` | 46.7% [34.6–59.1%]‡(9)¶(15) | 26.3% [11.8–48.8%] | 1.7% [0.3–8.9%] | 1.9% [0.3–9.8%] | 62.9% | 22.0% | 59.6% | $0.31†(3) | 833.0s |
 
 _A model cell marked `§` means the run was launched under one alias but the proxy served a different backend (`served_models` in `summary.json` names it). The results belong to the served model, not the declared alias; published attribution must use the served model._
 

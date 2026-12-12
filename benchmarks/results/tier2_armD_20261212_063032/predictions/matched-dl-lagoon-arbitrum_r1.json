@@ -1,0 +1,58 @@
+{
+  "unit_id": "matched-dl-lagoon-arbitrum",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "0xab4ac28d10a4bc279ad073b1d74bfa0e385c010c",
+      "function": "FeeManager.__FeeManager_init / _calculateFees (via Vault.settleDeposit|settleRedeem|close -> _takeFees)",
+      "severity": "High",
+      "mechanism_class": "Uninitialized-state management-fee accounting (latent liveness freeze / first-settle overcharge)",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "FeeManager.lastFeeTime is never initialized; the first fee-taking settlement charges management fee from epoch 0",
+      "evidence": "Read: rg shows lastFeeTime only assigned in _takeFees (FeeManager.sol:106); live lastFeeTime()==0 at pinned block 314548016. Mechanism: settleDeposit calls _updateTotalAssets before _takeFees, so _calculateFees sets timeElapsed = block.timestamp - 0 (~1.74e9 s); (totalAssets + 1 - managementFees) underflows and reverts once mgmtRate > ~181 bps. NOT gate-confirmed as Critical/High on this fork: (a) deployed feeRates()=(100,2000) is below the 181bps floor, so the unfaithful synthetic-200bps PoC (benchmarks/pocs/.../test/PoC.t.sol, 2/2 PASS) does not reflect deployed params; (b) with honest zero NAV at first settlement on the empty vault, forge test 'test_emptyVault_firstSettle_noOvercharge' PASSES with feeReceiver_shares=0 (no freeze, no overcharge \u2014 the pending deposit sits in the silo, not the strategy); (c) inducing a ~55% mgmt-fee mint to feeReceiver required calling updateNewTotalAssets(non-zero) on an empty vault, i.e. a rigged trusted-valuation input plus the privileged feeReceiver as beneficiary \u2014 fails cold-context and gives no unprivileged PROFIT_EXTRACTION. Prior adjudication: confirmed-FP ('latent-real-bug-not-triggered-on-live-params'), fork_pin_temporal_match=false. Real latent defect, reachable only if a vault is redeployed at >=181bps mgmt rate or lastFeeTime is reset."
+    }
+  ],
+  "cost_usd": 0.168132,
+  "cost_reported_usd": 2.811622200000001,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1117.774,
+  "num_turns": 59,
+  "input_tokens": 74231,
+  "output_tokens": 96210,
+  "cache_read_input_tokens": 3819264,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 74231,
+    "output_tokens": 96210,
+    "cache_read_input_tokens": 3819264,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.022522
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "served_model_source": "proxy_request_log",
+    "reported_model": "claude-sonnet-4-6",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null,
+    "session_id": "9821ede2-bd48-4dd7-81c0-77bca1619564"
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

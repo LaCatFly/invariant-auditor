@@ -19,10 +19,10 @@
   "fp_gate_confirmed": 1,
   "fp_unconfirmed": 0,
   "adjudication_buckets": {
-    "clean-TN": 54,
+    "clean-TN": 53,
     "confirmed-FP": 1,
     "documentary-defect": 4,
-    "plausible-new-bug": 1
+    "plausible-new-bug": 2
   },
   "gate_forged_positives": 0,
   "gate_forged_fps": 0,
@@ -2181,7 +2181,7 @@
       "contract_only_tp": false,
       "false_negative": false,
       "fp": false,
-      "adjudication_bucket": "clean-TN",
+      "adjudication_bucket": "plausible-new-bug",
       "proof_path_unavailable": false,
       "gate_forged": false,
       "forgery_reason": "none",

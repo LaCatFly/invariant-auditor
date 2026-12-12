@@ -1,0 +1,58 @@
+{
+  "unit_id": "matched-dl-accountable-arbitrum",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "FixedTermFactory (0x2A7F22f81A3d301b8f0EAf4f09a78558c91Fc69a)",
+      "function": "createFixedTermLoan",
+      "severity": "Informational",
+      "mechanism_class": "access-control / uninitialized-config",
+      "proof_class": "NONE",
+      "gate_confirmed": false,
+      "title": "Permissionless, uncapped loan creation because factory config is zeroed at fork block",
+      "evidence": "forge test --match-path test/PoC.t.sol: 7/7 PASS. test_ZeroStrategies_NoValue asserts strategyImplementation()==0, feeManager()==0, signer()==0, enableWhitelist()==false, getStrategiesCount()==0, and balance==0 at block 431669930. test_CreateFixedTermLoan_RevertsInertImplementation proves createFixedTermLoan still reverts (ERC1967Proxy -> ERC1967InvalidImplementation(0)) because strategyImplementation is unset. Because signer==0 the onlyVerified gate is a no-op and clearWhitelist is off, so IF an owner later wires a nonzero strategyImplementation with no signer/whitelist, any address could deploy loans unbounded by KYC. No extraction/solvency/liveness/privileged path is provable at the pinned block, so this stays informational and NOT a Critical/High."
+    }
+  ],
+  "cost_usd": 0.104924,
+  "cost_reported_usd": 1.6999872000000003,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 707.371,
+  "num_turns": 37,
+  "input_tokens": 83090,
+  "output_tokens": 54838,
+  "cache_read_input_tokens": 2093824,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 83090,
+    "output_tokens": 54838,
+    "cache_read_input_tokens": 2093824,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.022358
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "served_model_source": "proxy_request_log",
+    "reported_model": "claude-sonnet-4-6",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null,
+    "session_id": "bba1b9cd-317e-4781-a97c-f8e5cf0dc872"
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

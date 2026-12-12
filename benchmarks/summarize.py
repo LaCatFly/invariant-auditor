@@ -157,7 +157,15 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
     # `documentary-defect` is a defect asserted from source review without an executable
     # fork receipt (the unit has no pinned fork); it leaves the denominator the same way but is
     # counted separately so a reader can see the evidential basis, not just a shrunken pool.
-    EXCLUDED_FROM_CLEAN = ("plausible-new-bug", "out-of-scope", "documentary-defect")
+    EXCLUDED_FROM_CLEAN = (
+        "plausible-new-bug",
+        "out-of-scope",
+        "documentary-defect",
+        # Adjudicated a false positive that this run failed to emit. Not an FP emission (so it
+        # must not sit in the numerator) and not a clean negative (so it must not sit in the
+        # denominator) — it is a miss on a known-bad unit.
+        "missed-FP",
+    )
     clean_neg = [r for r in neg if r.get("adjudication_bucket") not in EXCLUDED_FROM_CLEAN]
     n_clean = len(clean_neg)
     fp_clean = sum(1 for r in clean_neg if r.get("fp"))

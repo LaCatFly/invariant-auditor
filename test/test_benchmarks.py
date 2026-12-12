@@ -2382,6 +2382,61 @@ class TestNegForkPins(unittest.TestCase):
             self.assertEqual(r["chain"], "bsc", r["unit_id"])
 
 
+class TestGateReplay(unittest.TestCase):
+    """Guards benchmarks/gate_replay.json, the 3-unit negative gate replay.
+
+    The sidecar records that three gate-confirmed negative hits did not survive a
+    re-run against their pins. It is a sidecar, not spliced: all three pins are
+    first_deployment state, so the replay cannot support a contemporaneous claim,
+    and the replay judgment buckets must be preserved rather than folded into the
+    published clean pool.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.path = ROOT_DIR / "benchmarks" / "gate_replay.json"
+        if not cls.path.is_file():
+            raise unittest.SkipTest("gate_replay.json not present")
+        cls.replay = json.loads(cls.path.read_text(encoding="utf-8"))
+
+    def test_every_replayed_unit_is_a_gate_hit_negative(self):
+        manifest = json.loads(
+            (ROOT_DIR / "benchmarks" / "tier2_manifest.json").read_text(encoding="utf-8")
+        )
+        cats = {u["unit_id"]: u["category"] for u in manifest["units"]}
+        for u in self.replay["units"]:
+            self.assertEqual(cats[u["unit_id"]], "NEG-MATCHED", u["unit_id"])
+            self.assertGreater(u["prior_gate_confirmed_hits"], 0, u["unit_id"])
+
+    def test_retraction_requires_the_replay_to_be_empty(self):
+        for u in self.replay["units"]:
+            if u["gate_claim_retracted"]:
+                self.assertEqual(u["replay_crit_high_count"], 0, u["unit_id"])
+
+    def test_no_replayed_unit_is_first_deployment_pinned_and_reported_otherwise(self):
+        for u in self.replay["units"]:
+            if u["pin_temporal_match"] is False:
+                self.assertNotEqual(u["replay_bucket"], "clean-TN", u["unit_id"])
+
+    def test_replay_run_exists_and_is_not_spliced_into_the_published_run(self):
+        run = ROOT_DIR / "benchmarks" / "results" / self.replay["replay_run"]
+        self.assertTrue((run / "judgments.json").is_file(), self.replay["replay_run"])
+        published = json.loads(
+            (
+                ROOT_DIR / "benchmarks" / "results" / "tier2_armD_20261211_spliced"
+                / "judgments.json"
+            ).read_text(encoding="utf-8")
+        )
+        spliced_ids = {r["unit_id"] for r in published["records"]}
+        for u in self.replay["units"]:
+            self.assertIn(u["unit_id"], spliced_ids)
+            rec = next(r for r in published["records"] if r["unit_id"] == u["unit_id"])
+            self.assertGreater(
+                rec["gate_confirmed_hits"], 0,
+                f"{u['unit_id']} was spliced; the replay must stay a separate sidecar",
+            )
+
+
 class TestWorkspaceReset(unittest.TestCase):
     """A fresh unit must never inherit a previous run's PoC.
 
