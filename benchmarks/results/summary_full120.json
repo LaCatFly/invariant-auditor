@@ -323,8 +323,7 @@
       "runner": "claude",
       "model": "sonnet",
       "served_models": {
-        "claude-sonnet-4-6": 8,
-        "deepseek/deepseek-v4-flash": 112
+        "deepseek/deepseek-v4-flash": 120
       },
       "served_model_mismatch": true,
       "created_at": "2026-12-02T08:03:53Z",
@@ -985,8 +984,7 @@
       "runner": "claude",
       "model": "sonnet",
       "served_models": {
-        "claude-sonnet-4-6": 8,
-        "deepseek/deepseek-v4-flash": 112
+        "deepseek/deepseek-v4-flash": 120
       },
       "served_model_mismatch": true,
       "created_at": "2026-12-02T08:03:53Z",

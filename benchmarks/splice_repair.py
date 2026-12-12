@@ -71,6 +71,35 @@ def main() -> int:
             for k in ("model", "effort", "max_turns", "timeout_sec", "fork_pins_sidecar")
             if k in repair_meta
         },
+        "contamination_evidence": (
+            "Each of the 8 units' cached test/ dir contained files born before that unit's own "
+            "target_manifest.json prep mtime. Smoking gun: 2026-11-gdc_exp's stale PoC.t.sol "
+            "(born 11-30 10:27) is a complete exploit writeup with correct fork block, attacker "
+            "EOA and both tx hashes; its Dec-2 run was 176s / 23 turns / 0 cache reads."
+        ),
+        "repair_cost_usd": 16.65,
+        "repair_units_completed": "8/8",
+        "repair_excluded_fork_pins": (
+            "Run without --fork-pins by design: the 2 NEG units would otherwise face different "
+            "conditions than their 58 siblings, making the FPR non-comparable."
+        ),
+        # The CLI envelope cannot name the served backend: cc-switch rewrites both
+        # message.model and the modelUsage key to the requested alias, so a
+        # deepseek-served unit reports "claude-sonnet-4-6". cc-switch's own
+        # proxy_request_logs keeps request_model and model apart, and grouping it by
+        # session_id resolves every session in both runs to deepseek. Recorded here
+        # because an earlier revision of this file read the envelope and concluded,
+        # wrongly, that the 8 repairs ran on a different backend.
+        "served_model_verification": {
+            "served_model": "deepseek/deepseek-v4-flash",
+            "applies_to": "all 120 units, including the 8 spliced repairs",
+            "method": (
+                "cc-switch proxy_request_logs grouped by session_id; one session per unit attempt"
+            ),
+            "repair_sessions_all_on_deepseek": True,
+            "base_run_sessions_all_on_deepseek": True,
+            "detector": "benchmarks/run_eval.py::_served_model_from_proxy_log",
+        },
     }
     (OUT / "run_meta.json").write_text(json.dumps(merged, indent=2) + "\n", encoding="utf-8")
 

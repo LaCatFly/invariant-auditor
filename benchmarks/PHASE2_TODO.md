@@ -199,6 +199,19 @@ timeouts from the pre-fix runner.
       confirmed across all 120 units. First-pass *documentary* adjudication — each PoC was checked
       to use only honest cheatcodes (`vm.prank`/`vm.warp`/`vm.sign`/`vm.expectRevert`; mocks are
       dependency stand-ins, not `vm.deal`/`vm.store`/`vm.mockCall` state rigging).
+- [x] **Arm D was single-backend; an earlier "8 units on a different model" claim was wrong.**
+      The 8 contaminated units re-run on 2026-12-11 were reported by `_route_facts` as
+      `claude-sonnet-4-6`, which suggested the proxy re-routed between the Dec-2 base run and the
+      Dec-11 repair. It did not. `_route_facts` read `message.model` from the CLI envelope, and
+      cc-switch rewrites both that field and the `modelUsage` key to the *requested* alias, so a
+      deepseek-served unit reports `claude-sonnet-4-6` and an envelope-based reader cannot tell
+      the two apart. cc-switch's own `proxy_request_logs` keeps `request_model` and `model`
+      separate: grouped by `session_id`, **all 67 base-run sessions and all 11 repair sessions
+      resolve to `deepseek/deepseek-v4-flash`**. Detector fixed —
+      `run_eval.py::_served_model_from_proxy_log` now reads the proxy log by `session_id` and
+      records `served_model_source` (`proxy_request_log` vs `cli_envelope`) so a fallback is
+      visible instead of silent. `splice.run_meta` carries `served_model_verification`; the
+      README row names one backend. No recall number moved — the fix is attribution only.
 - [x] **Run the full Tier 2 set** for each arm at the decided N, within `--budget-usd`.
       Arm A full 120-unit set complete: `tier2_armA_20261129_234633/` — 104 `ok`, 4 `timeout`,
       5 `compile_failed`, 7 `skipped_no_local_source`.

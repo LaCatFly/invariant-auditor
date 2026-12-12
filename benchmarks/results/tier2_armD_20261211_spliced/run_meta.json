@@ -233,18 +233,13 @@
     "repair_cost_usd": 16.65,
     "repair_units_completed": "8/8",
     "repair_excluded_fork_pins": "Run without --fork-pins by design: the 2 NEG units would otherwise face different conditions than their 58 siblings, making the FPR non-comparable.",
-    "backend_confound": {
-      "detail": "All 8 repaired units were served by claude-sonnet-4-6; the other 112 units were served by deepseek/deepseek-v4-flash. The proxy at 127.0.0.1:15721 re-routed between the base run (2026-12-02) and the repair run (2026-12-11). The declared alias 'sonnet' resolved to different backends on the two dates.",
-      "served_models": {
-        "claude-sonnet-4-6": 8,
-        "deepseek/deepseek-v4-flash": 112
-      },
-      "not_redone_because": "The proxy no longer serves deepseek/deepseek-v4-flash; its /models endpoint now lists only mimo-v2.6-pro, muse-spark-1.3-contributor, qwen3.7-flash and hy4-preview. Re-running the 8 units on the original backend is not currently possible.",
-      "sensitivity_check": {
-        "as_spliced_recall": "28/60 (46.7%)",
-        "excluding_all_8_repaired": "26/55 (47.3%)",
-        "note": "Recall is not backend-sensitive: dropping every repaired unit moves it 46.7% -> 47.3%, well inside the 95% CI [34.6-59.1%]. The repair is a contamination fix, not a performance claim, and it leans slightly against Arm D."
-      }
+    "served_model_verification": {
+      "served_model": "deepseek/deepseek-v4-flash",
+      "applies_to": "all 120 units, including the 8 spliced repairs",
+      "method": "cc-switch proxy_request_logs grouped by session_id; one session per unit attempt",
+      "repair_sessions_all_on_deepseek": true,
+      "base_run_sessions_all_on_deepseek": true,
+      "detector": "benchmarks/run_eval.py::_served_model_from_proxy_log"
     }
   }
 }

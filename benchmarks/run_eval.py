@@ -21,6 +21,7 @@ import os
 import queue
 import re
 import shutil
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -2242,14 +2243,46 @@ def _route_capability(model: Optional[str], provider_flag: Optional[str], effort
     }
 
 
+_CC_SWITCH_DB = os.environ.get("CC_SWITCH_DB", str(Path.home() / ".cc-switch" / "cc-switch.db"))
+
+
+def _served_model_from_proxy_log(session_id: Optional[str]) -> Optional[str]:
+    """Read the backend cc-switch actually routed to, from its own request log.
+
+    The CLI envelope cannot answer this: cc-switch rewrites both `message.model` on every
+    assistant event and the `modelUsage` key to the *requested* alias, so a deepseek-served unit
+    reports `claude-sonnet-4-6`. The proxy's `proxy_request_logs` table stores the two separately
+    (`request_model` vs `model`), which makes it the only ground truth available locally.
+    """
+    if not session_id or not os.path.exists(_CC_SWITCH_DB):
+        return None
+    try:
+        con = sqlite3.connect(f"file:{_CC_SWITCH_DB}?mode=ro", uri=True, timeout=5)
+        try:
+            rows = con.execute(
+                "SELECT model, COUNT(*) AS n FROM proxy_request_logs "
+                "WHERE session_id = ? GROUP BY model ORDER BY n DESC",
+                (session_id,),
+            ).fetchall()
+        finally:
+            con.close()
+    except sqlite3.Error:
+        return None
+    if not rows:
+        return None
+    return rows[0][0]
+
+
 def _route_facts(events: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Record which backend actually served the unit and whether effort/cost reporting is trustworthy.
 
     Behind a proxy the requested alias is not the served model: `--model sonnet` can land on a
     deepseek route that ignores `--effort` and reports list-price cost for a non-Anthropic model.
+    The envelope only ever names the alias, so `served_model` is resolved from the proxy log and
+    the envelope's own value is kept under `reported_model` for comparison.
     """
     result = next((e for e in reversed(events) if e.get("type") == "result"), {})
-    usage_models = next(
+    reported_model = next(
         (
             e.get("message", {}).get("model")
             for e in reversed(events)
@@ -2257,14 +2290,21 @@ def _route_facts(events: List[Dict[str, Any]]) -> Dict[str, Any]:
         ),
         None,
     )
+    session_id = result.get("session_id") or next(
+        (e.get("session_id") for e in events if e.get("type") == "system"), None
+    )
+    served = _served_model_from_proxy_log(session_id)
     model_usage = result.get("modelUsage") or {}
     entry = next(iter(model_usage.values()), {}) if isinstance(model_usage, dict) else {}
     return {
-        "served_model": usage_models,
+        "served_model": served or reported_model,
+        "served_model_source": "proxy_request_log" if served else "cli_envelope",
+        "reported_model": reported_model,
         "canonical_model": entry.get("canonicalModel"),
         "served_by_anthropic": result.get("served_by_anthropic"),
         "cost_basis": entry.get("costBasis"),
         "per_turn_effort_active": result.get("per_turn_effort_active"),
+        "session_id": session_id,
     }
 
 

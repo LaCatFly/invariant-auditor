@@ -81,11 +81,14 @@
     "estimated_at_served_rates_usd": 0.309234
   },
   "route": {
-    "served_model": "claude-sonnet-4-6",
+    "served_model": "deepseek/deepseek-v4-flash",
     "canonical_model": "claude-sonnet-4-6",
     "served_by_anthropic": null,
     "cost_basis": "list",
-    "per_turn_effort_active": null
+    "per_turn_effort_active": null,
+    "reported_model": "claude-sonnet-4-6",
+    "served_model_source": "proxy_request_log",
+    "session_id": "4abb4616-7447-46e1-adc0-54e04e469e43"
   },
   "parse_error": null,
   "attempt": 2,

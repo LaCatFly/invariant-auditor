@@ -217,7 +217,7 @@ into `benchmarks/results/summary_full120.{json,md,tex}`.
 | Arm | Model | Root-Cause Recall (95% CI) | Strict Recall (95% CI) | FPR (95% CI) | Clean FPR (95% CI) | 1:1 F1 | Mean Cost | Mean Time |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|
 | A | `slither` | 23.3% [14.4–35.4%]‡(16) | 5.3% [0.9–24.6%] | 61.7% [49.0–72.9%] | 66.1% [53.0–77.1%] | 25.2% | $0.00 | 80s |
-| D | `sonnet`§ served `deepseek/deepseek-v4-flash` (112) / `claude-sonnet-4-6` (8) | 46.7% [34.6–59.1%]‡(9) | 26.3% [11.8–48.8%] | 1.7% [0.3–8.9%] | 1.8% [0.3–9.6%] | 62.9% | $0.31†(3) | 833s |
+| D | `sonnet`§ served `deepseek/deepseek-v4-flash` | 46.7% [34.6–59.1%]‡(9) | 26.3% [11.8–48.8%] | 1.7% [0.3–8.9%] | 1.8% [0.3–9.6%] | 62.9% | $0.31†(3) | 833s |
 
 Paired McNemar over the 120 shared units (correct = root-cause TP on a positive, or no Crit/High
 on a negative): **A-only correct 3, D-only correct 53, two-sided p < 1e-12**. The gap is driven
@@ -237,12 +237,14 @@ Caveats specific to this table:
   vs `fp_unconfirmed` split in `summary_full120.json` is a self-report. See
   `benchmarks/GATE_COVERAGE.md`: no NEG unit carries a `fork_block`, so the gate is asserted,
   not verified, on the FP pool.
-- **Backend, and it is not uniform.** Arm D was requested as `sonnet` and the proxy served
-  `deepseek/deepseek-v4-flash` on 112 of 120 units, but `claude-sonnet-4-6` on the 8 units
-  re-run on 2026-12-11 (`served_model_mismatch` in the JSON). The proxy re-routed between the
-  two dates and no longer serves the deepseek route, so the 8 cannot be re-run on the original
-  backend. Recall is not backend-sensitive: excluding all 8 entirely moves it 46.7% → 47.3%,
-  inside the reported CI. Attribution should name both backends, not just deepseek.
+- **Backend, and how it was established.** Arm D was requested as `sonnet`; cc-switch served
+  `deepseek/deepseek-v4-flash` on every unit, including the 8 re-run on 2026-12-11. The CLI
+  envelope cannot show this — cc-switch rewrites both `message.model` and the `modelUsage` key to
+  the requested alias, so a deepseek-served unit reports `claude-sonnet-4-6`. The count above is
+  taken instead from cc-switch's own `proxy_request_logs`, grouped by the run's `session_id`:
+  all 67 base-run sessions and all 11 repair sessions resolve to
+  `deepseek/deepseek-v4-flash`. `served_model_source` in each prediction records whether the
+  value came from the proxy log or, absent one, from the envelope.
 - **Timeout cost is a ceiling**, not a measurement (one unit, `†(1)`); cost basis is the pricing
   table, not a billed amount.
 
