@@ -65,8 +65,9 @@ numerator and denominator. Under that fixed precedence a splice would shrink the
 to 53, still at 0 FPs, but it is still wrong, because the replay is first-deployment state.)
 
 **Also:** publishing `clean FPR 0/57` off a re-run would misattribute a score to the gate. The
-honest statement is the one above: 3 of 6 negative-side gate hits were replayed and all 3 failed
-to reproduce at pinned state; 3 remain asserted.
+honest statement is the one above: 3 of the 6 gate-hit negatives were replayed (carrying 3 of the
+9 negative-side gate hits) and all 3 failed to reproduce at pinned state; the other 3 units
+(6 hits) remain asserted.
 
 ## Effect on the published numbers
 

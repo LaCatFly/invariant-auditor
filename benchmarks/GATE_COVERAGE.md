@@ -98,8 +98,8 @@ It reframes the contribution, honestly:
   table from the aggregates, so the claim cannot drift from the data. No new runs.
 - **Replayed (done, $0.38).** The 3 fork-backed gate-hit negatives were re-run against their pins
   on 2026-12-12 (`tier2_armD_20261212_063032`, `GATE_REPLAY.md`). All 3 gate claims were retracted,
-  so 3 of the 6 negative-side gate hits are now falsified against real state and the remaining 3
-  are unpinned self-reports. Cost was $0.38, not the ~$5 estimate, because these are small
+  so the 3 fork-backed units (3 of the 9 hits) are now falsified against real state; the other
+  3 units (6 hits) have no pin and remain unpinned self-reports. Cost was $0.38, not the ~$5 estimate, because these are small
   closures rather than a large audited repo.
 - **Full 23-unit temporal-pin sweep (~$41–90).** Turns negative FPR into a gate-checked number
   across the temporally-matched subset. Only worth it if the claim needs to be causal on the

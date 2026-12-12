@@ -4,6 +4,16 @@ Status: draft, 2026-11-29
 Owner: Phase 2 (Tier 2 pilot/run)
 Scope: make every Tier 1/2/3 unit complete reliably within a bounded time and cost budget.
 
+> **Resolution note (2026-12-12).** This plan is historical. Its four steps landed: route facts
+> are recorded (`route_capability` + `route_observed` in every `run_meta.json`), stale-PoC purge
+> and fork pins are in `prepare_unit_workspace`, and `recost.py` repriced Arm D from a stored
+> mean of $0.308 to $0.177. The `$0.9/unit` figure quoted below was a Sonnet-list-rate artifact;
+> measured Arm D mean is now **$0.177/unit** (`summary_full120.json`), Arm D pilot **$0.098**.
+> Where the example block below says `served_by_anthropic: false` / `per_turn_effort_active:
+> false`, the artifacts actually carry `null` in per-unit `route` and a tally
+> (`{"unknown": N}`) in `route_observed`. The block is an illustrative excerpt, not a verbatim
+> artifact.
+
 ---
 
 ## 1. Evidence from the failed pilot

@@ -97,8 +97,9 @@ timeouts from the pre-fix runner.
       `served_by_anthropic` is 0. The runs were launched with `--model sonnet`; the active
       claude provider in cc-switch (`Command Code`, id `35f3cd5a…`) sets
       `ANTHROPIC_DEFAULT_SONNET_MODEL=deepseek/deepseek-v4-flash[1m]`, so the alias resolves to
-      deepseek **by configuration, not by a proxy defect**. `proxy_request_logs` confirms 5,570
-      such `claude-sonnet-4-6 → deepseek/deepseek-v4-flash` requests since 2026-11-28.
+      deepseek **by configuration, not by a proxy defect**. `proxy_request_logs` held 5,848 such
+      `claude-sonnet-4-6 → deepseek/deepseek-v4-flash` requests when this line was written on
+      2026-11-30 (24,263 by 2026-12-12).
       Published Table 1 labelled all three `sonnet`. Fixed in rendering: `judge.py` records
       `served_model`/`declared_model` per record, `summarize.py` emits `served_models` +
       `served_model_mismatch` and renders `§ served <name>` in both MD and LaTeX, README §Table 1
@@ -528,7 +529,7 @@ out-of-sample number. This is the largest correctness risk in the milestone.
 
 ```bash
 python3 test/check_portability.py          # 100% portable
-python3 -m unittest discover -s test       # 131 tests, 1 skipped
+python3 -m unittest discover -s test       # 132 tests, 1 skipped
 python3 test/test_benchmarks.py            # 115 tests
 python3 test/test_scripts.py               # 17 tests
 python3 benchmarks/recost.py               # idempotent: 0 repriced
