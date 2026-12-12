@@ -246,20 +246,21 @@ timeouts from the pre-fix runner.
 - [x] **Positive/negative McNemar split** (Step 5.1). A pooled paired test over a 50/50 corpus can
       hide a two-directional effect (recall won on positives, FPR avoided on negatives) behind one
       p-value. `summarize.py` now emits a split table scoring each unit type separately. A-vs-D:
-      positives A-only 2 / D-only 17 (p=0.0007), negatives A-only 0 / D-only 36 (p≈0).
+      positives A-only 3 / D-only 17 (p=0.0026), negatives A-only 0 / D-only 36 (p≈0).
 - [x] **Stratified FPR** (Step 5.2). No `audit_status` boolean exists in the manifest/corpus, so
       FPR is stratified by measured Solidity LOC quartile (`fpr_by_loc_quartile`, from cached
       sources via `judge.estimate_solidity_loc`) and by negative type (`fpr_by_category`).
-      Documented honestly rather than fabricating an audit-status field. Arm A FPR climbs 0.4 →
-      0.9 across LOC quartiles 1 → 3; Arm D is 0.0 in every stratum.
+      Documented honestly rather than fabricating an audit-status field. Arm A FPR climbs 0.5 →
+      0.9 then dips to 0.7 across LOC quartiles 1 → 4; Arm D is 0.1 (q1, a single FP) then 0.0 in
+      q2–q4.
 - [x] **Bayes precision at 1% / 5% / 10% base rates** (Step 5.3). Emitted per arm
-      (`bayes_precision_{1,5,10}pct`) and per LOC stratum. Arm D: 100% at every base rate (zero
-      measured FPR); Arm A: 0.4% / 2.0% / 4.1%.
+      (`bayes_precision_{1,5,10}pct`) and per LOC stratum. Arm D: 22.0% / 59.6% / 75.7%; Arm A:
+      0.4% / 2.0% / 4.0%.
 - [x] **Clean-FPR column** — total-pool FPR penalizes an auditor for correctly flagging a real,
       previously-undisclosed defect in a nominally-negative unit. `fpr_clean` drops
-      `adjudication_bucket ∈ {plausible-new-bug, out-of-scope}` from the denominator; both columns
-      are shown. Arm A: total 60.0% vs clean 65.5% (5 real bugs removed from a 60-unit pool leave
-      55 truly-negative, 36 still FP).
+      `adjudication_bucket ∈ {plausible-new-bug, out-of-scope, documentary-defect, missed-FP}` from
+      the denominator; both columns are shown. Arm A: total 61.7% vs clean 68.5% (6 excluded units
+      leave 54 truly-negative, 37 still FP).
 - [x] **POS-AUDIT `proof_path_unavailable`** (Step 4). All 15 POS-AUDIT units have
       `fork_block: null`, so the fail-closed gate cannot run against them and a proof-backed TP is
       unreachable regardless of auditor quality. `judge.py` marks these

@@ -1,6 +1,6 @@
 # Gate Coverage: Where the Fail-Closed Gate Can Actually Be Replayed
 
-Status: finding note, 2026-12-12
+Status: finding note, 2026-12-12; replay completed same day (see `GATE_REPLAY.md`)
 Branch: `feat/phase2-benchmark-corpus`
 Evidence: `summary_full120.json` (`gate_coverage` block), `tier2_manifest.json`,
 `neg_fork_pins.json`, both `judgments.json`
@@ -39,9 +39,9 @@ each record says whether the block came from the manifest or the pin sidecar.
    `proof_path_unavailable` units score no proof-backed TP by construction. POS-AUDIT recall
    says nothing about the gate either way.
 
-3. **Negative-side gate claim is now half-checkable, not asserted.** 34 of 60 negatives have a
-   pinned block (23 of them live at their audit date). The 6 negatives claiming a gate-confirmed
-   hit split 3 fork-backed / 3 unpinned:
+3. **Negative-side gate claim is replay-checked where possible, and nothing survived.** 34 of 60
+   negatives have a pinned block (23 of them live at their audit date). The 6 negatives claiming a
+   gate-confirmed hit split 3 fork-backed / 3 unpinned:
 
    | unit | hits | has_fork |
    |---|---:|---|
@@ -52,9 +52,10 @@ each record says whether the block came from the manifest or the pin sidecar.
    | `c4-twin-2025-03-thorwallet-mitigation` | 2 | False |
    | `matched-dl-bitway-earn-bsc` | 3 | False |
 
-   The 3 unpinned ones remain the auditor's self-report. The 3 fork-backed ones are the only
-   negative-side gate hits a reviewer can replay — and none has been re-run against its pin yet,
-   because the scored run predates the pins.
+   The 3 unpinned ones remain the auditor's self-report. The 3 fork-backed ones were the only
+   negative-side gate hits a reviewer could replay, and all 3 **were replayed on 2026-12-12 and
+   all 3 gate claims were retracted** (`$0.38`; `GATE_REPLAY.md`). No negative-side gate hit now
+   survives replay.
 
 ## The one negative chased to ground
 
@@ -81,11 +82,11 @@ It reframes the contribution, honestly:
    two arms *emit*. Arm A emits 37 wrong findings; Arm D emits 1. Measurement is unaffected by
    pin coverage.
 
-2. **"The gate caused it" is demonstrated on positives, half-demonstrable on negatives.** The
-   gate operates on all 45 POS-EXPLOIT units. On negatives, 34 have pinned state but the scored
-   run predates the pins, so the gate has not yet been replayed against them. What the corpus can
-   support today is: gate-clean on positives (measured), gate-asserted on negatives (3 of 6
-   claims replayable).
+2. **"The gate caused it" is demonstrated on positives, replay-tested on part of the negative
+   side.** The gate operates on all 45 POS-EXPLOIT units. On negatives, 34 have pinned state; the
+   3 fork-backed gate-hit units were replayed on 2026-12-12 and all 3 claims were retracted. What
+   the corpus supports today is: gate-clean on positives (measured), and on negatives the gate
+   neither confirms nor contradicts — it withdrew every claim it could check.
 
 3. **The honest headline is structural**: gate coverage is asymmetric by corpus design —
    positives are fork-pinned, negatives mostly were not. Reporting the coverage row lets a reader
@@ -95,10 +96,11 @@ It reframes the contribution, honestly:
 
 - **Reported (done, free).** The Gate-coverage section in `summary_full120.md` now emits this
   table from the aggregates, so the claim cannot drift from the data. No new runs.
-- **Replay the 3 fork-backed gate-hit negatives (moderate).** Re-run Arm D on
-  `accountable-arbitrum`, `brickken-base`, `lagoon-arbitrum` against their pins (~$5 at the
-  measured $1.78/unit fork rate). That falsifies or confirms 3 of the 6 negative-side gate hits
-  against real state — a much sharper claim than pinning all 23.
+- **Replayed (done, $0.38).** The 3 fork-backed gate-hit negatives were re-run against their pins
+  on 2026-12-12 (`tier2_armD_20261212_063032`, `GATE_REPLAY.md`). All 3 gate claims were retracted,
+  so 3 of the 6 negative-side gate hits are now falsified against real state and the remaining 3
+  are unpinned self-reports. Cost was $0.38, not the ~$5 estimate, because these are small
+  closures rather than a large audited repo.
 - **Full 23-unit temporal-pin sweep (~$41–90).** Turns negative FPR into a gate-checked number
   across the temporally-matched subset. Only worth it if the claim needs to be causal on the
   whole negative side; the coverage row would still read `23/60`.
@@ -106,7 +108,9 @@ It reframes the contribution, honestly:
 ## Non-claims
 
 - This does **not** say Arm D's findings are fabricated. Its 9 gate hits on negatives may be
-  genuine defects (lagoon's was). The point is only 3 of the 6 units are currently replayable.
+  genuine defects (lagoon's was, as a latent bug on non-live params). The point is only that 3 of
+  the 6 units were replayable and all 3 failed to reproduce at pinned state; the other 3 have no
+  pin.
 - This does **not** invalidate the positive-side gate. 45/45 POS-EXPLOIT positives are
   fork-pinned.
 - The lagoon PoC is a one-off harness, not a corpus unit fix. It lives at

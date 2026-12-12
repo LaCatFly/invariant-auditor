@@ -143,8 +143,8 @@ cost is fully measured, not a stream-sum ceiling. Full footnotes: `benchmarks/re
   still rest on the 10-unit pilot.
 - **Full-set run is separate.** Completed 120-unit runs for Arm A
   (`benchmarks/results/tier2_armA_20261129_234633/`: 104 `ok`, 4 `timeout`, 5 `compile_failed`,
-  7 source-less) and Arm D (`benchmarks/results/tier2_armD_20261211_spliced/`: 113 `ok`, 5 turn
-  caps, 1 unparseable JSON, 1 idle timeout; 8 units re-run clean on 2026-12-11 after a
+  7 source-less) and Arm D (`benchmarks/results/tier2_armD_20261211_spliced/`: 111 `ok`, 6
+  `runner_error`, 3 `timeout`; 8 units re-run clean on 2026-12-11 after a
   stale-workspace purge fix, see `benchmarks/PHASE2_TODO.md`) are committed and compared in **Table 3**. Neither is
   in Table 1, which stays at the 10-unit pilot so all four arms share one denominator.
 - **Known harness gaps that can cost a unit:** npm-declared dependencies *and* in-repo workspace
@@ -227,10 +227,10 @@ Slither alerts on clean code, the PAI/PoC gating does not.
 Caveats specific to this table:
 
 - **Denominator and coverage.** Arm A produced `ok` on 104 units (5 `compile_failed`, 7
-  `skipped_no_local_source`, 4 `timeout`); Arm D on 113 (5 hit the 90-turn cap, 1 unparseable
-  JSON, 1 idle timeout). Unscanned units score zero findings on both arms, so the `‡(16)`/`‡(7)`
-  markers show how much of each recall rests on units that never produced a scan. Neither row is
-  a clean full-coverage measurement.
+  `skipped_no_local_source`, 4 `timeout`); Arm D on 111 (6 `runner_error`, 3 `timeout`). Unscanned
+  units score zero findings on both arms, so the `‡(16)`/`‡(9)` markers show how much of each
+  recall rests on units that never produced a scan. Neither row is a clean full-coverage
+  measurement.
 - **Arm D's single false positive is gate-confirmed by the model, not harness-verified.** The
   fail-closed PoC gate in this harness is enforced by the prompt and the model's own
   `gate_confirmed` claim; `judge.py` does not re-run `forge` on the finding. The `fp_gate_confirmed`

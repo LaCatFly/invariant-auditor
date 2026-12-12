@@ -794,9 +794,10 @@ def render_summary_md(summary: Dict[str, Any]) -> str:
         lines.append("")
         lines.append(
             "_Clean FPR drops negative units adjudicated to carry a real defect "
-            "(`adjudication_bucket` in {plausible-new-bug, out-of-scope, documentary-defect}); those "
-            "units are bugs, not true negatives, so counting them against the auditor penalizes a "
-            "correct detection. `documentary-defect` is a defect asserted from source review without "
+            "(`adjudication_bucket` in {plausible-new-bug, out-of-scope, documentary-defect}) and "
+            "units whose adjudicated defect the arm missed (`missed-FP`); those units are bugs, not "
+            "true negatives, so counting them against the auditor penalizes a correct detection. "
+            "`documentary-defect` is a defect asserted from source review without "
             "an executable fork receipt (the unit has no pinned fork); it leaves the denominator but "
             "is reported separately in `documentary_defect_neg` so the evidential basis is visible. "
             "Total-pool FPR (left) is the conservative figure; Clean FPR (right) is the negative "

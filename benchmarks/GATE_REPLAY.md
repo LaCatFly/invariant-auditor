@@ -56,12 +56,13 @@ these 3 units are false positives in a contemporaneous sense.
 **2. Do not splice these into the published run.** The published record for these units carries an
 adjudication (`documentary-defect` ×2, `confirmed-FP` ×1) that is a source-level determination
 independent of what a re-run emits. `judge.py` assigns `clean-TN` to any negative with zero
-Crit/High findings, so splicing would silently move 2 units whose documented defect still stands
-into the clean denominator — inflating the pool from 54 to 56 and dropping clean FPR to 0/56.
-That is an artifact of the judge's bucket precedence, not a new finding. (The precedence has since
-been fixed: an adjudicated defect now outranks the empty-findings branch, and a zero-finding
-`confirmed-FP` replay lands in `missed-FP`, out of both numerator and denominator. Splicing is
-still wrong, because the replay is first-deployment state.)
+Crit/High findings, so before the precedence fix below, splicing would have silently moved 2 units
+whose documented defect still stands into the clean denominator — inflating the pool from 55 to 57
+and dropping clean FPR to 0/57. That was an artifact of the judge's bucket precedence, not a new
+finding. (The precedence has since been fixed: an adjudicated defect now outranks the
+empty-findings branch, and a zero-finding `confirmed-FP` replay lands in `missed-FP`, out of both
+numerator and denominator. Under that fixed precedence a splice would leave the clean denominator
+at 54, but it is still wrong, because the replay is first-deployment state.)
 
 **Also:** publishing `clean FPR 0/57` off a re-run would misattribute a score to the gate. The
 honest statement is the one above: 3 of 6 negative-side gate hits were replayed and all 3 failed
