@@ -18,7 +18,7 @@ import collections
 import json
 import math
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -612,36 +612,41 @@ def _emit_cutoff_strata(rows: List[Dict[str, Any]]) -> List[str]:
     return out
 
 
-def _gate_replay_retractions() -> Tuple[Optional[str], Optional[str], Dict[str, str]]:
-    """(run_id, date, unit_id -> replay_bucket) for hits a later replay could not reproduce.
+def _gate_replay_coverage() -> Tuple[Optional[str], Optional[str], Dict[str, str], Set[str]]:
+    """(run_id, date, unit_id -> replay_bucket, replayed_unit_ids) for the gate replay.
 
-    The replay covers the 120-unit corpus, so its rows apply only to aggregates from that corpus.
-    An arm reporting no fork-backed gate hit has nothing a replay could retract.
+    The `replayed_unit_ids` set is what separates "replayed and survived the replay" from "never
+    replayed". Without it, a unit that is fork-backed but outside the replay is silently counted
+    as a survivor, which asserts the gate held where nothing tested it.
     """
     path = REPO_ROOT / "benchmarks" / "gate_replay.json"
     if not path.is_file():
-        return None, None, {}
+        return None, None, {}, set()
     replay = json.loads(path.read_text(encoding="utf-8"))
+    units = replay.get("units", [])
     return (
         replay.get("replay_run"),
         replay.get("replayed_on"),
-        {
-            u["unit_id"]: u.get("replay_bucket", "")
-            for u in replay.get("units", [])
-            if u.get("gate_claim_retracted")
-        },
+        {u["unit_id"]: u.get("replay_bucket", "") for u in units if u.get("gate_claim_retracted")},
+        {u["unit_id"] for u in units},
     )
 
 
-def _survives_cell(fork_backed: int, retracted: int) -> str:
+def _survives_cell(fork_backed: int, retracted: int, untested: int = 0) -> str:
     """Gate hits still standing after replay; `n/a` when no hit was fork-backed at all.
 
     Zero and not-applicable are different claims. An arm with no fork-backed gate hit never had
-    a claim the replay could test, so writing `0` there reads as "checked, all retracted".
+    a claim the replay could test, so writing `0` there reads as "checked, all retracted". The
+    same holds one level down: a fork-backed hit the replay never re-ran is untested, not a
+    survivor, so it is named separately instead of inflating the count.
     """
     if not fork_backed:
         return "n/a"
-    return str(fork_backed - retracted)
+    tested = fork_backed - untested
+    survived = max(tested - retracted, 0)
+    if untested:
+        return f"{survived} of {tested} tested ({untested} untested)"
+    return str(survived)
 
 
 def _emit_gate_coverage(rows: List[Dict[str, Any]]) -> List[str]:
@@ -657,7 +662,7 @@ def _emit_gate_coverage(rows: List[Dict[str, Any]]) -> List[str]:
     # A replay can retract a fork-backed gate hit: the pinned state no longer reproduces it. The
     # counts below come from the published judgments, so without this the summary would keep
     # asserting a gate claim that a later run refuted.
-    replay_run, replay_date, retracted = _gate_replay_retractions()
+    replay_run, replay_date, retracted, replayed_ids = _gate_replay_coverage()
     out = [
         "## Gate coverage — what the fail-closed gate could be checked against",
         "",
@@ -671,9 +676,12 @@ def _emit_gate_coverage(rows: List[Dict[str, Any]]) -> List[str]:
         g = r["gate_coverage"]
         # Only a hit this arm actually produced, on a unit the replay actually re-ran, can be
         # retracted. Counting every replay row against every arm would understate an arm whose
-        # fork-backed hits lie outside the replay's unit set.
-        arm_retracted = len(set(g.get("gate_hit_neg_fork_backed_ids") or ()) & set(retracted))
-        survives = _survives_cell(g["gate_hit_neg_fork_backed"], arm_retracted)
+        # fork-backed hits lie outside the replay's unit set. A fork-backed hit outside that set
+        # is untested, not survived, so it is counted apart rather than credited to the gate.
+        arm_fork_ids = set(g.get("gate_hit_neg_fork_backed_ids") or ())
+        arm_retracted = len(arm_fork_ids & set(retracted))
+        arm_untested = len(arm_fork_ids - replayed_ids)
+        survives = _survives_cell(g["gate_hit_neg_fork_backed"], arm_retracted, arm_untested)
         out.append(
             f"| Arm {r['arm']} | {g['fork_pos']} / {g['n_pos']} | {g['fork_neg']} / {g['n_neg']} | "
             f"{g['fork_temporal_neg']} | {g['gate_hit_neg']} | {g['gate_hit_neg_fork_backed']} | "
@@ -683,19 +691,30 @@ def _emit_gate_coverage(rows: List[Dict[str, Any]]) -> List[str]:
     for r in have:
         g = r["gate_coverage"]
         unpinned = g["gate_hit_neg"] - g["gate_hit_neg_fork_backed"]
-        arm_retracted = len(set(g.get("gate_hit_neg_fork_backed_ids") or ()) & set(retracted))
-        if unpinned:
+        arm_fork_ids = set(g.get("gate_hit_neg_fork_backed_ids") or ())
+        arm_retracted = len(arm_fork_ids & set(retracted))
+        arm_untested = len(arm_fork_ids - replayed_ids)
+        if unpinned or arm_untested:
             if g["gate_hit_neg_fork_backed"]:
-                attributable = g["gate_hit_neg"] - unpinned - arm_retracted
+                attributable = g["gate_hit_neg"] - unpinned - arm_retracted - arm_untested
                 tail = (
                     f"the {attributable} that replay did not retract"
                     if attributable > 0
-                    else "none — replay retracted every fork-backed one"
+                    else "nothing — replay retracted every fork-backed one that it ran"
+                )
+                untested_note = (
+                    f" {arm_untested} fork-backed unit{'s' if arm_untested != 1 else ''} "
+                    f"({', '.join(sorted(arm_fork_ids - replayed_ids))}) "
+                    f"{'have' if arm_untested != 1 else 'has'} a pin but "
+                    f"{'were' if arm_untested != 1 else 'was'} never re-run, so "
+                    f"{'they are' if arm_untested != 1 else 'it is'} untested rather than standing."
+                    if arm_untested
+                    else ""
                 )
                 basis = (
                     f" Of {g['gate_hit_neg_fork_backed']} fork-backed, "
                     f"{arm_retracted} {'were' if arm_retracted != 1 else 'was'} retracted on "
-                    f"replay. The negative-side gate claim rests on {tail}."
+                    f"replay.{untested_note} The negative-side gate claim rests on {tail}."
                 )
             else:
                 # Nothing here was fork-backed, so no replay ran against it. Naming the replay
@@ -962,7 +981,8 @@ def render_summary_tex(summary: Dict[str, Any]) -> str:
 
     gc_rows = [r for r in summary["table1_core_ablation"] if r.get("gate_coverage")]
     if gc_rows:
-        retracted = _gate_replay_retractions()[2]
+        retracted = _gate_replay_coverage()[2]
+        replayed_ids = _gate_replay_coverage()[3]
         lines.extend(
             [
                 "\\begin{table}[t]",
@@ -976,8 +996,10 @@ def render_summary_tex(summary: Dict[str, Any]) -> str:
         )
         for r in gc_rows:
             g = r["gate_coverage"]
-            arm_retracted = len(set(g.get("gate_hit_neg_fork_backed_ids") or ()) & set(retracted))
-            survives = _survives_cell(g["gate_hit_neg_fork_backed"], arm_retracted)
+            arm_fork_ids = set(g.get("gate_hit_neg_fork_backed_ids") or ())
+            arm_retracted = len(arm_fork_ids & set(retracted))
+            arm_untested = len(arm_fork_ids - replayed_ids)
+            survives = _survives_cell(g["gate_hit_neg_fork_backed"], arm_retracted, arm_untested)
             lines.append(
                 f"Arm {r['arm']} & {g['fork_pos']}/{g['n_pos']} & {g['fork_neg']}/{g['n_neg']} & "
                 f"{g['fork_temporal_neg']} & {g['gate_hit_neg']} & {g['gate_hit_neg_fork_backed']} & "

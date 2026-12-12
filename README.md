@@ -244,13 +244,15 @@ Caveats specific to this table:
   `gate_confirmed` claim; `judge.py` does not re-run `forge` on the finding. The `fp_gate_confirmed`
   vs `fp_unconfirmed` split in `summary_full120.json` is a self-report. Gate coverage is now
   reported per arm (`gate_coverage` in `summary_full120.json`, and the Gate-coverage section of
-  the summary): all 45 POS-EXPLOIT positives and 34/60 negatives carry a pinned fork block, so a
+  the summary): all 45 POS-EXPLOIT positives and 40/60 negatives carry a pinned fork block, so a
   negative-side gate hit is replayable on only part of the pool. Of the 6 negatives claiming a
-  gate-confirmed hit, 3 are fork-backed and 3 remain asserted. The 3 fork-backed ones were
-  replayed on 2026-12-12 and **all 3 gate claims were retracted** (see
-  `benchmarks/GATE_REPLAY.md`), so no negative-side gate hit currently survives replay. All 3
-  pins are `pin_basis: first_deployment` rather than contemporaneous, which weakens what the
-  replay can show. See `benchmarks/GATE_COVERAGE.md`.
+  gate-confirmed hit, 3 have a fork-backed pin that has been replayed and 3 have a pin that has
+  not. The 3 fork-backed ones were replayed on 2026-12-12 and **all 3 gate claims were retracted**
+  (see `benchmarks/GATE_REPLAY.md`), so no negative-side gate hit currently survives replay. All 3
+  replayed pins are `pin_basis: first_deployment` rather than contemporaneous, which weakens what
+  the replay can show; `matched-dl-bitway-earn-bsc` (3 hits, the largest single block) does have a
+  contemporaneous pin and is the highest-value untested replay target. See
+  `benchmarks/GATE_COVERAGE.md`.
 - **Backend, and how it was established.** Arm D was requested as `sonnet`; cc-switch served
   `deepseek/deepseek-v4-flash` on every unit, including the 8 re-run on 2026-12-11. The CLI
   envelope cannot show this — cc-switch rewrites both `message.model` and the `modelUsage` key to

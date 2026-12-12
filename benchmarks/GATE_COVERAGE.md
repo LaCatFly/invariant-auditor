@@ -101,9 +101,9 @@ It reframes the contribution, honestly:
   so the 3 fork-backed units (3 of the 9 hits) are now falsified against real state; the other
   3 units (6 hits) have no pin and remain unpinned self-reports. Cost was $0.38, not the ~$5 estimate, because these are small
   closures rather than a large audited repo.
-- **Full 23-unit temporal-pin sweep (~$41–90).** Turns negative FPR into a gate-checked number
+- **Full 24-unit temporal-pin sweep (~$41–90).** Turns negative FPR into a gate-checked number
   across the temporally-matched subset. Only worth it if the claim needs to be causal on the
-  whole negative side; the coverage row would still read `23/60`.
+  whole negative side; the coverage row would still read `24/60`.
 
 ## Non-claims
 
@@ -116,23 +116,34 @@ It reframes the contribution, honestly:
 - The lagoon PoC is a one-off harness, not a corpus unit fix. It lives at
   `benchmarks/pocs/matched-dl-lagoon-arbitrum/` and is not part of the committed run.
 
-## How the pins were built (2026-12-11)
+## How the pins were built (2026-12-11, completed 2026-12-12)
 
-Two constraints surfaced and both are reflected in `neg_fork_pins.json`:
+All 40 NEG-MATCHED units are pinned. Two constraints surfaced and both are reflected in
+`neg_fork_pins.json`:
 
-1. **Closure addresses are not always live at the audit date.** Of 40 NEG-MATCHED units, 11 have
-   **no code** at the manifest address at the block whose timestamp ≤ the audit date — the
-   closure address (often a proxy or later deployment) did not exist then. Those are pinned at
-   first deployment with `pin_basis: "first_deployment"` and `temporal_match: false`; they cannot
-   support a contemporaneous claim.
-2. **Transport failures masquerade as misses.** The first pass left units unresolved; retrying
-   with backoff resolved more. A "miss" is trusted only after `eth_getCode` returns `0x` on all
-   closure addresses at that block. 6 BSC units remain unresolved (public archive endpoints 403
-   historical `eth_getCode`).
+1. **Closure addresses are not always live at the audit date.** 16 of 40 units have **no code**
+   at the manifest address at the block whose timestamp ≤ the audit date — the closure address
+   (often a proxy or later deployment) did not exist then. Those are pinned at first deployment
+   with `pin_basis: "first_deployment"` and `temporal_match: false`; they cannot support a
+   contemporaneous claim. Deploy dates run from +6 days (aerodrome-slipstream-base) to +400 days
+   (reservoir-protocol-arbitrum) after the audit date, so for the far end the manifest address may
+   not even be the audited code. **This is a dataset defect in the manifest's designated contract,
+   not a pin defect** — no RPC can pin a block whose state never held the contract.
+2. **Transport failures masquerade as misses.** The first pass left 6 BSC units unresolved on a
+   reported "403". That was a **User-Agent block**, not a capability gap: `blastapi` returns 403 to
+   a bare `urllib` request and 200 to any browser UA, and `api.zan.top/bsc-mainnet` needs no UA at
+   all. Retrying resolved all 6. A "miss" is trusted only after `eth_getCode` returns `0x` on all
+   closure addresses at that block.
+
+Result: **40/40 resolved, 24 temporal, 16 post-deployment only, 0 unresolved.**
 
 Per-chain archive RPC that works: Alchemy (`eth`/`arbitrum`/`base`) from `.env` `RPC_URL`; BSC
-needs `https://bsc-mainnet.public.blastapi.io` (dataseed returns "missing trie node",
-publicnode 403s historical `eth_getCode`).
+uses `https://api.zan.top/bsc-mainnet` (primary) and `https://bsc-mainnet.public.blastapi.io`
+(fallback, needs a browser UA). `bsc-dataseed.binance.org` returns "missing trie node"; several
+public mirrors return "header not found" for deep blocks.
+
+Replayable target now includes `matched-dl-bitway-earn-bsc`, the only gate-hit negative with a
+**temporal** pin (3 of the 9 negative-side gate hits, vs 1 each for the three already replayed).
 
 The sidecar is deliberately **not** folded into manifest `fork_block`: doing so would flip
 `has_fork` on a run that predates the pins. A guard test enforces this.

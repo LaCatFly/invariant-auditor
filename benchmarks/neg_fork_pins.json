@@ -317,57 +317,68 @@
    "temporal_match": true,
    "deploy_block": 18883124,
    "pin_basis": "audit_date"
-  }
- },
- "unresolved": [
-  {
-   "unit_id": "matched-dl-bitway-earn-bsc",
+  },
+  "matched-dl-bitway-earn-bsc": {
    "chain": "bsc",
    "audit_date": "2026-03-12",
-   "reason": "no reachable archive RPC serving historical eth_getCode",
-   "would_be_deploy_block": 65058900
+   "block": 85996875,
+   "closure_address_with_code": "0x5C4a6903732532eeB3AE0803e062d8AE25d52BD1",
+   "temporal_match": true,
+   "deploy_block": null,
+   "pin_basis": "audit_date"
   },
-  {
-   "unit_id": "matched-dl-flying-tulip-ftusd-bsc",
+  "matched-dl-flying-tulip-ftusd-bsc": {
    "chain": "bsc",
    "audit_date": "2026-04-27",
-   "reason": "no reachable archive RPC serving historical eth_getCode",
-   "would_be_deploy_block": 123614874
+   "block": 123614874,
+   "closure_address_with_code": "0x7eF4ED045E693E10E6ed08ac71438b661f09817A",
+   "temporal_match": false,
+   "deploy_block": 123614874,
+   "pin_basis": "first_deployment"
   },
-  {
-   "unit_id": "matched-dl-flying-tulip-lend-bsc",
+  "matched-dl-flying-tulip-lend-bsc": {
    "chain": "bsc",
    "audit_date": "2026-01-26",
-   "reason": "no reachable archive RPC serving historical eth_getCode",
-   "would_be_deploy_block": 115757612
+   "block": 115757612,
+   "closure_address_with_code": "0x39285fa9992a3a87e1c2e1476c1404e2cfdd1931",
+   "temporal_match": false,
+   "deploy_block": 115757612,
+   "pin_basis": "first_deployment"
   },
-  {
-   "unit_id": "matched-dl-rank-trading-bsc",
+  "matched-dl-rank-trading-bsc": {
    "chain": "bsc",
    "audit_date": "2025-04-23",
-   "reason": "no reachable archive RPC serving historical eth_getCode",
-   "would_be_deploy_block": 50622957
+   "block": 50622957,
+   "closure_address_with_code": "0x978aB3D5A5C39bCBb2a15f2ad324187dD7cBf952",
+   "temporal_match": false,
+   "deploy_block": 50622957,
+   "pin_basis": "first_deployment"
   },
-  {
-   "unit_id": "matched-dl-unitas-usdu-bsc",
+  "matched-dl-unitas-usdu-bsc": {
    "chain": "bsc",
    "audit_date": "2025-06-20",
-   "reason": "no reachable archive RPC serving historical eth_getCode",
-   "would_be_deploy_block": 69058962
+   "block": 69058962,
+   "closure_address_with_code": "0xeA953eA6634d55dAC6697C436B1e81A679Db5882",
+   "temporal_match": false,
+   "deploy_block": 69058962,
+   "pin_basis": "first_deployment"
   },
-  {
-   "unit_id": "matched-dl-yieldnest-bsc",
+  "matched-dl-yieldnest-bsc": {
    "chain": "bsc",
    "audit_date": "2024-05-15",
-   "reason": "no reachable archive RPC serving historical eth_getCode",
-   "would_be_deploy_block": 42243781
+   "block": 42243781,
+   "closure_address_with_code": "0x304B5845b9114182ECb4495Be4C91a273b74B509",
+   "temporal_match": false,
+   "deploy_block": 42243781,
+   "pin_basis": "first_deployment"
   }
- ],
+ },
+ "unresolved": [],
  "counts": {
   "neg_matched_total": 40,
-  "resolved": 34,
-  "temporal_match": 23,
-  "post_audit_only": 11,
-  "unresolved": 6
+  "resolved": 40,
+  "temporal_match": 24,
+  "post_audit_only": 16,
+  "unresolved": 0
  }
 }

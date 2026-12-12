@@ -1482,10 +1482,11 @@ class TestSummarizeStatsAndTables(unittest.TestCase):
         self.assertIn("Gate coverage", md)
         self.assertIn("gate-asserted, not gate-verified", md)
         self.assertIn("POS-AUDIT 0/1", md)
-        # The unit is fork-backed but is not one the replay re-ran, so its hit still stands.
-        # Counting every replay row against every arm would report a fabricated 0 here.
+        # The unit is fork-backed but is not one the replay re-ran, so its hit is untested, not
+        # a survivor. Counting every replay row against every arm would report a fabricated 0
+        # here; leaving the untested unit in the survivor count would fabricate a 1.
         self.assertEqual(agg["gate_coverage"]["gate_hit_neg_fork_backed_ids"], ["n_backed"])
-        self.assertIn("| 1 |", md)
+        self.assertIn("0 of 0 tested (1 untested)", md)
 
     def test_survives_replay_cell_is_na_when_nothing_was_fork_backed(self):
         """No fork-backed hit means no claim to retract; `0` there reads as checked-and-failed."""
@@ -1496,6 +1497,19 @@ class TestSummarizeStatsAndTables(unittest.TestCase):
         self.assertEqual(summarize._survives_cell(3, 3), "0")
         self.assertEqual(summarize._survives_cell(3, 1), "2")
         self.assertEqual(summarize._survives_cell(2, 0), "2")
+
+    def test_survives_replay_cell_separates_untested_from_survivor(self):
+        """A fork-backed hit the replay never re-ran must not be counted as a survivor.
+
+        This is the shape the BSC pin work produced: a unit gains a pin without the replay ever
+        touching it, so `fork_backed` rises while `tested` does not. Reporting the remainder as
+        a survivor would assert the gate held where nothing tested it.
+        """
+        self.assertEqual(summarize._survives_cell(4, 3, 1), "0 of 3 tested (1 untested)")
+        self.assertEqual(summarize._survives_cell(1, 0, 1), "0 of 0 tested (1 untested)")
+        self.assertEqual(summarize._survives_cell(2, 0, 1), "1 of 1 tested (1 untested)")
+        # No untested units: the plain count is unchanged.
+        self.assertEqual(summarize._survives_cell(3, 1, 0), "2")
 
     def test_gate_coverage_section_absent_without_fork_data(self):
         """No legacy run should sprout a coverage section that reads as zero coverage."""

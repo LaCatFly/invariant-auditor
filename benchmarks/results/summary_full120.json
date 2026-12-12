@@ -390,14 +390,15 @@
       "documentary_defect_neg": 4,
       "gate_coverage": {
         "fork_pos": 45,
-        "fork_neg": 34,
+        "fork_neg": 40,
         "n_pos": 60,
         "n_neg": 60,
-        "fork_temporal_neg": 23,
+        "fork_temporal_neg": 24,
         "gate_hit_neg": 6,
-        "gate_hit_neg_fork_backed": 3,
+        "gate_hit_neg_fork_backed": 4,
         "gate_hit_neg_fork_backed_ids": [
           "matched-dl-accountable-arbitrum",
+          "matched-dl-bitway-earn-bsc",
           "matched-dl-brickken-base",
           "matched-dl-lagoon-arbitrum"
         ],
@@ -1089,14 +1090,15 @@
       "documentary_defect_neg": 4,
       "gate_coverage": {
         "fork_pos": 45,
-        "fork_neg": 34,
+        "fork_neg": 40,
         "n_pos": 60,
         "n_neg": 60,
-        "fork_temporal_neg": 23,
+        "fork_temporal_neg": 24,
         "gate_hit_neg": 6,
-        "gate_hit_neg_fork_backed": 3,
+        "gate_hit_neg_fork_backed": 4,
         "gate_hit_neg_fork_backed_ids": [
           "matched-dl-accountable-arbitrum",
+          "matched-dl-bitway-earn-bsc",
           "matched-dl-brickken-base",
           "matched-dl-lagoon-arbitrum"
         ],
