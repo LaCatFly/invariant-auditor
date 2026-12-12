@@ -133,11 +133,12 @@ All 40 NEG-MATCHED units are pinned. Two constraints surfaced and both are refle
    contemporaneous claim. Deploy dates run from +6 days (aerodrome-slipstream-base) to +400 days
    (reservoir-protocol-arbitrum) after the manifest date. **The root cause is the manifest's
    `date` field, not the designated contract: for NEG-MATCHED units that date is DefiLlama's
-   `listedAt` timestamp, not an audit date.** Verified against `api.llama.fi/protocol/<slug>` on
-   three of the four far-end units — `listedAt` matches the manifest `date` to the day for
-   aave-v4 (2026-03-30), iaero-protocol (2025-11-24) and reservoir-protocol (2024-11-11). A
-   protocol can be listed on DefiLlama before the contract it is tracked by is deployed, so
-   "deployed after the audit date" mislabels the cause. No manifest correction is available or
+   `listedAt` timestamp, not an audit date.** Verified against `api.llama.fi/protocol/<slug>` for
+   the 14 NEG-MATCHED units the API answered for before rate-limiting, and `listedAt` matches the
+   manifest `date` **to the day in every one** — aave-v4 (2026-03-30), iaero-protocol (2025-11-24),
+   reservoir-protocol (2024-11-11), aerodrome-slipstream (2024-04-25), accountable-arbitrum
+   (2025-12-04). A protocol can be listed on DefiLlama before the contract it is tracked by is
+   deployed, so "deployed after the audit date" mislabels the cause. No manifest correction is available or
    needed: the closure addresses are the right contracts, and no RPC can pin a block whose state
    did not yet hold them. Read the temporal column as "pinned at or before DefiLlama's listing
    date", and do not describe a first_deployment pin as evidence about the audited state.
