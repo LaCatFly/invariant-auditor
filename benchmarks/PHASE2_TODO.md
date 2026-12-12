@@ -509,6 +509,36 @@ out-of-sample number. This is the largest correctness risk in the milestone.
       against one proxy. Fixed: `resolve_workers` defaults Arm A to 2 and LLM arms to 1, and
       refuses `--workers > 1` for B/C/D. Help text and 4 tests updated; `workers` now recorded
       in `run_meta.json`.
+- [x] **NEG-TWIN/NEG-HARDENED units were reported unreplayable, and that was a harness defect.**
+      Two bugs hid the fact that a repo-only unit needs no fork to replay — its PoC is a Foundry
+      test that runs in-workspace:
+      1. `forge` treated every `.sol` under `src/` as a compile root, including vendored npm
+         trees, so package `test/`/`mocks/`/`artifacts/` and OZ<5
+         `TransparentUpgradeableProxy.sol` failed to compile (`Undeclared identifier _ADMIN_SLOT`).
+         Fixed: `foundry.toml` now emits `skip = ["src/_npm/**", "src/_local/**"]`, so dependencies
+         stay importable but stop being roots. A workspace re-prepped from cache can still carry a
+         pre-fix `foundry.toml`, so the harness now also patches a `foundry.toml` that has no `skip`
+         at all, and the list covers `src/_deps/**` and `src/lib/**` — the OpenZeppelin certora
+         harnesses under `src/lib` were the reason `c4-twin-2025-02-liquid-ron-mitigation` still
+         failed with `Source "src/lib/openzeppelin-contracts/certora/patched/utils/Pausable.sol" not
+         found` long after the first two fixes.
+      2. `_source_import_packages` collected only first-hop imports. `@layerzerolabs/oft-evm`
+         imports peers never named by the repo's own Solidity, so they were never vendored. Fixed:
+         transitive closure. `_vendor_npm_sources` also stopped copying whole packages, including
+         their `test/` and `mocks/` trees.
+      Result: both gate-hitting twins replay. bakerfi passes from its own archived PoC
+      (`2 passed`, gas 546077); thorwallet's PoC is inconclusive (below). A third twin,
+      `c4-twin-2025-02-liquid-ron-mitigation`, also replays (6 passed on `test/PoC.t.sol`) but
+      carries 0 gate hits, so it is a method control in `GATE_REPLAY.md` and stays out of
+      `gate_replay.json`.
+- [x] **Corrected negative-side gate accounting: 6 of 9 hits retracted, 1 survived, 2 inconclusive
+      — not "4/4 retracted".** Replay provenance decides whether a survivor is real. thorwallet's
+      workspace PoC was authored by the auditor on 2026-12-12 *from the finding text*, so replaying
+      it proves only that the mechanism is expressible; its 2 hits are `inconclusive-no-archived-poc`.
+      bakerfi's PoC was born 7 minutes after its own run's prep marker and reproduces across 4
+      independent runs, so its 1 hit is `gate-survived`. `gate_replay.json` and the summary's
+      coverage cell (`0 + 1 local (1 inconclusive)`) both carry the split; a test enforces that a
+      reconstructed PoC is never counted as a survivor.
 
 ---
 

@@ -27,7 +27,7 @@ import sys
 import threading
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
@@ -757,15 +757,10 @@ def _declared_npm_versions(source_root: Path) -> Dict[str, str]:
     return resolved
 
 
-def _source_import_packages(source_root: Path) -> Set[str]:
-    """Collect the bare package names the repo's own Solidity actually imports.
-
-    Installing a repo's whole `package.json` is wasteful and slow — thorwallet's full tree is
-    1.3 GB and eight minutes for four Solidity packages. The imports name exactly what the
-    compiler needs, so they drive the install.
-    """
+def _sol_package_imports(sols: Iterable[Path]) -> Set[str]:
+    """Bare package roots named by the non-relative imports across `sols`."""
     packages: Set[str] = set()
-    for sol in _collect_non_excluded_sols(source_root):
+    for sol in sols:
         try:
             text = sol.read_text(encoding="utf-8", errors="replace")
         except OSError:
@@ -781,6 +776,16 @@ def _source_import_packages(source_root: Path) -> Set[str]:
             else:
                 packages.add(segs[0])
     return packages
+
+
+def _source_import_packages(source_root: Path) -> Set[str]:
+    """Collect the bare package names the repo's own Solidity actually imports.
+
+    Installing a repo's whole `package.json` is wasteful and slow — thorwallet's full tree is
+    1.3 GB and eight minutes for four Solidity packages. The imports name exactly what the
+    compiler needs, so they drive the install.
+    """
+    return _sol_package_imports(_collect_non_excluded_sols(source_root))
 
 
 def _npm_install_package(name: str, version: str, cache_root: Path) -> Optional[Path]:
@@ -835,25 +840,30 @@ def _vendor_npm_sources(source_root: Path, ws_dir: Path, skip: Optional[Set[str]
     if not wanted:
         return []
     versions = _declared_npm_versions(source_root)
-    pinned = {
-        name: versions[name]
-        for name in sorted(wanted)
-        if name in versions and name not in (skip or set())
-    }
-    # A bare import root with no declared package (`openzeppelin/...`, `forge-std/...`) is not an
-    # npm package this project owns; only install what it declares or locks.
-    if not pinned:
-        return []
-
+    # `wanted` holds only the roots the repo itself imports, but a vendored package's Solidity
+    # imports its own peer deps (`oft-evm` -> `@layerzerolabs/oapp-evm`), and those are never
+    # named by the repo. Install the requested roots first, then close over what the vendored
+    # sources actually import, so the install set is the transitive closure and not just the
+    # first hop.
     cache_root = ws_dir.parent.parent / "npm_cache"
     remaps: List[str] = []
-    for name, version in pinned.items():
-        pkg_dir = _npm_install_package(name, version, cache_root)
+    skipped = skip or set()
+    pending = [n for n in sorted(wanted) if n in versions and n not in skipped]
+    installed: Set[str] = set()
+    while pending:
+        name = pending.pop()
+        if name in installed or name in skipped or name not in versions:
+            continue
+        installed.add(name)
+        pkg_dir = _npm_install_package(name, versions[name], cache_root)
         if pkg_dir is None:
             continue
         sols = [s for s in pkg_dir.rglob("*.sol") if s.is_file()]
         if not sols:
             continue
+        for dep in _sol_package_imports(sols):
+            if dep not in installed and dep not in skipped and dep in versions:
+                pending.append(dep)
         dest_root = ws_dir / "src" / "_npm" / name
         for src in sols:
             dest = dest_root / src.relative_to(pkg_dir)
@@ -1283,9 +1293,25 @@ def prepare_unit_workspace(
             if d.is_dir():
                 shutil.rmtree(d, ignore_errors=True)
         (ws_dir / "test").mkdir(exist_ok=True)
+        # Vendored deps land under src/_npm, src/_local, src/_deps and src/lib, so forge treats
+        # every file in them as a compile root. Package test/, mocks/, certora harnesses and
+        # OZ<5 proxy artifacts then fail to compile (`Undeclared identifier _ADMIN_SLOT`,
+        # missing `../patched/*.sol`) even though the PoC never imports them. skip keeps them
+        # importable without making them roots. A cached workspace can carry a pre-fix
+        # foundry.toml with no skip list, so patch it rather than trusting its presence.
+        _skip = 'skip = ["src/_npm/**", "src/_local/**", "src/_deps/**", "src/lib/**"]\n'
         if not foundry_toml.exists():
             foundry_toml.write_text(
-                '[profile.default]\nsrc = "src"\ntest = "test"\nout = "out"\nlibs = ["lib"]\n',
+                '[profile.default]\n'
+                'src = "src"\n'
+                'test = "test"\n'
+                'out = "out"\n'
+                'libs = ["lib"]\n' + _skip,
+                encoding="utf-8",
+            )
+        elif "skip" not in foundry_toml.read_text(encoding="utf-8"):
+            foundry_toml.write_text(
+                foundry_toml.read_text(encoding="utf-8").rstrip("\n") + "\n" + _skip,
                 encoding="utf-8",
             )
         cached_forge_std = cache_dir / "defihacklabs" / "lib" / "forge-std"

@@ -182,6 +182,15 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
         r["unit_id"] for r in neg
         if r.get("gate_confirmed_hits", 0) > 0 and r.get("has_fork")
     )
+    # A repo-only unit (no closure address) can still carry a falsifiable gate claim when the
+    # agent archived its own PoC during the run: the test runs in-workspace, so no fork is
+    # needed. Naming them separately keeps "no fork" from being read as "unverifiable". This is
+    # a provenance class, not a verdict — whether the replay actually established anything is
+    # read from the sidecar's per-unit bucket, since a reconstructed PoC proves nothing.
+    gate_hit_neg_local_ids = sorted(
+        r["unit_id"] for r in neg
+        if r.get("gate_confirmed_hits", 0) > 0 and not r.get("has_fork")
+    )
     gate_hit_neg_fork_backed = len(gate_hit_neg_fork_backed_ids)
 
     rec = tp / n_strict if n_strict else 0.0
@@ -329,6 +338,7 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
             "gate_hit_neg": gate_hit_neg,
             "gate_hit_neg_fork_backed": gate_hit_neg_fork_backed,
             "gate_hit_neg_fork_backed_ids": gate_hit_neg_fork_backed_ids,
+            "gate_hit_neg_local_ids": gate_hit_neg_local_ids,
             "fork_pos_by_category": dict(collections.Counter(
                 str(r.get("category") or "unknown") for r in pos if r.get("has_fork")
             )),
@@ -612,18 +622,24 @@ def _emit_cutoff_strata(rows: List[Dict[str, Any]]) -> List[str]:
     return out
 
 
-def _gate_replay_coverage() -> Tuple[
-    Optional[str], Optional[str], Dict[str, str], Set[str], List[str]
-]:
-    """(run_id, date, unit_id -> replay_bucket, replayed_unit_ids, run_ids) for the gate replay.
+def _gate_replay_coverage() -> Dict[str, Any]:
+    """What the gate replay established, keyed by unit.
 
-    The `replayed_unit_ids` set is what separates "replayed and survived the replay" from "never
-    replayed". Without it, a unit that is fork-backed but outside the replay is silently counted
-    as a survivor, which asserts the gate held where nothing tested it.
+    Returns `run_id`, `date`, `retracted_ids`, `replayed_ids`, `run_ids`, `survived_ids` and
+    `inconclusive_ids`.
+
+    Survival and inconclusiveness must stay apart. A replay can only test the agent's own
+    artifact; when that artifact was never archived, replaying a PoC the auditor reconstructed
+    from the finding text proves the mechanism is expressible, not that the agent's gate receipt
+    was real. Counting those as survivors would credit the gate with a check nobody performed.
     """
+    empty = {
+        "run_id": None, "date": None, "retracted_ids": set(), "replayed_ids": set(),
+        "run_ids": [], "survived_ids": set(), "inconclusive_ids": set(),
+    }
     path = REPO_ROOT / "benchmarks" / "gate_replay.json"
     if not path.is_file():
-        return None, None, {}, set(), []
+        return empty
     replay = json.loads(path.read_text(encoding="utf-8"))
     units = replay.get("units", [])
     # A replay can grow past its first run; each unit records the run that retracted it, and
@@ -632,30 +648,41 @@ def _gate_replay_coverage() -> Tuple[
     runs = replay.get("replay_runs") or (
         [replay["replay_run"]] if replay.get("replay_run") else []
     )
-    return (
-        replay.get("replay_run"),
-        replay.get("replayed_on"),
-        {u["unit_id"]: u.get("replay_bucket", "") for u in units if u.get("gate_claim_retracted")},
-        {u["unit_id"] for u in units},
-        runs,
-    )
+    return {
+        "run_id": replay.get("replay_run"),
+        "date": replay.get("replayed_on"),
+        "retracted_ids": {u["unit_id"] for u in units if u.get("gate_claim_retracted")},
+        "replayed_ids": {u["unit_id"] for u in units},
+        "run_ids": runs,
+        "survived_ids": {u["unit_id"] for u in units if u.get("replay_bucket") == "gate-survived"},
+        "inconclusive_ids": {
+            u["unit_id"] for u in units if str(u.get("replay_bucket", "")).startswith("inconclusive")
+        },
+    }
 
 
-def _survives_cell(fork_backed: int, retracted: int, untested: int = 0) -> str:
-    """Gate hits still standing after replay; `n/a` when no hit was fork-backed at all.
+def _survives_cell(fork_backed: int, retracted: int, untested: int = 0,
+                   local_survived: int = 0, local_inconclusive: int = 0) -> str:
+    """Gate hits still standing after replay; `n/a` when nothing was replayable.
 
-    Zero and not-applicable are different claims. An arm with no fork-backed gate hit never had
-    a claim the replay could test, so writing `0` there reads as "checked, all retracted". The
-    same holds one level down: a fork-backed hit the replay never re-ran is untested, not a
-    survivor, so it is named separately instead of inflating the count.
+    Zero and not-applicable are different claims. An arm with nothing the replay could test
+    never had a claim, so writing `0` there reads as "checked, all retracted". The same holds
+    one level down: a fork-backed hit the replay never re-ran is untested, not a survivor, so
+    it is named separately instead of inflating the count.
+
+    `local_survived` counts hits reproduced from a PoC the agent archived during its own run,
+    which needs no fork. `local_inconclusive` counts hits whose PoC was never archived; those
+    are reported as untested rather than folded into the survivor count.
     """
-    if not fork_backed:
+    if not fork_backed and not local_survived and not local_inconclusive:
         return "n/a"
     tested = fork_backed - untested
     survived = max(tested - retracted, 0)
+    local = f" + {local_survived} local" if local_survived else ""
+    local += f" ({local_inconclusive} inconclusive)" if local_inconclusive else ""
     if untested:
-        return f"{survived} of {tested} tested ({untested} untested)"
-    return str(survived)
+        return f"{survived} of {tested} tested ({untested} untested){local}"
+    return f"{survived}{local}"
 
 
 def _emit_gate_coverage(rows: List[Dict[str, Any]]) -> List[str]:
@@ -671,7 +698,9 @@ def _emit_gate_coverage(rows: List[Dict[str, Any]]) -> List[str]:
     # A replay can retract a fork-backed gate hit: the pinned state no longer reproduces it. The
     # counts below come from the published judgments, so without this the summary would keep
     # asserting a gate claim that a later run refuted.
-    replay_run, replay_date, retracted, replayed_ids, _runs = _gate_replay_coverage()
+    replay = _gate_replay_coverage()
+    retracted, replayed_ids = replay["retracted_ids"], replay["replayed_ids"]
+    replay_run, replay_date = replay["run_id"], replay["date"]
     out = [
         "## Gate coverage — what the fail-closed gate could be checked against",
         "",
@@ -690,7 +719,13 @@ def _emit_gate_coverage(rows: List[Dict[str, Any]]) -> List[str]:
         arm_fork_ids = set(g.get("gate_hit_neg_fork_backed_ids") or ())
         arm_retracted = len(arm_fork_ids & set(retracted))
         arm_untested = len(arm_fork_ids - replayed_ids)
-        survives = _survives_cell(g["gate_hit_neg_fork_backed"], arm_retracted, arm_untested)
+        arm_local_ids = set(g.get("gate_hit_neg_local_ids") or ()) & replayed_ids
+        arm_local_ok = arm_local_ids & replay["survived_ids"]
+        arm_local_bad = arm_local_ids & replay["inconclusive_ids"]
+        survives = _survives_cell(
+            g["gate_hit_neg_fork_backed"], arm_retracted, arm_untested,
+            len(arm_local_ok), len(arm_local_bad),
+        )
         out.append(
             f"| Arm {r['arm']} | {g['fork_pos']} / {g['n_pos']} | {g['fork_neg']} / {g['n_neg']} | "
             f"{g['fork_temporal_neg']} | {g['gate_hit_neg']} | {g['gate_hit_neg_fork_backed']} | "
@@ -700,47 +735,63 @@ def _emit_gate_coverage(rows: List[Dict[str, Any]]) -> List[str]:
     for r in have:
         g = r["gate_coverage"]
         unpinned = g["gate_hit_neg"] - g["gate_hit_neg_fork_backed"]
+        local_ids = set(g.get("gate_hit_neg_local_ids") or ())
+        arm_local_ok = local_ids & replay["survived_ids"]
+        arm_local_bad = local_ids & replay["inconclusive_ids"]
+        arm_local_untested = local_ids - replayed_ids
+        if not unpinned and not arm_local_untested:
+            continue
         arm_fork_ids = set(g.get("gate_hit_neg_fork_backed_ids") or ())
         arm_retracted = len(arm_fork_ids & set(retracted))
         arm_untested = len(arm_fork_ids - replayed_ids)
-        if unpinned or arm_untested:
-            if g["gate_hit_neg_fork_backed"]:
-                attributable = g["gate_hit_neg"] - unpinned - arm_retracted - arm_untested
-                tail = (
-                    f"the {attributable} that replay did not retract"
-                    if attributable > 0
-                    else "nothing — replay retracted every fork-backed one that it ran"
-                )
-                untested_note = (
-                    f" {arm_untested} fork-backed unit{'s' if arm_untested != 1 else ''} "
-                    f"({', '.join(sorted(arm_fork_ids - replayed_ids))}) "
-                    f"{'have' if arm_untested != 1 else 'has'} a pin but "
-                    f"{'were' if arm_untested != 1 else 'was'} never re-run, so "
-                    f"{'they are' if arm_untested != 1 else 'it is'} untested rather than standing."
-                    if arm_untested
-                    else ""
-                )
-                basis = (
-                    f" Of {g['gate_hit_neg_fork_backed']} fork-backed, "
-                    f"{arm_retracted} {'were' if arm_retracted != 1 else 'was'} retracted on "
-                    f"replay.{untested_note} The negative-side gate claim rests on {tail}."
-                )
-            else:
-                # Nothing here was fork-backed, so no replay ran against it. Naming the replay
-                # would read as "checked and failed" when the units were never checked.
-                basis = " No gate-hit negative in this group has a pinned fork."
-            out.append(
-                f"_**Arm {r['arm']}**: {unpinned} of {g['gate_hit_neg']} negatives carrying a "
-                f"gate-confirmed hit have no pinned fork, so that hit is gate-asserted, not "
-                f"gate-verified.{basis}_"
+        parts = []
+        if g["gate_hit_neg_fork_backed"]:
+            parts.append(
+                f"Of the {g['gate_hit_neg_fork_backed']} fork-backed, {arm_retracted} "
+                f"reproduced nothing on replay"
             )
-            out.append("")
+        if arm_untested:
+            parts.append(
+                f"{arm_untested} fork-backed ({', '.join(sorted(arm_fork_ids - replayed_ids))}) "
+                f"has a pin but was never re-run, so it is untested rather than standing"
+            )
+        if arm_local_ok:
+            n = len(arm_local_ok)
+            parts.append(
+                f"{n} repo-only ({', '.join(sorted(arm_local_ok))}) "
+                f"{'archived its own PoC' if n == 1 else 'archived their own PoCs'} during the "
+                f"scored run, so the replay tested the agent's artifact with no fork — and it "
+                f"reproduced"
+            )
+        if arm_local_bad:
+            n = len(arm_local_bad)
+            parts.append(
+                f"{n} repo-only ({', '.join(sorted(arm_local_bad))}) never archived a PoC, and "
+                f"the file in {'its' if n == 1 else 'their'} workspace was reconstructed by the "
+                f"auditor afterward, so {'it is' if n == 1 else 'they are'} inconclusive rather "
+                f"than survived: replaying a PoC written from the finding text only shows the "
+                f"mechanism is expressible, not that the gate receipt was real"
+            )
+        if arm_local_untested:
+            parts.append(
+                f"{len(arm_local_untested)} repo-only "
+                f"({', '.join(sorted(arm_local_untested))}) was never re-run"
+            )
+        out.append(
+            f"_**Arm {r['arm']}**: {g['gate_hit_neg']} negatives carry a gate-confirmed hit. "
+            + (" ".join(p + "." for p in parts) or "All were replayed.")
+            + (" Any unit above that was never re-run is gate-asserted, not gate-verified: "
+               "nothing in this harness falsified it."
+               if (arm_untested or arm_local_untested) else "")
+            + "_"
+        )
+        out.append("")
     if any(r["gate_coverage"]["gate_hit_neg_fork_backed"] for r in have):
-        runs = _gate_replay_coverage()[4]
+        runs = replay["run_ids"]
         run_note = f"`{replay_run}`" if len(runs) <= 1 else " + ".join(f"`{r}`" for r in sorted(runs))
         out.append(
-            f"_Replay {run_note} ({replay_date}) could not reproduce these hits on the pinned "
-            f"state; see [`GATE_REPLAY.md`](GATE_REPLAY.md) for each unit's outcome._"
+            f"_Replay {run_note} ({replay_date}); see [`GATE_REPLAY.md`](GATE_REPLAY.md) for "
+            f"each unit's outcome._"
         )
         out.append("")
     cats = have[0]["gate_coverage"].get("pos_by_category") or {}
@@ -992,8 +1043,8 @@ def render_summary_tex(summary: Dict[str, Any]) -> str:
 
     gc_rows = [r for r in summary["table1_core_ablation"] if r.get("gate_coverage")]
     if gc_rows:
-        retracted = _gate_replay_coverage()[2]
-        replayed_ids = _gate_replay_coverage()[3]
+        replay = _gate_replay_coverage()
+        retracted, replayed_ids = replay["retracted_ids"], replay["replayed_ids"]
         lines.extend(
             [
                 "\\begin{table}[t]",
@@ -1010,7 +1061,12 @@ def render_summary_tex(summary: Dict[str, Any]) -> str:
             arm_fork_ids = set(g.get("gate_hit_neg_fork_backed_ids") or ())
             arm_retracted = len(arm_fork_ids & set(retracted))
             arm_untested = len(arm_fork_ids - replayed_ids)
-            survives = _survives_cell(g["gate_hit_neg_fork_backed"], arm_retracted, arm_untested)
+            arm_local_ids = set(g.get("gate_hit_neg_local_ids") or ()) & replayed_ids
+            survives = _survives_cell(
+                g["gate_hit_neg_fork_backed"], arm_retracted, arm_untested,
+                len(arm_local_ids & replay["survived_ids"]),
+                len(arm_local_ids & replay["inconclusive_ids"]),
+            )
             lines.append(
                 f"Arm {r['arm']} & {g['fork_pos']}/{g['n_pos']} & {g['fork_neg']}/{g['n_neg']} & "
                 f"{g['fork_temporal_neg']} & {g['gate_hit_neg']} & {g['gate_hit_neg_fork_backed']} & "

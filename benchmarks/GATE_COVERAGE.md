@@ -25,6 +25,9 @@ From `summary_full120.json` → `table1_core_ablation[].gate_coverage`:
 | Negatives temporally matched to listing date | 0 | **24** |
 | Negatives carrying `gate_confirmed_hits > 0` | 0 | **6** |
 | …of those, fork-backed | 0 | **4** |
+| …of those, repo-only (no fork; test runs in-workspace) | 0 | **2** |
+| …of the repo-only, replayed from an agent-authored PoC | 0 | **1** |
+| Replayed gate claims: retracted / survived / inconclusive | 0 / 0 / 0 | **4 / 1 / 2** |
 
 By category (positive side): POS-EXPLOIT **45 / 45** pinned, POS-AUDIT **0 / 15**. The POS-AUDIT
 zero is structural, not an omission: all 15 are `github_repo` units with `contract_count: 0` and
@@ -43,9 +46,9 @@ each record says whether the block came from the manifest or the pin sidecar.
    above. Their 15 `proof_path_unavailable` units score no proof-backed TP by construction.
    POS-AUDIT recall says nothing about the gate either way.
 
-3. **Negative-side gate claim is replay-checked where possible, and nothing survived.** 40 of 60
-   negatives have a pinned block (24 of them live at their listing date). The 6 negatives claiming
-   a gate-confirmed hit split 4 fork-backed / 2 unpinned:
+3. **Negative-side gate claim is replay-checked where possible: 1 survivor, 2 inconclusive, 4
+   retracted.** 40 of 60 negatives have a pinned block (24 of them live at their listing date). The
+   6 negatives claiming a gate-confirmed hit split 4 fork-backed / 2 repo-only:
 
    | unit | hits | has_fork | temporal | replayed |
    |---|---:|---|---|---|
@@ -53,16 +56,28 @@ each record says whether the block came from the manifest or the pin sidecar.
    | `matched-dl-brickken-base` | 1 | True | False | retracted |
    | `matched-dl-lagoon-arbitrum` | 1 | True | False | retracted |
    | `matched-dl-bitway-earn-bsc` | 3 | True | **True** | retracted |
-   | `c4-twin-2025-01-bakerfi-mitigation` | 1 | False | — | — |
-   | `c4-twin-2025-03-thorwallet-mitigation` | 2 | False | — | — |
+   | `c4-twin-2025-01-bakerfi-mitigation` | 1 | False | — | **survived** |
+   | `c4-twin-2025-03-thorwallet-mitigation` | 2 | False | — | **inconclusive** |
 
-   The 2 unpinned ones (both NEG-TWIN, so they ship no deployed target) remain the auditor's
-   self-report. All four fork-backed ones **were replayed on 2026-12-12 and every gate claim was
-   retracted** (`$1.65` total; `GATE_REPLAY.md`). `matched-dl-bitway-earn-bsc` held the largest
-   single block — 3 of the 9 negative-side hits — at the only contemporaneous pin in the group;
-   its retraction is therefore the one that does not depend on a first-deployment pin artifact.
-   Its PoC still stubs the settlement dependency, so what failed to reproduce is the `forge test`
-   receipt, not the documented source defect.
+   All 6 were replayed on 2026-12-12 (`$1.65` for the 4 fork-backed; the 2 twins need no fork or
+   API call — `GATE_REPLAY.md`). The four fork-backed units each returned `findings: []`. `matched-dl-bitway-earn-bsc`
+   held the largest single block — 3 of the 9 negative-side hits — at the only contemporaneous pin
+   in the group, so its retraction is the one that does not depend on a first-deployment pin
+   artifact. Its PoC still stubs the settlement dependency, so what failed to reproduce is the
+   `forge test` receipt, not the documented source defect.
+
+   The two repo-only twins look alike and are not:
+
+   - **bakerfi survives.** Its `test/PoC.t.sol` was authored inside the scored run (born 2026-12-03
+     01:34, seven minutes after that run's prep marker) and still passes: `2 passed, 0 failed`,
+     `test_unauthorized_undeploy_drain` gas 546077. The same finding reproduces across 4 independent
+     runs of the unit. The agent built the artifact during the run, so the replay tests the agent's
+     work — a real survivor.
+   - **thorwallet is inconclusive.** No agent PoC was ever archived: `prepare_unit_workspace` purged
+     its `test/`, it was never git-tracked, and it is absent from Trash and every run directory. The
+     `PoC.t.sol` now in that workspace was written by the auditor on 2026-12-12 **from the finding
+     text**, so replaying it is circular — it shows the mechanism is expressible, not that the
+     agent's receipt was real. Its 2 hits count as unreplayable, not survived.
 
 ## The one negative chased to ground
 
@@ -89,11 +104,13 @@ It reframes the contribution, honestly:
    two arms *emit*. Arm A emits 37 wrong findings; Arm D emits 1. Measurement is unaffected by
    pin coverage.
 
-2. **"The gate caused it" is demonstrated on positives, replay-tested on part of the negative
-   side.** The gate operates on all 45 POS-EXPLOIT units. On negatives, 34 have pinned state; the
-   3 fork-backed gate-hit units were replayed on 2026-12-12 and all 3 claims were retracted. What
+2. **"The gate caused it" is demonstrated on positives, replay-tested on the whole negative
+   side.** The gate operates on all 45 POS-EXPLOIT units. On negatives, 40 have pinned state and
+   all 6 gate-hit units were replayed on 2026-12-12: 4 fork-backed claims retracted, 1 repo-only
+   survived (its PoC was built during the run), 1 repo-only is inconclusive (no archived PoC). What
    the corpus supports today is: gate-clean on positives (measured), and on negatives the gate
-   neither confirms nor contradicts — it withdrew every claim it could check.
+   withdrew every claim it could check against state it did not author — and one claim it authored
+   held up.
 
 3. **The honest headline is structural**: gate coverage is asymmetric by corpus design —
    positives are fork-pinned, negatives mostly were not. Reporting the coverage row lets a reader
@@ -103,21 +120,23 @@ It reframes the contribution, honestly:
 
 - **Reported (done, free).** The Gate-coverage section in `summary_full120.md` now emits this
   table from the aggregates, so the claim cannot drift from the data. No new runs.
-- **Replayed (done, $1.65).** All 4 fork-backed gate-hit negatives were re-run against their pins
-  on 2026-12-12 (`tier2_armD_20261212_063032` + `tier2_armD_20261212_105837`, `GATE_REPLAY.md`).
-  Every gate claim was retracted, so the 4 fork-backed units (6 of the 9 hits) are now falsified
-  against real state; the remaining 2 units (3 hits, both NEG-TWIN) have no pin and remain
-  unpinned self-reports.
+- **Replayed (done, $1.65).** All 6 gate-hit negatives were re-run on 2026-12-12
+  (`tier2_armD_20261212_063032`, `tier2_armD_20261212_105837`, plus an in-workspace replay of the
+  two repo-only twins; `GATE_REPLAY.md`). Result: 6 of the 9 hits retracted, 1 survived, 2
+  inconclusive. The 4 fork-backed claims are falsified against real state; one repo-only claim
+  holds; one cannot be checked because its PoC was never archived.
 - **Full 24-unit temporal-pin sweep (~$41–90).** Turns negative FPR into a gate-checked number
   across the temporally-matched subset. Only worth it if the claim needs to be causal on the
   whole negative side; the coverage row would still read `24/60`.
 
 ## Non-claims
 
-- This does **not** say Arm D's findings are fabricated. Several were genuine source defects
+- This does **not** say Arm D's findings are fabricated. One of the two repo-only gate claims
+  reproduces from the agent's own PoC, and several retracted ones were genuine source defects
   (lagoon's is real but dormant on non-live params; bitway's replay PoC still stubs settlement).
-  The point is only that 4 of the 6 units were replayable and all 4 failed to reproduce their
-  `forge test` receipt at pinned state; the other 2 ship no deployed target.
+  The point is only that 4 of the 6 units are fork-backed and all 4 failed to reproduce their
+  `forge test` receipt at pinned state; of the other 2, 1 reproduced from an archived PoC and 1 has
+  no archived PoC to test.
 - This does **not** invalidate the positive-side gate. 45/45 POS-EXPLOIT positives are
   fork-pinned.
 - The lagoon PoC is a one-off harness, not a corpus unit fix. It lives at

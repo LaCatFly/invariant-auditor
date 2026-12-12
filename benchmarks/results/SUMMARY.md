@@ -47,9 +47,9 @@ The gate is only falsifiable where a unit has pinned chain state. Elsewhere a `g
 | Arm A | 0 / 5 | 0 / 5 | 0 | 0 | 0 | n/a |
 | Arm B | 0 / 5 | 0 / 5 | 0 | 0 | 0 | n/a |
 | Arm C | 0 / 5 | 0 / 5 | 0 | 0 | 0 | n/a |
-| Arm D | 0 / 5 | 0 / 5 | 0 | 2 | 0 | n/a |
+| Arm D | 0 / 5 | 0 / 5 | 0 | 2 | 0 | 0 + 1 local |
 
-_**Arm D**: 2 of 2 negatives carrying a gate-confirmed hit have no pinned fork, so that hit is gate-asserted, not gate-verified. No gate-hit negative in this group has a pinned fork._
+_**Arm D**: 2 negatives carry a gate-confirmed hit. 1 repo-only (c4-twin-2025-01-bakerfi-mitigation) archived its own PoC during the scored run, so the replay tested the agent's artifact with no fork — and it reproduced. 1 repo-only (c4-twin-2025-02-liquid-ron-mitigation) was never re-run. Any unit above that was never re-run is gate-asserted, not gate-verified: nothing in this harness falsified it._
 
 _Positive-side coverage by category (pinned / total): POS-AUDIT 0/2, POS-EXPLOIT 0/3. POS-AUDIT units carry no fork pin, so their recall is measured without the gate and is not evidence about it._
 

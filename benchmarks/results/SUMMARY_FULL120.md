@@ -30,11 +30,11 @@ The gate is only falsifiable where a unit has pinned chain state. Elsewhere a `g
 | Arm | Positives with pinned fork | Negatives with pinned fork | Negatives temporally matched | Gate-hit negatives | of those, fork-backed | surviving replay |
 |---|---:|---:|---:|---:|---:|---:|
 | Arm A | 45 / 60 | 34 / 60 | 23 | 0 | 0 | n/a |
-| Arm D | 45 / 60 | 40 / 60 | 24 | 6 | 4 | 0 |
+| Arm D | 45 / 60 | 40 / 60 | 24 | 6 | 4 | 0 + 1 local (1 inconclusive) |
 
-_**Arm D**: 2 of 6 negatives carrying a gate-confirmed hit have no pinned fork, so that hit is gate-asserted, not gate-verified. Of 4 fork-backed, 4 were retracted on replay. The negative-side gate claim rests on nothing — replay retracted every fork-backed one that it ran._
+_**Arm D**: 6 negatives carry a gate-confirmed hit. Of the 4 fork-backed, 4 reproduced nothing on replay. 1 repo-only (c4-twin-2025-01-bakerfi-mitigation) archived its own PoC during the scored run, so the replay tested the agent's artifact with no fork — and it reproduced. 1 repo-only (c4-twin-2025-03-thorwallet-mitigation) never archived a PoC, and the file in its workspace was reconstructed by the auditor afterward, so it is inconclusive rather than survived: replaying a PoC written from the finding text only shows the mechanism is expressible, not that the gate receipt was real._
 
-_Replay `tier2_armD_20261212_063032` + `tier2_armD_20261212_105837` (2026-12-12) could not reproduce these hits on the pinned state; see [`GATE_REPLAY.md`](GATE_REPLAY.md) for each unit's outcome._
+_Replay `2026-12-12 manual twin replay` + `tier2_armD_20261212_063032` + `tier2_armD_20261212_105837` (2026-12-12); see [`GATE_REPLAY.md`](GATE_REPLAY.md) for each unit's outcome._
 
 _Positive-side coverage by category (pinned / total): POS-AUDIT 0/15, POS-EXPLOIT 45/45. POS-AUDIT units carry no fork pin, so their recall is measured without the gate and is not evidence about it._
 

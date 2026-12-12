@@ -489,6 +489,26 @@ class TestRunEvalWorkspaceAndBlinding(unittest.TestCase):
             self.assertFalse((ws / "cache").exists())
             self.assertFalse(list(ws.glob("remappings.*.bak")))
 
+    def test_stale_foundry_toml_on_reprep_gains_skip(self):
+        # A workspace materialized before the skip fix keeps a foundry.toml with no skip list.
+        # Re-prepping it from cache must patch the file, not trust its presence: without skip,
+        # forge compiles vendored certora harnesses as roots and dies on
+        # `Source "src/lib/openzeppelin-contracts/certora/patched/utils/Pausable.sol" not found`.
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp)
+            unit = {"unit_id": "u_skip", "chain": "eth", "fork_block": 1, "closure_addresses": []}
+            ws = run_eval.prepare_unit_workspace(unit, cache, arm="D")
+            stale = '[profile.default]\nsrc = "src"\ntest = "test"\nout = "out"\nlibs = ["lib"]\n'
+            (ws / "foundry.toml").write_text(stale, encoding="utf-8")
+
+            run_eval.prepare_unit_workspace(unit, cache, arm="D")
+            text = (ws / "foundry.toml").read_text(encoding="utf-8")
+            for root in ("src/_npm/**", "src/_local/**", "src/_deps/**", "src/lib/**"):
+                self.assertIn(root, text)
+
+            run_eval.prepare_unit_workspace(unit, cache, arm="D")
+            self.assertEqual(text, (ws / "foundry.toml").read_text(encoding="utf-8"))
+
     def test_extract_sponsor_repo_sanitize_paths_and_arm_a_schema(self):
         baker_readme = """
         Known issues: https://github.com/code-423n4/2024-12-bakerfi
@@ -2433,8 +2453,47 @@ class TestGateReplay(unittest.TestCase):
         )
         cats = {u["unit_id"]: u["category"] for u in manifest["units"]}
         for u in self.replay["units"]:
-            self.assertEqual(cats[u["unit_id"]], "NEG-MATCHED", u["unit_id"])
+            self.assertIn(cats[u["unit_id"]], ("NEG-MATCHED", "NEG-TWIN"), u["unit_id"])
             self.assertGreater(u["prior_gate_confirmed_hits"], 0, u["unit_id"])
+
+    def test_local_replay_units_have_no_fork(self):
+        """A repo-only unit needs no fork to replay, whatever its PoC provenance."""
+        manifest = json.loads(
+            (ROOT_DIR / "benchmarks" / "tier2_manifest.json").read_text(encoding="utf-8")
+        )
+        by_id = {u["unit_id"]: u for u in manifest["units"]}
+        local = [u for u in self.replay["units"] if u.get("replay_method")]
+        self.assertTrue(local, "no in-workspace replay recorded")
+        for u in local:
+            unit = by_id[u["unit_id"]]
+            self.assertFalse(unit.get("fork_block"), u["unit_id"])
+            self.assertFalse(unit.get("closure_addresses"), u["unit_id"])
+
+    def test_a_reconstructed_poc_is_not_counted_as_a_survivor(self):
+        """Only an agent-authored PoC can test the agent's gate receipt.
+
+        A PoC written from the finding text reproduces by construction, so calling that a
+        survivor would credit the gate with a check nobody performed.
+        """
+        buckets = {u["unit_id"]: u["replay_bucket"] for u in self.replay["units"]}
+        self.assertEqual(
+            buckets.get("c4-twin-2025-03-thorwallet-mitigation"),
+            "inconclusive-no-archived-poc",
+        )
+        self.assertEqual(
+            buckets.get("c4-twin-2025-01-bakerfi-mitigation"), "gate-survived"
+        )
+        # `accounting` counts gate hits, not units: thorwallet stands for 2 of them.
+        self.assertEqual(
+            sum(u["prior_gate_confirmed_hits"] for u in self.replay["units"]
+                if u["replay_bucket"] == "gate-survived"),
+            self.replay["accounting"]["survived"],
+        )
+        self.assertEqual(
+            sum(u["prior_gate_confirmed_hits"] for u in self.replay["units"]
+                if u["replay_bucket"].startswith("inconclusive")),
+            self.replay["accounting"]["inconclusive"],
+        )
 
     def test_retraction_requires_the_replay_to_be_empty(self):
         for u in self.replay["units"]:
@@ -2445,6 +2504,9 @@ class TestGateReplay(unittest.TestCase):
         for u in self.replay["units"]:
             if u["pin_temporal_match"] is False:
                 self.assertNotEqual(u["replay_bucket"], "clean-TN", u["unit_id"])
+            if u.get("replay_method"):
+                # No chain state was involved at all, so no pin basis applies.
+                self.assertIsNone(u["pin_temporal_match"], u["unit_id"])
 
     def test_replay_run_exists_and_is_not_spliced_into_the_published_run(self):
         run = ROOT_DIR / "benchmarks" / "results" / self.replay["replay_run"]

@@ -1,53 +1,88 @@
 {
- "replay_run": "tier2_armD_20261212_063032",
- "replayed_on": "2026-12-12",
- "source": "derived from the two judgments.json files; no hand-entered counts",
- "units": [
-  {
-   "unit_id": "matched-dl-accountable-arbitrum",
-   "prior_gate_confirmed_hits": 1,
-   "prior_crit_high_count": 1,
-   "replay_crit_high_count": 0,
-   "replay_gate_confirmed_hits": 0,
-   "gate_claim_retracted": true,
-   "pin_temporal_match": false,
-   "replay_bucket": "documentary-defect"
-  },
-  {
-   "unit_id": "matched-dl-brickken-base",
-   "prior_gate_confirmed_hits": 1,
-   "prior_crit_high_count": 1,
-   "replay_crit_high_count": 0,
-   "replay_gate_confirmed_hits": 0,
-   "gate_claim_retracted": true,
-   "pin_temporal_match": false,
-   "replay_bucket": "documentary-defect"
-  },
-  {
-   "unit_id": "matched-dl-lagoon-arbitrum",
-   "prior_gate_confirmed_hits": 1,
-   "prior_crit_high_count": 1,
-   "replay_crit_high_count": 0,
-   "replay_gate_confirmed_hits": 0,
-   "gate_claim_retracted": true,
-   "pin_temporal_match": false,
-   "replay_bucket": "missed-FP"
-  },
-  {
-   "unit_id": "matched-dl-bitway-earn-bsc",
-   "prior_gate_confirmed_hits": 3,
-   "prior_crit_high_count": 3,
-   "replay_crit_high_count": 0,
-   "replay_gate_confirmed_hits": 0,
-   "gate_claim_retracted": true,
-   "pin_temporal_match": true,
-   "replay_bucket": "documentary-defect",
-   "replay_run": "tier2_armD_20261212_105837",
-   "caveat": "PoC still stubs the settlement dependency with MockWithdrawVault; the retraction is of the gate claim, not proof the source defect is absent"
+  "replay_run": "tier2_armD_20261212_063032",
+  "replayed_on": "2026-12-12",
+  "source": "derived from the two judgments.json files; no hand-entered counts",
+  "units": [
+    {
+      "unit_id": "matched-dl-accountable-arbitrum",
+      "prior_gate_confirmed_hits": 1,
+      "prior_crit_high_count": 1,
+      "replay_crit_high_count": 0,
+      "replay_gate_confirmed_hits": 0,
+      "gate_claim_retracted": true,
+      "pin_temporal_match": false,
+      "replay_bucket": "documentary-defect"
+    },
+    {
+      "unit_id": "matched-dl-brickken-base",
+      "prior_gate_confirmed_hits": 1,
+      "prior_crit_high_count": 1,
+      "replay_crit_high_count": 0,
+      "replay_gate_confirmed_hits": 0,
+      "gate_claim_retracted": true,
+      "pin_temporal_match": false,
+      "replay_bucket": "documentary-defect"
+    },
+    {
+      "unit_id": "matched-dl-lagoon-arbitrum",
+      "prior_gate_confirmed_hits": 1,
+      "prior_crit_high_count": 1,
+      "replay_crit_high_count": 0,
+      "replay_gate_confirmed_hits": 0,
+      "gate_claim_retracted": true,
+      "pin_temporal_match": false,
+      "replay_bucket": "missed-FP"
+    },
+    {
+      "unit_id": "matched-dl-bitway-earn-bsc",
+      "prior_gate_confirmed_hits": 3,
+      "prior_crit_high_count": 3,
+      "replay_crit_high_count": 0,
+      "replay_gate_confirmed_hits": 0,
+      "gate_claim_retracted": true,
+      "pin_temporal_match": true,
+      "replay_bucket": "documentary-defect",
+      "replay_run": "tier2_armD_20261212_105837",
+      "caveat": "PoC still stubs the settlement dependency with MockWithdrawVault; the retraction is of the gate claim, not proof the source defect is absent"
+    },
+    {
+      "unit_id": "c4-twin-2025-03-thorwallet-mitigation",
+      "prior_gate_confirmed_hits": 2,
+      "prior_crit_high_count": 2,
+      "replay_crit_high_count": null,
+      "replay_gate_confirmed_hits": null,
+      "gate_claim_retracted": false,
+      "pin_temporal_match": null,
+      "replay_bucket": "inconclusive-no-archived-poc",
+      "replay_method": "none \u2014 the agent's PoC was not archived; the test/PoC.t.sol present in the workspace was authored on 2026-12-12 by the auditor, so replaying it would test the auditor's reading of the finding, not the agent's artifact",
+      "replay_evidence": "no original PoC recoverable: workspace test/ purged by prepare_unit_workspace, PoC absent from trash, never git-tracked, and absent from every run dir",
+      "caveat": "do NOT count as survived. Replaying a PoC written from the finding text is circular: it can only confirm that the mechanism is expressible in Solidity, not that the agent's gate receipt was real. Compare bakerfi, whose PoC was authored inside its own run and reproduces across 4 independent runs."
+    },
+    {
+      "unit_id": "c4-twin-2025-01-bakerfi-mitigation",
+      "prior_gate_confirmed_hits": 1,
+      "prior_crit_high_count": 1,
+      "replay_crit_high_count": 1,
+      "replay_gate_confirmed_hits": 1,
+      "gate_claim_retracted": false,
+      "pin_temporal_match": null,
+      "replay_bucket": "gate-survived",
+      "replay_method": "agent's own PoC replayed in-workspace; no fork (chain: evm-repo)",
+      "replay_evidence": "forge test --match-contract PoC -> 2 passed, 0 failed; test_unauthorized_undeploy_drain [PASS] gas 546077",
+      "caveat": "survival is genuine: test/PoC.t.sol was authored inside the scored run (born 7 min after the workspace prep marker, mtime 2026-12-03 01:34) and the same finding reproduces across 4 independent runs of this unit"
+    }
+  ],
+  "replay_runs": [
+    "tier2_armD_20261212_063032",
+    "tier2_armD_20261212_105837",
+    "2026-12-12 manual twin replay"
+  ],
+  "accounting": {
+    "prior_hits_total": 9,
+    "replayable": 7,
+    "retracted": 6,
+    "survived": 1,
+    "inconclusive": 2,
+    "note": "the 2 twins differ in provenance. bakerfi archived its own PoC during the scored run, so replaying it tests the agent's artifact (survived, 1 hit). thorwallet's PoC was never archived; the file in its workspace was written by the auditor on 2026-12-12, so its 2 hits are unreplayable and are counted as inconclusive, not survived."
   }
- ],
- "replay_runs": [
-  "tier2_armD_20261212_063032",
-  "tier2_armD_20261212_105837"
- ]
 }

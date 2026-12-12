@@ -65,6 +65,7 @@
         "gate_hit_neg": 0,
         "gate_hit_neg_fork_backed": 0,
         "gate_hit_neg_fork_backed_ids": [],
+        "gate_hit_neg_local_ids": [],
         "fork_pos_by_category": {
           "POS-EXPLOIT": 45
         },
@@ -401,6 +402,10 @@
           "matched-dl-bitway-earn-bsc",
           "matched-dl-brickken-base",
           "matched-dl-lagoon-arbitrum"
+        ],
+        "gate_hit_neg_local_ids": [
+          "c4-twin-2025-01-bakerfi-mitigation",
+          "c4-twin-2025-03-thorwallet-mitigation"
         ],
         "fork_pos_by_category": {
           "POS-EXPLOIT": 45
@@ -765,6 +770,7 @@
         "gate_hit_neg": 0,
         "gate_hit_neg_fork_backed": 0,
         "gate_hit_neg_fork_backed_ids": [],
+        "gate_hit_neg_local_ids": [],
         "fork_pos_by_category": {
           "POS-EXPLOIT": 45
         },
@@ -1101,6 +1107,10 @@
           "matched-dl-bitway-earn-bsc",
           "matched-dl-brickken-base",
           "matched-dl-lagoon-arbitrum"
+        ],
+        "gate_hit_neg_local_ids": [
+          "c4-twin-2025-01-bakerfi-mitigation",
+          "c4-twin-2025-03-thorwallet-mitigation"
         ],
         "fork_pos_by_category": {
           "POS-EXPLOIT": 45
