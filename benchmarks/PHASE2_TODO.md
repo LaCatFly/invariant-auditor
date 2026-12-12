@@ -92,9 +92,9 @@ timeouts from the pre-fix runner.
       fact that separates a stall from a slow run. That is exactly how the first version of this
       note came to claim all five died at 900 s; they did not. Left open below.
 - [x] **SURPRISING: every Arm B/C/D pilot number was produced by deepseek-v4-flash, not
-      Sonnet.** `route.served_model` is `deepseek/deepseek-v4-flash` on all 26 scored units
+      Sonnet.** `route.served_model` is `deepseek/deepseek-v4-flash` on all 30 scored units
       across `pilot2_armB_medium`, `pilot2_armC_medium`, `pilot2_armD_medium`, and
-      `served_by_anthropic` is 0. The runs were launched with `--model sonnet`; the active
+      `route_observed.served_by_anthropic_units` is 0. The runs were launched with `--model sonnet`; the active
       claude provider in cc-switch (`Command Code`, id `35f3cd5a…`) sets
       `ANTHROPIC_DEFAULT_SONNET_MODEL=deepseek/deepseek-v4-flash[1m]`, so the alias resolves to
       deepseek **by configuration, not by a proxy defect**. `proxy_request_logs` held 5,848 such
@@ -559,8 +559,8 @@ out-of-sample number. This is the largest correctness risk in the milestone.
 
 ```bash
 python3 test/check_portability.py          # 100% portable
-python3 -m unittest discover -s test       # 132 tests, 1 skipped
-python3 test/test_benchmarks.py            # 115 tests
+python3 -m unittest discover -s test       # 136 tests, 1 skipped
+python3 test/test_benchmarks.py            # 119 tests
 python3 test/test_scripts.py               # 17 tests
 python3 benchmarks/recost.py               # idempotent: 0 repriced
 python3 benchmarks/summarize.py --results-dirs <completed> --verify

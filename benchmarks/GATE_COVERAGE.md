@@ -21,8 +21,8 @@ From `summary_full120.json` → `table1_core_ablation[].gate_coverage`:
 | | Arm A | Arm D |
 |---|---:|---:|
 | Positives with pinned fork | 45 / 60 | 45 / 60 |
-| Negatives with pinned fork | 0 / 60 | **40 / 60** |
-| Negatives temporally matched to listing date | 0 | **24** |
+| Negatives with pinned fork | 34 / 60 | **40 / 60** |
+| Negatives temporally matched to listing date | 23 | **24** |
 | Negatives carrying `gate_confirmed_hits > 0` | 0 | **6** |
 | …of those, fork-backed | 0 | **4** |
 | …of those, repo-only (no fork; test runs in-workspace) | 0 | **2** |
