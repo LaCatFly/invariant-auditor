@@ -251,8 +251,8 @@ Caveats specific to this table:
   all 67 base-run sessions and all 11 repair sessions resolve to
   `deepseek/deepseek-v4-flash`. `served_model_source` in each prediction records whether the
   value came from the proxy log or, absent one, from the envelope.
-- **Timeout cost is a ceiling**, not a measurement (one unit, `†(1)`); cost basis is the pricing
-  table, not a billed amount.
+- **Timeout cost is a ceiling**, not a measurement (`†(3)` — the 3 `timeout` units); cost basis
+  is the pricing table, not a billed amount.
 
 ---
 

@@ -225,9 +225,9 @@ timeouts from the pre-fix runner.
 - [x] **Run the full Tier 2 set** for each arm at the decided N, within `--budget-usd`.
       Arm A full 120-unit set complete: `tier2_armA_20261129_234633/` — 104 `ok`, 4 `timeout`,
       5 `compile_failed`, 7 `skipped_no_local_source`.
-      Arm D full 120-unit set complete: `tier2_armD_20261201_021822/` — 113 `ok`, 5 hit the
-      90-turn cap, 1 unparseable JSON, 1 idle timeout (7 non-ok, all individually hard units;
-      the transport breaker never tripped). **Superseded by `tier2_armD_20261211_spliced/`**:
+      Arm D full 120-unit set: base run `tier2_armD_20261201_021822/` — 113 `ok`, 6
+      `runner_error`, 1 `timeout`. **Superseded by `tier2_armD_20261211_spliced/`** (111 `ok`,
+      6 `runner_error`, 3 `timeout`):
       8 units had inherited a prior run's `test/` directory, so their PoC receipts were not
       their own; re-run clean after the `prepare_unit_workspace` purge fix (`875e3f3`), 8/8
       complete at $16.65. Scored **28/60 root-cause recall, 1/60 FPR (1.9% clean FPR)**. A vs D
@@ -528,8 +528,8 @@ out-of-sample number. This is the largest correctness risk in the milestone.
 
 ```bash
 python3 test/check_portability.py          # 100% portable
-python3 -m unittest discover -s test       # 130 tests, 1 skipped
-python3 test/test_benchmarks.py            # 113 tests
+python3 -m unittest discover -s test       # 131 tests, 1 skipped
+python3 test/test_benchmarks.py            # 115 tests
 python3 test/test_scripts.py               # 17 tests
 python3 benchmarks/recost.py               # idempotent: 0 repriced
 python3 benchmarks/summarize.py --results-dirs <completed> --verify
