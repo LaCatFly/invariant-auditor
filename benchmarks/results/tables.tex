@@ -28,6 +28,21 @@ Arm D & \texttt{sonnet}^{\S}\,\texttt{deepseek/deepseek-v4-flash} & 40.0\% & 0.0
 
 \begin{table}[t]
 \centering
+\caption{Gate Coverage: Units With Pinned Chain State Against Which the Fail-Closed Gate Can Be Replayed}
+\begin{tabular}{lrrrrrr}
+\toprule
+Arm & Pos pinned & Neg pinned & Neg temporal & Gate-hit neg & Fork-backed & Survives replay \\
+\midrule
+Arm A & 0/5 & 0/5 & 0 & 0 & 0 & 0 \\
+Arm B & 0/5 & 0/5 & 0 & 0 & 0 & 0 \\
+Arm C & 0/5 & 0/5 & 0 & 0 & 0 & 0 \\
+Arm D & 0/5 & 0/5 & 0 & 2 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
 \caption{Cross-Model Portability on 20-Unit Subset (Table 2, Single Harness \texttt{claude})}
 \begin{tabular}{llrrrrr}
 \toprule

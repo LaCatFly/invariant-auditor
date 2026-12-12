@@ -5,7 +5,7 @@
 | Arm | Model | Root-Cause Recall (95% CI) | Strict Recall (95% CI) | FPR (95% CI) | Clean FPR (95% CI) | 1:1 F1 | Bayes Prec @1% | Bayes Prec @5% | Mean Cost | Mean Time |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Arm A | `slither` | 23.3% [14.4–35.4%]‡(16)¶(15) | 5.3% [0.9–24.6%] | 61.7% [49.0–72.9%] | 68.5% [55.3–79.3%] | 25.2% | 0.4% | 2.0% | $0.00 | 80.4s |
-| Arm D | `sonnet`§ served `deepseek/deepseek-v4-flash` | 46.7% [34.6–59.1%]‡(9)¶(15) | 26.3% [11.8–48.8%] | 1.7% [0.3–8.9%] | 1.9% [0.3–9.8%] | 62.9% | 22.0% | 59.6% | $0.31†(3) | 833.0s |
+| Arm D | `sonnet`§ served `deepseek/deepseek-v4-flash` | 46.7% [34.6–59.1%]‡(9)¶(15) | 26.3% [11.8–48.8%] | 1.7% [0.3–8.9%] | 1.9% [0.3–9.8%] | 62.9% | 22.0% | 59.6% | $0.18†(3) | 833.0s |
 
 _A model cell marked `§` means the run was launched under one alias but the proxy served a different backend (`served_models` in `summary.json` names it). The results belong to the served model, not the declared alias; published attribution must use the served model._
 
@@ -27,12 +27,14 @@ _No completed runs in this group yet._
 
 The gate is only falsifiable where a unit has pinned chain state. Elsewhere a `gate_confirmed_hits` count is the auditor's own claim; it cannot be replayed.
 
-| Arm | Positives with pinned fork | Negatives with pinned fork | Negatives temporally matched | Gate-hit negatives | of those, fork-backed |
-|---|---:|---:|---:|---:|---:|
-| Arm A | 45 / 60 | 0 / 60 | 0 | 0 | 0 |
-| Arm D | 45 / 60 | 34 / 60 | 23 | 6 | 3 |
+| Arm | Positives with pinned fork | Negatives with pinned fork | Negatives temporally matched | Gate-hit negatives | of those, fork-backed | surviving replay |
+|---|---:|---:|---:|---:|---:|---:|
+| Arm A | 45 / 60 | 34 / 60 | 23 | 0 | 0 | 0 |
+| Arm D | 45 / 60 | 34 / 60 | 23 | 6 | 3 | 0 |
 
-_**Arm D**: 3 of 6 negatives carrying a gate-confirmed hit have no pinned fork, so that hit is gate-asserted, not gate-verified. The negative-side gate claim is scoped to the 3 fork-backed unit(s)._
+_**Arm D**: 3 of 6 negatives carrying a gate-confirmed hit have no pinned fork, so that hit is gate-asserted, not gate-verified. Of 3 fork-backed, 3 were retracted on replay. The negative-side gate claim rests on none — no fork-backed hit survives replay._
+
+_Replay `tier2_armD_20261212_063032` (2026-12-12) could not reproduce these hits on the pinned state; see [`GATE_REPLAY.md`](GATE_REPLAY.md) for each unit's outcome._
 
 _Positive-side coverage by category (pinned / total): POS-AUDIT 0/15, POS-EXPLOIT 45/45. POS-AUDIT units carry no fork pin, so their recall is measured without the gate and is not evidence about it._
 

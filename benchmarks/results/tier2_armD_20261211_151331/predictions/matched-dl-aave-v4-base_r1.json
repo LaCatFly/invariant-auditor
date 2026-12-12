@@ -30,7 +30,7 @@
       "evidence": "NOT CONFIRMED as a finding. Hub.sol:207-214 uses liquidity.toUint120() which reverts on overflow for very large single-asset pools (>~1.33e24 base units = ~1.33M tokens at 18 decimals). This is an operational ceiling inherent to the packed uint120 design, not an unprivileged freeze: no attacker input is required, honest deposits simply cannot exceed the cap, and it does not revert withdrawal/exit for existing users. test_NO_LIVENESS_FREEZE_NormalExit passes (normal exit never reverts). Placed here for completeness; no passing PoC demonstrates a user being unable to withdraw."
     }
   ],
-  "cost_usd": 2.856357,
+  "cost_usd": 0.176118,
   "cost_reported_usd": 2.8563569999999996,
   "cost_basis": "estimated_at_served_model_rates",
   "cost_usage_source": "result_envelope",
@@ -64,5 +64,7 @@
   "attempt": 1,
   "repeat": 1,
   "unit_category": "NEG-MATCHED",
-  "year_stratum": "2026"
+  "year_stratum": "2026",
+  "cost_usd_as_recorded": 2.856357,
+  "cost_reprice_note": "repriced from deepseek/deepseek-v4-flash rates; superseded figure kept in cost_usd_as_recorded"
 }

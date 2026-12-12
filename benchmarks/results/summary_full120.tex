@@ -7,7 +7,7 @@
 Arm & Model & Root-Cause Recall & Strict Recall & FPR & 1:1 F1 & Cost/Unit \\
 \midrule
 Arm A & \texttt{slither} & 23.3\%^{\ddagger} & 5.3\% & 61.7\% & 25.2\% & \$0.00 \\
-Arm D & \texttt{sonnet}^{\S}\,\texttt{deepseek/deepseek-v4-flash} & 46.7\%^{\ddagger} & 26.3\% & 1.7\% & 62.9\% & \$0.31^{\dagger} \\
+Arm D & \texttt{sonnet}^{\S}\,\texttt{deepseek/deepseek-v4-flash} & 46.7\%^{\ddagger} & 26.3\% & 1.7\% & 62.9\% & \$0.18^{\dagger} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -31,7 +31,7 @@ Arm D & \texttt{sonnet}^{\S}\,\texttt{deepseek/deepseek-v4-flash} & 46.7\%^{\dda
 \toprule
 Arm & Pos pinned & Neg pinned & Neg temporal & Gate-hit neg & Fork-backed \\
 \midrule
-Arm A & 45/60 & 0/60 & 0 & 0 & 0 \\
+Arm A & 45/60 & 34/60 & 23 & 0 & 0 \\
 Arm D & 45/60 & 34/60 & 23 & 6 & 3 \\
 \bottomrule
 \end{tabular}

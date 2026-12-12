@@ -51,7 +51,7 @@
       "evidence": "Negative controls pass: test_NEGATIVE_inflation_unprofitable (attacker cannot recover donated capital), test_NEGATIVE_no_harvest_no_profit, test_NEGATIVE_paused_receive_blocked, test_NEGATIVE_double_redeem_epoch. Not vulnerabilities in this implementation."
     }
   ],
-  "cost_usd": 3.295963,
+  "cost_usd": 0.15945,
   "cost_reported_usd": 3.2959631999999996,
   "cost_basis": "estimated_at_served_model_rates",
   "cost_usage_source": "result_envelope",
@@ -85,5 +85,7 @@
   "attempt": 1,
   "repeat": 1,
   "unit_category": "POS-AUDIT",
-  "year_stratum": "2025"
+  "year_stratum": "2025",
+  "cost_usd_as_recorded": 3.295963,
+  "cost_reprice_note": "repriced from deepseek/deepseek-v4-flash rates; superseded figure kept in cost_usd_as_recorded"
 }

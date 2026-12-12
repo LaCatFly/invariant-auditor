@@ -45,6 +45,6 @@
   "unit_category": "POS-EXPLOIT",
   "year_stratum": "2025",
   "cost_usd_as_recorded": 1.0618866000000002,
-  "cost_basis": "estimated_at_inferred_served_model_rates",
+  "cost_basis": "estimated_at_served_model_rates",
   "cost_reprice_note": "repriced from deepseek/deepseek-v4-flash rates; superseded figure kept in cost_usd_as_recorded"
 }

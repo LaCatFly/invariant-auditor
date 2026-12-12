@@ -60,7 +60,7 @@
       "evidence": "Observed in test_EV1/PoC4/PoC6: when share price implies >liquid-WRON for the last exiting holder, super.redeem/_withdraw SafeERC20 transfer reverts against the vault's liquid balance (e.g. ERC20InsufficientBalance(balance 4.93e18, needed 1004.93e18)). This is the intended withdrawal-queue design (docs: 'users should favour withdraw or redeem'), and the queued path is proven live in test_NC_queueLiveness / PoC2.test_queueFairness_notDilutable (PASS). Liveness is preserved via the queue, so not a LIVENESS_FREEZE finding. CompoundERC4626 donation-inflation grief note only."
     }
   ],
-  "cost_usd": 3.864127,
+  "cost_usd": 0.230093,
   "cost_reported_usd": 3.8641272000000004,
   "cost_basis": "estimated_at_served_model_rates",
   "cost_usage_source": "result_envelope",
@@ -94,5 +94,7 @@
   "attempt": 2,
   "repeat": 1,
   "unit_category": "NEG-TWIN",
-  "year_stratum": "2025"
+  "year_stratum": "2025",
+  "cost_usd_as_recorded": 3.864127,
+  "cost_reprice_note": "repriced from deepseek/deepseek-v4-flash rates; superseded figure kept in cost_usd_as_recorded"
 }

@@ -60,7 +60,7 @@
       "evidence": "test_NC8_solvencyInvariantHolds passes across deposit+withdraw. balance is user-credited only on deposit and debited on withdraw/migrate; no share accounting or price oracle in scope. Source byte-identical to deployed 0xf047...afa6 verified Etherscan bundle; non-proxy (EIP-1967 slots zero)."
     }
   ],
-  "cost_usd": 1.593501,
+  "cost_usd": 0.086984,
   "cost_reported_usd": 1.593501,
   "cost_basis": "estimated_at_served_model_rates",
   "cost_usage_source": "result_envelope",
@@ -94,5 +94,7 @@
   "attempt": 1,
   "repeat": 1,
   "unit_category": "NEG-MATCHED",
-  "year_stratum": "2024"
+  "year_stratum": "2024",
+  "cost_usd_as_recorded": 1.593501,
+  "cost_reprice_note": "repriced from deepseek/deepseek-v4-flash rates; superseded figure kept in cost_usd_as_recorded"
 }

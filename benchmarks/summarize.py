@@ -609,6 +609,27 @@ def _emit_cutoff_strata(rows: List[Dict[str, Any]]) -> List[str]:
     return out
 
 
+def _gate_replay_retractions() -> Tuple[Optional[str], Optional[str], Dict[str, str]]:
+    """(run_id, date, unit_id -> replay_bucket) for hits a later replay could not reproduce.
+
+    The replay covers the 120-unit corpus, so its rows apply only to aggregates from that corpus.
+    An arm reporting no fork-backed gate hit has nothing a replay could retract.
+    """
+    path = REPO_ROOT / "benchmarks" / "gate_replay.json"
+    if not path.is_file():
+        return None, None, {}
+    replay = json.loads(path.read_text(encoding="utf-8"))
+    return (
+        replay.get("replay_run"),
+        replay.get("replayed_on"),
+        {
+            u["unit_id"]: u.get("replay_bucket", "")
+            for u in replay.get("units", [])
+            if u.get("gate_claim_retracted")
+        },
+    )
+
+
 def _emit_gate_coverage(rows: List[Dict[str, Any]]) -> List[str]:
     """Report what the fail-closed gate could actually be checked against, per arm.
 
@@ -619,33 +640,55 @@ def _emit_gate_coverage(rows: List[Dict[str, Any]]) -> List[str]:
     have = [r for r in rows if r.get("gate_coverage")]
     if not have:
         return []
+    # A replay can retract a fork-backed gate hit: the pinned state no longer reproduces it. The
+    # counts below come from the published judgments, so without this the summary would keep
+    # asserting a gate claim that a later run refuted.
+    replay_run, replay_date, retracted = _gate_replay_retractions()
     out = [
         "## Gate coverage — what the fail-closed gate could be checked against",
         "",
         "The gate is only falsifiable where a unit has pinned chain state. Elsewhere a "
         "`gate_confirmed_hits` count is the auditor's own claim; it cannot be replayed.",
         "",
-        "| Arm | Positives with pinned fork | Negatives with pinned fork | Negatives temporally matched | Gate-hit negatives | of those, fork-backed |",
-        "|---|---:|---:|---:|---:|---:|",
+        "| Arm | Positives with pinned fork | Negatives with pinned fork | Negatives temporally matched | Gate-hit negatives | of those, fork-backed | surviving replay |",
+        "|---|---:|---:|---:|---:|---:|---:|",
     ]
     for r in have:
         g = r["gate_coverage"]
+        # Replay covers the 120-unit corpus, not every table in this summary. An arm with no
+        # fork-backed gate hit cannot have had one retracted, so the note stays out of its row.
+        arm_retracted = len(retracted) if g["gate_hit_neg_fork_backed"] else 0
+        survives = g["gate_hit_neg_fork_backed"] - min(arm_retracted, g["gate_hit_neg_fork_backed"])
         out.append(
             f"| Arm {r['arm']} | {g['fork_pos']} / {g['n_pos']} | {g['fork_neg']} / {g['n_neg']} | "
-            f"{g['fork_temporal_neg']} | {g['gate_hit_neg']} | {g['gate_hit_neg_fork_backed']} |"
+            f"{g['fork_temporal_neg']} | {g['gate_hit_neg']} | {g['gate_hit_neg_fork_backed']} | "
+            f"{survives} |"
         )
     out.append("")
     for r in have:
         g = r["gate_coverage"]
         unpinned = g["gate_hit_neg"] - g["gate_hit_neg_fork_backed"]
         if unpinned:
+            attributable = g["gate_hit_neg"] - unpinned - arm_retracted
+            tail = (
+                f"the {attributable} that replay did not retract"
+                if attributable > 0
+                else "none — no fork-backed hit survives replay"
+            )
             out.append(
                 f"_**Arm {r['arm']}**: {unpinned} of {g['gate_hit_neg']} negatives carrying a "
                 f"gate-confirmed hit have no pinned fork, so that hit is gate-asserted, not "
-                f"gate-verified. The negative-side gate claim is scoped to the "
-                f"{g['gate_hit_neg_fork_backed']} fork-backed unit(s)._"
+                f"gate-verified. Of {g['gate_hit_neg_fork_backed']} fork-backed, "
+                f"{arm_retracted} {'were' if arm_retracted != 1 else 'was'} retracted on replay. "
+                f"The negative-side gate claim rests on {tail}._"
             )
             out.append("")
+    if any(r["gate_coverage"]["gate_hit_neg_fork_backed"] for r in have):
+        out.append(
+            f"_Replay `{replay_run}` ({replay_date}) could not reproduce these hits on the pinned "
+            f"state; see [`GATE_REPLAY.md`](GATE_REPLAY.md) for each unit's outcome._"
+        )
+        out.append("")
     cats = have[0]["gate_coverage"].get("pos_by_category") or {}
     fpos = have[0]["gate_coverage"].get("fork_pos_by_category") or {}
     if any(n - fpos.get(c, 0) for c, n in cats.items()):
@@ -894,22 +937,26 @@ def render_summary_tex(summary: Dict[str, Any]) -> str:
 
     gc_rows = [r for r in summary["table1_core_ablation"] if r.get("gate_coverage")]
     if gc_rows:
+        retracted = _gate_replay_retractions()[2]
         lines.extend(
             [
                 "\\begin{table}[t]",
                 "\\centering",
                 "\\caption{Gate Coverage: Units With Pinned Chain State Against Which the Fail-Closed Gate Can Be Replayed}",
-                "\\begin{tabular}{lrrrrr}",
+                "\\begin{tabular}{lrrrrrr}",
                 "\\toprule",
-                "Arm & Pos pinned & Neg pinned & Neg temporal & Gate-hit neg & Fork-backed \\\\",
+                "Arm & Pos pinned & Neg pinned & Neg temporal & Gate-hit neg & Fork-backed & Survives replay \\\\",
                 "\\midrule",
             ]
         )
         for r in gc_rows:
             g = r["gate_coverage"]
+            arm_retracted = len(retracted) if g["gate_hit_neg_fork_backed"] else 0
+            survives = g["gate_hit_neg_fork_backed"] - min(arm_retracted, g["gate_hit_neg_fork_backed"])
             lines.append(
                 f"Arm {r['arm']} & {g['fork_pos']}/{g['n_pos']} & {g['fork_neg']}/{g['n_neg']} & "
-                f"{g['fork_temporal_neg']} & {g['gate_hit_neg']} & {g['gate_hit_neg_fork_backed']} \\\\"
+                f"{g['fork_temporal_neg']} & {g['gate_hit_neg']} & {g['gate_hit_neg_fork_backed']} & "
+                f"{survives} \\\\"
             )
         lines.extend(["\\bottomrule", "\\end{tabular}", "\\end{table}", ""])
 

@@ -9,7 +9,7 @@
   "prompt_sha256": "3368db8d68e9dd55",
   "findings": [],
   "unconfirmed_findings": [],
-  "cost_usd": 0.235725,
+  "cost_usd": 0.022,
   "cost_reported_usd": null,
   "cost_basis": "estimated_at_served_model_rates",
   "cost_usage_source": "stream_sum",
@@ -40,5 +40,7 @@
     "session_id": "f44aa2f7-09da-49da-b76c-7748283bd0b2"
   },
   "parse_error": "stream_ended_without_result",
-  "attempt": 1
+  "attempt": 1,
+  "cost_usd_as_recorded": 0.235725,
+  "cost_reprice_note": "repriced from deepseek/deepseek-v4-flash rates; superseded figure kept in cost_usd_as_recorded"
 }

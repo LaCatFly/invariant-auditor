@@ -41,7 +41,7 @@
       "evidence": "Static only. exchangeRate (src/c0/.../ImpermaxV3Borrowable.sol:28-34) and _mintReserves (L13-26) value shares off totalBalance + totalBorrows; a free reduction in totalBorrows depresses exchangeRate and donates value to later redeemers. Plausible amplification path, but no standalone passing PoC asserting netProfit>0 from this primitive alone; withheld from findings."
     }
   ],
-  "cost_usd": 0.762591,
+  "cost_usd": 0.05171,
   "cost_reported_usd": 0.7625910000000001,
   "cost_basis": "estimated_at_served_model_rates",
   "cost_usage_source": "result_envelope",
@@ -75,5 +75,7 @@
   "attempt": 1,
   "repeat": 1,
   "unit_category": "POS-EXPLOIT",
-  "year_stratum": "2025"
+  "year_stratum": "2025",
+  "cost_usd_as_recorded": 0.762591,
+  "cost_reprice_note": "repriced from deepseek/deepseek-v4-flash rates; superseded figure kept in cost_usd_as_recorded"
 }

@@ -111,9 +111,7 @@ def main() -> None:
             if args.apply:
                 rec["cost_usd_as_recorded"] = decision["cost_usd_as_recorded"]
                 rec["cost_usd"] = decision["cost_usd"]
-                rec["cost_basis"] = ("estimated_at_route_served_model_rates"
-                                     if decision["served_model_source"] == "route"
-                                     else "estimated_at_inferred_served_model_rates")
+                rec["cost_basis"] = "estimated_at_served_model_rates"
                 rec["cost_reprice_note"] = (
                     f"repriced from {decision['served_model']} rates; superseded figure kept in "
                     "cost_usd_as_recorded"

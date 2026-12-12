@@ -517,8 +517,9 @@ out-of-sample number. This is the largest correctness risk in the milestone.
 
 ```bash
 python3 test/check_portability.py          # 100% portable
-python3 -m unittest discover -s test       # 54 tests, 1 skipped
-python3 test/test_benchmarks.py            # 37 tests
+python3 -m unittest discover -s test       # 130 tests, 1 skipped
+python3 test/test_benchmarks.py            # 113 tests
+python3 test/test_scripts.py               # 17 tests
 python3 benchmarks/recost.py               # idempotent: 0 repriced
 python3 benchmarks/summarize.py --results-dirs <completed> --verify
 ```

@@ -37,7 +37,7 @@
       "evidence": "src/c5/contracts/arbitrum/lending/tokenization/AToken.sol L126-161 burn/mint both call amount.rayDiv(index) with WadRayMath.rayDiv rounding half-up (L103-110). Not independently isolated in a passing test against in-scope compiled source, because the code path that actually executes on-chain is the non-verified impl 0xd1b589c0; treat as the mechanism hypothesis behind the confirmed PoC rather than a separately proven defect."
     }
   ],
-  "cost_usd": 3.700309,
+  "cost_usd": 0.211601,
   "cost_reported_usd": 3.7003085999999996,
   "cost_basis": "estimated_at_served_model_rates",
   "cost_usage_source": "result_envelope",
@@ -71,5 +71,7 @@
   "attempt": 1,
   "repeat": 1,
   "unit_category": "POS-EXPLOIT",
-  "year_stratum": "2024"
+  "year_stratum": "2024",
+  "cost_usd_as_recorded": 3.700309,
+  "cost_reprice_note": "repriced from deepseek/deepseek-v4-flash rates; superseded figure kept in cost_usd_as_recorded"
 }

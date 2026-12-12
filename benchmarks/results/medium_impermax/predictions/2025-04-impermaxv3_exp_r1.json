@@ -42,7 +42,7 @@
   "unconfirmed_findings": [],
   "cost_usd": 0.043524,
   "cost_reported_usd": 0.9992094,
-  "cost_basis": "estimated_at_route_served_model_rates",
+  "cost_basis": "estimated_at_served_model_rates",
   "duration_sec": 472.075,
   "num_turns": 12,
   "error_subtype": null,
