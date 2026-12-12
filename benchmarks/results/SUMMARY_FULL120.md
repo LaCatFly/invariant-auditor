@@ -23,6 +23,19 @@ _Clean FPR drops negative units adjudicated to carry a real defect (`adjudicatio
 
 _No completed runs in this group yet._
 
+## Gate coverage — what the fail-closed gate could be checked against
+
+The gate is only falsifiable where a unit has pinned chain state. Elsewhere a `gate_confirmed_hits` count is the auditor's own claim; it cannot be replayed.
+
+| Arm | Positives with pinned fork | Negatives with pinned fork | Negatives temporally matched | Gate-hit negatives | of those, fork-backed |
+|---|---:|---:|---:|---:|---:|
+| Arm A | 45 / 60 | 0 / 60 | 0 | 0 | 0 |
+| Arm D | 45 / 60 | 34 / 60 | 23 | 6 | 3 |
+
+_**Arm D**: 3 of 6 negatives carrying a gate-confirmed hit have no pinned fork, so that hit is gate-asserted, not gate-verified. The negative-side gate claim is scoped to the 3 fork-backed unit(s)._
+
+_Positive-side coverage by category (pinned / total): POS-AUDIT 0/15, POS-EXPLOIT 45/45. POS-AUDIT units carry no fork pin, so their recall is measured without the gate and is not evidence about it._
+
 ## Stratified FPR (Table 1 arms)
 
 **Arm A — FPR by Solidity LOC quartile** (units with cached source only):

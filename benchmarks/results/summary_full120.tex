@@ -23,3 +23,16 @@ Arm D & \texttt{sonnet}^{\S}\,\texttt{deepseek/deepseek-v4-flash} & 46.7\%^{\dda
 % scan (compile_failed / no_contracts_analyzed / skipped_no_local_source /
 % skipped_clone_timeout). It scores zero findings, which is not the same as an arm
 % that looked and found nothing. skipped_clone_timeout is a harness/network failure.
+
+\begin{table}[t]
+\centering
+\caption{Gate Coverage: Units With Pinned Chain State Against Which the Fail-Closed Gate Can Be Replayed}
+\begin{tabular}{lrrrrr}
+\toprule
+Arm & Pos pinned & Neg pinned & Neg temporal & Gate-hit neg & Fork-backed \\
+\midrule
+Arm A & 45/60 & 0/60 & 0 & 0 & 0 \\
+Arm D & 45/60 & 34/60 & 23 & 6 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}

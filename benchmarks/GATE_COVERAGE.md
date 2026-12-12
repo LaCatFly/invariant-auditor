@@ -1,130 +1,134 @@
-# The Proof Gate Is Structurally Unenforceable on the FP Pool
+# Gate Coverage: Where the Fail-Closed Gate Can Actually Be Replayed
 
-Status: finding note, 2026-12-11
+Status: finding note, 2026-12-12
 Branch: `feat/phase2-benchmark-corpus`
-Evidence: `summary_full120.json`, `tier2_manifest.json`, both `judgments.json`
+Evidence: `summary_full120.json` (`gate_coverage` block), `tier2_manifest.json`,
+`neg_fork_pins.json`, both `judgments.json`
 
 ---
 
 ## Claim
 
 Arm D's fail-closed Foundry gate ("no executable balance-extraction receipt → not
-Critical/High") is the mechanism this benchmark credits for the FPR collapse. But the corpus
-makes that gate **unverifiable on every negative unit**: no negative has a pinned fork block,
-so no negative can ever produce a real-state receipt. Whatever Arm D asserts about a negative
-is, by construction, not gate-checked against chain state.
+Critical/High") is the mechanism this benchmark credits for the FPR collapse. A gate claim is
+falsifiable only where a unit has pinned chain state; everywhere else it is the auditor's
+self-report. This note records exactly how much of the gate claim is replayable.
 
-## Evidence
+## Coverage, measured
 
-Fork availability, by category (`tier2_manifest.json`):
-
-| Category | fork_block present |
-|---|---:|
-| POS-EXPLOIT | **45 / 45** |
-| POS-AUDIT | 0 / 15 |
-| NEG-TWIN | 0 / 10 |
-| NEG-MATCHED | 0 / 40 |
-| NEG-HARDENED | 0 / 10 |
-
-Every positive the gate is supposed to protect has a fork. Every negative — the entire set the
-FPR is computed on — has none.
-
-Consequence in the scored runs:
+From `summary_full120.json` → `table1_core_ablation[].gate_coverage`:
 
 | | Arm A | Arm D |
 |---|---:|---:|
-| negatives scored | 60 | 60 |
-| negatives with `has_fork` | 0 | 0 |
-| negatives claiming `gate_confirmed_hits > 0` | 0 | **6** |
-| self-reported gate hits on negatives | 0 | **9** |
-| negatives with `proof_path_unavailable` | 0 | 0 |
+| Positives with pinned fork | 45 / 60 | 45 / 60 |
+| Negatives with pinned fork | 0 / 60 | **34 / 60** |
+| Negatives temporally matched to audit date | 0 | **23** |
+| Negatives carrying `gate_confirmed_hits > 0` | 0 | **6** |
+| …of those, fork-backed | 0 | **3** |
 
-Arm D reports 6 negatives (9 findings) where the model marked a finding `gate_confirmed: true`
-— `c4-twin-2025-01-bakerfi-mitigation` (1), `c4-twin-2025-03-thorwallet-mitigation` (2),
-`matched-dl-accountable-arbitrum` (1), `matched-dl-bitway-earn-bsc` (3),
-`matched-dl-brickken-base` (1), `matched-dl-lagoon-arbitrum` (1). None of those can be a real
-fork receipt as the run stands — the manifest has no fork for any negative. They are the model's
-self-report, and the harness has no way to falsify them on a negative.
+By category (positive side): POS-EXPLOIT **45 / 45** pinned, POS-AUDIT **0 / 15**. Fork pins
+enter through `benchmarks/neg_fork_pins.json` via `judge.py --fork-pins`; `fork_pin_source` on
+each record says whether the block came from the manifest or the pin sidecar.
 
-`benchmarks/neg_fork_pins.json` is the first step at closing this: 40 NEG-MATCHED units, 34
-resolved against `eth_getCode`, of which **23 were live at their audit date**
-(`temporal_match: true`). The other 11 are pinned at first deployment and cannot support a
-contemporaneous claim. 6 BSC units remain unresolved (public archive endpoints 403 historical
-`eth_getCode`). The sidecar is deliberately **not** folded into manifest `fork_block`: doing so
-would flip `has_fork` on a run that predates the pins.
+## What the numbers mean
 
-The one negative we chased to ground proves the point and its limit. `matched-dl-lagoon-arbitrum`
-had no cached PoC, so the earlier verdict was "held". We built one
+1. **Positive-side gate claim is fully backed.** All 45 POS-EXPLOIT units carry a manifest fork
+   block, so every proof-backed TP on those units was produced against real chain state.
+
+2. **POS-AUDIT recall is not gate evidence.** 0/15 POS-AUDIT units have a fork. Their 15
+   `proof_path_unavailable` units score no proof-backed TP by construction. POS-AUDIT recall
+   says nothing about the gate either way.
+
+3. **Negative-side gate claim is now half-checkable, not asserted.** 34 of 60 negatives have a
+   pinned block (23 of them live at their audit date). The 6 negatives claiming a gate-confirmed
+   hit split 3 fork-backed / 3 unpinned:
+
+   | unit | hits | has_fork |
+   |---|---:|---|
+   | `matched-dl-accountable-arbitrum` | 1 | True |
+   | `matched-dl-brickken-base` | 1 | True |
+   | `matched-dl-lagoon-arbitrum` | 1 | True |
+   | `c4-twin-2025-01-bakerfi-mitigation` | 1 | False |
+   | `c4-twin-2025-03-thorwallet-mitigation` | 2 | False |
+   | `matched-dl-bitway-earn-bsc` | 3 | False |
+
+   The 3 unpinned ones remain the auditor's self-report. The 3 fork-backed ones are the only
+   negative-side gate hits a reviewer can replay — and none has been re-run against its pin yet,
+   because the scored run predates the pins.
+
+## The one negative chased to ground
+
+`matched-dl-lagoon-arbitrum` had no cached PoC, so the earlier verdict was "held". We built one
 (`test/PoC.t.sol`, 2 tests: exploit + negative control) and it **passes**: first-settlement
 `_totalAssets + 1 - managementFees` underflows when `managementRate > ~178bps` at current
-timestamps. The bug is real. It is also dormant on the deployed vault (`feeRates()=(100,2000)`,
-`lastFeeTime` already set), so it is a confirmed FP for *this* deployment. That entire
-determination required an out-of-tree PoC harness we wrote by hand — the benchmark's own gate
-could not reach it, because the unit ships with `fork_block: null`.
+timestamps. The bug is real. It is also dormant on the deployed vault
+(`feeRates()=(100,2000)`, `lastFeeTime` already set), so it is a confirmed FP for *this*
+deployment. That determination required an out-of-tree PoC harness we wrote by hand — the
+benchmark's own gate could not reach it, because the unit ships with `fork_block: null`.
 
-The harness is now a committed regression fixture at
-`benchmarks/pocs/matched-dl-lagoon-arbitrum/` (self-contained: verified-source snapshot,
-relative remappings, minimal `test/Lib.sol` instead of forge-std). Run it with
+The harness is a committed regression fixture at `benchmarks/pocs/matched-dl-lagoon-arbitrum/`
+(self-contained: verified-source snapshot, relative remappings, minimal `test/Lib.sol` instead of
+forge-std). Run it with
 `cd benchmarks/pocs/matched-dl-lagoon-arbitrum && forge test --match-path test/PoC.t.sol`
 → `2 passed; 0 failed`. It is not part of the scored run (the run predates it); it is the
-reference for what a gate receipt on a negative would look like.
+reference for what a gate receipt on a negative looks like.
 
 ## Why this matters for the paper
 
 It reframes the contribution, honestly:
 
 1. **The FPR number is still valid** — 1/60 (D) vs 37/60 (A) is a real difference in what the
-   two arms *emit*. Arm A emits 37 wrong findings; Arm D emits 1.
+   two arms *emit*. Arm A emits 37 wrong findings; Arm D emits 1. Measurement is unaffected by
+   pin coverage.
 
-2. **But "the gate caused it" is not demonstrated by the negatives.** The gate demonstrably
-   operates on the 45 POS-EXPLOIT units. On the 60 negatives it is a prompt-level instruction,
-   not an executed check. A reviewer who reads the manifest will see `0/60` fork coverage and ask
-   exactly this. Better to state it first.
+2. **"The gate caused it" is demonstrated on positives, half-demonstrable on negatives.** The
+   gate operates on all 45 POS-EXPLOIT units. On negatives, 34 have pinned state but the scored
+   run predates the pins, so the gate has not yet been replayed against them. What the corpus can
+   support today is: gate-clean on positives (measured), gate-asserted on negatives (3 of 6
+   claims replayable).
 
-3. **The honest headline is structural, not causal**: the corpus has no negative with pinned
-   state, so a fail-closed gate cannot be *validated* on false positives — only *asserted*.
-   That is a property of the corpus design, and it is the thing to fix next.
+3. **The honest headline is structural**: gate coverage is asymmetric by corpus design —
+   positives are fork-pinned, negatives mostly were not. Reporting the coverage row lets a reader
+   scope the gate claim themselves instead of inferring a uniform 60/60.
 
 ## What would close it
 
-Pick one, in increasing cost:
-
-- **Report it (free).** Add a "Gate coverage" row to Table 1: `fork_block` present on
-  `45/45` positives, `0/60` negatives. Label the negative FPR as "gate-asserted, not
-  gate-verified". No new runs.
-- **Pin a negative subset (moderate).** Give ~10 NEG-MATCHED units a `fork_block` at their
-  audit date and re-run Arm D on just those. Then the FPR *is* gate-checked on real state, and
-  the 9 self-reported gate hits get falsified or confirmed against chain. 23 units already
-  have contemporaneous pins in `benchmarks/neg_fork_pins.json`.
-- **Both.** Cheap to do the first now; the second is the reviewer-proof version.
+- **Reported (done, free).** The Gate-coverage section in `summary_full120.md` now emits this
+  table from the aggregates, so the claim cannot drift from the data. No new runs.
+- **Replay the 3 fork-backed gate-hit negatives (moderate).** Re-run Arm D on
+  `accountable-arbitrum`, `brickken-base`, `lagoon-arbitrum` against their pins (~$5 at the
+  measured $1.78/unit fork rate). That falsifies or confirms 3 of the 6 negative-side gate hits
+  against real state — a much sharper claim than pinning all 23.
+- **Full 23-unit temporal-pin sweep (~$41–90).** Turns negative FPR into a gate-checked number
+  across the temporally-matched subset. Only worth it if the claim needs to be causal on the
+  whole negative side; the coverage row would still read `23/60`.
 
 ## Non-claims
 
 - This does **not** say Arm D's findings are fabricated. Its 9 gate hits on negatives may be
-  genuine defects (lagoon's was). The point is the harness can't tell, and neither can a reader.
-- This does **not** invalidate the positive-side gate. 45/45 positives are fork-pinned.
+  genuine defects (lagoon's was). The point is only 3 of the 6 units are currently replayable.
+- This does **not** invalidate the positive-side gate. 45/45 POS-EXPLOIT positives are
+  fork-pinned.
 - The lagoon PoC is a one-off harness, not a corpus unit fix. It lives at
   `benchmarks/pocs/matched-dl-lagoon-arbitrum/` and is not part of the committed run.
 
-## Pin work in progress (2026-12-11)
+## How the pins were built (2026-12-11)
 
-Attempted to give NEG-MATCHED units a `fork_block` at their audit date. Two problems surfaced:
+Two constraints surfaced and both are reflected in `neg_fork_pins.json`:
 
-1. **Closure addresses are not always live at the audit date.** Of 40 NEG-MATCHED units, 25
-   have **no code** at the address recorded in the manifest at the block whose timestamp ≤ the
-   audit date — the closure address (often a proxy or a later deployment) did not exist then.
-   Pinning those at the audit date is impossible; they can only be pinned at their first
-   deployment block, which is *after* the audit window. That is a temporal mismatch, not a fix.
-2. **Transport failures masquerade as misses.** The first pass left 23 units unresolved with
-   `len: None`; retrying with backoff resolved 7 more. A "miss" is only trustworthy after a
-   successful `eth_getCode` returns `0x` on all closure addresses at that block.
+1. **Closure addresses are not always live at the audit date.** Of 40 NEG-MATCHED units, 11 have
+   **no code** at the manifest address at the block whose timestamp ≤ the audit date — the
+   closure address (often a proxy or later deployment) did not exist then. Those are pinned at
+   first deployment with `pin_basis: "first_deployment"` and `temporal_match: false`; they cannot
+   support a contemporaneous claim.
+2. **Transport failures masquerade as misses.** The first pass left units unresolved; retrying
+   with backoff resolved more. A "miss" is trusted only after `eth_getCode` returns `0x` on all
+   closure addresses at that block. 6 BSC units remain unresolved (public archive endpoints 403
+   historical `eth_getCode`).
 
-Per-chain archive RPC that works: Alchemy (`eth`/`arbitrum`/`base`) from `.env` `RPC_URL`;
-BSC needs `https://bsc-mainnet.public.blastapi.io` (dataseed returns "missing trie node",
+Per-chain archive RPC that works: Alchemy (`eth`/`arbitrum`/`base`) from `.env` `RPC_URL`; BSC
+needs `https://bsc-mainnet.public.blastapi.io` (dataseed returns "missing trie node",
 publicnode 403s historical `eth_getCode`).
 
-The honest close for item 1 is therefore **not** "pin all 40 at the audit date" — for a quarter
-of them that state never existed. The defensible options are (a) pin the subset that *is* live
-at its audit date, and label the rest "no contemporaneous state", or (b) pin at deploy block and
-label the FPR check "at post-deployment state" explicitly. Either way the "gate-asserted, not
-gate-verified" row is the thing to publish.
+The sidecar is deliberately **not** folded into manifest `fork_block`: doing so would flip
+`has_fork` on a run that predates the pins. A guard test enforces this.

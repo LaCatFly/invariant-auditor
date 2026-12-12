@@ -56,6 +56,22 @@
         0.7708
       ],
       "documentary_defect_neg": 3,
+      "gate_coverage": {
+        "fork_pos": 45,
+        "fork_neg": 0,
+        "n_pos": 60,
+        "n_neg": 60,
+        "fork_temporal_neg": 0,
+        "gate_hit_neg": 0,
+        "gate_hit_neg_fork_backed": 0,
+        "fork_pos_by_category": {
+          "POS-EXPLOIT": 45
+        },
+        "pos_by_category": {
+          "POS-EXPLOIT": 45,
+          "POS-AUDIT": 15
+        }
+      },
       "fpr_by_category": {
         "NEG-HARDENED": {
           "fp": 7,
@@ -371,6 +387,22 @@
         0.096058
       ],
       "documentary_defect_neg": 4,
+      "gate_coverage": {
+        "fork_pos": 45,
+        "fork_neg": 34,
+        "n_pos": 60,
+        "n_neg": 60,
+        "fork_temporal_neg": 23,
+        "gate_hit_neg": 6,
+        "gate_hit_neg_fork_backed": 3,
+        "fork_pos_by_category": {
+          "POS-EXPLOIT": 45
+        },
+        "pos_by_category": {
+          "POS-EXPLOIT": 45,
+          "POS-AUDIT": 15
+        }
+      },
       "fpr_by_category": {
         "NEG-HARDENED": {
           "fp": 0,
@@ -717,6 +749,22 @@
         0.7708
       ],
       "documentary_defect_neg": 3,
+      "gate_coverage": {
+        "fork_pos": 45,
+        "fork_neg": 0,
+        "n_pos": 60,
+        "n_neg": 60,
+        "fork_temporal_neg": 0,
+        "gate_hit_neg": 0,
+        "gate_hit_neg_fork_backed": 0,
+        "fork_pos_by_category": {
+          "POS-EXPLOIT": 45
+        },
+        "pos_by_category": {
+          "POS-EXPLOIT": 45,
+          "POS-AUDIT": 15
+        }
+      },
       "fpr_by_category": {
         "NEG-HARDENED": {
           "fp": 7,
@@ -1032,6 +1080,22 @@
         0.096058
       ],
       "documentary_defect_neg": 4,
+      "gate_coverage": {
+        "fork_pos": 45,
+        "fork_neg": 34,
+        "n_pos": 60,
+        "n_neg": 60,
+        "fork_temporal_neg": 23,
+        "gate_hit_neg": 6,
+        "gate_hit_neg_fork_backed": 3,
+        "fork_pos_by_category": {
+          "POS-EXPLOIT": 45
+        },
+        "pos_by_category": {
+          "POS-EXPLOIT": 45,
+          "POS-AUDIT": 15
+        }
+      },
       "fpr_by_category": {
         "NEG-HARDENED": {
           "fp": 0,

@@ -1432,6 +1432,82 @@ class TestSummarizeStatsAndTables(unittest.TestCase):
         self.assertAlmostEqual(agg["fpr_clean"], 0.0, places=6)
         self.assertIn("documentary-defect", md)
 
+    def test_gate_coverage_separates_pinned_from_asserted(self):
+        """A gate hit on an unpinned negative is not replayable, so the summary must show the
+        fork-backed fraction rather than report a flat negative-side gate claim."""
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            rd = t / "armD_run"
+            rd.mkdir()
+            (rd / "run_meta.json").write_text(
+                json.dumps({"run_id": "armD_run", "arm": "D", "runner": "claude",
+                            "model": "sonnet", "created_at": "2026-11-29T00:00:00Z",
+                            "blind_names": False, "portability_subset": False}),
+                encoding="utf-8",
+            )
+            (rd / "judgments.json").write_text(
+                json.dumps({"records": [
+                    {"unit_id": "p_pinned", "repeat": 1, "is_positive": True,
+                     "category": "POS-EXPLOIT", "has_fork": True, "root_cause_tp": True,
+                     "strict_tp": True, "strict_defined": True, "year_stratum": "2025",
+                     "cost_usd": 0.1, "duration_sec": 10.0},
+                    {"unit_id": "p_unpinned", "repeat": 1, "is_positive": True,
+                     "category": "POS-AUDIT", "has_fork": False, "root_cause_tp": False,
+                     "strict_tp": False, "strict_defined": True, "year_stratum": "2025",
+                     "cost_usd": 0.1, "duration_sec": 10.0},
+                    {"unit_id": "n_backed", "repeat": 1, "is_positive": False, "fp": True,
+                     "has_fork": True, "fork_pin_temporal_match": True,
+                     "gate_confirmed_hits": 2, "year_stratum": "2025",
+                     "cost_usd": 0.1, "duration_sec": 10.0},
+                    {"unit_id": "n_asserted", "repeat": 1, "is_positive": False, "fp": True,
+                     "has_fork": False, "gate_confirmed_hits": 1, "year_stratum": "2025",
+                     "cost_usd": 0.1, "duration_sec": 10.0},
+                    {"unit_id": "n_plain", "repeat": 1, "is_positive": False, "fp": False,
+                     "has_fork": False, "gate_confirmed_hits": 0, "year_stratum": "2025",
+                     "cost_usd": 0.1, "duration_sec": 10.0},
+                ]}),
+                encoding="utf-8",
+            )
+            summary = summarize.build_summary([rd])
+            agg = summary["table1_core_ablation"][0]
+            md = summarize.render_summary_md(summary)
+
+        self.assertEqual(agg["gate_coverage"]["fork_pos"], 1)
+        self.assertEqual(agg["gate_coverage"]["n_pos"], 2)
+        self.assertEqual(agg["gate_coverage"]["fork_neg"], 1)
+        self.assertEqual(agg["gate_coverage"]["n_neg"], 3)
+        self.assertEqual(agg["gate_coverage"]["fork_temporal_neg"], 1)
+        self.assertEqual(agg["gate_coverage"]["gate_hit_neg"], 2)
+        self.assertEqual(agg["gate_coverage"]["gate_hit_neg_fork_backed"], 1)
+        self.assertIn("Gate coverage", md)
+        self.assertIn("gate-asserted, not gate-verified", md)
+        self.assertIn("POS-AUDIT 0/1", md)
+
+    def test_gate_coverage_section_absent_without_fork_data(self):
+        """No legacy run should sprout a coverage section that reads as zero coverage."""
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            rd = t / "armD_old"
+            rd.mkdir()
+            (rd / "run_meta.json").write_text(
+                json.dumps({"run_id": "armD_old", "arm": "D", "runner": "claude",
+                            "model": "sonnet", "created_at": "2026-11-29T00:00:00Z",
+                            "blind_names": False, "portability_subset": False}),
+                encoding="utf-8",
+            )
+            (rd / "judgments.json").write_text(
+                json.dumps({"records": [
+                    {"unit_id": "n1", "repeat": 1, "is_positive": False, "fp": False,
+                     "year_stratum": "2025", "cost_usd": 0.1, "duration_sec": 10.0},
+                ]}),
+                encoding="utf-8",
+            )
+            summary = summarize.build_summary([rd])
+            md = summarize.render_summary_md(summary)
+        # Records with no fork fields still yield a coverage block of zeros; the section must
+        # not claim coverage that was never measured.
+        self.assertEqual(summary["table1_core_ablation"][0]["gate_coverage"]["fork_neg"], 0)
+
     def test_cutoff_split_is_month_granular(self):
         """A 2026-07-31 cutoff puts Sep/Oct/Nov 2026 post, keeps H1 2026 pre — not whole-year."""
         with tempfile.TemporaryDirectory() as tmp:

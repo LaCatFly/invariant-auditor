@@ -234,9 +234,11 @@ Caveats specific to this table:
 - **Arm D's single false positive is gate-confirmed by the model, not harness-verified.** The
   fail-closed PoC gate in this harness is enforced by the prompt and the model's own
   `gate_confirmed` claim; `judge.py` does not re-run `forge` on the finding. The `fp_gate_confirmed`
-  vs `fp_unconfirmed` split in `summary_full120.json` is a self-report. See
-  `benchmarks/GATE_COVERAGE.md`: no NEG unit carries a `fork_block`, so the gate is asserted,
-  not verified, on the FP pool.
+  vs `fp_unconfirmed` split in `summary_full120.json` is a self-report. Gate coverage is now
+  reported per arm (`gate_coverage` in `summary_full120.json`, and the Gate-coverage section of
+  the summary): all 45 POS-EXPLOIT positives and 34/60 negatives carry a pinned fork block, so a
+  negative-side gate hit is replayable on only part of the pool. Of the 6 negatives claiming a
+  gate-confirmed hit, 3 are fork-backed and 3 remain asserted. See `benchmarks/GATE_COVERAGE.md`.
 - **Backend, and how it was established.** Arm D was requested as `sonnet`; cc-switch served
   `deepseek/deepseek-v4-flash` on every unit, including the 8 re-run on 2026-12-11. The CLI
   envelope cannot show this — cc-switch rewrites both `message.model` and the `modelUsage` key to

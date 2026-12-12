@@ -163,6 +163,16 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
     fp_clean = sum(1 for r in clean_neg if r.get("fp"))
     fpr_clean = fp_clean / n_clean if n_clean else 0.0
     documentary_neg = sum(1 for r in neg if r.get("adjudication_bucket") == "documentary-defect")
+    # Gate coverage: how many units could actually be checked against pinned chain state. A gate
+    # claim on a unit with no fork block is the model's self-report; only a pinned unit lets the
+    # harness falsify it. Reported per side because the two sides differ sharply.
+    fork_pos = sum(1 for r in pos if r.get("has_fork"))
+    fork_neg = sum(1 for r in neg if r.get("has_fork"))
+    fork_temporal_neg = sum(1 for r in neg if r.get("fork_pin_temporal_match"))
+    gate_hit_neg = sum(1 for r in neg if r.get("gate_confirmed_hits", 0) > 0)
+    gate_hit_neg_fork_backed = sum(
+        1 for r in neg if r.get("gate_confirmed_hits", 0) > 0 and r.get("has_fork")
+    )
 
     rec = tp / n_strict if n_strict else 0.0
     rc_rec = rc_tp / n_pos if n_pos else 0.0
@@ -300,6 +310,22 @@ def _aggregate_run(meta: Dict[str, Any], judgments: Dict[str, Any]) -> Dict[str,
         "fpr_clean": round(fpr_clean, 6),
         "fpr_clean_ci95": list(wilson_ci(fp_clean, n_clean)),
         "documentary_defect_neg": documentary_neg,
+        "gate_coverage": {
+            "fork_pos": fork_pos,
+            "fork_neg": fork_neg,
+            "n_pos": n_pos,
+            "n_neg": n_neg,
+            "fork_temporal_neg": fork_temporal_neg,
+            "gate_hit_neg": gate_hit_neg,
+            "gate_hit_neg_fork_backed": gate_hit_neg_fork_backed,
+            "fork_pos_by_category": dict(collections.Counter(
+                str(r.get("category") or "unknown") for r in pos if r.get("has_fork")
+            )),
+            "pos_by_category": dict(collections.Counter(
+                str(r.get("category") or "unknown") for r in pos
+            )),
+        },
+
         "fpr_by_category": _fpr_by_category(neg),
         "fpr_by_loc_quartile": loc_quartiles,
         "proof_path_unavailable": proof_path_unavailable,
@@ -575,6 +601,56 @@ def _emit_cutoff_strata(rows: List[Dict[str, Any]]) -> List[str]:
     return out
 
 
+def _emit_gate_coverage(rows: List[Dict[str, Any]]) -> List[str]:
+    """Report what the fail-closed gate could actually be checked against, per arm.
+
+    A gate claim on an unpinned unit is the auditor's self-report: nothing in the harness can
+    falsify it. Showing the pinned fraction keeps the claim scoped to what was verified rather
+    than implying the gate was replayed on every unit.
+    """
+    have = [r for r in rows if r.get("gate_coverage")]
+    if not have:
+        return []
+    out = [
+        "## Gate coverage — what the fail-closed gate could be checked against",
+        "",
+        "The gate is only falsifiable where a unit has pinned chain state. Elsewhere a "
+        "`gate_confirmed_hits` count is the auditor's own claim; it cannot be replayed.",
+        "",
+        "| Arm | Positives with pinned fork | Negatives with pinned fork | Negatives temporally matched | Gate-hit negatives | of those, fork-backed |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for r in have:
+        g = r["gate_coverage"]
+        out.append(
+            f"| Arm {r['arm']} | {g['fork_pos']} / {g['n_pos']} | {g['fork_neg']} / {g['n_neg']} | "
+            f"{g['fork_temporal_neg']} | {g['gate_hit_neg']} | {g['gate_hit_neg_fork_backed']} |"
+        )
+    out.append("")
+    for r in have:
+        g = r["gate_coverage"]
+        unpinned = g["gate_hit_neg"] - g["gate_hit_neg_fork_backed"]
+        if unpinned:
+            out.append(
+                f"_**Arm {r['arm']}**: {unpinned} of {g['gate_hit_neg']} negatives carrying a "
+                f"gate-confirmed hit have no pinned fork, so that hit is gate-asserted, not "
+                f"gate-verified. The negative-side gate claim is scoped to the "
+                f"{g['gate_hit_neg_fork_backed']} fork-backed unit(s)._"
+            )
+            out.append("")
+    cats = have[0]["gate_coverage"].get("pos_by_category") or {}
+    fpos = have[0]["gate_coverage"].get("fork_pos_by_category") or {}
+    if any(n - fpos.get(c, 0) for c, n in cats.items()):
+        detail = ", ".join(f"{c} {fpos.get(c, 0)}/{n}" for c, n in sorted(cats.items()))
+        out.append(
+            f"_Positive-side coverage by category (pinned / total): {detail}. POS-AUDIT units "
+            f"carry no fork pin, so their recall is measured without the gate and is not "
+            f"evidence about it._"
+        )
+        out.append("")
+    return out
+
+
 def render_summary_md(summary: Dict[str, Any]) -> str:
     lines = ["# Invariant Auditor Benchmark Summary", ""]
 
@@ -671,6 +747,7 @@ def render_summary_md(summary: Dict[str, Any]) -> str:
 
     _emit_table("Table 1 — Core 4-Arm Ablation (Single Harness: `claude`)", summary["table1_core_ablation"])
     _emit_table("Table 2 — Cross-Model Portability (20-Unit Subset, Single Harness: `claude`)", summary["table2_model_portability"])
+    lines.extend(_emit_gate_coverage(summary["table1_core_ablation"]))
 
     lines.extend(_emit_fpr_strata(summary["table1_core_ablation"]))
     lines.extend(_emit_cutoff_strata(summary["table1_core_ablation"]))
@@ -806,6 +883,27 @@ def render_summary_tex(summary: Dict[str, Any]) -> str:
                 "",
             ]
         )
+
+    gc_rows = [r for r in summary["table1_core_ablation"] if r.get("gate_coverage")]
+    if gc_rows:
+        lines.extend(
+            [
+                "\\begin{table}[t]",
+                "\\centering",
+                "\\caption{Gate Coverage: Units With Pinned Chain State Against Which the Fail-Closed Gate Can Be Replayed}",
+                "\\begin{tabular}{lrrrrr}",
+                "\\toprule",
+                "Arm & Pos pinned & Neg pinned & Neg temporal & Gate-hit neg & Fork-backed \\\\",
+                "\\midrule",
+            ]
+        )
+        for r in gc_rows:
+            g = r["gate_coverage"]
+            lines.append(
+                f"Arm {r['arm']} & {g['fork_pos']}/{g['n_pos']} & {g['fork_neg']}/{g['n_neg']} & "
+                f"{g['fork_temporal_neg']} & {g['gate_hit_neg']} & {g['gate_hit_neg_fork_backed']} \\\\"
+            )
+        lines.extend(["\\bottomrule", "\\end{tabular}", "\\end{table}", ""])
 
     if summary["table2_model_portability"]:
         lines.extend(
