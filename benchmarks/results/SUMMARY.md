@@ -49,7 +49,7 @@ The gate is only falsifiable where a unit has pinned chain state. Elsewhere a `g
 | Arm C | 0 / 5 | 0 / 5 | 0 | 0 | 0 | 0 |
 | Arm D | 0 / 5 | 0 / 5 | 0 | 2 | 0 | 0 |
 
-_**Arm D**: 2 of 2 negatives carrying a gate-confirmed hit have no pinned fork, so that hit is gate-asserted, not gate-verified. Of 0 fork-backed, 0 were retracted on replay. The negative-side gate claim rests on none — no fork-backed hit survives replay._
+_**Arm D**: 2 of 2 negatives carrying a gate-confirmed hit have no pinned fork, so that hit is gate-asserted, not gate-verified. No gate-hit negative in this group has a pinned fork._
 
 _Positive-side coverage by category (pinned / total): POS-AUDIT 0/2, POS-EXPLOIT 0/3. POS-AUDIT units carry no fork pin, so their recall is measured without the gate and is not evidence about it._
 

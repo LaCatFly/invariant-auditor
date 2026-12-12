@@ -669,18 +669,26 @@ def _emit_gate_coverage(rows: List[Dict[str, Any]]) -> List[str]:
         g = r["gate_coverage"]
         unpinned = g["gate_hit_neg"] - g["gate_hit_neg_fork_backed"]
         if unpinned:
-            attributable = g["gate_hit_neg"] - unpinned - arm_retracted
-            tail = (
-                f"the {attributable} that replay did not retract"
-                if attributable > 0
-                else "none — no fork-backed hit survives replay"
-            )
+            if g["gate_hit_neg_fork_backed"]:
+                attributable = g["gate_hit_neg"] - unpinned - arm_retracted
+                tail = (
+                    f"the {attributable} that replay did not retract"
+                    if attributable > 0
+                    else "none — replay retracted every fork-backed one"
+                )
+                basis = (
+                    f" Of {g['gate_hit_neg_fork_backed']} fork-backed, "
+                    f"{arm_retracted} {'were' if arm_retracted != 1 else 'was'} retracted on "
+                    f"replay. The negative-side gate claim rests on {tail}."
+                )
+            else:
+                # Nothing here was fork-backed, so no replay ran against it. Naming the replay
+                # would read as "checked and failed" when the units were never checked.
+                basis = " No gate-hit negative in this group has a pinned fork."
             out.append(
                 f"_**Arm {r['arm']}**: {unpinned} of {g['gate_hit_neg']} negatives carrying a "
                 f"gate-confirmed hit have no pinned fork, so that hit is gate-asserted, not "
-                f"gate-verified. Of {g['gate_hit_neg_fork_backed']} fork-backed, "
-                f"{arm_retracted} {'were' if arm_retracted != 1 else 'was'} retracted on replay. "
-                f"The negative-side gate claim rests on {tail}._"
+                f"gate-verified.{basis}_"
             )
             out.append("")
     if any(r["gate_coverage"]["gate_hit_neg_fork_backed"] for r in have):

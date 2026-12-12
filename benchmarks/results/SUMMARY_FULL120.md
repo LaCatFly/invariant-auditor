@@ -32,7 +32,7 @@ The gate is only falsifiable where a unit has pinned chain state. Elsewhere a `g
 | Arm A | 45 / 60 | 34 / 60 | 23 | 0 | 0 | 0 |
 | Arm D | 45 / 60 | 34 / 60 | 23 | 6 | 3 | 0 |
 
-_**Arm D**: 3 of 6 negatives carrying a gate-confirmed hit have no pinned fork, so that hit is gate-asserted, not gate-verified. Of 3 fork-backed, 3 were retracted on replay. The negative-side gate claim rests on none — no fork-backed hit survives replay._
+_**Arm D**: 3 of 6 negatives carrying a gate-confirmed hit have no pinned fork, so that hit is gate-asserted, not gate-verified. Of 3 fork-backed, 3 were retracted on replay. The negative-side gate claim rests on none — replay retracted every fork-backed one._
 
 _Replay `tier2_armD_20261212_063032` (2026-12-12) could not reproduce these hits on the pinned state; see [`GATE_REPLAY.md`](GATE_REPLAY.md) for each unit's outcome._
 
