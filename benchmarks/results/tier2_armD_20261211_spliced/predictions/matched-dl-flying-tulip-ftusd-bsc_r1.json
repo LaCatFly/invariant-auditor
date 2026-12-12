@@ -1,0 +1,95 @@
+{
+  "unit_id": "matched-dl-flying-tulip-ftusd-bsc",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "MultiCollateralDeltaNeutralStakingStrategy (0x7eF4ED045E693E10E6ed08ac71438b661f09817A)",
+      "function": "execute(address,uint256,bytes)",
+      "candidate_severity": "High",
+      "mechanism_class": "arbitrary-call",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Slither High arbitrary-send-eth on execute(); not reachable by unprivileged actor",
+      "reason_not_confirmed": "Guarded by onlyftYieldWrapper. Core token contracts (pm, leverageEngine, borrowAsset, stakingAsset, pm.FT(), every collateralAsset) are hard-blocked as call targets; strategy holds zero ETH (value path empty); _assertAllCapitalIntact() reverts on any collateral-principal decrease. Fork test test_wrapper_execute_guards_core_assets() PASS shows all core targets revert StrategyCantInteractWithCoreAssets(). No unprivileged-profit PoC possible."
+    },
+    {
+      "contract": "MultiCollateralDeltaNeutralStakingStrategy (0x7eF4ED045E693E10E6ed08ac71438b661f09817A)",
+      "function": "_authorizeUpgrade / owner",
+      "candidate_severity": "High",
+      "mechanism_class": "privileged-control",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Single-EOA owner with instantaneous UUPS upgrade and full manager powers",
+      "reason_not_confirmed": "on-chain owner() = 0x1118e1c057211306a40A4d7006C040dbfE1370Cb with no timelock observed; onlyOwner can upgrade implementation and setCollateralWrapper/setLeverageEngine. This is a centralization assumption, not an unprivileged attacker path; fork gate requires zero-rigged unprivileged extraction and none exists. Cold-context validation fails (owner is privileged)."
+    },
+    {
+      "contract": "MultiCollateralWithdrawalPreview (0x21528cC9C8e2643Fe636b2197aCAed058C5Ba9E7)",
+      "function": "previewMaxWithdraw / _canWithdrawFromPm",
+      "candidate_severity": "Low",
+      "mechanism_class": "arithmetic-underflow",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "rawCollUSDWadNew = pnlAdjCollUSDWad - (valueUSDOld - valueUSDNew) can underflow and revert",
+      "reason_not_confirmed": "Fails closed (revert), and only affects the external view helper availableToWithdraw()/previewMaxWithdraw(). The withdraw() write path (_moveCollateral->_moveAsset->pm.withdraw) does NOT call this helper, so user exit is not frozen. Fork call with live state returned non-reverting values; no liveness break demonstrable."
+    },
+    {
+      "contract": "MultiCollateralDeltaNeutralStakingStrategy (0x7eF4ED045E693E10E6ed08ac71438b661f09817A)",
+      "function": "_assetToUsd/_usdToAsset/_quoteSellToMinBuy/_quoteBuyTargetToMaxSell",
+      "candidate_severity": "Medium",
+      "mechanism_class": "oracle-spot-pricing",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Order sizing uses instantaneous oracleRouter().priceUSD with no TWAP/deviation bound",
+      "reason_not_confirmed": "Affects sizing of manager-approved RFQ orders (approveOpenOrder/approveCloseOrder are onlyManager) and previews only; no unprivileged entrypoint consumes these quotes. Extraction would require a compromised/malicious manager + RFQ engine, i.e. privileged, so no cold-context unprivileged PoC. Slippage bps is caller-supplied by the manager."
+    },
+    {
+      "contract": "MultiCollateralDeltaNeutralStakingStrategy (0x7eF4ED045E693E10E6ed08ac71438b661f09817A)",
+      "function": "_assertAllCapitalIntact / claimStakingYield",
+      "candidate_severity": "Medium",
+      "mechanism_class": "invariant-scope-gap",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "_assertAllCapitalIntact checks only collateral principal, not stakingAsset balance or debt",
+      "reason_not_confirmed": "claimStakingYield is onlyManager and _stakingYieldLiquidity() caps payout above the debt-parity requirement; collateral principal is separately asserted. Any shortfall requires a privileged manager action, so no unprivileged SOLVENCY_BREAK PoC. Live yields were 0 at fork block."
+    }
+  ],
+  "cost_usd": 0.184086,
+  "cost_reported_usd": 3.8158056000000005,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1605.299,
+  "num_turns": 55,
+  "input_tokens": 69057,
+  "output_tokens": 175567,
+  "cache_read_input_tokens": 3250432,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 69057,
+    "output_tokens": 175567,
+    "cache_read_input_tokens": 3250432,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.020939
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 2,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2026"
+}

@@ -58,3 +58,7 @@ logs/
 .env.local
 *.pem
 *.key
+
+# Debug stream traces and scratch moved out of run dirs
+benchmarks/results/**/*.events.jsonl
+benchmarks/results/_scratch_events/

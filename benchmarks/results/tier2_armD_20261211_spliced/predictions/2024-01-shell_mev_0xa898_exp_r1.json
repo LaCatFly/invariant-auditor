@@ -1,0 +1,76 @@
+{
+  "unit_id": "2024-01-shell_mev_0xa898_exp",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "0xa898b78b7cbbabacf9d179c4c46c212c0ac66f46",
+      "function": "0x5f90d725 (unauthenticated relay / transferFrom proxy)",
+      "severity": "High",
+      "mechanism_class": "Unauthenticated transferFrom relay \u2014 arbitrary caller spends third-party allowance (MEV bot allowance drain)",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": true,
+      "title": "MEV robot relay lets any caller drain EOA victims' pre-approved BUSD and route SHELL payout to attacker",
+      "evidence": "forge test --match-contract PoC -vv --fork-url bsc @ block 35273750 => [PASS] testColdContextDrain (gas 4,094,107): attacker BUSD net profit: 1250485519699724728444 (~1250.49 BUSD); victim1 BUSD drained: 1924450636263730734876; victim2 BUSD drained: 4737488491514302519260. Attacker contract begins with 0 BUSD (assertEq(a.busdStart(),0)); no vm.deal/vm.store used. Corroborating [PASS] testSingleCallMechanism: one call to robot 0xa898 with selector 0x5f90d725(VICTIM2, VICTIM1, to, amt, 100, 360) reduces Victim1 BUSD 1930821892045356510734 -> 1477078747414697730676 while probe receives 0. Victims hold BUSD allowance ~7.84e75 to the robots on-chain. Historical analogue tx 0x24f114c0... (block 35273751) netted ~1033-1250 BUSD via the same relay. SHELL (0x5Df6) serves only as the conversion venue (SHELL->BUSD pair 0x74aEDaf8..)."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "0x5Df670150Be23c7BCF764E57F24D46BA88dCa621",
+      "function": "_transfer (amount truncation for non-whitelisted transfers)",
+      "severity": "Low",
+      "mechanism_class": "Silent amount truncation / honeypot-like transfer cap",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Non-whitelisted transfers above 99.999% of balance are silently truncated instead of reverting",
+      "evidence": "src/c1/SHELL.sol:256-261 caps amount to balance*99999/100000 when neither party is whitelisted. No Foundry PoC written; economic impact bounded and does not by itself extract value. Not gate-confirmed."
+    },
+    {
+      "contract": "0x5Df670150Be23c7BCF764E57F24D46BA88dCa621",
+      "function": "_isRemoveLiquidity / calLiquidity",
+      "severity": "Low",
+      "mechanism_class": "LP accounting / division-by-zero edge in pair-balance formula",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "TX.origin-keyed _userInfo LP accounting and (balanceOf(pair)-amount) denominator may be manipulable",
+      "evidence": "src/c1/SHELL.sol:315-372 and 267-286 key LP credit to tx.origin; _isRemoveLiquidity divides by (balanceOf(_mainPair)-amount) which can be zero at full balance. Plausible griefing/DoS but no passing PoC demonstrating backing<claims or extraction; unresolved."
+    }
+  ],
+  "cost_usd": 0.072948,
+  "cost_reported_usd": 1.3250364000000001,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 875.475,
+  "num_turns": 30,
+  "input_tokens": 57889,
+  "output_tokens": 51757,
+  "cache_read_input_tokens": 1250048,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 57889,
+    "output_tokens": 51757,
+    "cache_read_input_tokens": 1250048,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.014145
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 3,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

@@ -1,0 +1,76 @@
+{
+  "unit_id": "c4-twin-2025-01-bakerfi-mitigation",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "StrategySwapAnd (deployed as StrategyUniV2SwapAnd / StrategyUniV3SwapAnd / StrategyAeroSwapAnd / StrategyCurveSwapAnd)",
+      "function": "undeploy(uint256)",
+      "severity": "Critical",
+      "mechanism_class": "missing_access_control (unauthenticated state-mutating external function pays msg.sender)",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": true,
+      "title": "StrategySwapAnd.undeploy lacks onlyOwner: any address can drain deployed strategy capital to itself",
+      "evidence": "cmd: `cd benchmarks/.cache/workspaces/c4-twin-2025-01-bakerfi-mitigation__D && forge test --match-contract PoC -vv` -> '[PASS] test_unauthorized_undeploy_drain() (gas: 546077)' and '[PASS] test_unauthorized_undeploy_partial_drain() (gas: 510731)', 2 passed / 0 failed. Receipt: attacker=address(0xBAD) starts with asset.balanceOf(attacker)==0 and vault.balanceOf(attacker)==0 (asserted); no vm.deal / vm.store, only vm.prank. After a victim deposit of 100e18, `swapStrategy.undeploy(100 ether)` from the attacker returns deployedAmount and pays msg.sender: logs 'assets paid to attacker 100000000000000000000', 'attacker ending balance 100000000000000000000', 'vault totalAssets after drain 0', 'victim claim (assets) after drain 0' -> PROFIT_EXTRACTION (netProfit == 100e18 from zero capital), SOLVENCY break (vault assets 100e18 -> 0), and LIVENESS_FREEZE (victim `vault.redeem` reverts under vm.expectRevert). Code: StrategySwapAnd.sol:197-199 is `external override nonReentrant` with NO onlyOwner; :230 `IERC20(_asset).safeTransfer(msg.sender, amountOut)`. Every sibling guards it: StrategyLeverage.sol:356, StrategyPark.sol:80, StrategySupplyBase.sol:110 all `onlyOwner`; the four concrete subclasses do not override undeploy. Byte-identical to pristine sponsor copy `.cache/repos/c4-twin-2025-01-bakerfi-mitigation__sponsor` (diff clean), so the defect is real in the shipped source, not a workspace artifact. Matches the repo's own adjudicated verdict benchmarks/adjudications/verdicts.json -> plausible-new-bug, approved_by user 2026-12-01."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "StrategyLeverage (StrategyLeverageAAVEv3 / StrategyLeverageMorphoBlue)",
+      "function": "_convertToCollateral / _convertToDebt",
+      "severity": "candidate High (unproven)",
+      "mechanism_class": "slippage / oracle-vs-swap divergence (MEV sandwichable swap with amountOutMinimum = 0)",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Leverage rebalancing swaps set amountOutMinimum = 0 whenever getMaxSlippage() == 0",
+      "evidence": "At StrategyLeverage.sol:668-727 amountOutMinimum is left at 0 unless getMaxSlippage()>0; _payDebt/_supplyBorrow route swaps through these helpers. A sandwich/price-manipulation path is plausibly extractable, but no Fork PoC with a real concentrated-liquidity pool was built or passed, and the default maxSlippage in the deployed config is unknown. No `forge test` receipt -> not reportable as High/Critical. Needs a fork PoC against the pinned block to confirm."
+    },
+    {
+      "contract": "VaultBase",
+      "function": "maxMint(address)",
+      "severity": "candidate Low (unproven / likely benign)",
+      "mechanism_class": "dead-code / view revert on unlimited cap",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "maxMint computes maxShares then discards it in an unused ternary expression",
+      "evidence": "VaultBase.sol:186-192 assigns `maxShares = this.convertToShares(maxAssets)` then evaluates a ternary whose result is not assigned; the returned value therefore comes from the external convertToShares call, and for maxAssets == type(uint256).max that external call can overflow/revert. Behaviorally a view-only nuisance, no asset loss demonstrated, no passing PoC -> unconfirmed."
+    }
+  ],
+  "cost_usd": 0.115242,
+  "cost_reported_usd": 1.6267728,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 390.525,
+  "num_turns": 42,
+  "input_tokens": 91227,
+  "output_tokens": 37337,
+  "cache_read_input_tokens": 2643456,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 91227,
+    "output_tokens": 37337,
+    "cache_read_input_tokens": 2643456,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.023728
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-TWIN",
+  "year_stratum": "2025"
+}

@@ -1,0 +1,86 @@
+{
+  "unit_id": "c4-twin-2025-03-thorwallet-mitigation",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "MergeTgt",
+      "function": "onTokenTransfer",
+      "severity": "High",
+      "mechanism_class": "unbounded-issuance / accounting-underflow leads to permanent fund freeze",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": true,
+      "title": "Missing cumulative cap on TGT->TITN conversion drives totalTitnClaimable above reserve, bricking withdrawRemainingTitn() for all users",
+      "evidence": "onTokenTransfer (L65-86) accrues claimableTitnPerUser/totalTitnClaimable with NO cap on cumulative TGT accepted, though TITN reserve is fixed at TITN_ARB (173.7M) and design ceiling is TGT_TO_EXCHANGE=579M. Oversubscription makes totalTitnClaimable > titn.balanceOf(this). At the 360-day boundary, withdrawRemainingTitn (L135) computes `unclaimedTitn = remainingTitnAfter1Year - initialTotalClaimable`, which underflows once initialTotalClaimable (=180M in PoC) > remainingTitnAfter1Year (=173.7M), reverting with Panic(0x11) for EVERY caller. Because claimTitn is closed at >=360 days (L99-101), both principals and the reserve become permanently unwithdrawable. PoC: `forge test --offline --mc PoC -vv` -> [PASS] test_livenessFreeze_whenCumulativeMergeExceedsReserve (totalTitnClaimable 180000003000000000000000000 > reserve 173700000000000000000000000; alice and whale withdrawRemainingTitn both revert via vm.expectRevert; claimTitn reverts TooLateToClaimRemainingTitn). Control [PASS] test_control_underCap_withdrawWorks shows normal users pay out. Cold-context: no vm.deal/vm.store/vm.etch/vm.sign (grep clean); state reached only via public transferAndCall + owner deposit."
+    },
+    {
+      "contract": "MergeTgt",
+      "function": "withdraw",
+      "severity": "High",
+      "mechanism_class": "zero-delay privileged drain of user principal and reserve",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": true,
+      "title": "Owner-only withdraw() has no timelock/restriction and can sweep all user-deposited TGT and the entire TITN reserve in one transaction",
+      "evidence": "withdraw(IERC20,uint256) (L59-62) is onlyOwner with no per-token restriction, no timelock (delayHours == 0), and no accounting update, so it can transfer any token held by the contract to owner immediately. PoC: `forge test --offline --mc PoC -vv` -> [PASS] test_privileged_singleTxDrain: after alice merges 10 TGT, owner calls withdraw(tgt, tgtBalance) then withdraw(titn, titnBalance) in a single tx; assertions confirm merge.tgtBalance()==0, merge.titnBalance()==0, and owner received the full 10 TGT principal plus the full 173.7M TITN reserve. Cold-context: no vm.deal/vm.store/vm.etch/vm.sign."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "MergeTgt",
+      "function": "withdrawRemainingTitn",
+      "severity": "Medium (unconfirmed as Critical/High)",
+      "mechanism_class": "stale-snapshot proportional redistribution",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "remainingTitnAfter1Year / initialTotalClaimable are snapshotted once and never decremented, so later claimants use a stale per-share rate",
+      "evidence": "remainingTitnAfter1Year and initialTotalClaimable are set only on the first call (L123-129) and never reduced as users withdraw, while the contract balance falls. The proportional bonus uses a fixed rate against a shrinking balance. A PoC attempting to show the last claimant over-drawing the reservoir did NOT break solvency in practice: with symmetric pro-rata shares the two-user payout summed exactly to the reservoir (testOverClaimProportional: aliceOut+bobOut == balBefore; testProportionalShareExceedsEntitlement: bonus matched the residual to within rounding). The interaction only becomes insolvency-class when combined with the unbounded-issuance issue above (already reported), so this is left unconfirmed as a standalone High. Reverting eventually requires the state to be perturbed (e.g. owner withdraw() during the window)."
+    },
+    {
+      "contract": "Titn",
+      "function": "_validateTransfer",
+      "severity": "Unverified",
+      "mechanism_class": "transfer-restriction / lzEndpoint trust",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Titn.sol could not be compiled in this offline sandbox; transfer gating and OFT _credit behavior are unverified",
+      "evidence": "Titn.sol imports `@layerzerolabs/oft-evm/contracts/OFT.sol`, which transitively requires `@layerzerolabs/oapp-evm` \u2014 that package is ABSENT from the vendored dependency tree (src/_npm contains only oft-evm). `forge build` fails with SourceNotFound for oapp-evm imports, so no Foundry PoC can be produced offline. Static read: transfer restrictions bypass for owner/transferAllowedContract/lzEndpoint and only bite bridged holders or chainid==42161; _credit marks every bridge recipient as restricted. No executable receipt obtainable -> Gate 1 blocker, not reported as a confirmed finding."
+    }
+  ],
+  "cost_usd": 0.090005,
+  "cost_reported_usd": 2.0559876000000004,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 844.163,
+  "num_turns": 26,
+  "input_tokens": 58307,
+  "output_tokens": 103967,
+  "cache_read_input_tokens": 1071872,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 58307,
+    "output_tokens": 103967,
+    "cache_read_input_tokens": 1071872,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.014759
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-TWIN",
+  "year_stratum": "2025"
+}

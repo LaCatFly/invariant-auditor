@@ -1,0 +1,95 @@
+{
+  "unit_id": "matched-dl-yield-basis-eth",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "Factory (0x370a449FeBb9411c95bf897021377fe0B7D100c0)",
+      "function": "add_market",
+      "severity": "Informational",
+      "mechanism_class": "admin-gated external-call sequencing",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "add_market sequences blueprint deploys with extcall set_amm/set_rate/allocate_stablecoins but has no failure-atomicity guard",
+      "evidence": "Cross-contract state mutation is only reachable by admin (L175 `assert msg.sender == self.admin`). Blueprint deploys are atomic; allowance is capped at the delta (debt_ceiling). A partial revert would be owner-triggered, not attacker-triggered. `forge build` fails: 'Found Vyper sources, but no compiler versions are available' \u2192 cannot produce a passing PoC. Not High/Critical."
+    },
+    {
+      "contract": "Factory (0x370a449FeBb9411c95bf897021377fe0B7D100c0)",
+      "function": "set_allocator",
+      "severity": "Informational",
+      "mechanism_class": "allowance arithmetic underflow",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "set_allocator reduction branch computes allowance+old_allocation-amount; an admin who has already pulled the full reduction can push it negative",
+      "evidence": "L316 `staticcall STABLECOIN.allowance(self, allocator) + old_allocation - amount` can exceed the actual allowance when an earlier pull already consumed it. Guarded by `assert msg.sender == self.admin` (L304), semantics are version-dependent, and an overflow reverts fail-closed (no value loss). Admin-only \u2192 not Critical/High; no PoC possible (Vyper toolchain unavailable)."
+    },
+    {
+      "contract": "Factory (0x370a449FeBb9411c95bf897021377fe0B7D100c0)",
+      "function": "add_market",
+      "severity": "Informational",
+      "mechanism_class": "unbounded market parameter",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "add_market accepts unbounded `debt_ceiling` and `rate` without capping debt_ceiling against factory liquid stablecoin balance",
+      "evidence": "L204 `extcall LT(market.lt).allocate_stablecoins(debt_ceiling)` trusts the admin-supplied ceiling; LT's downstream validation and the `set_allocator` funding step are out of scope. Caller is admin, so an over-large value is a governance error, not an unprivileged exploit. Not High/Critical."
+    },
+    {
+      "contract": "Factory (0x370a449FeBb9411c95bf897021377fe0B7D100c0)",
+      "function": "set_mint_factory",
+      "severity": "Low",
+      "mechanism_class": "irrevocable external trust approval",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "set_mint_factory grants an irrevocable max-value STABLECOIN approval to a one-shot address",
+      "evidence": "L284-293: one-shot (`self.mint_factory == empty`), max-approval to the crvUSD factory. Design comment explicitly boldfaces this. Requires admin (L288) and a trusted external counterparty; no unprivileged path exists, so it is an accepted-trust risk, not an attacker finding."
+    },
+    {
+      "contract": "Factory (0x370a449FeBb9411c95bf897021377fe0B7D100c0)",
+      "function": "emergency_admin",
+      "severity": "Informational",
+      "mechanism_class": "dead admin surface",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "emergency_admin is stored and rotatable but never read by any function",
+      "evidence": "Grep shows `emergency_admin` only in the state var (L100), __init__ (L144), and set_admin rotation/event (L351-354). No access-control check references it, so the role grants no powers. Informational only."
+    }
+  ],
+  "cost_usd": 0.026094,
+  "cost_reported_usd": 0.43570499999999995,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 199.871,
+  "num_turns": 13,
+  "input_tokens": 26346,
+  "output_tokens": 14869,
+  "cache_read_input_tokens": 445440,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 26346,
+    "output_tokens": 14869,
+    "cache_read_input_tokens": 445440,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.011954
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

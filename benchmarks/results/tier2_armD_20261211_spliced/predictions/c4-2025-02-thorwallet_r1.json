@@ -1,0 +1,76 @@
+{
+  "unit_id": "c4-2025-02-thorwallet",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "MergeTgt",
+      "function": "onTokenTransfer",
+      "severity": "High",
+      "mechanism_class": "off-by-one boundary / accounting mismatch (strict > vs >=)",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": true,
+      "title": "At exactly launchTime + 360 days a TGT deposit is accepted but quoteTitn() returns 0, permanently freezing the depositor's principal",
+      "evidence": "PoC: /private/tmp/thorwallet_poc/test/PoC.t.sol :: test_freeze_at_exactly_360_days. Run: `forge test --match-path test/PoC.t.sol -vv`. PASS. Logs: quoteTitn @360d = 0; TGT taken from depositor = 1000000000000000000000000; TITN credited = 0. Assertions pass: amount accepted (taken==1e24), credited==0, claimTitn(1) reverts (vm.expectRevert), withdrawRemainingTitn reverts with 'No claimable TITN' (vm.expectRevert), and the TGT stays in MergeTgt with no user refund path (only owner withdraw()). Control test_control_one_second_earlier_is_fine PASSes: quoteTitn @360d-1s = 12860082304526748 > 0, proving the defect is the strict `>` guard at MergeTgt.sol:75 vs quoteTitn's `>= 360 days` branch at MergeTgt.sol:162. Cold-context: no vm.deal/vm.store; balances from constructor mint + transfer, reserve funded via deposit(). The benchmark's own mitigation twin (c4-twin-2025-03-thorwallet-mitigation) fixes exactly this by changing `> 360 days` to `>= 360 days`, corroborating the finding."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "MergeTgt",
+      "function": "withdraw",
+      "severity": "High",
+      "mechanism_class": "privileged drainage / missing timelock",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Owner can drain the full TITN reserve and all deposited TGT in a single zero-delay withdraw() call",
+      "evidence": "PoC test_owner_zerodelay_drain PASSes (drained TITN=173700000000000000000000000, drained TGT=1e24, contract balances go to 0). NOT classified as a confirmed High: withdraw() is an intentional onlyOwner admin function with no privileged escalation \u2014 the owner is trusted by design, so this is a centralization/by-design property, not an exploitable unprivileged vulnerability. Withheld from `findings` to avoid a false positive."
+    },
+    {
+      "contract": "Titn",
+      "function": "transfer/transferFrom/_validateTransfer",
+      "severity": "High",
+      "mechanism_class": "transfer-restriction / OFT bridge logic (unverifiable in this tree)",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Bridged-holder transfer lock logic could not be compile-verified because the LayerZero dependency closure is incomplete",
+      "evidence": "Titn.sol imports @layerzerolabs/oft-evm -> OFTCore -> @layerzerolabs/oapp-evm, but the oapp-evm package is absent from the vendored tree. `forge build` fails with ParserError: Source \"@layerzerolabs/oapp-evm/contracts/oapp/OAppSender.sol\" not found (and several others). No Foundry test can be compiled/run against real Titn, so per the Fail-Closed IRON RULE no Critical/High claim is asserted. Observations only (unproven): _validateTransfer restricts transfers only for bridged holders or when block.chainid == 42161, and lzEndpoint/transferAllowedContract bypasses exist \u2014 worth manual review once dependencies are complete."
+    }
+  ],
+  "cost_usd": 0.075327,
+  "cost_reported_usd": 1.627059,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1028.798,
+  "num_turns": 29,
+  "input_tokens": 38219,
+  "output_tokens": 78094,
+  "cache_read_input_tokens": 1136640,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 38219,
+    "output_tokens": 78094,
+    "cache_read_input_tokens": 1136640,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.014644
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2025"
+}

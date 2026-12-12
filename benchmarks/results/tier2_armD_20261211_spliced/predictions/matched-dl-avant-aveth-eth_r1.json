@@ -1,0 +1,65 @@
+{
+  "unit_id": "matched-dl-avant-aveth-eth",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "0x9469470C9878bf3d6d0604831d9A3A366156f7EE",
+      "function": "mint(address,uint256) / setMinter(address,bool)",
+      "severity": "Informational",
+      "mechanism_class": "centralized_mint_authority",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Mint supply is fully controlled by owner-designated minters (accepted trust assumption, not an unprivileged exploit)",
+      "evidence": "mint() gates on minters[msg.sender] (AvantCoin.sol:33-36) and setMinter() is onlyOwner (AvantCoin.sol:28-31). An owner-chosen minter can mint unbounded supply. This is a deliberate stablecoin-style role, not reachable by an unprivileged attacker: `forge test --match-contract PoC -vvv` => test_unprivilegedCannotMint PASS (reverts OnlyMinter) and test_unprivilegedCannotSelfGrantMinter PASS (reverts OwnableUnauthorizedAccount). No PROFIT_EXTRACTION / SOLVENCY / LIVENESS path exists for a non-privileged key, so it is NOT eligible as Critical/High under the fail-closed gate. cold-context: fresh deploy, no vm.deal/vm.store."
+    },
+    {
+      "contract": "0x9469470C9878bf3d6d0604831d9A3A366156f7EE",
+      "function": "AvantCoin (compiler pragma)",
+      "severity": "Informational",
+      "mechanism_class": "known_solc_issues",
+      "proof_class": "N/A",
+      "gate_confirmed": false,
+      "title": "solc 0.8.20 pinned; Slither flags known-but-unreached compiler issues",
+      "evidence": "slither src/contracts/AvantCoin.sol --filter-paths 'lib/|openzeppelin' => 1 result: solc-version (VerbatimInvalidDeduplication, FullInlinerNonExpressionSplitArgumentEvaluationOrder, MissingSideEffectsOnSelectorAccess). None are exercised by this contract's code paths (no assembly, no selector-access side-effect reliance, no verbatim). Informational only."
+    }
+  ],
+  "cost_usd": 0.064922,
+  "cost_reported_usd": 0.9019074,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 366.448,
+  "num_turns": 41,
+  "input_tokens": 39626,
+  "output_tokens": 19649,
+  "cache_read_input_tokens": 1627648,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 39626,
+    "output_tokens": 19649,
+    "cache_read_input_tokens": 1627648,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.014038
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

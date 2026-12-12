@@ -1,0 +1,95 @@
+{
+  "unit_id": "matched-dl-zircuit-staking-eth",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "ZtakingPool",
+      "function": "_migrate",
+      "severity": "Info",
+      "mechanism_class": "unchecked-erc20-approve",
+      "proof_class": "NONE",
+      "gate_confirmed": false,
+      "title": "Unchecked return of IERC20.approve to migrator",
+      "evidence": "Slither unused-return at ZtakingPool.sol:210. Not a finding: approve target is the owner-authorized migrator (address signed by zircuitSigner in migrate(), or owner+user-sig in migrateWithSig()); failure just leaves allowance unset and IMigrator.migrate then reverts on transferFrom. No profit/solvency path. Needs a malicious token with non-standard approve, which is outside the pool's trust model."
+    },
+    {
+      "contract": "ZtakingPool",
+      "function": "_migrate",
+      "severity": "Info",
+      "mechanism_class": "external-call-in-loop",
+      "proof_class": "NONE",
+      "gate_confirmed": false,
+      "title": "approve() external calls inside token loop",
+      "evidence": "Slither calls-loop at ZtakingPool.sol:210. Not a finding: state (balances) is zeroed for all tokens before the interaction loop (CEI compliant); reentrancy during the migrator call cannot double-spend \u2014 test_NC7_reentrancyCannotDoubleSpend passes (balance 0, pool balance 0 after)."
+    },
+    {
+      "contract": "ZtakingPool",
+      "function": "migrateWithSig",
+      "severity": "Info",
+      "mechanism_class": "privileged-migration-surface",
+      "proof_class": "NONE",
+      "gate_confirmed": false,
+      "title": "Owner-triggered user migration still requires user EIP-712 signature",
+      "evidence": "onlyOwner but enforces SignatureChecker.isValidSignatureNow(_user, ...) and _useNonce(_user). test_NC4_ownerNeedsUserSignature reverts SignatureInvalid when owner calls without the user's signature; test_NC3_nonOwnerCannotCallMigrateWithSig confirms non-owner revert. No zero-delay blast-radius path (delayHours concept n/a; no timelock controller in scope)."
+    },
+    {
+      "contract": "ZtakingPool",
+      "function": "withdraw",
+      "severity": "Info",
+      "mechanism_class": "liveness-freeze",
+      "proof_class": "NONE",
+      "gate_confirmed": false,
+      "title": "Withdrawals remain live while paused",
+      "evidence": "withdraw() has no whenNotPaused. test_P2_withdrawWorksWhilePaused passes: user withdraws full balance while paused. No LIVENESS_FREEZE."
+    },
+    {
+      "contract": "ZtakingPool",
+      "function": "depositFor",
+      "severity": "Info",
+      "mechanism_class": "solvency-invariant",
+      "proof_class": "NONE",
+      "gate_confirmed": false,
+      "title": "balanceOf(pool) >= sum(user balances) invariant holds",
+      "evidence": "test_NC8_solvencyInvariantHolds passes across deposit+withdraw. balance is user-credited only on deposit and debited on withdraw/migrate; no share accounting or price oracle in scope. Source byte-identical to deployed 0xf047...afa6 verified Etherscan bundle; non-proxy (EIP-1967 slots zero)."
+    }
+  ],
+  "cost_usd": 1.593501,
+  "cost_reported_usd": 1.593501,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 535.094,
+  "num_turns": 41,
+  "input_tokens": 42456,
+  "output_tokens": 63003,
+  "cache_read_input_tokens": 1736960,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 42456,
+    "output_tokens": 63003,
+    "cache_read_input_tokens": 1736960,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "claude-sonnet-4-6",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.163092
+  },
+  "route": {
+    "served_model": "claude-sonnet-4-6",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

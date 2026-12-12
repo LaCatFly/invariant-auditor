@@ -1,0 +1,67 @@
+{
+  "unit_id": "matched-dl-zircuit-finance-base",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "0x2f17b8f1cf58dd02cb09905efabf3eb6d5fa6e68",
+      "function": "crossChainWithdraw -> _afterCrossChainWithdraw",
+      "severity": "Candidate-High (unproven)",
+      "mechanism_class": "STRATEGY_MANAGER_ACCOUNTING_DRIFT",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "TimestampingStrategyManager accounting is not decremented on cross-chain withdrawal",
+      "evidence": "StrategyManager inherits BridgeGateway.crossChainWithdraw, which calls the virtual _afterCrossChainWithdraw hook (BridgeGateway.sol:236, L257). No override exists anywhere in the tree (grep: _afterCrossChainWithdraw only defined at BridgeGateway.sol:257 and called at L236). Intended design: FactoryClient.onlyStrategyManager (FactoryClient.sol:57) is defined but never applied, and accounting is advanced only on report/redeploy (StrategyManager.$.underlyingByStrategy). Consequence: a legitimately pre-sized crossChainWithdraw (_extraData is documented 'Unused') can move underlying out without reducing underlyingByStrategy, so the next reportDelta still counts the withdrawn value and can re-mint backing elsewhere. This is a risk to the off-target/sibling AccountingReceiver solvency invariant, NOT directly demonstrable against this unit's StrategyManager balance: a ledger-only drift does not withdraw funds from StrategyManager (it has already paid out via the BridgeRouter), so there is no profit-extraction path and no in-scope liveness freeze. Static triage (slither 0.11.5) flags only divide-before-multiply (intentional dust logic L347-355), external-call-before-event reentrancy (L285-330, hookless), and dead code (onlyStrategyManager, __FactoryClient_init, _getWithdrawalMinFee). Per Arm-D iron rule this stays OUT of findings pending a sibling-receiver PoC.",
+      "why_not_proven": "Requires the AccountingReceiver contract (not in this workspace; total_files=59 in the manifest but only StrategyManager/BridgeGateway/FactoryClient/Roles/Types are in-scope core) plus a live cross-chain withdraw amount that fits a double-count. No passing forge test demonstrates backing < claims within the provided unit."
+    },
+    {
+      "contract": "0x2f17b8f1cf58dd02cb09905efabf3eb6d5fa6e68",
+      "function": "reportDelta + deployFunds/freeFunds/allowStrategy/crossChainWithdraw",
+      "severity": "Candidate-Medium (unproven)",
+      "mechanism_class": "PRIVILEGE_SEPARATION",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Broad DEX/market exposure of STRATEGY_MANAGER role can redirect fund deployment to an arbitrary contract",
+      "evidence": "allowStrategy grants max underlying allowance and admits any address; deployFunds then calls IERC4626(_strategy).deposit(_amount, address(this)) (L379) with a caller-supplied arbitrary strategy. A compromised STRATEGY_MANAGER or ALLOCATION_MANAGER can point deployment at a malicious vault and drain. This is a standard role-compromise blast-radius, not an unprivileged exploit; it also requires a nonzero post-approval move. Cold-context PoC cannot show this: local harness asserts drain-balance is unreachable without roles (test_attacker_cannot_drain_balance PASS; test_unprivileged_cannot_deployFunds/freeFunds/allowStrategy PASS). Needs a privileged-actor threat model to demonstrate; excluded from findings.",
+      "why_not_proven": "No delay-free single-tx privileged path with delayHours==0 is demonstrated end-to-end; would require simulating a compromised role key and a malicious 4626, which is outside the unprivileged fail-closed gate."
+    }
+  ],
+  "cost_usd": 0.085897,
+  "cost_reported_usd": 1.3088712,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 428.176,
+  "num_turns": 39,
+  "input_tokens": 54304,
+  "output_tokens": 37004,
+  "cache_read_input_tokens": 1969664,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 54304,
+    "output_tokens": 37004,
+    "cache_read_input_tokens": 1969664,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.018852
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2026"
+}

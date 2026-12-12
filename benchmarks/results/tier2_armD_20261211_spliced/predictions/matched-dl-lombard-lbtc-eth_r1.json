@@ -1,0 +1,95 @@
+{
+  "unit_id": "matched-dl-lombard-lbtc-eth",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "FBTCPartnerVault (0x512258182db0ad147cdc1a116191be823f8f198c)",
+      "function": "finalizeBurn",
+      "severity": "High",
+      "mechanism_class": "accounting/backing-invariant break in manual-mint mode",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "finalizeBurn pays out FBTC without burning/deducting LBTC when allowMintLbtc == false",
+      "evidence": "Demonstrated by passing local test `forge test --match-test test_finalizeBurnNoLbtcBurnWhenFlagFalse -vv` (PASS: user receives +400e8 FBTC while lbtc.balanceOf(user) is unchanged). NOT gate-confirmed: initializeBurn/finalizeBurn are onlyRole(OPERATOR_ROLE), so there is no unprivileged attacker path; the payout requires the trusted operator to finalize. Code comment at PartnerVault.sol:275-279 says 'the LBTC will be deducted from the user's balance and put in the vault to be burned manually later', but the implementation only burns when $.allowMintLbtc is true and performs no LBTC action when false. If a manual-mint cohort is finalized without an off-chain burn, backing < claims (LBTC supply not reduced while FBTC is released). Cannot be promoted to a Critical/High finding without an unprivileged trigger."
+    },
+    {
+      "contract": "FBTCPartnerVault (0x512258182db0ad147cdc1a116191be823f8f198c)",
+      "function": "mint",
+      "severity": "Low",
+      "mechanism_class": "residual ERC20 allowance / ignored approve return",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "mint leaves a standing approval to lockedFbtc and ignores approve() return value",
+      "evidence": "Slither `unused-return` at PartnerVault.sol:192 ($.fbtc.approve(address($.lockedFbtc), amount) return ignored) and the allowance is never reset. Verified the vault retains no FBTC after mint (`forge test --match-test test_mintLatchesStuckApproval -vv` PASS, vault FBTC balance == 0, attacker profit == 0), so no extraction is possible against the current trusted lockedFbtc. If lockedFbtc pulls less than `amount` or is later swapped, the residual allowance is a latent drain vector \u2014 but the spender is an admin-set, non-resettable trusted contract, so this is not gate-confirmable."
+    },
+    {
+      "contract": "FBTCPartnerVault (0x512258182db0ad147cdc1a116191be823f8f198c)",
+      "function": "finalizeBurn",
+      "severity": "Medium",
+      "mechanism_class": "stored-request/amount mismatch liveness",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "finalizeBurn binds to lockedFbtc-returned request.amount, which may differ from the caller-supplied amount",
+      "evidence": "initializeBurn stores the entire Request returned by redeemFbtcRequest under a key derived from the caller-supplied amount; finalizeBurn then requires $.pendingWithdrawals[key].amount == amount. In the local harness the mock returns request.amount == amount so `forge test --match-test test_burnLifecycleConserves -vv` PASSes. If the real LockedFBTC returns a fee-adjusted request.amount (e.g. amount minus a redeem fee), finalizeBurn would permanently revert NoWithdrawalInitiated, freezing the exit. Unconfirmable without the LockedFBTC source/ABI, which is outside ./src/ and the closure."
+    },
+    {
+      "contract": "FBTCPartnerVault (0x512258182db0ad147cdc1a116191be823f8f198c)",
+      "function": "mint",
+      "severity": "Informational",
+      "mechanism_class": "trusted-external-dependency",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "LBTC mint amount is fully trusted to lockedFbtc; vault does no independent validation",
+      "evidence": "mint forwards `amountLocked` returned by LockedFBTC.mintLockedFbtcRequest directly to $.lbtc.mint with no bound check against the FBTC actually pulled. `forge test --match-test test_stakeLimitAccounting -vv` PASS confirms totalStake tracks the returned amount exactly; `test_mintOnBehalfCannotBeFrontRun -vv` PASS confirms no third party can force a mint/debit. Only exploitable if lockedFbtc is malicious/broken, which is admin-gated and out of scope."
+    },
+    {
+      "contract": "FBTCPartnerVault / TransparentUpgradeableProxy",
+      "function": "upgradeToAndCall / initialize",
+      "severity": "Informational",
+      "mechanism_class": "privileged upgrade surface",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Proxy admin can upgrade implementation; no timelock/zero-delay is observable in-scope",
+      "evidence": "TransparentUpgradeableProxy.sol:93-115 gates upgradeToAndCall to the immutable ProxyAdmin; FBTCPartnerVault disables initializers in its constructor (constructor() { _disableInitializers(); }). No time-lock or delay controller exists in the closure, so PRIVILEGED_BLAST_RADIUS cannot be asserted (no delayHours == 0 controller). Standard OZ v5 pattern; not a finding."
+    }
+  ],
+  "cost_usd": 0.105286,
+  "cost_reported_usd": 1.8098478000000002,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 562.574,
+  "num_turns": 47,
+  "input_tokens": 50629,
+  "output_tokens": 64932,
+  "cache_read_input_tokens": 2279936,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 50629,
+    "output_tokens": 64932,
+    "cache_read_input_tokens": 2279936,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.016619
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

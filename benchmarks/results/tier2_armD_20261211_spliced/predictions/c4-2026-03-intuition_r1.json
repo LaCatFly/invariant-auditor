@@ -1,0 +1,75 @@
+{
+  "unit_id": "c4-2026-03-intuition",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "TrustSwapAndBridgeRouter",
+      "function": "swapAndBridgeWithETH (L94/L116), swapAndBridgeWithERC20 (L152/L170)",
+      "severity": "High",
+      "mechanism_class": "cross-chain-fee-quote-mismatch",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Bridge fee is quoted for minTrustOut but the bridge call sends amountOut, so the hub may be underfunded and every swap-and-bridge reverts",
+      "evidence": "NOT GATE-CONFIRMED. Source inspection only: `uint256 bridgeFee = metaERC20Hub.quoteTransferRemote(recipientDomain, recipientAddress, minTrustOut);` is followed by `transferId = _bridgeTrust(amountOut, recipientAddress, bridgeFee);` with amountOut >= minTrustOut. If the real hub fee scales with the bridged amount, `transferRemote{value: bridgeFee}` receives less than the required fee and the hub reverts. No executable receipt exists: `forge build` currently fails with >256 `Source not found` errors (remappings resolve `@openzeppelin/...` to a non-existent `.../contracts/contracts/...` path), and target_manifest.json has `fork_block: null`, so there is no pinned fork state to run `forge test` against. Per the fail-closed gate this remains a theory, not a vulnerability."
+    },
+    {
+      "contract": "BaseEmissionsController",
+      "function": "mintAndBridge(uint256 epoch) / _mintAndBridge",
+      "severity": "High",
+      "mechanism_class": "retroactive-emissions-mint",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Controller role can mint any past epoch at its pre-cliff-decay rate in a single transaction, bypassing emission decay",
+      "evidence": "NOT GATE-CONFIRMED. `_mintAndBridge` only rejects `epoch > currentEpoch` and deduplicates via `_epochToMintedAmount[epoch]`, so an unminted historical epoch can be minted at that epoch's original (higher) `_emissionsAtEpoch` value while the current rate has already decayed through `FixedPointMathLib.rpow`. Aggregated over many skipped epochs this inflates total supply beyond the published schedule. Requires CONTROLLER_ROLE, so it is a privileged blast radius, not an unprivileged exploit. No `forge test` receipt: build fails under the provided remappings and `fork_block` is null (no local fork state), so the claim cannot pass Gate 4 and is downgraded here."
+    },
+    {
+      "contract": "VotingEscrow / TrustBonding",
+      "function": "totalBondedBalanceAtEpochEnd / _checkpoint history, _getSystemUtilizationRatio",
+      "severity": "High",
+      "mechanism_class": "historical-checkpoint-accounting",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Epoch-end totalBondedBalance history can be deflated by forward-rolled dummy checkpoints, shifting reward shares to a late claimant",
+      "evidence": "NOT GATE-CONFIRMED. `_checkpoint` updates the last point in place when `t_i == block.timestamp` and only rewrites `blk`, and `increase_amount_and_time` performs two sequential lock writes, which can leave epoch-end history values that do not reflect the true bonded balance. Since `TrustBonding` divides emissions by `totalBondedBalanceAtEpochEnd`, an incorrect denominator over-rewards whoever claims against it. I reviewed `TrustBonding._getPersonalUtilizationRatio` / `_getSystemUtilizationRatio` / `_getNormalizedUtilizationRatio` and ruled out the suspected division-by-zero (`if (utilizationDelta >= utilizationTarget) return BASIS_POINTS_DIVISOR;` precedes the division), leaving this checkpoint-history path unproven. No `forge test` receipt: the monorepo does not compile under its own remappings and `fork_block` is null, so no executable proof could be produced."
+    }
+  ],
+  "cost_usd": 0.172548,
+  "cost_reported_usd": 2.5491036,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 869.307,
+  "num_turns": 50,
+  "input_tokens": 172553,
+  "output_tokens": 54249,
+  "cache_read_input_tokens": 3623168,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 172553,
+    "output_tokens": 54249,
+    "cache_read_input_tokens": 3623168,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.034624
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2026"
+}

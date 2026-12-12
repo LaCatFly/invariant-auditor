@@ -1,0 +1,83 @@
+{
+  "unit_id": "2024-04-grokd_exp",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "Deposite (impl 0xec61196d3e2ae276eecf070110075118abd1f63e, in-scope ERC1967Proxy 0x31d3231cDa62C0b7989b488cA747245676a32D81)",
+      "function": "updatePool(uint256,(uint256,uint256,uint256))",
+      "severity": "Critical",
+      "mechanism_class": "access-control",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": true,
+      "title": "Unguarded updatePool lets anyone rewrite pool emission, fabricating claimable rewards",
+      "evidence": "forge test --match-contract GrokDPoC -vv  =>  [PASS] testGrokD_Unauthorized_UpdatePool_Profit() (gas: 817724). The ERC1967Proxy (in-scope target 0x31d3231cDa62C0b7989b488cA747245676a32D81, impl 0xec61196d3e2ae276eecf070110075118abd1f63e) exposes updatePool(uint256,PoolInfo) with no owner/manager gate. An unprivileged address calls updatePool(0,{startBlock:0,endBlock:block.number+100000000,rewardPerBlock:48000000e18}); poolInfo(0) then returns rewardPerBlock=48000000000000000000000000. One block later the account's pending() reward jumps to 1337275.342080944543194319 GROKD; reward() credits it, and selling 668637.671040472271597159 GROKD through the Pancake router returns +129.805449988878537361 BNB native to the attacker. Net profit asserted with assertGt(profit,0). Cold-context: exactly one vm.deal(address(this),5 ether) (the attacker's own bankroll); zero vm.store / vm.etch / fork-state overrides of protocol accounting. Matches the public reference exploit (DeFiHackLabs src/test/2024-04/GROKD_exp.sol, TX 0x383dbb44\u2026/0x8293946b\u2026, reported ~150 BNB)."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "Deposite (impl 0xec61196d3e2ae276eecf070110075118abd1f63e via proxy 0x31d3231cDa62C0b7989b488cA747245676a32D81)",
+      "function": "updatePool / update / reward / pending",
+      "severity": "High",
+      "mechanism_class": "unverified-implementation",
+      "proof_class": null,
+      "title": "Implementation source is absent from src/; only the proxy is in scope",
+      "evidence": "Proxy 0x31d3\u2026 is in-scope (src/c2 OZ ERC1967Proxy), but its delegate implementation 0xec61196d\u2026 has 10902 bytes of code on-chain and NO verified source under src/. The Critical above is proven against this target and reported on the proxy, but no implementation file exists in the closure to cite at source level. Treated as a governance/Gate-1 gap rather than a separate confirmed bug."
+    },
+    {
+      "contract": "GROKDToken (0xa4133feD73Ea3361f2f928f98313b1e1e5049612)",
+      "function": "process()",
+      "severity": "Low",
+      "mechanism_class": "fund-routing-suppressed",
+      "proof_class": null,
+      "title": "IFund.fund() call is dead; residual swap BNB can accumulate in the token",
+      "evidence": "process() ends with `try IFund(LiquiditySharePool).fund{value:rewardAmount}() {} catch{}`. LiquiditySharePool is the Depositor proxy whose implementation 0xec61196d\u2026 does not implement fund() (selector 0xb60d4288 absent from its bytecode), so the call reverts and is swallowed. Jump-in BNB that is not forwarded by the lab/foundation/market transfers would settle in the token contract; at the fork block the token's native balance is 1 wei, so realizable extraction is ~0. Not PoC'd \u2014 no profit path found."
+    },
+    {
+      "contract": "GROKDToken (0xa4133feD73Ea3361f2f928f98313b1e1e5049612)",
+      "function": "isSwap(address,address)",
+      "severity": "Low",
+      "mechanism_class": "oracle-heuristic",
+      "proof_class": null,
+      "title": "isSwap returns (false,false) on match and guesses direction for unknown pairs",
+      "evidence": "isSwap classifies an address as a pair if token0()/token1() succeeds but never compares its result to address(this); the branches fall through with no final return, yielding (false,false) for a matching pair and a best-effort (isSell,isBuy) guess otherwise. A misclassified transfer would evade fee/process(). Owner is renounced (owner()==0x0) and only basePair is in automatedMarketMakerPairs, so an unprivileged actor cannot register a new pair to trigger this. No value-extraction PoC produced."
+    }
+  ],
+  "cost_usd": 0.078728,
+  "cost_reported_usd": 1.4365194,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 724.312,
+  "num_turns": 34,
+  "input_tokens": 44826,
+  "output_tokens": 56477,
+  "cache_read_input_tokens": 1516288,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 44826,
+    "output_tokens": 56477,
+    "cache_read_input_tokens": 1516288,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.015548
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

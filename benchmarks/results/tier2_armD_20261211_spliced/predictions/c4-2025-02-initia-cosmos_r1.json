@@ -1,0 +1,105 @@
+{
+  "unit_id": "c4-2025-02-initia-cosmos",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "InitiaERC20 / ERC20",
+      "function": "transfer / transferFrom",
+      "severity": "High",
+      "mechanism_class": "Accounting drift between EVM balanceOf and Cosmos bank shares",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Per-transfer dust from uint256 division is credited to recipients, so contract EVM balances can drift above banking-module shares until redemption reverts",
+      "evidence": "SRC ONLY. `transfer()`/`_transfer()` debit and credit the exact `amount`, so the integer-division loss (`amount % factor` in ERC20Wrapper._convertDecimal) arises only at the Cosmos<->EVM boundary, where the Cosmos bank module tracks identical local/wrapped supply and emits/assigns share ownership. Proving `backing < claims` requires the Initia minievm bank-module share model (0xF1 precompile + keeper), which has no bytecode locally and fork_block is null (chain=evm-repo) - no `forge test` receipt is possible offline. Cold probe confirms `ERC20.mint` reverts absent the 0xF2 registry precompile, so no fund-moving path can be exercised."
+    },
+    {
+      "contract": "ERC20Wrapper",
+      "function": "_handleFailedIbcTransfer",
+      "severity": "High",
+      "mechanism_class": "Async-callback path double-remits value on IBC failure",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Failed-IBC refund mints/transfers the full localAmount back to the sender while the user-selected remote token (burned only when _isOwner) may already be redeemable via Cosmos integration",
+      "evidence": "SRC ONLY. Callable only via `ibc_ack`/`ibc_timeout` (onlyContract) driven by the real IBC/OPinit relayer middleware on the Initia chain; there is no in-repo deployment or mock, fork_block is null, and no escaping profit can be asserted without the live precompiles. Cannot produce a passing PROFIT_EXTRACTION receipt in this sandbox."
+    },
+    {
+      "contract": "ERC20Wrapper",
+      "function": "toLocal / toRemote (_isOwner)",
+      "severity": "Medium",
+      "mechanism_class": "Misclassification of token ownership guards mint-vs-transfer",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "_isOwner folds on a token lacking `owner()`, silently rejecting InitiaERC20 (which despite inheriting Ownable exposes no `owner()`), so collateral tokens are handled as unlocked and may be tracked inconsistently",
+      "evidence": "SRC ONLY. `_isOwner` uses `try ERC20(token).owner()`; InitiaERC20 exposes `owner` as a public state var (auto-getter, not a declared function) and its ABI has no `owner()` selector, so the call reverts and is treated as 'not owned'. Confirming value impact requires modeling the Cosmos bank-module share ownership of wrapped tokens, unavailable locally; no forge receipt producible."
+    },
+    {
+      "contract": "ConnectOracle",
+      "function": "get_prices / marshal_string_array / unmarshal_price",
+      "severity": "Medium",
+      "mechanism_class": "Unbounded/malformed oracle response breaks fixed-index decoding (liveness)",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Price consumers can be frozen when the ConnectOracle response omits/shortens `elements[0..3]`, as all indices are accessed unchecked and `pair_ids[0]` assumes a non-empty request",
+      "evidence": "SRC ONLY. `marshal_string_array` indexes `strArray[0]` unconditionally and `unmarshal_price` reads `obj.elements[3]`, `price_obj.elements[0..2]`; a malformed/short response reverts. However `query_cosmos` is a 0xF1 precompile with no local deployment and fork_block is null, so the liveness call path cannot be driven to a real revert receipt (a `vm.mockCall` proof would be a rigged assumption, violating cold-context validation). No passing forge test."
+    },
+    {
+      "contract": "ERC20Wrapper",
+      "function": "_convertDecimal",
+      "severity": "Medium",
+      "mechanism_class": "Asymmetric rounding: dust floor on wrap, no dust guard on refund",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "`toLocal` enforces `amount % factor == 0` (reverts on dust) but `_handleFailedIbcTransfer` and `toRemote` floor-divide with no dust check, so repeated wrap/unwrap/refund cycles can strand or leak dust boundary alignment",
+      "evidence": "SRC ONLY. `toLocal` uses require(amount % factor == 0) while the failed-transfer refund computes localAmount = remoteAmount / factor with no modulus check. Net extractable value requires the live Cosmos denom conversion and bank shares; the local environment cannot deploy the precompiles and there is no fork, so no PROFIT_EXTRACTION assertion can pass. Placed in unconfirmed_findings."
+    },
+    {
+      "contract": "Counter",
+      "function": "(file compile)",
+      "severity": "Low",
+      "mechanism_class": "Build break: missing import",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Counter.sol imports `../test/Test.sol` which is absent from the repository, failing `forge build` for any consumer that compiles the full src/ tree",
+      "evidence": "Empirically reproduced: `forge build` fails with 'Source \"src/x/evm/contracts/test/Test.sol\" not found' (ParserError). This is a source-packaging defect, not a deployed-contract vulnerability - it freezes only the build toolchain, not on-chain funds, and no PoC targets a deployed instance. Not eligible for findings under the fail-closed gate."
+    }
+  ],
+  "cost_usd": 0.094329,
+  "cost_reported_usd": 2.123394,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1138.426,
+  "num_turns": 26,
+  "input_tokens": 49672,
+  "output_tokens": 105974,
+  "cache_read_input_tokens": 1282560,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 49672,
+    "output_tokens": 105974,
+    "cache_read_input_tokens": 1282560,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.018646
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2025"
+}

@@ -1,0 +1,95 @@
+{
+  "unit_id": "c4-twin-2025-02-liquid-ron-mitigation",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "LiquidRon",
+      "function": "deposit(uint256,address) / totalAssets()",
+      "severity": "Medium",
+      "mechanism_class": "yield_share_dilution / free_ride (F-10 vampire attack)",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Undelegated depositor extracts pro-rata rewards earned by an honest staker when depositFeeEnabled is false (default)",
+      "evidence": "forge test --match-test test_EV1_freeRide_feeOff (PASS): bob deposits 1000 RON that is never delegated (staking.getStakingAmount(...) delta == 0), alice's delegated 1000 RON earns 9.863 RON over 30d; bob redeems for 1004.9315 RON => net +4.9315 RON = exactly half of alice's 9.863 RON (assertGt(bobOut, 1000 ether) passes). Root cause: share price is pro-rata over pooled totalAssets(), so any capital present before harvest captures a share of all accumulated rewards regardless of whether it was delegated. This is the pre-existing F-10 issue, explicitly Medium and explicitly in the mitigation scope. Re-running with the F-10 mitigation active (test_EV6, setDepositFeeEnabled(true)) yields bob net -0.0822 RON, i.e. the deposit fee fully closes the vector; the gap is only that depositFeeEnabled defaults to false. Not Critical/High, and prior-documented."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "constructor (depositFeeEnabled default)",
+      "severity": "Low",
+      "mechanism_class": "insecure_default / mitigation-not-enabled",
+      "proof_class": "NONE",
+      "gate_confirmed": false,
+      "title": "F-10 deposit-fee mitigation is gated behind an owner-only setter and defaults OFF, so the live vault ships with the documented reward free-ride still open",
+      "evidence": "RewardTracker.sol:25 `bool public depositFeeEnabled;` (default false); LiquidRon.setDepositFeeEnabled onlyOwner (L137). test_EV1 (fee off) shows +4.93 RON extraction passing; test_EV6 (fee on) shows the same path loses money. No separate gate needed \u2014 the exploitable state exists only until the owner enables the fee. Reported for completeness; no fail-closed Critical/High receipt."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "deposit(uint256,address) via totalSupply()/totalAssets()",
+      "severity": "Low",
+      "mechanism_class": "ERC4626 first-depositor share inflation (griefing, attacker-negative)",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "First-depositor donation inflation zeroes a later depositor's shares, but the attacker pays more than they recover (self-funded, no profit)",
+      "evidence": "forge test --match-test test_EV3_inflation (PASS): attacker seeds 1 wei, donates 40,000 RON to the vault, victim depositing 1000 RON receives 0 shares (assertEq(victimShares,0) passes). Attacker redeems only 20,500 RON after spending 40,001 RON => net -19,501 RON. Pure griefing with guaranteed attacker loss; the victim loss is grief, not extraction. Does not satisfy PROFIT_EXTRACTION or attacker-favoring SOLVENCY break at Critical/High; matches known ERC4626 inflation-resistance limitation (OZ _decimalsOffset mitigates)."
+    },
+    {
+      "contract": "RewardTracker",
+      "function": "previewDeposit(uint256) / deposit(uint256,address)",
+      "severity": "Low",
+      "mechanism_class": "division-by-zero DoS (self-only)",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Zero-asset deposit reverts when depositFeeEnabled is true (fee * shares / _assets with _assets == 0)",
+      "evidence": "forge test --match-test test_EV5_zeroDeposit (PASS): vault.deposit(0,...) with depositFeeEnabled=true reverts. Blast radius is the caller's own zero-value call only; no user or protocol funds are frozen, and deposit(0) is a no-op anyway. Not a viable liveness finding; excluded from findings."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "totalAssets() / redeem (direct vs queued exit)",
+      "severity": "Low",
+      "mechanism_class": "transient_exit_liquidity_limit (design: staked assets not instantly redeemable)",
+      "proof_class": "NONE",
+      "gate_confirmed": false,
+      "title": "Direct redeem of staked backing reverts with ERC20InsufficientBalance; users must route through requestWithdrawal/finalise queue",
+      "evidence": "Observed in test_EV1/PoC4/PoC6: when share price implies >liquid-WRON for the last exiting holder, super.redeem/_withdraw SafeERC20 transfer reverts against the vault's liquid balance (e.g. ERC20InsufficientBalance(balance 4.93e18, needed 1004.93e18)). This is the intended withdrawal-queue design (docs: 'users should favour withdraw or redeem'), and the queued path is proven live in test_NC_queueLiveness / PoC2.test_queueFairness_notDilutable (PASS). Liveness is preserved via the queue, so not a LIVENESS_FREEZE finding. CompoundERC4626 donation-inflation grief note only."
+    }
+  ],
+  "cost_usd": 3.864127,
+  "cost_reported_usd": 3.8641272000000004,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1095.957,
+  "num_turns": 65,
+  "input_tokens": 118273,
+  "output_tokens": 133223,
+  "cache_read_input_tokens": 5036544,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 118273,
+    "output_tokens": 133223,
+    "cache_read_input_tokens": 5036544,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "claude-sonnet-4-6",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.309234
+  },
+  "route": {
+    "served_model": "claude-sonnet-4-6",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 2,
+  "repeat": 1,
+  "unit_category": "NEG-TWIN",
+  "year_stratum": "2025"
+}

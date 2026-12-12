@@ -1,0 +1,85 @@
+{
+  "unit_id": "matched-dl-stargate-v2-arbitrum",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "StargatePool",
+      "function": "redeemSend",
+      "severity": "Medium",
+      "mechanism_class": "REENTRANCY",
+      "proof_class": "N/A",
+      "gate_confirmed": false,
+      "title": "Slither reentrancy-no-eth in redeemSend (false positive)",
+      "evidence": "`slither src/ --solc-remaps '@layerzerolabs/=src/@layerzerolabs/ @openzeppelin/=src/@openzeppelin/'` -> 1 Medium reentrancy-no-eth on StargatePool.sol#102-151 (lp.burnFrom at L119, _chargeFee->feeLib.applyFee at L124). Not exploitable: the whole function is gated by nonReentrantAndNotPaused (StargateBase.sol#67-77) and the only external calls are to the protocol-owned LPToken (OZ ERC20Permit, no callback hook) and the trusted feeLib (a protocol-configured address, not attacker-controlled). No attacker-controlled callback surface; no forge PoC produced because no vulnerability exists."
+    },
+    {
+      "contract": "StargateBase",
+      "function": "receiveTokenTaxi",
+      "severity": "Low",
+      "mechanism_class": "UNINITIALIZED_LOCAL",
+      "proof_class": "N/A",
+      "gate_confirmed": false,
+      "title": "Slither uninitialized-local composeMsg (benign)",
+      "evidence": "`slither` flags StargateBase.sol#353 `bytes memory composeMsg;`. It is assigned inside `if (hasCompose)` and otherwise stays empty; the empty value is intentionally hashed into the unreceivedTokens cache for the no-compose path (matches the Bus path which hardcodes \"\"). No invariant break; receiveTokenTaxi is onlyCaller(tokenMessaging). No PoC warranted."
+    },
+    {
+      "contract": "StargatePool",
+      "function": "redeemSend",
+      "severity": "Low",
+      "mechanism_class": "ACCOUNTING_OBSERVATION",
+      "proof_class": "N/A",
+      "gate_confirmed": false,
+      "title": "Local-path credit not reduced by amountInSD on redeemSend (no extraction path)",
+      "evidence": "StargatePool.sol#127-144 decrements paths[localEid] only by the fee delta, not by amountInSD, while paths[dstEid] is decremented by amountOutSD and tvlSD is reduced by amountInSD. After an LP redeemSend, paths[localEid].credit can exceed live LP supply / tvl. However redeem() always calls lp.burnFrom(msg.sender,...), so the phantom credit cannot be converted to tokens without LP; redeemable() is a view cap only and the physical pool balance is unchanged (tokens remain as backing for the outbound message). No unprivileged profit/invariant break; would require a cold-context fork PoC to elevate and none is demonstrable. This is the deployed verified behavior (workspace src/ is byte-identical to the cached verified bundle for 0xA45B5130f36CDcA45667738e2a258AB09f4A5f7F), not an injected deviation."
+    },
+    {
+      "contract": "StargatePoolNative",
+      "function": "sendToken/redeemSend",
+      "severity": "Low",
+      "mechanism_class": "MSG_VALUE_HANDLING",
+      "proof_class": "N/A",
+      "gate_confirmed": false,
+      "title": "Native msg.value dust routed to LZ fee/planner, not profitable to sender",
+      "evidence": "StargatePoolNative._assertMessagingFee (L57-66) recomputes nativeFee = msg.value - amountInLD when msg.value exceeds expected, forwarding surplus to tokenMessaging via _taxi; redeemSend passes amountInLD=0 so all surplus becomes LZ fee. Overpayment is the caller's own loss and cannot be clawed back for profit. No Critical/High, no PoC."
+    }
+  ],
+  "cost_usd": 0.073331,
+  "cost_reported_usd": 1.1547732,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 261.156,
+  "num_turns": 31,
+  "input_tokens": 51883,
+  "output_tokens": 35151,
+  "cache_read_input_tokens": 1572864,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 51883,
+    "output_tokens": 35151,
+    "cache_read_input_tokens": 1572864,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.018162
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

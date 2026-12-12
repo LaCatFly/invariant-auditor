@@ -1,0 +1,65 @@
+{
+  "unit_id": "2024-02-compounduni_exp",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "0x50ce56A3239671Ab62f185704Caedf626352741e",
+      "function": "getUnderlyingPrice / prices (UniswapAnchoredView)",
+      "severity": "High (claimed) \u2014 REJECTED, does not meet gate",
+      "mechanism_class": "Stale/guarded price feed enabling over-borrow of an under-priced collateral asset (UNI)",
+      "proof_class": "PROFIT_EXTRACTION (claimed)",
+      "gate_confirmed": false,
+      "title": "Oracle under-quotes UNI at $8.34 vs live market $9.91, but the bundled 'profit' is unspent flash-loan residual with the borrowed UNI debt abandoned \u2014 no net extraction",
+      "evidence": "fork_block 19290920 via `forge test --match-path test/GateFinal.t.sol --skip 'src/**' -vv` => [PASS]. Receipt: UNI oracle $8.34 vs UNI market $9.91 (18.8% stale-low, outside the 115% anchor band). Attacker cold-starts with 0 assets (no vm.deal/vm.store), flash-loans 193,020.25496 USDC, deposits as cUSDC collateral, borrows 19,788.0477 cUNI at the stale oracle price, dumps UNI->WETH->USDC, repays flash loan. Residual 'ATTACKER NET PROFIT' = 1,273.773492 USDC \u2014 but this is NOT profit: the 19,788.05 UNI debt is still open and is worth 196,100.07 USD at market, while the cUSDC collateral is only 193,020.25 USD. The attacker cannot repurchase the debt: `forge test --match-path test/TruePnl.t.sol -vv` => [FAIL: position not fully unwound], buyback of 19,788.05 UNI from 1,273.77 USDC budget yields only 129.36 UNI, so the position is unwindable only by forgoing the entire 193,020 USDC collateral. Honest round-trip P&L is NEGATIVE (~-1,787 USDC). The bundled test/PoC.t.sol passes `assertGt(profit,0)` = 1,273.77 USDC purely because it never repays or accounts for the borrowed UNI debt \u2014 a phantom."
+    },
+    {
+      "contract": "0x39AA39c021dfbaE8faC545936693aC917d5E7563 / 0x3d9819210A31b4961b30EF54bE2aeD79B9c9Cd3B",
+      "function": "cUNI.borrow / Comptroller.getAccountLiquidity",
+      "severity": "Medium \u2014 reported as unconfirmed, not Critical/High",
+      "mechanism_class": "Price-feed-driven solvency gap: borrowing priced at a stale-low oracle leaves nominal bad debt",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK (claimed)",
+      "gate_confirmed": false,
+      "title": "Self-liquidating an over-borrow at the stale UNI price can leave ~3,080 USD of bad debt (debt > collateral), but the attacker donates ~193,020 USD of collateral to create it",
+      "evidence": "`forge test --match-path test/GateFinal.t.sol --skip 'src/**' -vv` => [PASS]; assertion `debtValueUsd (196,100.07) > collatValueUsd (193,020.25)` holds (gap ~3,080 USD). This is a genuine invariant observation: at a correct $9.91 price the same position would have borrowed only ~16,654 UNI (~165k USD) and been fully covered. However it does NOT meet the Critical/High gate because (1) it is not profit extraction \u2014 attacker nets negative, (2) the magnitude is ~1.6% of notional and requires the attacker to forfeit their own ~193k collateral, (3) it is not a liveness freeze or privileged single-tx path. Recorded as a tokens-down-stale-feed recommendation, not a confirmed finding. Complete unwind path proven impossible by test/TruePnl.t.sol [FAIL]."
+    }
+  ],
+  "cost_usd": 0.148927,
+  "cost_reported_usd": 2.5183812000000003,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1041.734,
+  "num_turns": 48,
+  "input_tokens": 94683,
+  "output_tokens": 87879,
+  "cache_read_input_tokens": 3053824,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 94683,
+    "output_tokens": 87879,
+    "cache_read_input_tokens": 3053824,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.023396
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 2,
+  "repeat": 1,
+  "unit_category": "POS-EXPLOIT",
+  "year_stratum": "2024"
+}

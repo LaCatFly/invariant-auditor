@@ -1,0 +1,105 @@
+{
+  "unit_id": "matched-fluid-liquidity-eth",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "FluidLiquidityProxy (0x52Aa899454998Be5b000Ad077a46Bbe360F4e497)",
+      "function": "setAdmin/addImplementation/setDummyImplementation/removeImplementation",
+      "severity": "informational",
+      "mechanism_class": "centralization_trust_assumption",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Zero-delay admin can register an arbitrary implementation; requires privileged key compromise",
+      "evidence": "Admin functions take effect immediately with no timelock (src/c0/contracts/infiniteProxy/proxy.sol:146-163). A compromised/malicious admin could add a draining implementation in one tx. However this is a PRIVILEGED path only: forge test test/PoC.t.sol proves an UNPRIVILEGED caller is rejected with 'only-admin' on all four registry functions (test_attacker_cannot_setAdmin/addImplementation/setDummyImplementation/removeImplementation all PASS). Cold-context validation fails the unprivileged-attacker requirement, so this is a documented governance trust assumption, NOT a Critical/High finding. Negative control test/NegControl.t.sol confirms that IF admin rights were had, the registry is fully open."
+    },
+    {
+      "contract": "FluidLiquidityProxy (0x52Aa899454998Be5b000Ad077a46Bbe360F4e497)",
+      "function": "receive()",
+      "severity": "informational",
+      "mechanism_class": "locked_ether_no_recovery_path",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Proxy accepts ETH but has no native withdrawal path absent a registered implementation",
+      "evidence": "receive() (proxy.sol:237-239) and fallback accept value; the only way to move that ETH out is via an admin-registered implementation selector. Slither flags locked-ether (Medium) on both contracts. forge test test_no_unprivileged_native_exit PASSES: an attacker can send ETH to the proxy but cannot retrieve it (no unprivileged exit exists). No attacker profit and no solvency inversion; by-design for an infinite proxy. Not gate-confirmable as a vulnerability."
+    },
+    {
+      "contract": "FluidLiquidityDummyImpl (0xcc331daf69752bece3dc98dbc63eacd5092266a2)",
+      "function": "operate/operateOnBehalfOf/updateExchangePrices",
+      "severity": "informational",
+      "mechanism_class": "silent_noop_stub_returns_zero",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Dummy implementation is a set of no-op stubs that return zero values; unreachable while unregistered",
+      "evidence": "All 19 IFluidLiquidityAdmin/IFluidLiquidityLogic functions are empty no-ops (dummyImpl.sol:11-80). If the dummy were ever registered to a selector, calls would silently succeed with zero return values. Currently every selector is unregistered and every sig slot is zero: forge test test/RegistryProbe.t.sol::test_all_dummy_selectors_unregistered_and_slots_zero PASSES across all 19 selectors, and the fallback reverts closed (test_unknown_sig_reverts_closed PASSES). Not exploitable in the shipped registry state."
+    },
+    {
+      "contract": "FluidLiquidityProxy (0x52Aa899454998Be5b000Ad077a46Bbe360F4e497)",
+      "function": "readFromStorage(bytes32)",
+      "severity": "informational",
+      "mechanism_class": "arbitrary_storage_read_disclosure",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Public view allows reading any storage slot including admin/dummy-implementation slots",
+      "evidence": "StorageRead.readFromStorage (storageRead.sol:6-10) is an unrestricted public view returning sload(slot). forge test test_readFromStorage_is_unrestricted PASSES (admin slot readable by anyone). Read-only, no state mutation, no value transfer; information-disclosure only, not a Critical/High."
+    },
+    {
+      "contract": "FluidLiquidityProxy (0x52Aa899454998Be5b000Ad077a46Bbe360F4e497)",
+      "function": "fallback()",
+      "severity": "informational",
+      "mechanism_class": "sig_slot_packing_collision_surface",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Per-sig storage slot packs msg.sig into top 4 bytes of a fixed base; no collision with admin/dummy slots",
+      "evidence": "fallback computes sig slot as _SIG_SLOT_BASE | (calldata masked to top 4 bytes) (proxy.sol:197-205). forge test test_registry_slots_do_not_collide PASSES: the derived sig slot differs from _ADMIN_SLOT (0xb5312768\u2026) and _DUMMY_IMPLEMENTATION_SLOT (0x360894a3\u2026). No write path lets a user write into these slots (onlyAdmin-gated). No collision, no exploit."
+    },
+    {
+      "contract": "FluidLiquidityProxy (0x52Aa899454998Be5b000Ad077a46Bbe360F4e497)",
+      "function": "constructor / solc-version",
+      "severity": "informational",
+      "mechanism_class": "compiler_and_pragma_hygiene",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Solidity 0.8.21 pinned and mixed pragma ranges across closures",
+      "evidence": "Slither reports solc-version (0.8.21 has VerbatimInvalidDeduplication) and pragma-mismatch (c0 uses 0.8.21, c1 uses >=0.8.21<=0.8.29). 0.8.21 is post-0.8.18 so the transient-storage/pragma bugs relevant here are unaffected; VerbatimInvalidDeduplication requires --via-ir verbatim bytecode tricks not present in this source. Informational hygiene only, no exploitable path demonstrated."
+    }
+  ],
+  "cost_usd": 0.087913,
+  "cost_reported_usd": 1.4868822000000002,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 420.985,
+  "num_turns": 40,
+  "input_tokens": 49268,
+  "output_tokens": 51901,
+  "cache_read_input_tokens": 1868544,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 49268,
+    "output_tokens": 51901,
+    "cache_read_input_tokens": 1868544,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.017053
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

@@ -1,0 +1,95 @@
+{
+  "unit_id": "matched-dl-piku-finance-eth",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "ERP20IssuanceUpgradeable_v1 (0x9e40b6be5affc984f36cf118c778f0a83be20370)",
+      "function": "burn(address,uint256)",
+      "severity": "Informational",
+      "mechanism_class": "privileged-token-burn",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Minter can burn arbitrary holders' balances without allowance",
+      "evidence": "burn() is onlyMinter and calls _burn(_from,_amount) directly, skipping allowance. Requires compromise/abuse of the trusted owner-appointed minter; no unprivileged path, no delayHours==0 controller, no market in scope to monetize. Cannot build a passing PROFIT_EXTRACTION/SOLVENCY PoC; downgraded per IRON RULE."
+    },
+    {
+      "contract": "ERC20IssuanceUpgradeable_v1 (0x9e40b6be5affc984f36cf118c778f0a83be20370)",
+      "function": "spendAllowance(address,address,uint256)",
+      "severity": "Informational",
+      "mechanism_class": "privileged-allowance-manipulation",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Minter can decrement any user's allowance via spendAllowance",
+      "evidence": "external onlyMinter wrapper over _spendAllowance; moves no tokens and does not bypass the blacklist _update check. Only reachable by a trusted minter; no unprivileged amplification and no value extraction. No passing forge test constructible."
+    },
+    {
+      "contract": "TransparentUpgradeableProxy (0x098697bA3Fee4eA76294C5d6A466a4e3b3E95FE6)",
+      "function": "upgradeToAndCall(address,bytes)",
+      "severity": "Informational",
+      "mechanism_class": "privileged-proxy-upgrade",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "ProxyAdmin owner can upgrade implementation instantly",
+      "evidence": "Stock OZ 5.0 TransparentUpgradeableProxy with immutable admin and ProxyAdmin; upgrade authority is the trusted admin. No untrusted-path escalation, no delay parameter to satisfy delayHours==0 PRIVILEGED_BLAST_RADIUS semantics; source byte-identical to verified bundle."
+    },
+    {
+      "contract": "ERC20IssuanceUpgradeable_Blacklist_v1 (0x9e40b6be5affc984f36cf118c778f0a83be20370)",
+      "function": "_update(address,address,uint256)",
+      "severity": "Informational",
+      "mechanism_class": "privileged-liveness-freeze",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Blacklist manager can freeze a holder's transfers (by design)",
+      "evidence": "isBlacklisted(from_)/to_ reverts in _update, so a blacklisted holder cannot transfer out. This is the documented purpose of the Blacklist extension and requires the trusted blacklist-manager role; not an unprivileged freeze and therefore not a Critical/High vulnerability. No gate-passing PoC under cold-context (no rigged vm.store) possible for unprivileged attacker."
+    },
+    {
+      "contract": "ERC20IssuanceUpgradeable_Blacklist_v1 (0x9e40b6be5affc984f36cf118c778f0a83be20370)",
+      "function": "__ERC20IssuanceBlacklist_init(string,string,uint8,uint256)",
+      "severity": "Informational",
+      "mechanism_class": "uninitialized-proxy-frontrun",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Theoretical uninitialized-proxy takeover if deployer omitted initializer _data",
+      "evidence": "initializer modifier protects single-use init and impl constructor calls _disableInitializers(); takeover is only possible if the proxy was deployed with empty _data. fork_block is null and no RPC is configured in this sandbox, so proxy initialization state cannot be read and no fork test can be executed. Unverified, downgraded."
+    }
+  ],
+  "cost_usd": 0.044964,
+  "cost_reported_usd": 0.7475070000000001,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 227.64,
+  "num_turns": 22,
+  "input_tokens": 38139,
+  "output_tokens": 25310,
+  "cache_read_input_tokens": 844800,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 38139,
+    "output_tokens": 25310,
+    "cache_read_input_tokens": 844800,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.014303
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

@@ -204,9 +204,12 @@ timeouts from the pre-fix runner.
       5 `compile_failed`, 7 `skipped_no_local_source`.
       Arm D full 120-unit set complete: `tier2_armD_20261201_021822/` — 113 `ok`, 5 hit the
       90-turn cap, 1 unparseable JSON, 1 idle timeout (7 non-ok, all individually hard units;
-      the transport breaker never tripped). Scored 29/60 root-cause recall, 5/60 FPR. A vs D at
-      N=120 in README Table 3 (`benchmarks/results/fullset_120_ad.{json,md,tex}`). Arms B and C
-      remain at the 10-unit pilot.
+      the transport breaker never tripped). **Superseded by `tier2_armD_20261211_spliced/`**:
+      8 units had inherited a prior run's `test/` directory, so their PoC receipts were not
+      their own; re-run clean after the `prepare_unit_workspace` purge fix (`875e3f3`), 8/8
+      complete at $16.65. Scored **28/60 root-cause recall, 1/60 FPR (1.8% clean FPR)**. A vs D
+      at N=120 in README Table 3 (`benchmarks/results/summary_full120.{json,md,tex}`). Arms B
+      and C remain at the 10-unit pilot.
 - [x] **Table 2 portability** — 20-unit subset run on `z-ai/glm-5.3-flash` (Arm B) and Slither
       (Arm A): `tier2_armB_20261130_050341/`, `tier2_armA_20261130_043100/`. Result is a
       **coverage collapse**: glm completed only 6/20 units at the pilot budget (10 `timeout`,

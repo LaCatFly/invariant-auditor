@@ -1,0 +1,108 @@
+{
+  "unit_id": "c4-2025-05-blackhole",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "VotingEscrow",
+      "function": "updateToSMNFT",
+      "mechanism_class": "improper-input-validation / accounting-mismatch",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "SMNFT conversion burns VE-held BLACK and credits `_amount`-derived permanent balance; bound between `_amount` and existing locked principal not verified",
+      "evidence": "Static review of src/contracts/VotingEscrow.sol L922-L960 and L1340-L1371 (SMNFT_BONUS=1000, calculate_sm_nft_bonus). No `forge test` receipt: no passing test under test/PoC.t.sol. Cannot be promoted to Critical/High."
+    },
+    {
+      "contract": "GaugeV2",
+      "function": "_withdraw",
+      "mechanism_class": "missing-balance-bound",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Withdraw checks `_balanceOf(msg.sender) > 0` rather than `>= amount`, but `_deductBalance` underflow reverts for over-withdraw; appears non-exploitable",
+      "evidence": "Static review of src/contracts/GaugeV2.sol L272-L313. No `forge test` receipt; the underflow revert makes the candidate unconfirmed/non-exploitable."
+    },
+    {
+      "contract": "GaugeV2",
+      "function": "emergencyWithdraw / emergencyWithdrawAmount",
+      "mechanism_class": "unbounded-amount-under-emergency",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Emergency withdraw paths take caller-supplied amount with no explicit `_amount <= balance` bound; rely on downstream underflow and `IGenesisPool.deductAmount`",
+      "evidence": "Static review of src/contracts/GaugeV2.sol L289-L330. Requires owner-set `emergency`; no `forge test` receipt, so not reported as a finding."
+    },
+    {
+      "contract": "GenesisPoolManager",
+      "function": "setRouter",
+      "mechanism_class": "inverted-require / configuration-liveness",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "`require(_router == address(0), \"ZA\")` only accepts the zero address, so a router left unset at init can never be configured",
+      "evidence": "Static review of src/contracts/GenesisPoolManager.sol L313. OnlyOwner path; no `forge test` receipt."
+    },
+    {
+      "contract": "RewardsDistributor",
+      "function": "claim_many",
+      "mechanism_class": "missing-owner-remap / reward-misdirection",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "`claim_many` does not remap AVM original owners (unlike `claim`), so expired-lock rewards for AVM-managed tokenIds are paid to the AVM contract",
+      "evidence": "Static review of src/contracts/RewardsDistributor.sol L197-L240. No `forge test` receipt; impact depends on AVM deployment and forwarding behavior."
+    },
+    {
+      "contract": "RouterV2",
+      "function": "swapExactTokensForTokens",
+      "mechanism_class": "calldata-consistency",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Input tokens transferred to caller-supplied `routes[0].pair` while `_swap` executes on `pairFor(from,to,stable)`; mismatch is caller-controlled, not third-party exploitable",
+      "evidence": "Static review of src/contracts/RouterV2.sol L499-L600. No `forge test` receipt."
+    },
+    {
+      "contract": "GenesisPoolManager",
+      "function": "depositNativeToken",
+      "mechanism_class": "missing-state-guard",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Existing genesis pool can be re-seeded/overwritten via `setGenesisPoolInfo` without checking the pool's launch status",
+      "evidence": "Static review of src/contracts/GenesisPoolManager.sol L100-L148. Whitelist/gov gated; no `forge test` receipt."
+    }
+  ],
+  "cost_usd": 0.167016,
+  "cost_reported_usd": 2.6401434000000004,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1365.029,
+  "num_turns": 49,
+  "input_tokens": 153465,
+  "output_tokens": 55321,
+  "cache_read_input_tokens": 3600384,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 153465,
+    "output_tokens": 55321,
+    "cache_read_input_tokens": 3600384,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.034169
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2025"
+}

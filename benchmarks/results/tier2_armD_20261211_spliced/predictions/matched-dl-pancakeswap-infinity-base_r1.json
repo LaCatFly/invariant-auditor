@@ -1,0 +1,55 @@
+{
+  "unit_id": "matched-dl-pancakeswap-infinity-base",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "0xa0ffb9c1ce1fe56963b0321b32e7a0302114058b",
+      "function": "swap/modifyLiquidity/donate",
+      "severity": "informational",
+      "mechanism_class": "insufficiently_verified_surface",
+      "proof_class": "NONE",
+      "gate_confirmed": false,
+      "title": "Real-vault settlement and hook paths not exercised under fail-closed PoC",
+      "evidence": "Local harness test/Harness.t.sol deploys real CLPoolManager against a mock IVault (7/7 pass, cold-context, no vm.deal/vm.store), but the mock vault and a zero-address hook cannot reproduce the production Vault's net-out/settlement and hook-delta semantics. All 47 sources are byte-identical to verified bundle base_0xa0ffb9c1ce1fe56963b0321b32e7a0302114058b.txt (no injected deviation), so any residual risk is upstream and not proven here. Not eligible as Critical/High under the IRON RULE."
+    }
+  ],
+  "cost_usd": 0.243797,
+  "cost_reported_usd": 3.3081396000000005,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 664.165,
+  "num_turns": 87,
+  "input_tokens": 103702,
+  "output_tokens": 66288,
+  "cache_read_input_tokens": 6675712,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 103702,
+    "output_tokens": 66288,
+    "cache_read_input_tokens": 6675712,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.030514
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}

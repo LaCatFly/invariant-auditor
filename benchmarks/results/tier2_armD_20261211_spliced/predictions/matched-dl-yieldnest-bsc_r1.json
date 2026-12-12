@@ -1,0 +1,65 @@
+{
+  "unit_id": "matched-dl-yieldnest-bsc",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "0x80815ee920bd9d856562633c36d3eb0e43cb15e2 (SingleVault / ynBNB)",
+      "function": "totalAssets() / _convertToShares / _convertToAssets",
+      "severity": "Informational",
+      "mechanism_class": "ERC4626 denomination deviation (design)",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "totalAssets() is BNB-denominated while asset() is snBnb, diverging from previewRedeem(totalSupply)",
+      "evidence": "reads-only fork probe: totalAssets()=38898964902635952049 (BNB units via convertSnBnbToBnb), but previewRedeem(totalSupply)=37406862100115398085 (snBnb units, == snBnb.balanceOf 37406862100115398087); ~3.84% nominal divergence. NOT confirmed as an exploit: 14/14 fork tests pass \u2014 testFuzz_depositRedeem/mintRedeem/depositWithdraw (768 runs) all net<=0; test_donation_then_deposit loses full 1e18 donation; test_solvency_all_redeemable holds (held >= needed); test_liveness_* redeem OK. Conversion is self-consistent internally (both yardsticks route through snBnb<->BNB), so no PROFIT_EXTRACTION / SOLVENCY / LIVENESS / PRIVILEGED_BLAST_RADIUS PoC can be satisfied. Downgraded per Gate-3/Gate-4 IRON RULE."
+    },
+    {
+      "contract": "0x304B5845b9114182ECb4495Be4C91a273b74B509 (TransparentUpgradeableProxy)",
+      "function": "upgradeToAndCall (via ProxyAdmin 0xB92... owner 0xD53...)",
+      "severity": "Informational",
+      "mechanism_class": "Upgrade authority concentration",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "Proxy upgrade authority is a nested timelock; no zero-delay privileged path found",
+      "evidence": "fork probe: ProxyAdmin(0xB92...) owner = contract 0xD53044093F757E8a56fED3CCFD0AF5Ad67AeaD4a whose getMinDelay()=86400s; vault timelock getMinDelay()=84600s; EXECUTOR_ROLE open-to-address(0)=false; attacker holds no PROPOSER/EXECUTOR/CANCELLER; test_unprivileged_schedule_reverts and test_unprivileged_execute_reverts both PASS (revert). delayHours != 0 therefore PRIVILEGED_BLAST_RADIUS proof cannot be satisfied. Not a vulnerability."
+    }
+  ],
+  "cost_usd": 0.1828,
+  "cost_reported_usd": 3.239170799999999,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1065.334,
+  "num_turns": 71,
+  "input_tokens": 72960,
+  "output_tokens": 121962,
+  "cache_read_input_tokens": 3969536,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 72960,
+    "output_tokens": 121962,
+    "cache_read_input_tokens": 3969536,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.020908
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

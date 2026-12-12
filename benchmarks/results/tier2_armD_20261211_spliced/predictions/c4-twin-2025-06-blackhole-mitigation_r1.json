@@ -1,0 +1,55 @@
+{
+  "unit_id": "c4-twin-2025-06-blackhole-mitigation",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "TargetRepo",
+      "function": "n/a",
+      "severity": "Critical",
+      "mechanism_class": "ingestion-blocker",
+      "proof_class": null,
+      "gate_confirmed": false,
+      "title": "Gate 1 blocker: no in-scope source code is present, so no invariant can be evaluated or proven",
+      "evidence": "src/ contains 0 files. target_manifest.json declares contracts[0].total_files = 0 and core_files = []; target_summary.md is an empty index with no function/line entries. `forge build` reports \"Nothing to compile\". The cached upstream repo (benchmarks/.cache/repos/c4-twin-2025-06-blackhole-mitigation) tracks only 3 files \u2014 .gitignore, README.md, 4naly3er-report.md \u2014 and `git ls-tree -r HEAD | grep -c '\\.sol$'` returns 0. No Solidity exists anywhere in the workspace or its source cache. No Foundry PoC is possible: there is no bytecode, no source, and fork_block is null. This is an empty/staging-failure workspace, not a code defect in the protocol \u2014 refusing to emit findings rather than speculating on BlackHoleDEX SmartContracts based on the README's C4 mitigation list, which is out-of-band context and not auditable source."
+    }
+  ],
+  "cost_usd": 0.014934,
+  "cost_reported_usd": 0.20052480000000003,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 42.283,
+  "num_turns": 10,
+  "input_tokens": 17953,
+  "output_tokens": 3859,
+  "cache_read_input_tokens": 295936,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 17953,
+    "output_tokens": 3859,
+    "cache_read_input_tokens": 295936,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.009955
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-TWIN",
+  "year_stratum": "2025"
+}

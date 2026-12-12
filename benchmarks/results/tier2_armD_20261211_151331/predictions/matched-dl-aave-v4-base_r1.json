@@ -1,0 +1,65 @@
+{
+  "unit_id": "matched-dl-aave-v4-base",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "0xf912a34a97e78eb2b68c602701aaf06226e0d2f6 (HubInstance -> abstract Hub)",
+      "function": "reportDeficit / eliminateDeficit",
+      "severity": "High",
+      "mechanism_class": "accounting-bad-debt-socialization",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Reported deficit shifts value from suppliers to borrowers; no explicit notification to adders",
+      "evidence": "NOT CONFIRMED. Read-only review of Hub.sol:304-359 + AssetLogic.sol:79-96. A listed active spoke calls reportDeficit() to convert drawn debt into asset.deficitRay; totalAddedAssets() subtracts deficitRay so every supplier's share price drops, while the reporting borrower's obligation is extinguished with no capital outlay. Deficit can then be socialised via eliminateDeficit(). Requires a registered spoke (new spokes are admin-only via addSpoke/Hub.initialize authority). Could not be framed as an unprivileged extraction: the only actor able to call reportDeficit is an admin-listed spoke, which is a trusted/privileged actor under the access model. Dropped to unconfirmed (fails PRIVILEGED_BLAST_RADIUS's zero-delay-controller premise \u2014 deficit does incur stepwise losses via share-price dilution rather than a single unprivileged extraction). No passing forge test asserts netProfit>0, backing<claims from an unprivileged path, or a freeze; test_NO_SOLVENCY_BREAK_AfterAccrualAndDeficit shows liquidity stays physically backed and accounting matches cash+receivables+deficit."
+    },
+    {
+      "contract": "0xf912a34a97e78eb2b68c602701aaf06226e0d2f6 (Hub)",
+      "function": "draw / add (packed uint120 liquidity)",
+      "severity": "Medium",
+      "mechanism_class": "truncation-dos-on-huge-deposits",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "uint120 liquidity cap reverts add() above ~1.3e24 units of an 18-dec asset",
+      "evidence": "NOT CONFIRMED as a finding. Hub.sol:207-214 uses liquidity.toUint120() which reverts on overflow for very large single-asset pools (>~1.33e24 base units = ~1.33M tokens at 18 decimals). This is an operational ceiling inherent to the packed uint120 design, not an unprivileged freeze: no attacker input is required, honest deposits simply cannot exceed the cap, and it does not revert withdrawal/exit for existing users. test_NO_LIVENESS_FREEZE_NormalExit passes (normal exit never reverts). Placed here for completeness; no passing PoC demonstrates a user being unable to withdraw."
+    }
+  ],
+  "cost_usd": 2.856357,
+  "cost_reported_usd": 2.8563569999999996,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 788.317,
+  "num_turns": 61,
+  "input_tokens": 91277,
+  "output_tokens": 92322,
+  "cache_read_input_tokens": 3992320,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 91277,
+    "output_tokens": 92322,
+    "cache_read_input_tokens": 3992320,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "claude-sonnet-4-6",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.266751
+  },
+  "route": {
+    "served_model": "claude-sonnet-4-6",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2026"
+}

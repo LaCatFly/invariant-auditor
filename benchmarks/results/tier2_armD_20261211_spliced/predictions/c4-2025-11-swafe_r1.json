@@ -1,0 +1,55 @@
+{
+  "unit_id": "c4-2025-11-swafe",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "N/A \u2014 no Solidity source in workspace",
+      "function": "N/A",
+      "severity": "Informational",
+      "mechanism_class": "ingestion_blocker",
+      "proof_class": "N/A",
+      "gate_confirmed": false,
+      "title": "Gate 1 failure: target closure contains zero Solidity contracts; not an auditable EVM unit",
+      "evidence": "Workspace ./src/ and ./test/ empty; `find . -name '*.sol'` returns 0 files; target_manifest.json declares core_files/files/total_files = 0 with fork_block null and chain 'evm-repo'. Upstream repo cache/repos/c4-2025-11-swafe is a Rust workspace (37 .rs, 0 .sol; scope.txt lists only .rs). Cannot compile with Slither, cannot pin a fork block, cannot author or pass a Foundry PoC \u2014 no fail-closed gate is satisfiable. Recommend re-materializing the unit from the correct EVM target or routing to the Rust/Solana audit track."
+    }
+  ],
+  "cost_usd": 0.01822,
+  "cost_reported_usd": 0.21998879999999996,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 40.211,
+  "num_turns": 10,
+  "input_tokens": 34373,
+  "output_tokens": 2359,
+  "cache_read_input_tokens": 271616,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 34373,
+    "output_tokens": 2359,
+    "cache_read_input_tokens": 271616,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.0095
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2025"
+}

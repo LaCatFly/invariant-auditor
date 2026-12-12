@@ -1,0 +1,105 @@
+{
+  "unit_id": "matched-dl-m0-eth",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "MinterGateway (0xf7f9638cb444d65e5a40bf5ff98ebe4ff319f04e)",
+      "function": "deactivateMinter",
+      "severity": "Low",
+      "mechanism_class": "permissionless_state_transition",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "deactivateMinter is callable by any address once target is de-listed",
+      "evidence": "forge test --match-test test_poc_permissionless_deactivate_preserves_debt -> PASS (13/13). Any caller may deactivate an active-but-de-listed minter. Proof FAILS to break solvency: debt is preserved (inactiveOwedM == owedBefore), totalActiveOwedM -> 0, supply still covers owed within 1 wei. No extraction; intended cleanup path."
+    },
+    {
+      "contract": "MinterGateway (0xf7f9638cb444d65e5a40bf5ff98ebe4ff319f04e)",
+      "function": "updateCollateral",
+      "severity": "Low",
+      "mechanism_class": "governance_misconfiguration",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Zero registrar update_collateral_threshold accepts unsigned collateral",
+      "evidence": "Prior Probe4 test_zero_threshold_unsigned_collateral shows threshold==0 lets a minter self-attest arbitrary collateral and mint up to 650%. Requires TTG to misconfigure the trusted registrar (governance action, not an unprivileged attacker path); default threshold is >0. Cold-context attacker cannot set this. Not a standalone vuln."
+    },
+    {
+      "contract": "MinterGateway (0xf7f9638cb444d65e5a40bf5ff98ebe4ff319f04e)",
+      "function": "totalOwedM / excessOwedM",
+      "severity": "Low",
+      "mechanism_class": "rounding_dust",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "1-wei gap: totalOwedM rounds up while vault top-up (excessOwedM) rounds down",
+      "evidence": "forge test --match-test testFuzz_poc_solvency_gap_bounded -> PASS 256 runs; owed<=supply+1 held every run. Pre-existing Invariants.invariant_supply_covers_owed fails by exactly 1 wei (10160234232410 < ...411). Bounded, non-growing, non-extractable dust; zero economic value."
+    },
+    {
+      "contract": "MinterGateway (0xf7f9638cb444d65e5a40bf5ff98ebe4ff319f04e)",
+      "function": "mintM / burnM / updateIndex",
+      "severity": "Low",
+      "mechanism_class": "reentrancy_no_eth",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Slither reentrancy-no-eth on IMToken mint/burn/updateIndex calls",
+      "evidence": "Slither flags 3 reentrancy-no-eth Mediums. All state mutations (principalOfTotalActiveOwedM, _rawOwedM, delete _mintProposals) precede the external IMToken calls, and mToken is a trusted immutable set at construction. Attempts to monetize reordering via test_poc_profit_* FAILED to produce profit. False-positive shape."
+    },
+    {
+      "contract": "MinterGateway (0xf7f9638cb444d65e5a40bf5ff98ebe4ff319f04e)",
+      "function": "_rate",
+      "severity": "Low",
+      "mechanism_class": "error_swallowing",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "_rate() collapses rate-model staticcall failure to rate 0",
+      "evidence": "A reverting/malformed rateModel() yields rate_=0 (interest silently stops) rather than reverting. Only a downgrade/DoS of interest accrual by a trusted registrar-set model; cannot inflate owed, mint, or extract. No liveness or solvency break in tests."
+    },
+    {
+      "contract": "MinterGateway (0xf7f9638cb444d65e5a40bf5ff98ebe4ff319f04e)",
+      "function": "_imposePenaltyIfUndercollateralized",
+      "severity": "Low",
+      "mechanism_class": "penalty_ordering",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Undercollateralization penalty runs before pending-retrieval resolution",
+      "evidence": "forge test --match-test test_penalty_ordering_protocol_favoring -> PASS. Minter is measured against lower (pending-subtracted) collateral, producing an extra penalty that only INCREASES owed (protocol-favoring) and is bounded by penaltyRate * one interval. No minter gain."
+    }
+  ],
+  "cost_usd": 0.16651,
+  "cost_reported_usd": 3.3250547999999998,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1150.424,
+  "num_turns": 43,
+  "input_tokens": 97898,
+  "output_tokens": 146764,
+  "cache_read_input_tokens": 2766336,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 97898,
+    "output_tokens": 146764,
+    "cache_read_input_tokens": 2766336,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.025206
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 2,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

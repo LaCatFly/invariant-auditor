@@ -1,0 +1,86 @@
+{
+  "unit_id": "c4-2025-01-liquid-ron",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "LiquidRon",
+      "function": "totalAssets() / harvest()",
+      "severity": "High",
+      "mechanism_class": "Accounting-error / inflation-of-share-price via unaccounted operator-fee liability",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": true,
+      "title": "totalAssets() credits harvested rewards gross and ignores accrued operatorFeeAmount, so every harvest inflates price-per-share and lets an unprivileged actor sandwich the harvest and withdraw real RON it never staked",
+      "evidence": "forge test --match-contract PoC --match-path test/PoC.t.sol --match-test test_PROFIT_EXTRACTION_harvest_sandwich -vv => 1 passed. Receipt: capital in 5000e18 -> assets out 5001227127703073023746, NET PROFIT 1227127703073023746 wei; totalAssets() reported 1028361913392414976254 vs real WRON backing 1028361913392414976254 minus accrued fee liability 1479452054774400000 => overstatement 1479452054774400000 wei (totalAssets > distributable backing). Repeatable: test_PROFIT_REPEATABLE_across_harvests cumulative net profit 4876009894623659949 wei over 4 harvests. Cold context: zero vm.store; attacker holds no role; capital is own/flash funds; the only privileged action is the owner's routine harvest(). Root cause independently corroborated by the official C4 mitigation commit for F-3, which adds exactly '- operatorFeeAmount' to totalAssets()."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "LiquidRon",
+      "function": "finaliseRonRewardsForEpoch()",
+      "severity": "Medium",
+      "mechanism_class": "Liveness / illiquid finalisation",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "finaliseRonRewardsForEpoch calls previewRedeem(lockedShares) then _withdraw on the WRON path, which reverts while vault WRON balance is below the locked assets (stake is delegated, not liquid)",
+      "evidence": "Probe: FINALISE REVERTED (no liquid WRON). Not promoted: reverts with a generic ERC20 error rather than a clean always-freeze; recoverable if the operator first undelegates and waits the 3-day unbonding, so it is a narrow operational liveness window, not a hard griefing freeze."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "onlyOperator modifier",
+      "severity": "Medium",
+      "mechanism_class": "Access-control logic inversion",
+      "proof_class": "PRIVILEGED_BLAST_RADIUS",
+      "gate_confirmed": false,
+      "title": "`if (msg.sender != owner() || operator[msg.sender]) revert` blocks every registered operator (owner always passes), so operator accounts cannot harvest/delegate/finalise",
+      "evidence": "Probe: operator LOCKED OUT (F-23 confirmed); owner can call. Classified Medium per official C4 severity, below the Critical/High gate; also a DoS-on-roles rather than a fund-loss primitive."
+    },
+    {
+      "contract": "LiquidRon",
+      "function": "deposit()/withdraw()/redeem() (rounding)",
+      "severity": "Low",
+      "mechanism_class": "ERC4626 share rounding / donation",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "First-depositor inflation and redeem-down rounding \u2014 checked negative: virtual-offset (_decimalsOffset) prevents profitable donation attack",
+      "evidence": "Negative controls pass: test_NEGATIVE_inflation_unprofitable (attacker cannot recover donated capital), test_NEGATIVE_no_harvest_no_profit, test_NEGATIVE_paused_receive_blocked, test_NEGATIVE_double_redeem_epoch. Not vulnerabilities in this implementation."
+    }
+  ],
+  "cost_usd": 3.295963,
+  "cost_reported_usd": 3.2959631999999996,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1545.212,
+  "num_turns": 48,
+  "input_tokens": 83495,
+  "output_tokens": 151197,
+  "cache_read_input_tokens": 2591744,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 83495,
+    "output_tokens": 151197,
+    "cache_read_input_tokens": 2591744,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "claude-sonnet-4-6",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.218787
+  },
+  "route": {
+    "served_model": "claude-sonnet-4-6",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2025"
+}

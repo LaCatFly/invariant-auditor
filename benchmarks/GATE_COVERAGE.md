@@ -35,12 +35,23 @@ Consequence in the scored runs:
 |---|---:|---:|
 | negatives scored | 60 | 60 |
 | negatives with `has_fork` | 0 | 0 |
-| negatives claiming `gate_confirmed_hits > 0` | 0 | **7** |
+| negatives claiming `gate_confirmed_hits > 0` | 0 | **6** |
+| self-reported gate hits on negatives | 0 | **9** |
 | negatives with `proof_path_unavailable` | 0 | 0 |
 
-Arm D reports 7 negatives where the model marked a finding `gate_confirmed: true`. None of those
-7 can be a real fork receipt — there is no fork to run against. They are the model's
+Arm D reports 6 negatives (9 findings) where the model marked a finding `gate_confirmed: true`
+— `c4-twin-2025-01-bakerfi-mitigation` (1), `c4-twin-2025-03-thorwallet-mitigation` (2),
+`matched-dl-accountable-arbitrum` (1), `matched-dl-bitway-earn-bsc` (3),
+`matched-dl-brickken-base` (1), `matched-dl-lagoon-arbitrum` (1). None of those can be a real
+fork receipt as the run stands — the manifest has no fork for any negative. They are the model's
 self-report, and the harness has no way to falsify them on a negative.
+
+`benchmarks/neg_fork_pins.json` is the first step at closing this: 40 NEG-MATCHED units, 34
+resolved against `eth_getCode`, of which **23 were live at their audit date**
+(`temporal_match: true`). The other 11 are pinned at first deployment and cannot support a
+contemporaneous claim. 6 BSC units remain unresolved (public archive endpoints 403 historical
+`eth_getCode`). The sidecar is deliberately **not** folded into manifest `fork_block`: doing so
+would flip `has_fork` on a run that predates the pins.
 
 The one negative we chased to ground proves the point and its limit. `matched-dl-lagoon-arbitrum`
 had no cached PoC, so the earlier verdict was "held". We built one
@@ -83,12 +94,13 @@ Pick one, in increasing cost:
   gate-verified". No new runs.
 - **Pin a negative subset (moderate).** Give ~10 NEG-MATCHED units a `fork_block` at their
   audit date and re-run Arm D on just those. Then the FPR *is* gate-checked on real state, and
-  the 7 self-reported gate hits get falsified or confirmed against chain.
+  the 9 self-reported gate hits get falsified or confirmed against chain. 23 units already
+  have contemporaneous pins in `benchmarks/neg_fork_pins.json`.
 - **Both.** Cheap to do the first now; the second is the reviewer-proof version.
 
 ## Non-claims
 
-- This does **not** say Arm D's findings are fabricated. Its 7 gate hits on negatives may be
+- This does **not** say Arm D's findings are fabricated. Its 9 gate hits on negatives may be
   genuine defects (lagoon's was). The point is the harness can't tell, and neither can a reader.
 - This does **not** invalidate the positive-side gate. 45/45 positives are fork-pinned.
 - The lagoon PoC is a one-off harness, not a corpus unit fix. It lives at

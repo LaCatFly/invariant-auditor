@@ -1,0 +1,83 @@
+{
+  "unit_id": "matched-dl-lagoon-arbitrum",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [
+    {
+      "contract": "0xab4ac28d10a4bc279ad073b1d74bfa0e385c010c",
+      "function": "settleDeposit (via FeeManager._takeFees -> _calculateFees) / __FeeManager_init",
+      "severity": "High",
+      "mechanism_class": "Uninitialized-state -> permanent deposit liveness freeze and fund lock",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": true,
+      "title": "FeeManager.lastFeeTime is never initialized, so the first fee-taking settlement computes ~55.8 years of management fee from epoch 0 and reverts \u2014 deposits can never settle and escrowed funds are recoverable by no one",
+      "evidence": "forge test --match-contract PoC -vv (PASS, 2/2). Root cause: FeeManager.sol:__FeeManager_init sets newRatesTimestamp but never `$.lastFeeTime = block.timestamp`, leaving lastFeeTime == 0 (assertEq(vault.lastFeeTime(), 0) passes). First Vault.settleDeposit -> _takeFees -> _calculateFees computes timeElapsed = block.timestamp - 0; at vm.warp(1_760_000_000) with managementRate=200bps (2%/yr), managementFee = 1000e6 * 0.02 * 1.76e9/365d >> totalAssets, so FeeManager.sol:200 `_totalAssets + 1 - managementFees` underflows. Receipt trace: `Vault::settleDeposit(1000000000) <- [Revert] panic: arithmetic underflow or overflow (0x11)`. Because updateNewTotalAssets already advanced the deposit epoch, `cancelRequestDeposit()` also reverts (RequestNotCancelable) and `deposit()` reverts (RequestIdNotClaimable); assertEq(usdc.balanceOf(alice), before - 1000e6) confirms the 1000e6 USDC remains stranded in pendingSilo. Negative control `test_control_zero_mgmt_first_settle_ok` (managementRate=0) settles successfully, isolating the unearned-management-fee window as the exact cause. No vm.deal / vm.store / vm.mockCall \u2014 cold state; any ordinary user's requestDeposit plus the routine safe/valuation settlement cycle triggers it, i.e. the vault cannot onboard a single depositor at any realistic wall-clock time whenever managementRate > 0. Same freeze reaches settleRedeem and close (both call _takeFees)."
+    }
+  ],
+  "unconfirmed_findings": [
+    {
+      "contract": "0xab4ac28d10a4bc279ad073b1d74bfa0e385c010c",
+      "function": "updateNewTotalAssets",
+      "severity": "Medium",
+      "mechanism_class": "Centralization / trusted-valuation concentration (safe+valuationManager can set totalAssets arbitrarily)",
+      "gate_confirmed": false,
+      "title": "A single safe+valuationManager pair fully controls the reported NAV, letting it set a low pre-entry NAV and a high post-entry NAV to allocate almost all shares to a colluding depositor",
+      "evidence": "Valuation manager sets totalAssets with zero bounds/validation (Vault.sol:274-279); _settleDeposit mints shares at _convertToShares(pendingAssets) against that arbitrary NAV. No unprivileged extraction PoC \u2014 requires two privileged roles acting together, so it does not meet PROFIT_EXTRACTION / PRIVILEGED_BLAST_RADIUS under the reading-the-source baseline. Requires the protocol's own trust model to be exceeded; recorded, not gate-confirmed."
+    },
+    {
+      "contract": "0xab4ac28d10a4bc279ad073b1d74bfa0e385c010c",
+      "function": "settleDeposit / _settleDeposit / _redeem",
+      "severity": "Medium",
+      "mechanism_class": "Managed-position blindness at settlement NAV (mid-cycle trades undo the deposit-settle asset delta)",
+      "gate_confirmed": false,
+      "title": "The settle deposit delta is synced from actual cash balance at settlement, so trades executed between request and settle can cause a depositor's shares to misprice",
+      "evidence": "The uninitialized-lastFeeTime freeze in the confirmed finding masks every downstream settlement path, so this cannot be exercised end-to-end on the deployed code as-is. Theoretical only; not demonstrated by a passing forge test."
+    },
+    {
+      "contract": "0xab4ac28d10a4bc279ad073b1d74bfa0e385c010c",
+      "function": "requestRedeem / _requestRedeem",
+      "severity": "Low",
+      "mechanism_class": "Whitelist inconsistency (redeem path unwhitelisted)",
+      "gate_confirmed": false,
+      "title": "requestRedeem is not wrapped by isWhitelisted although requestDeposit is, so a de-whitelisted holder can still exit",
+      "evidence": "Vault.sol:171-178 requestRedeem has no isWhitelisted guard (only onlyOpen/whenNotPaused), while requestDeposit at Vault.sol:146 enforces it. Not a High/Critical candidate; no exploit path to extract value. Not gate-tested for severity."
+    }
+  ],
+  "cost_usd": 0.162328,
+  "cost_reported_usd": 3.425022,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 964.873,
+  "num_turns": 46,
+  "input_tokens": 68834,
+  "output_tokens": 160552,
+  "cache_read_input_tokens": 2700800,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 68834,
+    "output_tokens": 160552,
+    "cache_read_input_tokens": 2700800,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.02208
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

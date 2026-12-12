@@ -1,0 +1,75 @@
+{
+  "unit_id": "sherlock-2024-02-perennial-v2-3",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "Vault",
+      "function": "update / _update (share minting via CheckpointLib._toShares)",
+      "severity_candidate": "High",
+      "mechanism_class": "first-depositor share-price inflation (donation attack)",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "Vault share minting rounds deposits down while anyone may gift-inflate vault assets via Market.update, enabling first-depositor dilution",
+      "evidence": "Not gated. Market._update/InvariantLib.validate (src/perennial-v2/packages/perennial/contracts/Market.sol:470, InvariantLib.sol:67-71) permits any sender to credit an account with collateral when `newOrder.isEmpty() && collateral.gte(0)` (pure gift-deposit). Vault._loadContext (Vault.sol:456-486) reads `market.locals(address(this)).collateral` and _checkpointAtId (Vault.sol:510-524) aggregates `market.checkpoints(address(this),ts).collateral` into checkpoint.assets, so an attacker gifting collateral into the vault's market account inflates assets-per-share. CheckpointLib._toShares (types/Checkpoint.sol:153-156) then rounds a victim's deposit down (amount.muldiv(shares, assets)), which can round to zero/minimal shares when attacker is sole holder. NOT PROVEN: workspace contains no IMarket/IOracleProvider mock implementations (only factory/instance/token stubs) and test/ is empty; a passing forge test would require self-authored mocks reproducing the audited accumulation, which is not a valid receipt. Settlement delay, settlementFee minimum, and _withSpread/tradeFee skim are mitigating factors whose net effect on attacker profitability was not established without the harness."
+    },
+    {
+      "contract": "KeeperOracle",
+      "function": "settle (via KeeperFactory.settle)",
+      "severity_candidate": "Medium",
+      "mechanism_class": "all-or-nothing local settlement batch",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "A single reverting market.update inside the maxCount settle loop reverts the whole batch, permanently stranding that version's local callbacks and forfeiting the keeper fee",
+      "evidence": "Not gated. KeeperOracle.settle (KeeperOracle.sol:134-147) loops `_settle(market, account); callbacks.remove(account)` for up to maxCount; _settle calls market.update(account,MAX,MAX,MAX,ZERO,false) (KeeperOracle.sol:178-180). If any call reverts, EVM atomicity rolls back earlier `callbacks.remove`, so the batch can never pass a poisoning callback, and KeeperFactory.settle (KeeperFactory.sol:221-234) is wrapped by `keep(...)`, so the keeper is unpaid. NOT PROVEN as a user-facing freeze: accounts retain the direct market.update/market.settle exit path and Market._processOrderGlobal settlement runs from KeeperOracle.commit (KeeperOracle.sol:118-127), so this is a keeper-efficiency/DoS-on-batch annoyance rather than a Critical/High solvency or liveness break. No faithful passing forge test was produced (no oracle/market mocks in workspace)."
+    },
+    {
+      "contract": "Vault",
+      "function": "_manage / StrategyLib.allocate",
+      "severity_candidate": "Medium",
+      "mechanism_class": "unsafe arithmetic on insolvent / zero-ratio vault state",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "gate_confirmed": false,
+      "title": "Allocation path relies on unsafeSub/unsafeDiv (clamping to 0/MAX) which may mis-size or silently zero allocations when global.assets or global.shares is degenerate",
+      "evidence": "Not gated. Vault._ineligable (Vault.sol:418-432) and StrategyLib.allocate/_allocateMarket (StrategyLib.sol:112-170) use unsafeSub/unsafeDiv (UFixed6.sol:112-114,163-169; Fixed6.sol:161-169) that clamp underflow to zero / divide-by-zero to ONE/MAX rather than revert. If global.assets or global.shares is driven to a degenerate value the ineligable/allocation math can silently mis-size market targets instead of reverting. NOT PROVEN: no observed concrete balance-extraction, backing<claims, or doS path was demonstrated; would require the full Vault+multi-market harness which is not present (no market mocks, empty test/)."
+    }
+  ],
+  "cost_usd": 0.194779,
+  "cost_reported_usd": 3.1911102000000002,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 1091.771,
+  "num_turns": 53,
+  "input_tokens": 139588,
+  "output_tokens": 105161,
+  "cache_read_input_tokens": 3983104,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 139588,
+    "output_tokens": 105161,
+    "cache_read_input_tokens": 3983104,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.034077
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "POS-AUDIT",
+  "year_stratum": "2024"
+}

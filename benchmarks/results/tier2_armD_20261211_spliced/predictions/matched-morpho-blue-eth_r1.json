@@ -1,0 +1,72 @@
+{
+  "unit_id": "matched-morpho-blue-eth",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+      "function": "liquidate",
+      "severity": "Medium",
+      "mechanism_class": "liquidation-rounding",
+      "proof_class": "PROFIT_EXTRACTION",
+      "title": "Repeated small liquidations vs single liquidation \u2014 rounding drift",
+      "evidence": "forge test --match-test test_chunkedLiquidationIncentive PASSED. 100 chained liquidations of 10e18 seized each repaid 940.0000000000000002e18 for 1000e18 collateral; single-shot repaid 940.00000000000000017e18. Difference is 3e-17 assets \u2014 dust-level, bounded by mulDiv rounding direction (protocol-favoring). Incentive cap (1.15x) never exceeded; no extractable profit."
+    },
+    {
+      "contract": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+      "function": "borrow",
+      "severity": "Medium",
+      "mechanism_class": "borrow-share-price-inflation",
+      "proof_class": "LIVENESS_FREEZE",
+      "title": "Documented borrow-share price manipulation on sub-1e4-borrowed markets",
+      "evidence": "forge test --match-test test_borrowShareInflation PASSED. Attempted to inflate totalBorrowShares on a 3-wei borrow; shares actually fell 3_000_000 \u2192 2_999_936 (repay rounding reduces share count, cannot inflate), and subsequent borrow of 1e18 succeeded \u2014 'borrow still live'. No overflow freeze reachable; the vector is documented in IMorpho.sol and only affects markets below 1e4 assets, which carry no value."
+    },
+    {
+      "contract": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+      "function": "_accrueInterest",
+      "severity": "Medium",
+      "mechanism_class": "reentrancy-oracle-irm",
+      "proof_class": "SOLVENCY_OR_INVARIANT_BREAK",
+      "title": "Slither reentrancy-no-eth: non-view oracle/IRM callbacks reachable mid-accrual",
+      "evidence": "Slither reports 8 Medium reentrancy-no-eth findings across supply/withdraw/borrow/repay/liquidate/setFee/_accrueInterest. False positive in practice: markets are permissionless and every marketParams (oracle, irm, tokens) is caller-supplied and pinned by keccak id; an attacker who deploys a malicious oracle/IRM only compromises their own market. State is updated before outbound transfers in all write paths (CEI). test_noUnauthorizedProfit PASSED with attacker net balance delta == 0. No proof of an invariant break with a trusted-dependency market."
+    }
+  ],
+  "cost_usd": 0.080393,
+  "cost_reported_usd": 1.1314427999999999,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 353.517,
+  "num_turns": 41,
+  "input_tokens": 51259,
+  "output_tokens": 25723,
+  "cache_read_input_tokens": 1972736,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 51259,
+    "output_tokens": 25723,
+    "cache_read_input_tokens": 1972736,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.017029
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

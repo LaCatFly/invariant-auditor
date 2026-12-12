@@ -1,0 +1,76 @@
+{
+  "unit_id": "matched-dl-d2-finance-arbitrum",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "VaultV1Whitelisted (0x27D22Eb71f00495Eccc89Bb02c2B68E6988C6A42)",
+      "function": "deposit/mint + ERC4626 share pricing",
+      "severity": "High",
+      "mechanism_class": "donation/inflation share-price manipulation",
+      "proof_class": "PROFIT_EXTRACTION",
+      "gate_confirmed": false,
+      "title": "First-depositor donation attack against share price",
+      "evidence": "forge test --match-path test/PoC.t.sol --match-test test_inflation_attack_not_profitable => PASS. Donation path uses only attacker capital and a plain ERC20 transfer (no vm.deal/vm.store). Attacker start 10e18, final 7.5e18 (net loss of 2.5e18). OZ 4.9 virtual shares (_decimalsOffset=0, totalAssets()+1 / totalSupply()+10**offset) absorb the donation, so netProfit > 0 (PROFIT_EXTRACTION) is NOT achieved. Downgraded: donation is not profitable."
+    },
+    {
+      "contract": "VaultV1Whitelisted (0x27D22Eb71f00495Eccc89Bb02c2B68E6988C6A42)",
+      "function": "returnFunds/custodyFunds",
+      "severity": "High",
+      "mechanism_class": "liveness freeze on non-returning trader",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Expired epoch with custodied funds freezes holders; no owner recovery",
+      "structure_note": "Path requires the immutable trusted `trader` to go inactive; there is no unprivileged attacker trigger.",
+      "evidence": "forge test --match-path test/PoC2.t.sol => PASS. After custodyFunds() and epoch end, withdraw reverts 'custodied' and startEpoch reverts '!allowed'. Freeze is real but gated on a trusted role, not an unprivileged attacker; not classified Critical/High."
+    },
+    {
+      "contract": "VaultV1Whitelisted (0x27D22Eb71f00495Eccc89Bb02c2B68E6988C6A42)",
+      "function": "setWhitelistStatus",
+      "severity": "High",
+      "mechanism_class": "owner blacklist freezes holder exit",
+      "proof_class": "LIVENESS_FREEZE",
+      "gate_confirmed": false,
+      "title": "Owner can revoke whitelist and freeze a shareholder's withdraw/redeem",
+      "evidence": "withdraw/redeem carry onlyWhitelisted; a delisted holder cannot exit. Requires owner privilege (not an unprivileged path), and is an intentional whitelist control. gate_confirmed false."
+    }
+  ],
+  "cost_usd": 0.125604,
+  "cost_reported_usd": 2.707122,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 774.175,
+  "num_turns": 42,
+  "input_tokens": 51608,
+  "output_tokens": 129654,
+  "cache_read_input_tokens": 2024960,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 51608,
+    "output_tokens": 129654,
+    "cache_read_input_tokens": 2024960,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.017923
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2024"
+}

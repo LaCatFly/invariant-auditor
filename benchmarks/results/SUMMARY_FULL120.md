@@ -5,7 +5,7 @@
 | Arm | Model | Root-Cause Recall (95% CI) | Strict Recall (95% CI) | FPR (95% CI) | Clean FPR (95% CI) | 1:1 F1 | Bayes Prec @1% | Bayes Prec @5% | Mean Cost | Mean Time |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Arm A | `slither` | 23.3% [14.4–35.4%]‡(16)¶(15) | 5.3% [0.9–24.6%] | 61.7% [49.0–72.9%] | 66.1% [53.0–77.1%] | 25.2% | 0.4% | 2.0% | $0.00 | 80.4s |
-| Arm D | `sonnet`§ served `deepseek/deepseek-v4-flash` | 48.3% [36.2–60.7%]‡(7)¶(15) | 26.3% [11.8–48.8%] | 1.7% [0.3–8.9%] | 1.9% [0.3–9.8%] | 64.4% | 22.7% | 60.4% | $0.18†(1) | 802.1s |
+| Arm D | `sonnet`§ served `claude-sonnet-4-6`, `deepseek/deepseek-v4-flash` | 46.7% [34.6–59.1%]‡(9)¶(15) | 26.3% [11.8–48.8%] | 1.7% [0.3–8.9%] | 1.8% [0.3–9.6%] | 62.9% | 22.0% | 59.6% | $0.31†(3) | 833.0s |
 
 _A model cell marked `§` means the run was launched under one alias but the proxy served a different backend (`served_models` in `summary.json` names it). The results belong to the served model, not the declared alias; published attribution must use the served model._
 
@@ -68,13 +68,13 @@ Model cutoff `2026-07-31` (basis: `public_release_date_upper_bound`). Units are 
 | Arm | Pre-cutoff TP / N | Pre Recall | Post-cutoff TP / N | Post Recall |
 |---|---:|---:|---:|---:|
 | Arm A | 11 / 52 | 21.2% [12.2–34.0%] | 3 / 8 | 37.5% [13.7–69.4%] |
-| Arm D | 23 / 52 | 44.2% [31.6–57.7%] | 6 / 8 | 75.0% [40.9–92.9%] |
+| Arm D | 23 / 52 | 44.2% [31.6–57.7%] | 5 / 8 | 62.5% [30.6–86.3%] |
 
 ## Paired McNemar Tests (Table 1, pooled N)
 
 | Comparison | Shared Units | A-only | B-only | Two-sided p |
 |---|---:|---:|---:|---:|
-| `arm_A_vs_D` | 120 | 2 | 53 | `0` |
+| `arm_A_vs_D` | 120 | 3 | 53 | `0` |
 
 ## Paired McNemar — positives and negatives tested separately
 
@@ -82,4 +82,4 @@ The pooled test mixes two opposite directions on a 50/50 corpus (recall won on p
 
 | Comparison | Positive units | A-only correct | B-only correct | p | Negative units | A-only correct | B-only correct | p |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `arm_A_vs_D` | 60 | 2 | 17 | `0.0007286` | 60 | 0 | 36 | `0` |
+| `arm_A_vs_D` | 60 | 3 | 17 | `0.002577` | 60 | 0 | 36 | `0` |

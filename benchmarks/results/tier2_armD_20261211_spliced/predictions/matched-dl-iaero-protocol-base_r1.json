@@ -1,0 +1,65 @@
+{
+  "unit_id": "matched-dl-iaero-protocol-base",
+  "arm": "D",
+  "status": "ok",
+  "runner": "claude",
+  "provider_flag": null,
+  "no_profile": true,
+  "model": "sonnet",
+  "prompt_sha256": "3368db8d68e9dd55",
+  "findings": [],
+  "unconfirmed_findings": [
+    {
+      "contract": "0x3f5bF3EdAc59d650D8fDf9657a71F2f904A3a4Ee",
+      "function": "mint(address,uint256)",
+      "severity": "informational",
+      "mechanism_class": "centralization_trust_assumption",
+      "proof_class": "N/A",
+      "gate_confirmed": false,
+      "title": "Unlimited mint authority is a single immutable MINTER with no cap or timelock",
+      "evidence": "Not a vulnerability, not reported as Critical/High. Token.sol:55-58 gates mint on msg.sender==MINTER; MINTER is immutable (Token.sol:11,46) with no rotation. An unprivileged attacker cannot mint: forge test --match-test test_mint_onlyMinter PASS (reverts NotMinter for non-minter). This is a protocol trust assumption (holders trust MINTER), not an exploit. Recorded for completeness only."
+    },
+    {
+      "contract": "0x3f5bF3EdAc59d650D8fDf9657a71F2f904A3a4Ee",
+      "function": "burn(uint256)",
+      "severity": "informational",
+      "mechanism_class": "burn_role_scope",
+      "proof_class": "N/A",
+      "gate_confirmed": false,
+      "title": "VOTING_ESCROW and migration contracts may burn only their own balances",
+      "evidence": "Token.sol:61-64 burns from msg.sender only after role check; no path to burn another account's balance. forge test --match-test test_burn_onlyAuthorized PASS (VE/MIGRATION/VELODROME_MIGRATION succeed on own balance; ALICE reverts CallerNotBurner). No unauthorized-supply-reduction path exists."
+    }
+  ],
+  "cost_usd": 0.053357,
+  "cost_reported_usd": 0.8496480000000001,
+  "cost_basis": "estimated_at_served_model_rates",
+  "cost_usage_source": "result_envelope",
+  "duration_sec": 185.736,
+  "num_turns": 26,
+  "input_tokens": 39235,
+  "output_tokens": 26473,
+  "cache_read_input_tokens": 1116160,
+  "cache_creation_input_tokens": 0,
+  "error_subtype": null,
+  "token_usage": {
+    "input_tokens": 39235,
+    "output_tokens": 26473,
+    "cache_read_input_tokens": 1116160,
+    "cache_creation_input_tokens": 0,
+    "canonical_model": "deepseek/deepseek-v4-flash",
+    "cost_estimated": true,
+    "estimated_at_served_rates_usd": 0.015004
+  },
+  "route": {
+    "served_model": "deepseek/deepseek-v4-flash",
+    "canonical_model": "claude-sonnet-4-6",
+    "served_by_anthropic": null,
+    "cost_basis": "list",
+    "per_turn_effort_active": null
+  },
+  "parse_error": null,
+  "attempt": 1,
+  "repeat": 1,
+  "unit_category": "NEG-MATCHED",
+  "year_stratum": "2025"
+}
