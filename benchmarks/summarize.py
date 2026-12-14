@@ -998,14 +998,14 @@ def render_summary_tex(summary: Dict[str, Any]) -> str:
         fpr_p = (100.0 * r["fp"] / r["n_neg"]) if r["n_neg"] else 0.0
         rc_cell = f"{rc_p:.1f}\\%"
         if r.get("unscanned_units"):
-            rc_cell += "^{\\ddagger}"
+            rc_cell += "$^{\\ddagger}$"
         cost_cell = f"\\${r['mean_cost_usd']:.2f}"
         if r.get("cost_ceiling_units"):
-            cost_cell += "^{\\dagger}"
+            cost_cell += "$^{\\dagger}$"
         # A paper table must not attribute results to a model the run never called.
         served = sorted(m for m in (r.get("served_models") or {}) if m not in ("None", ""))
         if r.get("served_model_mismatch"):
-            model_cell = f"\\texttt{{{r['model']}}}^{{\\S}}\\,\\texttt{{{served[0] if served else '?'}}}"
+            model_cell = f"\\texttt{{{r['model']}}}$^{{\\S}}$\\,\\texttt{{{served[0] if served else '?'}}}"
         else:
             model_cell = f"\\texttt{{{r['model']}}}"
         lines.append(
@@ -1094,10 +1094,10 @@ def render_summary_tex(summary: Dict[str, Any]) -> str:
             fpr_p = (100.0 * r["fp"] / r["n_neg"]) if r["n_neg"] else 0.0
             rc_cell = f"{rc_p:.1f}\\%"
             if r.get("unscanned_units"):
-                rc_cell += "^{\\ddagger}"
+                rc_cell += "$^{\\ddagger}$"
             cost_cell = f"\\${r['mean_cost_usd']:.2f}"
             if r.get("cost_ceiling_units"):
-                cost_cell += "^{\\dagger}"
+                cost_cell += "$^{\\dagger}$"
             lines.append(
                 f"Arm {r['arm']} & \\texttt{{{r['model']}}} & {rc_cell} & {rec_p:.1f}\\% & "
                 f"{fpr_p:.1f}\\% & {r['f1_1to1'] * 100:.1f}\\% & {cost_cell} \\\\"
