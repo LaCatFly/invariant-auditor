@@ -1,0 +1,15 @@
+\section{Results}
+\label{sec:results}
+
+% All numbers are emitted by benchmarks/summarize.py from committed run dirs.
+% Tables are \input from tables/generated.tex — do NOT hand-type a figure.
+
+\input{tables/generated}
+
+% Prose to write, each tied to a table:
+% - Recall: Arm A 23.3% -> Arm D 46.7%.
+% - FPR: Arm A 61.7% -> Arm D 1.7% (Clean FPR 1.9%).
+% - McNemar: pooled p~0; positives p=0.0026 (A-only 3 vs D-only 17); negatives p=0.
+% - Stratified FPR by LOC quartile and negative type (from SUMMARY_FULL120.md).
+% - Pre/post-cutoff recall (Arm D pre 44.2%, post 62.5%).
+

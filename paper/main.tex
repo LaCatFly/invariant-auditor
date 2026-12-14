@@ -1,0 +1,39 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+% When the venue is fixed, replace the class above with the venue's
+% (e.g. acmart, usenix, ieeetran) and move these titles into its fields.
+
+\title{Fail-Closed Verification for LLM Smart Contract Auditing:\\
+A Reproducible Benchmark}
+\author{Anonymous}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{sections/00-abstract}
+\end{abstract}
+
+\input{sections/01-introduction}
+\input{sections/02-background}
+\input{sections/03-architecture}
+\input{sections/04-gate}
+\input{sections/05-benchmark}
+\input{sections/06-results}
+\input{sections/07-gate-coverage}
+\input{sections/08-case-studies}
+\input{sections/09-threats}
+\input{sections/10-related}
+\input{sections/11-availability}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

@@ -62,3 +62,12 @@ logs/
 # Debug stream traces and scratch moved out of run dirs
 benchmarks/results/**/*.events.jsonl
 benchmarks/results/_scratch_events/
+# LaTeX build artifacts (paper/ sources are committed; rebuild locally)
+paper/**/*.aux
+paper/**/*.bbl
+paper/**/*.blg
+paper/**/*.fdb_latexmk
+paper/**/*.fls
+paper/**/*.log
+paper/**/*.out
+paper/**/*.pdf

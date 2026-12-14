@@ -1,0 +1,12 @@
+Modern smart contract auditors increasingly rely on large language models, but a monolithic
+LLM pass over a full codebase suffers from context degradation, hallucinated findings, and
+unreproducible claims. We present Invariant Auditor, a security audit framework that decomposes
+verification into five composable agent skills and enforces a fail-closed gate: no vulnerability
+is reported as Critical or High without an executable fork proof. We evaluate it on a temporally
+split 120-unit benchmark built from 526 real DeFi incident proofs-of-concept, with a matched
+negative pool of hardened, twin, and matched live deployments. Against deterministic static
+analysis (Slither) and a monolithic single-prompt LLM, the full framework raises root-cause recall
+from 23.3\% to 46.7\% while cutting the false positive rate from 61.7\% to 1.7\%. We report exactly
+how much of the gate's headline claim is independently replayable: of six gate-confirmed hits on
+negatives, four reproduced nothing, one survived, and one was inconclusive. All numbers are
+regenerated from committed run artifacts; no figure is hand-entered.

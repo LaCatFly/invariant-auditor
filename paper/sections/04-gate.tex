@@ -1,0 +1,11 @@
+\section{The Fail-Closed Gate}
+\label{sec:gate}
+
+% Methods, not results.
+% - PoC is a Foundry fork test against pinned block state.
+% - Assertion shape: assertGt(extractedProfit, 0).
+% - No passing harness => finding demoted below Critical/High (fail closed).
+% - Fork pin source: neg_fork_pins.json via judge.py --fork-pins.
+% - Where a fork is undefined (POS-AUDIT github_repo units), the gate cannot run;
+%   report that as proof-path-unavailable, not as a miss.
+
