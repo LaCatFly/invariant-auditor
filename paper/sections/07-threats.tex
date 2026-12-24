@@ -1,0 +1,75 @@
+\section{Threats to Validity}
+\label{sec:threats}
+
+Several validity threats arise from the evaluation harness and proxy
+infrastructure themselves, directly affecting how benchmark numbers should be
+interpreted.
+
+\subsection{Declared versus served model routing}
+\label{sec:served}
+
+Multi-model gateways occasionally route requests launched under one alias to a
+different underlying backend. Because proxy routing changes model behavior
+directly, attributing metrics to the requested alias corrupts cross-arm
+comparisons. Our runner logs both identifiers per request, attributes every
+score strictly to the served model (\texttt{deepseek/deepseek-v4-flash} in
+Tier~2), and flags every table entry where routing diverged.
+
+\subsection{Timeout cost ceilings}
+\label{sec:ceilings}
+
+Timed-out runs terminate before emitting a usage envelope. For those units
+(\ArmDTimeoutCeil{} of \ArmN{} in Arm~D), the harness sums token usage across
+the partial stream, which gives an upper-bound ceiling on spend. Mixing exact
+invoices with stream ceilings skews average cost comparisons whenever timeout
+rates differ across arms, so Table~\ref{tab:core} reports the envelope-only
+mean (\$\ArmDCostMeasured{}) separately and notes the ceiling-unit count.
+
+\subsection{Scan suppression}
+\label{sec:suppression}
+
+Compilation failures, missing local sources, empty analyses, and clone
+timeouts all output zero alerts—appearing identical to a miss on a positive
+unit and to a clean pass on a negative unit. Section~\ref{sec:status} isolates
+these four failure statuses from completed scans. At N=\FullRunN{}, even a
+small cluster of suppressed units shifts recall by several points
+(\ArmANoScan{} for Arm~A; \ArmDNoScan{} for Arm~D), so suppressed counts
+appear beside every recall cell.
+
+\subsection{Small-sample pilot variance}
+\label{sec:pilot}
+
+On the N=\PilotN{} pilot (5 positives, 5 negatives), a single flipped alert
+moves recall or FPR by 20 percentage points. Accordingly, pilot ablation runs
+serve only as directional diagnostics and are kept strictly separate from the
+N=\FullRunN{} tables and headline claims.
+
+\subsection{Automated grader boundaries}
+\label{sec:grader}
+
+Deterministic matching eliminates subjective rater bias at the cost of rigid
+symbol boundaries: overly narrow function matching undercounts valid finds,
+while loose contract matching inflates recall. Reporting contract-only
+localization alongside root-cause hits exposes that boundary directly. The
+harness also exports a stratified 20\% dual-grader queue; collecting
+independent human inter-rater agreement (Cohen's $\kappa$) and adjudicating
+the remaining 5 false positives are planned for an extended archival release.
+
+\subsection{Corpus construction and comparability}
+\label{sec:corpus-threats}
+
+The exploit set is drawn from one public archive, which over-represents
+incidents with public Foundry reproductions and omits private or unweaponized
+disclosures. Recording all \CorpusExclSource{} unverified-source drops makes
+selection attrition auditable, though it cannot account for incidents never
+archived upstream.
+
+Per-unit \texttt{seen\_by\_authors} labels prevent benchmark-author
+contamination during prompt and harness design, but do not rule out
+pre-training memorization of public post-mortems by the underlying LLM; a
+strict post-cutoff split and identifier-renaming ablation are needed to
+isolate model memorization. Finally, the negative pool is built from audited
+production code and mitigation twins, whereas many \texttt{POS-EXPLOIT}
+targets are smaller unaudited deployments; stratifying FPR by contract size
+and audit status is planned alongside full multi-arm runs to rule out
+separation by code quality alone.

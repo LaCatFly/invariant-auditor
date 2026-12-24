@@ -1,0 +1,198 @@
+\section{The Corpus}
+\label{sec:corpus}
+
+PostCut-Audit filters a single frozen exploit archive through a five-stage
+provenance funnel, augments it with three classes of hard negatives, and tags
+every unit with per-unit author-exposure metadata.
+
+\subsection{Provenance funnel}
+\label{sec:funnel}
+
+Candidates are drawn from a frozen snapshot of the public DeFiHackLabs
+proof-of-concept archive~\cite{defihacklabs2026}, covering incidents from
+\CorpusWindowStart{} through \CorpusFreezeDate{} (with the exact upstream
+revision recorded in the released artifact manifest). Nothing is added after
+the freeze date, so repeated evaluations read identical source bytes.
+
+From \CorpusRaw{} raw proof-of-concept files, \CorpusEligible{} survive as
+verified exploits (Table~\ref{tab:funnel}, Figure~\ref{fig:funnel}). Every
+excluded candidate is logged by cause: \CorpusExclForkChain{} lack a usable
+fork block or chain record, \CorpusExclChain{} sit on a chain absent from the
+pinned block-explorer API, and \CorpusExclSource{} lack retrievable verified
+victim source. Recording these \CorpusExclSource{} unverified-source drops
+explicitly separates source retrievability from incident prevalence across
+the reporting window.
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+      stage/.style={draw=black!65, rounded corners=2pt, minimum height=9mm,
+                    inner sep=3pt, align=center, font=\footnotesize,
+                    text width=21mm},
+      flow/.style={-{Stealth[length=2.2mm]}, thick, black!60},
+      drop/.style={-{Stealth[length=2mm]}, dashed, black!50}
+    ]
+    \node[stage, fill=okabeBlue!12]   (raw)    at (0,0)    {Raw PoCs\\\textbf{\CorpusRaw}};
+    \node[stage, fill=okabeSky!14]    (parsed) at (3.25,0) {Parsed\\\textbf{\CorpusParsed}};
+    \node[stage, fill=okabeGreen!12]  (chain)  at (6.50,0) {Chain OK\\\textbf{\CorpusChainOk}};
+    \node[stage, fill=okabeOrange!14] (addr)   at (9.75,0) {Address\\\textbf{\CorpusAddrExtracted}};
+    \node[stage, fill=okabeVerm!14]   (elig)   at (13.0,0) {Eligible\\\textbf{\CorpusEligible}};
+
+    \draw[flow] (raw) -- (parsed);
+    \draw[flow] (parsed) -- (chain);
+    \draw[flow] (chain) -- (addr);
+    \draw[flow] (addr) -- (elig);
+
+    % Exclusions anchored cleanly at the exact transition where each drop occurs
+    \node[font=\scriptsize, text=black!70, align=center, text width=30mm] (x1)
+      at (1.62,-1.35) {\textbf{\CorpusExclForkChain{} dropped}\\no fork block or chain};
+    \node[font=\scriptsize, text=black!70, align=center, text width=30mm] (x2)
+      at (4.88,-1.35) {\textbf{\CorpusExclChain{} dropped}\\unsupported explorer chain};
+    \node[font=\scriptsize, text=black!70, align=center, text width=34mm] (x3)
+      at (11.38,-1.35) {\textbf{\CorpusExclSource{} dropped}\\victim source unconfirmed};
+
+    \draw[drop] ($(raw.east)!0.5!(parsed.west)$) -- (x1.north);
+    \draw[drop] ($(parsed.east)!0.5!(chain.west)$) -- (x2.north);
+    \draw[drop] ($(addr.east)!0.5!(elig.west)$) -- (x3.north);
+  \end{tikzpicture}
+  \caption{Five-stage provenance funnel (\CorpusWindowStart{} to
+           \CorpusFreezeDate{}, Table~\ref{tab:funnel}). Each exclusion arrow
+           is anchored at the exact stage transition where candidates drop
+           (526$\to$516: \CorpusExclForkChain{}; 516$\to$513:
+           \CorpusExclChain{}; 513$\to$468: \CorpusExclSource{}).}
+  \label{fig:funnel}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{The frozen corpus (\CorpusWindowStart{} to \CorpusFreezeDate{}).
+           Left: provenance funnel with exclusions recorded by reason. Right:
+           composition of the \CorpusUnitsTotal{} surviving units, including
+           the \CorpusNegatives{} negative-pool units in the three
+           \texttt{NEG-*} rows.}
+  \label{tab:corpus-overview}
+  \footnotesize
+  \begin{minipage}[t]{0.60\textwidth}
+    \centering
+    \subcaptionbox{Provenance funnel\label{tab:funnel}}{%
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        Stage & Count \\
+        \midrule
+        Raw 2024+ Solidity proof-of-concept files & \CorpusRaw \\
+        Parsed fork block and normalized chain    & \CorpusParsed \\
+        Supported block-explorer EVM chain        & \CorpusChainOk \\
+        Non-infra target address extracted        & \CorpusAddrExtracted \\
+        Verified victim source confirmed          & \CorpusEligible \\
+        \cmidrule(lr){2-2}
+        \multicolumn{2}{@{}l}{\emph{Dropped by reason}} \\
+        \hspace{1em}\texttt{missing\_fork\_or\_chain} & \CorpusExclForkChain \\
+        \hspace{1em}\texttt{unsupported\_etherscan\_v2\_chain} & \CorpusExclChain \\
+        \hspace{1em}\texttt{unverified\_source\_or\_lookup\_failed} & \CorpusExclSource \\
+        \bottomrule
+      \end{tabular}}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[t]{0.36\textwidth}
+    \centering
+    \subcaptionbox{Composition\label{tab:corpus}}{%
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        Category & Units \\
+        \midrule
+        \texttt{POS-EXPLOIT}  & \CorpusPosExploit \\
+        \texttt{POS-AUDIT}    & \CorpusPosAudit \\
+        \texttt{CASE}         & \CorpusCase \\
+        \cmidrule(lr){2-2}
+        \texttt{NEG-TWIN}     & \CorpusNegTwin \\
+        \texttt{NEG-MATCHED}  & \CorpusNegMatched \\
+        \texttt{NEG-HARDENED} & \CorpusNegHardened \\
+        \cmidrule(lr){2-2}
+        \textbf{Total units} & \textbf{\CorpusUnitsTotal} \\
+        \bottomrule
+      \end{tabular}}
+  \end{minipage}
+\end{table}
+
+\subsection{Composition}
+\label{sec:composition}
+
+The frozen snapshot holds \CorpusUnitsTotal{} units in six categories.
+Table~\ref{tab:corpus} reports them. \CorpusPosExploit{} are verified
+exploits, \CorpusPosAudit{} are audit-style units, \CorpusCase{} are composite
+cases, and the remainder are negatives.
+
+The eligible exploits break down by reporting year as \CorpusYearA{} (2024),
+\CorpusYearB{} (2025), and \CorpusYearC{} (2026). They span \CorpusNChains{}
+EVM chains, led by BSC (\CorpusChainBsc{}) and Ethereum (\CorpusChainEth{}),
+followed by Base (\CorpusChainBase{}), Arbitrum (\CorpusChainArbitrum{}),
+Polygon (\CorpusChainPolygon{}), Optimism (\CorpusChainOptimism{}), Avalanche
+(\CorpusChainAvalanche{}), Linea (\CorpusChainLinea{}), and Mantle
+(\CorpusChainMantle{}). Because chain counts are heavily skewed, the corpus
+records the chain per unit explicitly.
+
+\subsection{Data retrieval and source verification}
+\label{sec:retrieval}
+
+The corpus builder (\texttt{build\_corpus.py}) assembles all six unit
+categories programmatically from four public sources using Python's standard
+library and the GitHub CLI:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{\texttt{POS-EXPLOIT} (\CorpusPosExploit{} units):} Parsed from
+        Foundry PoC files in the frozen DeFiHackLabs archive to extract fork
+        block, normalized chain, and non-infrastructure victim addresses;
+        verified Solidity source and compiler metadata are then retrieved via
+        the Etherscan~V2 API.
+  \item \textbf{\texttt{POS-AUDIT} (\CorpusPosAudit{}) and \texttt{NEG-TWIN}
+        (\CorpusNegTwin{}):} Swept from \CorpusContestRepos{} public Code4rena
+        and Sherlock contest repositories (2024+) via the GitHub API, pairing
+        mitigated post-audit trees with their seed contest commits to form
+        mitigation twins.
+  \item \textbf{\texttt{NEG-MATCHED} (\CorpusNegMatched{}):} Live audited
+        production contracts verified via Etherscan~V2 and matched by chain
+        and contract shape across Ethereum, Arbitrum, Base, and BSC.
+  \item \textbf{\texttt{NEG-HARDENED} (\CorpusNegHardened{}) and \texttt{CASE}
+        (\CorpusCase{}):} Pinned 2024+ releases of battle-tested DeFi cores
+        (e.g., Aave~v3) for hardened negatives, plus \CorpusCase{} standalone
+        descriptive case-study engagements excluded from precision/recall
+        scoring.
+\end{enumerate}
+
+Each unit carries the fork block it must be replayed at, the closure
+addresses with their verified compiler version and any proxy implementation,
+the source commit and relative path of its proof of concept, and a ground-truth
+label naming the root contract, the root function where one is identified, the
+mechanism class, the proof class and the attack transaction.
+
+\subsection{Negative pool}
+\label{sec:negatives}
+
+To measure false alarms directly, the benchmark pairs the exploit set with
+\CorpusNegatives{} negative units spanning three construction methods. Ten
+\emph{mitigation twins} (\texttt{NEG-TWIN}) come from patched post-audit
+contest commits that remain structurally close to their vulnerable parent
+repositories, testing whether an auditor relies on superficial pattern
+matching. Forty-one \emph{chain-matched negatives} (\texttt{NEG-MATCHED}) pair
+live audited contracts across Ethereum (\CorpusNegMatchedEth{}), Arbitrum
+(\CorpusNegMatchedArbitrum{}), Base (\CorpusNegMatchedBase{}), and BSC
+(\CorpusNegMatchedBsc{}) with similar contract shapes so an agent cannot guess
+labels from chain distribution alone. The remaining \CorpusNegHardened{}
+\emph{hardened negatives} (\texttt{NEG-HARDENED}) are pinned 2024+ releases of
+battle-tested protocols such as Aave~v3, representing production code closest
+to a real pre-deployment review.
+
+\subsection{Contamination labelling}
+\label{sec:contamination}
+
+Every positive unit carries a \texttt{seen\_by\_authors} metadata flag
+recording whether any author had inspected that incident prior to corpus
+construction (\CorpusSeenByAuthorsFalse{} unseen, \CorpusSeenByAuthorsTrue{}
+seen). Tier~2 samples exclusively from unseen units
+(\texttt{seen\_by\_authors = false}), ensuring that none of the 60 scored
+positives shaped our prompts, harness, or decomposition skills during
+development. Note that this flag controls author exposure, while model
+training-data exposure requires a post-cutoff split by model knowledge date
+(Section~\ref{sec:corpus-threats}). Because our corpus builder
+(\texttt{build\_corpus.py}) draws the negative pool from \CorpusContestRepos{}
+audited Code4rena and Sherlock contest repositories and live deployed cores,
+false-positive rates reflect reviewed production-grade Solidity.

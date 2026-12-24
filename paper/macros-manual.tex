@@ -1,0 +1,223 @@
+% MANUALLY MAINTAINED MACROS -- values export_macros.py does not cover.
+%
+% Two groups live here.
+%   1. Corpus detail that corpus.json carries but the exporter's _corpus_block
+%      does not emit. These are REAL, read from analysis/corpus.json
+%      (freeze_date 2026-11-28).
+%   2. Everything that depends on a benchmark run. The frozen v1 values are
+%      the real Arm A and Arm D N=120 runs; pilot/portability blocks below
+%      remain preliminary diagnostics and are never pooled with N=120.
+%
+% When export_macros.py grows to emit a group, move it to
+% paper/generated/macros.tex and drop it from this file. Values are bare
+% numbers; consuming text appends \%, \,x or \$.
+
+% ============ Corpus detail (REAL) ============
+\newcommand{\CorpusUnitsTotal}{733}
+\newcommand{\CorpusPosExploit}{468}
+\newcommand{\CorpusPosAudit}{197}
+\newcommand{\CorpusCase}{7}
+\newcommand{\CorpusNegTwin}{10}
+\newcommand{\CorpusNegMatched}{41}
+\newcommand{\CorpusNegHardened}{10}
+\newcommand{\CorpusContestRepos}{700}
+\newcommand{\CorpusSeenByAuthorsTrue}{4}
+\newcommand{\CorpusSeenByAuthorsFalse}{464}
+% Eligible POS-EXPLOIT by chain (sums to \CorpusEligible).
+\newcommand{\CorpusChainBsc}{190}
+\newcommand{\CorpusChainEth}{188}
+\newcommand{\CorpusChainBase}{32}
+\newcommand{\CorpusChainArbitrum}{27}
+\newcommand{\CorpusChainPolygon}{16}
+\newcommand{\CorpusChainOptimism}{7}
+\newcommand{\CorpusChainAvalanche}{5}
+\newcommand{\CorpusChainLinea}{2}
+\newcommand{\CorpusChainMantle}{1}
+\newcommand{\CorpusNChains}{9}
+% NEG-MATCHED by chain (sums to \CorpusNegMatched).
+\newcommand{\CorpusNegMatchedEth}{18}
+\newcommand{\CorpusNegMatchedArbitrum}{10}
+\newcommand{\CorpusNegMatchedBase}{7}
+\newcommand{\CorpusNegMatchedBsc}{6}
+% Funnel intermediate stages (REAL, analysis/corpus.json). The exporter emits
+% only the endpoints; the stages in between are typed here so no table cell
+% carries a bare digit.
+\newcommand{\CorpusParsed}{516}
+\newcommand{\CorpusChainOk}{513}
+\newcommand{\CorpusAddrExtracted}{513}
+
+% ============ Run sizes (plan parameters, not results) ============
+% Stage A targets the full run at \FullRunN units and Gate 3 requires
+% Shared Units == \FullRunN. The v1 release contains the frozen N=120
+% Arm A/D runs plus \PilotN-unit pilots. Both are stated as sample sizes,
+% never as performance.
+\newcommand{\FullRunN}{120}
+\newcommand{\PilotN}{10}
+
+% ============ N=10 Pilot 4-Arm Ablation (REAL, frozen pilot summary) ============
+% Explicitly labelled as N=10 pilot in Table 2b and Table 3; never pooled with N=120.
+\newcommand{\PilotArmARecall}{0.0}
+\newcommand{\PilotArmAFPR}{60.0}
+\newcommand{\PilotArmACost}{0.00}
+\newcommand{\PilotArmATime}{125.3}
+\newcommand{\PilotArmBRecall}{0.0}
+\newcommand{\PilotArmBFPR}{0.0}
+\newcommand{\PilotArmBCost}{0.06}
+\newcommand{\PilotArmBTime}{486.5}
+\newcommand{\PilotArmCRecall}{40.0}
+\newcommand{\PilotArmCFPR}{0.0}
+\newcommand{\PilotArmCCost}{0.05}
+\newcommand{\PilotArmCTime}{451.6}
+\newcommand{\PilotArmDRecall}{40.0}
+\newcommand{\PilotArmDFPR}{0.0}
+\newcommand{\PilotArmDCost}{0.10}
+\newcommand{\PilotArmDTime}{627.7}
+\newcommand{\PilotMcnAvsDOnly}{5}
+\newcommand{\PilotMcnAvsDOther}{0}
+\newcommand{\PilotMcnAvsDP}{0.0625}
+\newcommand{\PilotMcnBvsDOnly}{2}
+\newcommand{\PilotMcnBvsDOther}{0}
+\newcommand{\PilotMcnBvsDP}{0.5}
+\newcommand{\PilotMcnCvsDOnly}{0}
+\newcommand{\PilotMcnCvsDOther}{0}
+\newcommand{\PilotMcnCvsDP}{1.0}
+
+% ============ N=20 Cross-Model Portability (REAL, frozen pilot summary) ============
+\newcommand{\PortN}{20}
+\newcommand{\PortArmARecall}{10.0}
+\newcommand{\PortArmAFPR}{80.0}
+\newcommand{\PortArmABayesPrec}{0.7}
+\newcommand{\PortArmATime}{17.1}
+\newcommand{\PortArmBModel}{\texttt{z-ai/glm-5.3-flash}}
+\newcommand{\PortArmBRecall}{30.0}
+\newcommand{\PortArmBFPR}{0.0}
+\newcommand{\PortArmBBayesPrec}{100.0}
+\newcommand{\PortArmBCost}{0.08}
+\newcommand{\PortArmBTime}{691.1}
+\newcommand{\PortArmBUnscanned}{14}
+\newcommand{\PortCrossAScanned}{9}
+\newcommand{\PortCrossBScanned}{6}
+\newcommand{\PortCrossShared}{1}
+
+% ============ RQ2 failure taxonomy & adjudication (REAL from Arm D N=120 judgments.json) ============
+% Arm D N=120 (tier2_armD_20261201_021822): 60 positives, 29 root-cause TP, 31 missed.
+% Missed breakdown by prediction_status + observable grader outcome:
+%   Environmental (4/31 = 12.9%): 3 runner_error (F1), 1 timeout (F5)
+%   Architectural (27/31 = 87.1%):
+%     - 12 partial localization (contract_only_tp=True, crit_high>=1; wrong function)
+%     - 12 proof-gate attrition (crit_high=0, unconfirmed>=1; hypotheses failed proof)
+%     -  3 off-target verified (crit_high>=1, contract_only_tp=False; incl. 2 right-fn/wrong-contract)
+\newcommand{\FailMissedTotal}{31}
+\newcommand{\FailFOne}{3}
+\newcommand{\FailFFive}{1}
+\newcommand{\FailArchPartialLoc}{12}
+\newcommand{\FailArchGateAttrition}{12}
+\newcommand{\FailArchOffTarget}{3}
+\newcommand{\FailArchCount}{27}
+\newcommand{\FailEnvCount}{4}
+\newcommand{\FailArchShare}{87.1\%}   % 27 / 31
+\newcommand{\FailEnvShare}{12.9\%}    % 4 / 31
+% Adjudication buckets on Arm D's 60 negatives (judgments.json):
+\newcommand{\AdjudicatedUnits}{2}
+\newcommand{\PlausibleNewBug}{2}
+\newcommand{\ConfirmedFP}{0}
+\newcommand{\UnadjudicatedFP}{5}
+\newcommand{\CleanTN}{53}
+\newcommand{\OutOfScope}{0}
+
+% ============ Alert waterfall (REAL from Arm A & D N=120 judgments.json) ============
+\newcommand{\WaterfallArmARaisedAll}{588}
+\newcommand{\WaterfallArmARaisedPos}{387}
+\newcommand{\WaterfallArmDRaisedAll}{401}
+\newcommand{\WaterfallArmDDemotedAll}{336}
+\newcommand{\WaterfallArmDVerifiedAll}{65}
+\newcommand{\WaterfallArmDRaisedPos}{209}
+\newcommand{\WaterfallArmDVerifiedPos}{55}
+\newcommand{\WaterfallArmDVerifiedNeg}{10}
+\newcommand{\WaterfallArmDNoiseDrop}{83.8}
+
+% ============ Stratified N=120 findings (REAL from Arm A & D judgments.json) ============
+% Positive categories: POS-EXPLOIT (n=45), POS-AUDIT (n=15)
+\newcommand{\TierTwoPosExploitN}{45}
+\newcommand{\TierTwoPosAuditN}{15}
+\newcommand{\ArmAExploitTP}{14}
+\newcommand{\ArmAExploitRecall}{31.1}
+\newcommand{\ArmAExploitLo}{19.5}
+\newcommand{\ArmAExploitHi}{45.7}
+\newcommand{\ArmAExploitCI}{19.5--45.7}
+\newcommand{\ArmAExploitContractTP}{23}
+\newcommand{\ArmAExploitContractPct}{51.1}
+\newcommand{\ArmAAuditTP}{0}
+\newcommand{\ArmAAuditRecall}{0.0}
+\newcommand{\ArmAAuditContractTP}{8}
+\newcommand{\ArmAAuditContractPct}{53.3}
+\newcommand{\ArmAContractTP}{31}
+\newcommand{\ArmAContractPct}{51.7}
+
+\newcommand{\ArmDExploitTP}{29}
+\newcommand{\ArmDExploitRecall}{64.4}
+\newcommand{\ArmDExploitLo}{49.8}
+\newcommand{\ArmDExploitHi}{76.8}
+\newcommand{\ArmDExploitCI}{49.8--76.8}
+\newcommand{\ArmDExploitContractTP}{31}
+\newcommand{\ArmDExploitContractPct}{68.9}
+\newcommand{\ArmDAuditTP}{0}
+\newcommand{\ArmDAuditRecall}{0.0}
+\newcommand{\ArmDAuditContractTP}{5}
+\newcommand{\ArmDAuditContractPct}{33.3}
+\newcommand{\ArmDContractTP}{36}
+\newcommand{\ArmDContractPct}{60.0}
+
+% Negative kinds: NEG-HARDENED (n=10), NEG-MATCHED (n=40), NEG-TWIN (n=10)
+\newcommand{\TierTwoNegHardenedN}{10}
+\newcommand{\TierTwoNegMatchedN}{40}
+\newcommand{\TierTwoNegTwinN}{10}
+\newcommand{\ArmANegHardenedFP}{7}
+\newcommand{\ArmANegHardenedFPR}{70.0}
+\newcommand{\ArmANegHardenedCI}{39.7--89.2}
+\newcommand{\ArmANegMatchedFP}{31}
+\newcommand{\ArmANegMatchedFPR}{77.5}
+\newcommand{\ArmANegMatchedCI}{62.5--87.7}
+\newcommand{\ArmANegTwinFP}{2}
+\newcommand{\ArmANegTwinFPR}{20.0}
+\newcommand{\ArmANegTwinCI}{5.7--51.0}
+
+\newcommand{\ArmDNegHardenedFP}{0}
+\newcommand{\ArmDNegHardenedFPR}{0.0}
+\newcommand{\ArmDNegHardenedCI}{0.0--27.8}
+\newcommand{\ArmDNegMatchedFP}{4}
+\newcommand{\ArmDNegMatchedFPR}{10.0}
+\newcommand{\ArmDNegMatchedCI}{4.0--23.1}
+\newcommand{\ArmDNegTwinFP}{1}
+\newcommand{\ArmDNegTwinFPR}{10.0}
+\newcommand{\ArmDNegTwinCI}{1.8--40.4}
+\newcommand{\ArmDNegTwinCleanFPR}{12.5}
+\newcommand{\ArmDNegTwinCleanCI}{2.2--47.1}
+\newcommand{\ArmDAuditCI}{0.0--20.4}
+
+% Separate prevalence-independent paired McNemar tests (N=60 pos, N=60 neg)
+\newcommand{\McnPosShared}{60}
+\newcommand{\McnPosDOnly}{17}
+\newcommand{\McnPosAOnly}{2}
+\newcommand{\McnPosP}{\ensuremath{7.3 \times 10^{-4}}}
+\newcommand{\McnNegShared}{60}
+\newcommand{\McnNegDOnly}{36}
+\newcommand{\McnNegAOnly}{1}
+\newcommand{\McnNegP}{\ensuremath{5.5 \times 10^{-10}}}
+
+% Cost & latency distribution (REAL from judgments.json)
+\newcommand{\ArmDTotalCostUSD}{21.28}
+\newcommand{\ArmDMedianCostUSD}{0.14}
+\newcommand{\ArmDPNinetyCostUSD}{0.26}
+\newcommand{\ArmDMaxCostUSD}{1.31}
+\newcommand{\ArmAMedianSec}{4.1}
+\newcommand{\ArmAPNinetySec}{434.0}
+\newcommand{\ArmDMedianSec}{806.9}
+\newcommand{\ArmDPNinetySec}{1374.2}
+
+% ============ Figures ============
+\newcommand{\SankeyRaw}{526}
+\newcommand{\SankeyEligible}{468}
+\newcommand{\ForestStudies}{2}
+\newcommand{\WaterfallAlerts}{401}
+\newcommand{\ParetoBackends}{1}

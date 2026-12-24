@@ -1,0 +1,206 @@
+% Tables. Cells are macro-driven; no measured number is typed here.
+% Plan: T1-T5 use booktabs + siunitx. T2 is macro-emitted. T3 needs >=2
+% served models and stays open until then.
+
+% ------------------------------------------------- T-funnel + T-corpus
+% One float, two panels: provenance and composition are both corpus
+% characterization, and two narrow stubby floats wasted two slots. Labels
+% tab:funnel and tab:corpus sit on the subcaptions so existing \ref{}s keep
+% resolving to distinct references.
+\begin{table}[t]
+  \centering
+  \caption{The frozen corpus. Left, the provenance funnel from raw
+           proof-of-concept files to verified exploits over
+           \CorpusWindowStart{} to \CorpusFreezeDate{} at commit
+           \CorpusCommit{}; drops are indented and recorded by reason.
+           Right, composition of the \CorpusUnitsTotal{} surviving units,
+           with the \CorpusNegatives{} negative-pool units in the three
+           \texttt{NEG-*} rows.}
+  \label{tab:corpus-overview}
+  \footnotesize
+  \begin{minipage}[t]{0.60\textwidth}
+    \centering
+    \subcaptionbox{Provenance funnel\label{tab:funnel}}{%
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        Stage & Count \\
+        \midrule
+        Raw 2024+ Solidity proof-of-concept files & \CorpusRaw \\
+        Parsed fork block and normalized chain    & \CorpusParsed \\
+        Supported block-explorer EVM chain        & \CorpusChainOk \\
+        Non-infra target address extracted        & \CorpusAddrExtracted \\
+        Verified victim source confirmed          & \CorpusEligible \\
+        \cmidrule(lr){2-2}
+        \multicolumn{2}{@{}l}{\emph{dropped by reason}} \\
+        \hspace{1em}\texttt{missing\_fork\_or\_chain} & \CorpusExclForkChain \\
+        \hspace{1em}\texttt{unsupported\_etherscan\_v2\_chain} & \CorpusExclChain \\
+        \hspace{1em}\texttt{unverified\_source\_or\_lookup\_failed} & \CorpusExclSource \\
+        \bottomrule
+      \end{tabular}}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[t]{0.36\textwidth}
+    \centering
+    \subcaptionbox{Composition\label{tab:corpus}}{%
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        Category & Units \\
+        \midrule
+        \texttt{POS-EXPLOIT}  & \CorpusPosExploit \\
+        \texttt{POS-AUDIT}    & \CorpusPosAudit \\
+        \texttt{CASE}         & \CorpusCase \\
+        \cmidrule(lr){2-2}
+        \texttt{NEG-TWIN}     & \CorpusNegTwin \\
+        \texttt{NEG-MATCHED}  & \CorpusNegMatched \\
+        \texttt{NEG-HARDENED} & \CorpusNegHardened \\
+        \cmidrule(lr){2-2}
+        Total units & \CorpusUnitsTotal \\
+        \bottomrule
+      \end{tabular}}
+  \end{minipage}
+\end{table}
+
+% ---------------------------------------------------------------- T1 core
+\begin{table}[t]
+  \centering
+  \caption{Core four-arm ablation on the N=\ArmN{} Tier~2 evaluation set (RQ1).
+           Root-cause recall and false-positive rate are reported together in
+           every row; strict recall is over the \StrictScorable{} scorable
+           positives only. A model marked \textsuperscript{\S} was launched
+           under the \texttt{sonnet} alias and served by the named backend.
+           Arm~A had \ArmANoScan{} unscanned units; Arm~D had \ArmDNoScan{}
+           unscanned units and \ArmDTimeoutCeil{} timeout-ceiling cost unit
+           (measured-only mean \$\ArmDCostMeasured). Arms~B and~C remain
+           pending full N=\ArmN{} runs.}
+  \label{tab:core}
+  \small
+  \begin{tabular}{@{}llccc@{}}
+    \toprule
+    Arm & Model (served) & Root-cause recall & FPR & Bayes prec.\@ 5\% \\
+    \midrule
+    A & \ArmAModel & \ArmARecall\% [\ArmARecallCI] & \ArmAFPR\% & \ArmABayesPrec\% \\
+    B & \ArmBModel & \ArmBRecall\% [\ArmBRecallCI] & \ArmBFPR\% & \ArmBBayesPrec\% \\
+    C & \ArmCModel & \ArmCRecall\% [\ArmCRecallCI] & \ArmCFPR\% & \ArmCBayesPrec\% \\
+    D & \ArmDModel & \ArmDRecall\% [\ArmDRecallCI] & \ArmDFPR\% & \ArmDBayesPrec\% \\
+    \midrule
+    & & \multicolumn{3}{@{}l@{}}{\emph{Component deltas (RQ2)}} \\
+    Decomposition & & \DeltaSkillRecall\% & \DeltaSkillFPR\% & --- \\
+    Proof gate    & & \DeltaGateRecall\%  & \DeltaGateFPR\%  & --- \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.5em}
+  \small
+  \begin{tabular}{@{}llccc@{}}
+    \toprule
+    Arm & Strict recall & 1:1 F1 & Mean cost & Mean time \\
+    \midrule
+    A & \ArmAStrictRecall\% [\ArmAStrictCI] & \ArmAFOne\% & \$\ArmACostUSD & \ArmALatencySec\,s \\
+    B & \ArmBStrictRecall\% [\ArmBStrictCI] & \ArmBFOne\% & \$\ArmBCostUSD & \ArmBLatencySec\,s \\
+    C & \ArmCStrictRecall\% [\ArmCStrictCI] & \ArmCFOne\% & \$\ArmCCostUSD & \ArmCLatencySec\,s \\
+    D & \ArmDStrictRecall\% [\ArmDStrictCI] & \ArmDFOne\% & \$\ArmDCostUSD & \ArmDLatencySec\,s \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------- T-mcnemar
+\begin{table}[t]
+  \centering
+  \caption{Paired McNemar tests against Arm~D (RQ1). Shared units are the
+           coverage intersection, the only denominator on which a paired
+           correctness claim is valid. A vs.\@ D is complete at N=\McnemarAvsDShared{};
+           B vs.\@ D and C vs.\@ D remain open pending full N=\ArmN{} runs.}
+  \label{tab:mcnemar}
+  \begin{tabular}{@{}lrrrc@{}}
+    \toprule
+    Comparison & Shared units & D-only correct & Other-only correct & $p$ \\
+    \midrule
+    A vs.\@ D & \McnemarAvsDShared & \McnemarAvsDOnly & \McnemarAvsDOther & \McnemarAvsDP \\
+    B vs.\@ D & \McnemarBvsDShared & \McnemarBvsDOnly & \McnemarBvsDOther & \McnemarBvsDP \\
+    C vs.\@ D & \McnemarCvsDShared & \McnemarCvsDOnly & \McnemarCvsDOther & \McnemarCvsDP \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------- T-pareto
+\begin{table}[t]
+  \centering
+  \caption{Cost-precision trade-off across served backends (RQ3). Points
+           carrying timeout ceiling costs are upper bounds on cost and are
+           marked in the source results.}
+  \label{tab:pareto}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    Backend & Root-cause recall & FPR & Bayes prec.\@ 5\% & Mean cost & Mean time \\
+    \midrule
+    \multicolumn{6}{@{}c@{}}{\emph{TBC --- \BackendsScored{} backends,
+      \ParetoPoints{} frontier points}} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------- T-portability
+\begin{table}[t]
+  \centering
+  \caption{Cross-model portability of one arm (RQ3). Paired only on units
+           both runs actually scanned; a unit that timed out or errored on
+           either side is excluded. Read the shared-unit count before the
+           $p$-value.}
+  \label{tab:portability}
+  \begin{tabular}{@{}llrcrc@{}}
+    \toprule
+    Arm & Model A & Scanned & Model B & Scanned & Shared \\
+    \midrule
+    \multicolumn{6}{@{}c@{}}{\emph{TBC --- \ParetoBackends{} served models}} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------- T-taxonomy
+\begin{table}[t]
+  \centering
+  \caption{Failure taxonomy (RQ5) and adjudication outcomes. Architectural
+           buckets are F2--F4; environmental buckets are F1 and F5.}
+  \label{tab:taxonomy}
+  \begin{tabular}{@{}llr@{}}
+    \toprule
+    Bucket & Class & Units \\
+    \midrule
+    F1 environment and fork setup & Environmental & \FailFOne \\
+    F2 localization miss & Architectural & \FailFTwo \\
+    F3 multi-transaction / flash-loan synthesis & Architectural & \FailFThree \\
+    F4 oracle and math derivation & Architectural & \FailFFour \\
+    F5 budget and timeout & Environmental & \FailFFive \\
+    \midrule
+    \multicolumn{2}{@{}l}{Architectural share (F2+F3+F4)} & \FailArchCount{} (\FailArchShare) \\
+    \multicolumn{2}{@{}l}{Environmental share (F1+F5)} & \FailEnvCount{} (\FailEnvShare) \\
+    \midrule
+    \multicolumn{3}{@{}l}{\emph{Adjudication buckets on negatives}} \\
+    \multicolumn{2}{@{}l}{Clean true negative} & \CleanTN \\
+    \multicolumn{2}{@{}l}{Confirmed false positive} & \ConfirmedFP \\
+    \multicolumn{2}{@{}l}{Plausible new bug} & \PlausibleNewBug \\
+    \multicolumn{2}{@{}l}{Out of scope} & \OutOfScope \\
+    \multicolumn{2}{@{}l}{Unadjudicated false positive} & \UnadjudicatedFP \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------- T-related
+\begin{table}[t]
+  \centering
+  \caption{Positioning against prior corpora and auditing evaluations.
+           Dimensions are those that determine comparability across tools.}
+  \label{tab:related}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{@{}lXXXX@{}}
+    \toprule
+    Work & Recorded exclusions & Negative pool & Root-cause labels & Contamination label \\
+    \midrule
+    PostCut-Audit & Yes (\CorpusRaw{} $\to$ \CorpusEligible) & \CorpusNegatives{} units, 3 kinds & Contract + function & Per unit \\
+    DeFiHackLabs~\cite{defihacklabs2026} & No (reproduction suite) & None & PoC script only & None \\
+    SmartBugs~\cite{durieux2020smartbugs} & Collection filter & Wild set (unlabelled) & Vulnerability class & None \\
+    GPTScan~\cite{sun2024gptscan} & Manual curation & Top-200 / clean set & Logic-bug scenario & None \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

@@ -1,18 +1,99 @@
 \section{Introduction}
 \label{sec:intro}
 
-% CONTRIBUTIONS (fill prose around these 5 bullets):
-% 1. Vertical decomposition: 5 autonomous skills replacing one monolithic prompt.
-% 2. Fail-closed gate: no Critical/High without executable fork PoC (assertGt(profit,0)).
-% 3. Tier2 corpus: 120 units from 526 real PoCs, temporally split, twin/matched/hardened negatives.
-% 4. Reproduction harness: every table emitted by summarize.py from committed run dirs.
-% 5. Honest scoring: gate-coverage and replay ledger disclosed, not buried.
+DeFi exploits routinely drain protocol treasuries inside a single atomic
+transaction. In response, security teams and recent benchmarks increasingly
+deploy LLM agents as automated auditors—feeding a repository to an agent and
+treating its output as a pre-deployment review. Comparing those agents,
+however, remains unreliable. Existing evaluations rarely log which incidents
+were dropped during curation, frequently grade systems on historical breaches
+that informed the agents' own prompts, and report recall without a matched
+false-positive rate (FPR). Under recall-only scoring, an auditor that flags
+every contract reaches 100\% recall while burying triagers in noise.
 
-Monolithic LLM audit passes fail in predictable ways: context degradation on long files,
-hallucinated findings with no executable backing, skipped static-analysis alerts, and a
-near-total absence of reproducible execution proofs. We argue the fix is structural, not a
-better prompt.
+We address these gaps through measurement infrastructure. \emph{PostCut-Audit}
+combines a provenance-controlled, contamination-labelled corpus with a
+fail-closed execution grader that pairs every recall figure with its
+false-positive rate and deployer posterior precision.
 
-% THESIS: decomposition + fail-closed verification.
-% End with a short roadmap paragraph (one sentence per section).
+\subsection*{Corpus and fail-closed grading}
 
+\emph{PostCut-Audit} filters \CorpusRaw{} raw Foundry proof-of-concept files
+from a frozen DeFiHackLabs archive (\CorpusWindowStart{} to
+\CorpusFreezeDate{}) into \CorpusEligible{} verified DeFi exploits across
+\CorpusNChains{} EVM chains (Section~\ref{sec:corpus}). Every dropped
+candidate is logged by cause: \CorpusExclForkChain{} lack a usable fork block
+or chain record, \CorpusExclChain{} target chains absent from the pinned
+block-explorer API, and \CorpusExclSource{} lack retrievable verified victim
+source. The eligible set spans three reporting years (\CorpusYearA{} in 2024,
+\CorpusYearB{} in 2025, \CorpusYearC{} in 2026) with per-unit author-exposure
+labels (\CorpusSeenByAuthorsFalse{} unseen, \CorpusSeenByAuthorsTrue{} seen).
+Alongside the exploits sits a \CorpusNegatives{}-unit hard negative pool
+(\CorpusNegTwin{} mitigation twins, \CorpusNegMatched{} chain-matched
+contracts, and \CorpusNegHardened{} hardened protocols) so false-positive rates
+are measured directly.
+
+Grading is fail-closed (Section~\ref{sec:harness}). A finding reaches Critical
+or High severity only when a pinned-block executable Foundry test proves one
+of four classes: profit extraction, solvency or invariant violation, liveness
+freeze, or single-transaction privileged blast radius. Unproven hypotheses are
+automatically demoted to informational and counted separately.
+
+\subsection*{Research questions}
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{RQ1 (Effectiveness and precision):} What root-cause recall,
+        FPR, and deployer posterior precision do static analysis (Arm~A) and a
+        fail-closed agentic auditor (Arm~D) achieve on an unseen,
+        contamination-controlled N=\ArmN{} corpus, and how does performance
+        split between on-chain exploits and multi-contract audit contests
+        (Sections~\ref{sec:ablation}--\ref{sec:stratified})?
+  \item \textbf{RQ2 (Failure modes and negative integrity):} Why does an
+        execution-grounded auditor miss positives (environmental E1--E2 versus
+        architectural A1--A3), and how does adjudication change the negative
+        pool when units carry unpatched or mitigation-introduced defects
+        (Section~\ref{sec:taxonomy})?
+  \item \textbf{RQ3 (Evaluation hygiene and economics):} How do Bayes
+        posterior precision, per-unit spend and latency, proxy routing
+        divergence (declared versus served model), and timeout-ceiling cost
+        truncation affect deployability and reproducibility claims at
+        N=\ArmN{} (Sections~\ref{sec:pareto},~\ref{sec:threats})?
+\end{enumerate}
+
+Two preliminary diagnostics are reported without pooling into the headline
+N=\ArmN{} claims: \textbf{PD1}, the N=\PilotN{} four-arm pilot ablation
+(Arms~A--D; Section~\ref{sec:components}), and \textbf{PD2}, the
+N=\PortN{} cross-model portability subset (Section~\ref{sec:pareto}).
+
+\subsection*{Contributions and key findings}
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Provenance-controlled corpus:} \CorpusEligible{} verified
+        exploits surviving a five-stage funnel with recorded exclusions,
+        per-unit exposure labels, and \CorpusNegatives{} hard negatives across
+        three kinds (Section~\ref{sec:corpus}).
+  \item \textbf{Fail-closed three-tier harness:} A blinded evaluation runner
+        and automated grader separating root-cause hits from contract-only
+        partial matches, computing strict recall only over scorable units, and
+        tracking scan suppression explicitly (Section~\ref{sec:harness}).
+  \item \textbf{Decisive N=\ArmN{} empirical separation and the exploit-vs-audit cliff:}
+        Arm~D (served by \ArmDModel{}) reaches \ArmDRecall\% root-cause recall
+        at \ArmDFPR\% FPR (\ArmDBayesPrec\% posterior precision at a 5\% prior;
+        \$\ArmDTotalCostUSD{} total spend), outperforming Slither (\ArmARecall\%
+        recall, \ArmAFPR\% FPR, \ArmABayesPrec\% precision; exact McNemar
+        $p=\McnemarAvsDP{}$). Stratification exposes a sharp boundary: Arm~D
+        hits \ArmDExploitRecall\% recall on real-world on-chain hacks
+        (\texttt{POS-EXPLOIT}) and \ArmDNegHardenedFPR\% FPR on hardened
+        production protocols (\texttt{NEG-HARDENED}), yet both arms score
+        \ArmDAuditRecall\% root-cause recall on multi-contract audit contests
+        (\texttt{POS-AUDIT}). The deployer consequence is concrete: at a 5\%
+        prior over 100 contracts, Arm~D yields roughly 10 alerts to triage
+        versus roughly 65 for Slither (Section~\ref{sec:pareto}).
+  \item \textbf{Trace-backed failure taxonomy and negative adjudication:}
+        \FailArchShare{} of Arm~D's \FailMissedTotal{} missed positives are
+        architectural (split evenly between \FailArchPartialLoc{} partial
+        localizations and \FailArchGateAttrition{} proof-gate attritions), and
+        line-by-line adjudication of two mitigation twins uncovered two real
+        mitigation-introduced defects—including an unguarded \texttt{undeploy}
+        drain proved with Foundry (Section~\ref{sec:taxonomy}).
+\end{enumerate}

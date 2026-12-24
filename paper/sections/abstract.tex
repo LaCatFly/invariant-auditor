@@ -1,0 +1,42 @@
+Automated smart-contract auditing with LLM agents is growing rapidly, yet
+published evaluations remain difficult to compare. Existing benchmarks rarely
+log which incidents were excluded during curation, often grade systems on
+historical hacks that shaped their own prompts, and report recall without a
+matched false-positive rate (FPR).
+
+PostCut-Audit is a provenance-controlled, fail-closed benchmark built to make
+auditor comparisons reproducible. A five-stage funnel filters \CorpusRaw{} raw
+DeFiHackLabs proof-of-concept files (\CorpusWindowStart{} to
+\CorpusFreezeDate{}) into \CorpusEligible{} verified DeFi exploits across
+\CorpusNChains{} EVM chains, logging every exclusion by reason and attaching
+per-unit author-exposure flags (\CorpusSeenByAuthorsFalse{} unseen,
+\CorpusSeenByAuthorsTrue{} seen). A hard negative pool of \CorpusNegatives{}
+units (mitigation twins, chain-matched contracts, and hardened protocols)
+anchors FPR measurement. Grading is fail-closed: only findings backed by a
+passing pinned-block Foundry fork test under four proof classes qualify as
+Critical or High.
+
+Our core N=\ArmN{} Tier~2 evaluation draws \TierTwoPosExploitN{} unseen
+real-world exploits from the \CorpusEligible{}-exploit archive,
+\TierTwoPosAuditN{} multi-contract audit contests, and 60 hard negatives. On
+this set, the fail-closed agentic stack (Arm~D, served by \ArmDModel{})
+reaches \ArmDRecall\% root-cause recall (\ArmDTP/\ArmDNPos) at \ArmDFPR\% FPR
+(mean cost \$\ArmDCostUSD{} per unit, \$\ArmDTotalCostUSD{} total), compared
+with \ArmARecall\% recall and \ArmAFPR\% FPR for Slither (Arm~A). Prevalence-independent
+paired McNemar tests confirm both gains separately ($p=\McnPosP{}$ on the 60
+positives; $p=\McnNegP{}$ on the 60 negatives), raising deployer posterior
+precision at a 5\% exploit prior from \ArmABayesPrec\% to \ArmDBayesPrec\%.
+Stratification reveals a sharp two-regime boundary that determines when
+fork-dependent grading applies: Arm~D reaches \ArmDExploitRecall\%
+recall on on-chain hacks (\texttt{POS-EXPLOIT}) and \ArmDNegHardenedFPR\% FPR
+on hardened protocols (\texttt{NEG-HARDENED}, 0/10, 95\% CI
+[\ArmDNegHardenedCI\%]), whereas both arms score \ArmDAuditRecall\% on
+unpinned multi-contract contest repos (\texttt{POS-AUDIT})---a structural
+limit of pinned-state proof gates, not a tuning failure: live pinned
+contracts are auditable today, while pre-deployment repos require a local
+deployment harness. The proof gate
+demotes \WaterfallArmDDemotedAll{} of \WaterfallArmDRaisedAll{} candidate
+alerts (\WaterfallArmDNoiseDrop\% reduction), and \FailArchShare{} of Arm~D's
+\FailMissedTotal{} missed positives stem from architectural limits rather than
+harness errors. Separate N=\PilotN{} pilot ablation and N=\PortN{} portability
+panels are reported without pooling into N=\ArmN{}.

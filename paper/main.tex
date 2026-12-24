@@ -1,39 +1,166 @@
-\documentclass[10pt,twocolumn]{article}
-\usepackage[margin=1in]{geometry}
+% PostCut-Audit -- manuscript root.
+%
+% DRAFT STATUS -- v1 Technical Report / Preprint (frozen 2026-12-24)
+%   Scope: Arm A (Slither) vs. Arm D (fail-closed agent) only, N=120.
+%   Corpus values: real, frozen (analysis/corpus.json, 2026-11-28).
+%   Arm A and Arm D: real full-run N=120 values (analysis/metrics.json).
+%   Arms B and C: deferred to future work (not evaluated in v1).
+%   Bibliography: grounded in local PDFs (paper/refs.bib).
+%
+% VENUE: not locked (PAPER_PLAN.md). Stage A is arXiv cs.CR/cs.SE or IEEE
+% TechRxiv plus a Zenodo DOI; Stage B is IEEE TSE, Springer EMSE or IEEE
+% TDSC. The v1 PDF is 17 pages; any venue page limit requires a separate
+% layout pass and is not assumed here.
+
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[margin=0.88in, top=0.92in, bottom=0.92in, headheight=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\DisableLigatures[-]{encoding=*,family=tt*}
+\usepackage{amsmath,amssymb}
 \usepackage{booktabs}
+\usepackage{threeparttable}
+\usepackage{multirow}
+\usepackage{siunitx}
+\usepackage{array}
+\usepackage{tabularx}
 \usepackage{graphicx}
-\usepackage{amsmath}
-\usepackage{url}
-\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{xcolor}
+\usepackage{placeins}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{patterns,arrows.meta,positioning,calc}
 
-% When the venue is fixed, replace the class above with the venue's
-% (e.g. acmart, usenix, ieeetran) and move these titles into its fields.
+\usepackage[colorlinks=true,linkcolor=okabeBlue,citecolor=okabeBlue,urlcolor=okabeBlue]{hyperref}
 
-\title{Fail-Closed Verification for LLM Smart Contract Auditing:\\
-A Reproducible Benchmark}
-\author{Anonymous}
-\date{}
+% ---------------------------------------------------------------- palette
+% Okabe-Ito colorblind-safe, grayscale-legible palette
+\definecolor{okabeOrange}{HTML}{E69F00}
+\definecolor{okabeSky}{HTML}{56B4E9}
+\definecolor{okabeGreen}{HTML}{009E73}
+\definecolor{okabeBlue}{HTML}{0072B2}
+\definecolor{okabeVerm}{HTML}{D55E00}
+\definecolor{okabePurple}{HTML}{CC79A7}
+\definecolor{ruleGray}{HTML}{CCCCCC}
+
+% ---------------------------------------------------------------- typography & layout
+\renewcommand{\arraystretch}{1.15}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{1em}
+\titlespacing*{\section}{0pt}{1.35em plus 0.3em minus 0.2em}{0.45em}
+\titlespacing*{\subsection}{0pt}{1.0em plus 0.2em minus 0.1em}{0.3em}
+
+% Float balance: avoid sparse float-only pages
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.78}
+\setlength{\textfloatsep}{12pt plus 3pt minus 3pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+
+% Running header
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{gray}PostCut-Audit: A Provenance-Controlled, Execution-Grounded Benchmark for Smart Contract Auditing}
+\fancyhead[R]{\footnotesize\color{gray}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{ruleGray}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\footnotesize\color{gray}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% Left-aligned raggedright X column for tabularx
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% Key Takeaway shaded callout box (publication standard for S&P / ICSE / TSE)
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent
+  \begin{tikzpicture}
+    \node[draw=okabeBlue!70, fill=okabeBlue!6, rounded corners=2pt,
+          line width=0.7pt, inner sep=6pt, text width=\dimexpr\textwidth-14pt\relax,
+          font=\small] (box) {\textbf{#1:} #2};
+    \fill[okabeBlue!85] (box.north west) rectangle ([xshift=2.5pt]box.south west);
+  \end{tikzpicture}
+  \vspace{4pt}%
+}
+
+% Compact code listing style for Solidity & Foundry proof traces
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{black!3},
+  frame=single,
+  rulecolor=\color{black!20},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=6pt,
+  belowskip=6pt
+}
+
+% ---------------------------------------------------------------- macros
+\input{generated/macros}      % script-owned; corpus + Arm A & D real (v1 scope)
+\input{macros-manual}         % hand-owned; stratified & waterfall metrics
+
+% ---------------------------------------------------------------- TBC marks
+\newcommand{\tbc}{\textsuperscript{\scriptsize\textsf{TBC}}}
+\newcommand{\tbcmark}{\textsuperscript{\scriptsize\textsf{TBC}}}
+\newcommand{\tbcite}[1]{\textit{#1}\tbcmark}
+\newcommand{\pilot}{\textsuperscript{\scriptsize\textsf{PILOT N=10}}}
+
+% ---------------------------------------------------------------- floats
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+\captionsetup[sub]{font=footnotesize,skip=3pt}
+\sisetup{detect-all,round-mode=places,round-precision=1}
+
+\title{\textbf{PostCut-Audit: A Provenance-Controlled, Execution-Grounded
+       Benchmark for Smart Contract Auditing}}
+\author{%
+  Liang Han\qquad Martin Ma\\[4pt]
+  \small\texttt{syone00@gmail.com}\quad\textbar\quad\texttt{martin2.ma@57blocks.com}%
+}
+\date{\small Corpus Frozen: \CorpusFreezeDate{}}
 
 \begin{document}
-\maketitle
 
+\maketitle
+\thispagestyle{plain}
+
+\vspace{-0.8em}
+\noindent\rule{\textwidth}{0.5pt}
 \begin{abstract}
-\input{sections/00-abstract}
+  \input{sections/abstract}
 \end{abstract}
+\noindent\rule{\textwidth}{0.5pt}
+\vspace{0.4em}
 
 \input{sections/01-introduction}
 \input{sections/02-background}
-\input{sections/03-architecture}
-\input{sections/04-gate}
-\input{sections/05-benchmark}
-\input{sections/06-results}
-\input{sections/07-gate-coverage}
-\input{sections/08-case-studies}
-\input{sections/09-threats}
-\input{sections/10-related}
-\input{sections/11-availability}
+\input{sections/03-corpus}
+\input{sections/04-harness}
+\input{sections/05-results}
+\input{sections/06-failure-taxonomy}
+\input{sections/07-threats}
+\input{sections/08-related}
+\input{sections/09-conclusion}
 
+\FloatBarrier
+{\small
 \bibliographystyle{plain}
-\bibliography{references}
+\bibliography{refs}
+}
 
 \end{document}

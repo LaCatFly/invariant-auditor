@@ -1,0 +1,218 @@
+% Figures. Shapes are fixed; every plotted quantity is a macro or a
+% deliberate TBC placeholder. Nothing is drawn from a run that has not
+% landed. Plan: F1 corpus Sankey, F2 architecture, F3 forest plot,
+% F4 Pareto (Stage B only), F5 alert waterfall, F6 taxonomy bars.
+% Okabe-Ito palette, grayscale-safe, no in-plot titles.
+
+\definecolor{okabeOrange}{HTML}{E69F00}
+\definecolor{okabeSky}{HTML}{56B4E9}
+\definecolor{okabeGreen}{HTML}{009E73}
+\definecolor{okabeBlue}{HTML}{0072B2}
+\definecolor{okabeVerm}{HTML}{D55E00}
+\definecolor{okabePurple}{HTML}{CC79A7}
+
+% ---------------------------------------------------------------- F1 corpus
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+      stage/.style={draw, rounded corners=1pt, minimum height=6mm,
+                    inner sep=2pt, font=\footnotesize},
+      flow/.style={->, thick, gray}
+    ]
+    \node[stage, fill=okabeBlue!12, text width=22mm] (raw)
+      at (0,0) {raw PoC\\ \CorpusRaw};
+    \node[stage, fill=okabeSky!12, text width=22mm] (parsed)
+      at (3.2,0) {parsed\\ \CorpusParsed};
+    \node[stage, fill=okabeGreen!12, text width=22mm] (chain)
+      at (6.4,0) {chain ok\\ \CorpusChainOk};
+    \node[stage, fill=okabeOrange!12, text width=22mm] (addr)
+      at (9.6,0) {address\\ \CorpusAddrExtracted};
+    \node[stage, fill=okabeVerm!12, text width=22mm] (elig)
+      at (12.8,0) {eligible\\ \CorpusEligible};
+    \draw[flow] (raw) -- (parsed);
+    \draw[flow] (parsed) -- (chain);
+    \draw[flow] (chain) -- (addr);
+    \draw[flow] (addr) -- (elig);
+
+    \node[font=\scriptsize, text=gray, anchor=west, text width=26mm] (x1)
+      at (3.2,-1.2) {\CorpusExclForkChain{} dropped: no fork block or chain};
+    \node[font=\scriptsize, text=gray, anchor=west, text width=26mm] (x2)
+      at (6.4,-2.1) {\CorpusExclChain{} dropped: unsupported chain};
+    \node[font=\scriptsize, text=gray, anchor=west, text width=30mm] (x3)
+      at (9.6,-3.0) {\CorpusExclSource{} dropped: victim source unconfirmed};
+    \draw[flow, dashed] (raw.south) |- (x1.west);
+    \draw[flow, dashed] (chain.south) |- (x2.west);
+    \draw[flow, dashed] (addr.south) |- (x3.west);
+  \end{tikzpicture}
+  \caption{Provenance funnel, \CorpusWindowStart{} to \CorpusFreezeDate{}
+           (Table~\ref{tab:funnel}). Drops are recorded by reason, not
+           discarded silently.}
+  \label{fig:funnel}
+\end{figure}
+
+% ---------------------------------------------------------------- F2 arch
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+      block/.style={draw, rounded corners=2pt, minimum height=8mm,
+                    minimum width=20mm, align=center, font=\footnotesize},
+      gate/.style={block, fill=okabeVerm!15},
+      data/.style={block, fill=okabeBlue!10},
+      arr/.style={->, thick}
+    ]
+    \node[data] (corpus) at (0,0) {frozen\\ corpus};
+    \node[data] (fork) at (2.6,0) {forked\\ chain};
+    \node[block] (arm) at (5.2,0) {auditing\\ arm};
+    \node[gate] (proof) at (7.8,0) {proof gate\\ 4 classes};
+    \node[block] (grade) at (10.4,0) {grading\\ root-cause};
+    \node[block] (adj) at (13.0,0) {adjudication\\ queue};
+    \draw[arr] (corpus) -- (fork);
+    \draw[arr] (fork) -- (arm);
+    \draw[arr] (arm) -- (proof);
+    \draw[arr] (proof) -- node[above, font=\scriptsize] {proven} (grade);
+    \draw[arr] (grade) -- (adj);
+    \draw[arr, dashed] (proof.south) -- ++(0,-0.7) -| node[pos=0.25, below,
+      font=\scriptsize, text=gray] {unproven = noise} (arm.south);
+  \end{tikzpicture}
+  \caption{Harness pipeline. A finding that fails the proof gate never
+           reaches the grader as a vulnerability; it is dropped and counted.}
+  \label{fig:arch}
+\end{figure}
+
+% ---------------------------------------------------------------- F3 forest
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[x=1mm, y=1mm]
+    \draw[gray] (0,0) -- (100,0);
+    \foreach \p in {0,25,50,75,100} {
+      \draw[gray] (\p,0) -- (\p,-1.8);
+      \draw[gray!25] (\p,0) -- (\p,32);
+      \node[font=\scriptsize, anchor=north] at (\p,-2.0) {\p\%};
+    }
+    % Arm A (real N=120 macros)
+    \node[anchor=east, font=\footnotesize] at (-2,27) {Arm A (Slither)};
+    \draw[okabeVerm, very thick] (\ArmARecallLo,27) -- (\ArmARecallHi,27);
+    \draw[okabeVerm, thick] (\ArmARecallLo,25.5) -- (\ArmARecallLo,28.5);
+    \draw[okabeVerm, thick] (\ArmARecallHi,25.5) -- (\ArmARecallHi,28.5);
+    \fill[okabeVerm] (\ArmARecall,27) circle (1.5mm);
+    \node[anchor=west, font=\scriptsize] at (\ArmARecallHi+2,27)
+      {\ArmARecall\% [\ArmARecallCI\%]};
+
+    % Arm B (pending)
+    \node[anchor=east, font=\footnotesize] at (-2,20) {Arm B};
+    \node[anchor=west, font=\scriptsize, text=gray] at (2,20)
+      {TBC (full N=\ArmN{} run pending)};
+
+    % Arm C (pending)
+    \node[anchor=east, font=\footnotesize] at (-2,13) {Arm C};
+    \node[anchor=west, font=\scriptsize, text=gray] at (2,13)
+      {TBC (full N=\ArmN{} run pending)};
+
+    % Arm D (real N=120 macros)
+    \node[anchor=east, font=\footnotesize] at (-2,6) {Arm D (Fail-Closed)};
+    \draw[okabeBlue, very thick] (\ArmDRecallLo,6) -- (\ArmDRecallHi,6);
+    \draw[okabeBlue, thick] (\ArmDRecallLo,4.5) -- (\ArmDRecallLo,7.5);
+    \draw[okabeBlue, thick] (\ArmDRecallHi,4.5) -- (\ArmDRecallHi,7.5);
+    \fill[okabeBlue] (\ArmDRecall,6) circle (1.5mm);
+    \node[anchor=west, font=\scriptsize] at (\ArmDRecallHi+2,6)
+      {\ArmDRecall\% [\ArmDRecallCI\%]};
+  \end{tikzpicture}
+  \caption{Root-cause recall by arm with Wilson 95\% intervals on the N=\ArmN{}
+           Tier~2 set (RQ1). Arm~A and Arm~D are plotted directly from
+           \texttt{generated/macros.tex}; Arms~B and~C remain pending.}
+  \label{fig:forest}
+\end{figure}
+
+% ---------------------------------------------------------------- F4 pareto
+% Plain TikZ panel: y maps 0..100% precision onto 0..60mm (scale 0.6).
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[x=1mm, y=1mm]
+    \draw[gray] (0,0) -- (100,0) node[right, font=\scriptsize] {mean cost / unit (USD)};
+    \draw[gray] (0,0) -- (0,60) node[above, font=\scriptsize]
+      {Bayes prec.\@ at 5\% (\%)};
+    \foreach \x/\lbl in {25/\$0.25,50/\$0.50,75/\$0.75,100/\$1.00} {
+      \draw[gray!30] (\x,0) -- (\x,60);
+      \node[font=\scriptsize, anchor=north] at (\x,-1.5) {\lbl};
+    }
+    \foreach \y/\lbl in {15/25\%,30/50\%,45/75\%,60/100\%} {
+      \draw[gray!30] (0,\y) -- (100,\y);
+      \node[font=\scriptsize, anchor=east] at (-1.5,\y) {\lbl};
+    }
+    % Single completed agentic backend point: Arm D ($0.18, 23.4% -> x=18, y=14.04)
+    \fill[okabeBlue] (18,14.04) circle (1.6mm);
+    \node[anchor=west, font=\scriptsize, text=okabeBlue!80!black] at (21,14.04)
+      {Arm~D (\$\ArmDCostUSD, \ArmDBayesPrec\%)};
+    % Static baseline Arm A ($0.00, 1.8% -> x=0, y=1.08)
+    \fill[okabeVerm] (0,1.08) circle (1.4mm);
+    \node[anchor=west, font=\scriptsize, text=okabeVerm!80!black] at (3,3.5)
+      {Arm~A (\$\ArmACostUSD, \ArmABayesPrec\%)};
+    \node[font=\scriptsize, text=gray] at (58,42)
+      {Multi-backend Pareto frontier opens at $\geq$2 served backends};
+  \end{tikzpicture}
+  \caption{Cost-precision trade-off (RQ3, Stage~B frontier). Currently plotted
+           with Arm~A and the single served backend for Arm~D; the Pareto
+           frontier requires at least two served backends on the same units.}
+  \label{fig:pareto}
+\end{figure}
+
+% ---------------------------------------------------------------- F5 waterfall
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[x=1mm, y=1mm]
+    \draw[gray] (0,0) -- (105,0);
+    \node[anchor=north west, font=\scriptsize] at (0,-2)
+      {Arm~D on \ArmDNPos{} positives (all-\ArmN{} drop: \WaterfallArmDRaisedAll{} $\to$ \WaterfallArmDVerifiedAll{} verified, \WaterfallArmDNoiseDrop\% demoted)};
+    % Bar lengths scaled to 100mm = 209 alerts raised on positives
+    \fill[okabeBlue!25, draw=okabeBlue!70] (0,32) rectangle (100,38);
+    \node[anchor=west, font=\scriptsize] at (2,35)
+      {candidate alerts raised: \WaterfallArmDRaisedPos};
+
+    \fill[okabeGreen!25, draw=okabeGreen!70] (0,23) rectangle (26.3,29);
+    \node[anchor=west, font=\scriptsize] at (28,26)
+      {proof-verified (Crit/High): \WaterfallArmDVerifiedPos};
+
+    \fill[okabeOrange!25, draw=okabeOrange!70] (0,14) rectangle (13.9,20);
+    \node[anchor=west, font=\scriptsize] at (16,17)
+      {root-cause TP: \ArmDTP{} (\ArmDRecall\%)};
+
+    \fill[okabeVerm!25, draw=okabeVerm!70] (0,5) rectangle (2.4,11);
+    \node[anchor=west, font=\scriptsize] at (5,8)
+      {strict TP: \ArmDStrictTP{}/\StrictScorable{} (\ArmDStrictRecall\%)};
+  \end{tikzpicture}
+  \caption{Alert waterfall for Arm~D on the \ArmDNPos{} positive units (RQ1).
+           Across all \ArmN{} units, the fail-closed proof gate demotes
+           \WaterfallArmDDemotedAll{} of \WaterfallArmDRaisedAll{} candidate
+           alerts (\WaterfallArmDNoiseDrop\% reduction).}
+  \label{fig:waterfall}
+\end{figure}
+
+% ---------------------------------------------------------------- F6 taxonomy
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[x=1mm, y=1mm]
+    \draw[gray] (0,0) -- (100,0);
+    \node[anchor=north, font=\scriptsize] at (15,-2) {F1 (env)};
+    \node[anchor=north, font=\scriptsize] at (50,-2) {F2--F4 (architectural, combined)};
+    \node[anchor=north, font=\scriptsize] at (85,-2) {F5 (env)};
+    % Scale: 1mm height = 1 unit (max 27mm)
+    \fill[okabeOrange!45, draw=okabeOrange!80!black] (8,0) rectangle (22,3);
+    \node[anchor=south, font=\scriptsize] at (15,3.5) {\FailFOne};
+
+    \fill[okabeBlue!45, draw=okabeBlue!80!black] (35,0) rectangle (65,27);
+    \node[anchor=south, font=\scriptsize] at (50,27.5) {\FailArchCount{} (\FailArchShare)};
+
+    \fill[okabeOrange!45, draw=okabeOrange!80!black] (78,0) rectangle (92,1);
+    \node[anchor=south, font=\scriptsize] at (85,1.5) {\FailFFive};
+
+    \node[anchor=west, font=\scriptsize, text=okabeBlue!70!black] at (0,37)
+      {\rule{3mm}{2mm} architectural (F2--F4): \FailArchCount/\FailMissedTotal{} (\FailArchShare; F2/F3/F4 split pending trace coding)};
+    \node[anchor=west, font=\scriptsize, text=okabeOrange!70!black] at (0,42)
+      {\rule{3mm}{2mm} environmental (F1, F5): \FailEnvCount/\FailMissedTotal{} (\FailEnvShare)};
+  \end{tikzpicture}
+  \caption{Failure breakdown across Arm~D's \FailMissedTotal{} missed positive
+           units at N=\ArmN{} (RQ5). Environmental failures (F1 \texttt{runner\_error}
+           and F5 \texttt{timeout}) account for \FailEnvShare{}; the remaining
+           \FailArchShare{} completed \texttt{ok} without a root-cause proof.}
+  \label{fig:taxonomy}
+\end{figure}
