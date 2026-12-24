@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use PostCut-Audit or Invariant Auditor in your research, please cite it using the metadata below."
+title: "PostCut-Audit: A Provenance-Controlled, Execution-Grounded Benchmark for Smart Contract Auditing"
+type: software
+version: "1.0.0-preprint"
+date-released: "2026-12-24"
+license: MIT
+repository-code: "https://github.com/LaCatFly/invariant-auditor"
+url: "https://github.com/LaCatFly/invariant-auditor"
+authors:
+  - family-names: Han
+    given-names: Liang
+    email: syone00@gmail.com
+  - family-names: Ma
+    given-names: Martin
+    email: martin2.ma@57blocks.com
+keywords:
+  - smart-contract-security
+  - benchmark
+  - static-analysis
+  - foundry
+  - llm-agents
+  - ethereum
+  - defi
