@@ -4,6 +4,11 @@ title: "PostCut-Audit: A Provenance-Controlled, Execution-Grounded Benchmark for
 type: software
 version: "1.0.0-preprint"
 date-released: "2026-12-24"
+doi: "10.5281/zenodo.25600035"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25600034"
+    description: "Zenodo concept DOI (all versions)"
 license: MIT
 repository-code: "https://github.com/LaCatFly/invariant-auditor"
 url: "https://github.com/LaCatFly/invariant-auditor"

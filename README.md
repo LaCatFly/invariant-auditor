@@ -1,6 +1,7 @@
 # Invariant Auditor (`invariant-auditor`)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/github/1394765652.svg)](https://doi.org/10.5281/zenodo.25600034)
 [![Python: 3.8+](https://img.shields.io/badge/Python-3.8%2B-brightgreen.svg)](#prerequisites)
 [![Agent Skills Standard](https://img.shields.io/badge/Skills-OpenAgentFormat-purple.svg)](https://skills.sh)
 [![Supported Agents](https://img.shields.io/badge/Agents-Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor%20%7C%20Windsurf-orange.svg)](#-installation-guide)

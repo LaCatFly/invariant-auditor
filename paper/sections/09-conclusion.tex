@@ -44,9 +44,12 @@ conditions of the archive rather than rerun by the macro/export check:
   \item \textbf{Export macros and compile PDF:} regenerate the LaTeX macro definitions from the summary and corpus files with drift verification (\texttt{export\_macros.py --summary} \texttt{analysis/metrics.json} \texttt{--corpus benchmarks/corpus.json} \texttt{--out paper/generated/macros.tex} \texttt{--verify paper/generated/macros.tex}), then build the manuscript (\texttt{latexmk -pdf main.tex}).
 \end{enumerate}
 
-The corpus, harness, per-unit labels, and adjudication records will be archived
-as a tagged release with a permanent Zenodo DOI upon deposition. The frozen
-predictions,
+The corpus, harness, per-unit labels, and adjudication records are archived
+as tagged release \texttt{v1.0.0-preprint} on Zenodo with version DOI
+\href{https://doi.org/10.5281/zenodo.25600035}{\texttt{10.5281/zenodo.25600035}}
+(concept DOI for all versions:
+\href{https://doi.org/10.5281/zenodo.25600034}{\texttt{10.5281/zenodo.25600034}}).
+The frozen predictions,
 grade traces, and summaries in \texttt{benchmarks/} are included so every
 headline number can be re-aggregated and every macro re-exported without a
 new model sweep; only fresh arm execution requires the upstream clone and
