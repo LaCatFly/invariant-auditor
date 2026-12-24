@@ -1,0 +1,569 @@
+\section{Results}
+\label{sec:results}
+
+We evaluate Arm~A (Slither) and Arm~D (fail-closed agentic stack) across all
+\ArmN{} unseen Tier~2 units, stratify performance across exploit categories
+and negative-pool kinds, and report N=\PilotN{} pilot ablation and N=\PortN{}
+cross-model portability diagnostics in separate unpooled panels.
+
+\subsection{Evaluation scope}
+\label{sec:results-status}
+
+All figures in this section come directly from committed evaluation artifacts
+exported automatically into LaTeX macros (\texttt{scripts/export\_macros.py})
+to prevent manual transcription drift. The primary comparison (Table~\ref{tab:core}a) evaluates Arm~A (Slither) and
+Arm~D (\ArmDModel{}) on the full N=\ArmN{} Tier~2 set (\ArmDNPos{} positives
+and \ArmDNPos{} negatives). To preserve strict separation between full-scale and
+pilot evidence (Section~\ref{sec:pilot}), the four-arm component ablation
+(Arms~A--D at N=\PilotN{}, Table~\ref{tab:core}b) and the cross-model
+portability subset (N=\PortN{}, Table~\ref{tab:stageb}) are reported in
+separate panels and are never pooled with the N=\ArmN{} numbers.
+
+\subsection{Core comparison at N=120 (RQ1)}
+\label{sec:ablation}
+
+Table~\ref{tab:core}a summarizes Arm~A and Arm~D across all \ArmN{} Tier~2
+units. Root-cause recall with Wilson 95\% confidence intervals is plotted in
+Figure~\ref{fig:forest}, and the alert-to-grade attrition is shown in
+Figure~\ref{fig:waterfall}.
+
+\begin{table}[t]
+  \centering
+  \caption{Evaluation results across arms (RQ1 and PD1). Panel~(a) reports the
+           full N=\ArmN{} Tier~2 comparison (\ArmDNPos{} positives, \ArmDNPos{}
+           negatives; secondary strict recall over the \StrictScorable{}
+           scorable positives). Panel~(b) reports the N=\PilotN{} four-arm
+           pilot ablation separately without pooling into N=\ArmN{}.}
+  \label{tab:core}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \subcaptionbox{Full Tier~2 evaluation (N=\ArmN{}, Arm~A vs.\@ Arm~D)\label{tab:core-full}}{%
+    \begin{tabular}{@{}llccccc@{}}
+      \toprule
+      Arm & Served model & Root-cause [95\% CI] & Strict [95\% CI] & FPR [95\% CI] & Prec.\@ 5\% & Cost / Time \\
+      \midrule
+      A & \texttt{slither}\textsuperscript{b} & \ArmARecall\% [\ArmARecallCI] & \ArmAStrictRecall\% [\ArmAStrictCI] & \ArmAFPR\% [\ArmAFPRCI] & \ArmABayesPrec\% & \$\ArmACostUSD{} / \ArmALatencySec\,s \\
+      D & \texttt{deepseek/deepseek-v4-flash}\textsuperscript{a,c} & \textbf{\ArmDRecall\%} [\ArmDRecallCI] & \textbf{\ArmDStrictRecall\%} [\ArmDStrictCI] & \textbf{\ArmDFPR\%} [\ArmDFPRCI] & \textbf{\ArmDBayesPrec\%} & \$\ArmDCostUSD{} / \ArmDLatencySec\,s \\
+      \bottomrule
+    \end{tabular}}
+
+  \vspace{0.55em}
+  \subcaptionbox{Four-arm pilot component ablation (N=\PilotN{}, not pooled with N=\ArmN{})\label{tab:core-pilot}}{%
+    \begin{tabular}{@{}llcccc@{}}
+      \toprule
+      Arm & Configuration (served model) & Root-cause & FPR & Mean cost & Mean time \\
+      \midrule
+      A & Static baseline (\texttt{slither}) & \PilotArmARecall\% & \PilotArmAFPR\% & \$\PilotArmACost & \PilotArmATime\,s \\
+      B & Single-prompt (\texttt{deepseek-v4-flash}\textsuperscript{a}) & \PilotArmBRecall\% & \PilotArmBFPR\% & \$\PilotArmBCost & \PilotArmBTime\,s \\
+      C & Skill-decomposed (\texttt{deepseek-v4-flash}\textsuperscript{a}) & \textbf{\PilotArmCRecall\%} & \PilotArmCFPR\% & \$\PilotArmCCost & \PilotArmCTime\,s \\
+      D & Skill-decomposed + gate (\texttt{deepseek-v4-flash}\textsuperscript{a}) & \textbf{\PilotArmDRecall\%} & \PilotArmDFPR\% & \$\PilotArmDCost & \PilotArmDTime\,s \\
+      \bottomrule
+    \end{tabular}}
+
+  \vspace{4pt}
+  \begin{minipage}{0.96\textwidth}
+    \scriptsize
+    \textsuperscript{a}Launched under the \texttt{sonnet} alias and served by \texttt{deepseek/deepseek-v4-flash}.
+    \textsuperscript{b}Arm~A had \ArmANoScan{} unscanned units at N=\ArmN{}.
+    \textsuperscript{c}Arm~D had \ArmDNoScan{} unscanned units and \ArmDTimeoutCeil{} timeout-ceiling cost unit (measured-only envelope mean \$\ArmDCostMeasured).
+  \end{minipage}
+\end{table}
+
+On the full N=\ArmN{} set, Arm~D reaches \ArmDRecall\% root-cause recall
+[\ArmDRecallCI\%] (\ArmDTP/\ArmDNPos) at \ArmDFPR\% false-positive rate
+[\ArmDFPRCI\%] (\ArmDFP{} unadjudicated false positives on 60 negatives), which
+gives \ArmDBayesPrec\% posterior precision at a 5\% prior exploit rate. Arm~A
+(Slither) reaches \ArmARecall\% root-cause recall [\ArmARecallCI\%]
+(\ArmATP/\ArmANPos) at \ArmAFPR\% FPR [\ArmAFPRCI\%] (\ArmAFP{} false
+positives), which gives \ArmABayesPrec\% posterior precision. On the secondary
+strict-recall metric over the \StrictScorable{} scorable positives
+(\NeedsReviewShare\% carry an unassigned \texttt{needs\_review} mechanism
+label), recall rises from \ArmAStrictRecall\% (\ArmAStrictTP/\StrictScorable)
+for Arm~A to \ArmDStrictRecall\% (\ArmDStrictTP/\StrictScorable) for Arm~D.
+Arm~D's recall holds steady across all three reporting years (\ArmDYearA\% in
+2024, \ArmDYearB\% in 2025, and \ArmDYearC\% in 2026), compared with
+\ArmAYearA\%, \ArmAYearB\%, and \ArmAYearC\% for Arm~A.
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[x=1mm, y=1mm]
+    \draw[gray] (0,0) -- (100,0);
+    \foreach \p in {0,25,50,75,100} {
+      \draw[gray] (\p,0) -- (\p,-1.8);
+      \draw[gray!22] (\p,0) -- (\p,34);
+      \node[font=\scriptsize, anchor=north] at (\p,-2.0) {\p\%};
+    }
+    \node[font=\scriptsize, text=black!75] at (50,-8.5) {Root-cause recall (\%, Wilson 95\% CI)};
+
+    % Arm A overall (N=120)
+    \node[anchor=east, font=\footnotesize] at (-2,29) {Arm A — All positives ($n=60$)};
+    \draw[okabeVerm, very thick] (\ArmARecallLo,29) -- (\ArmARecallHi,29);
+    \draw[okabeVerm, thick] (\ArmARecallLo,27.5) -- (\ArmARecallLo,30.5);
+    \draw[okabeVerm, thick] (\ArmARecallHi,27.5) -- (\ArmARecallHi,30.5);
+    \fill[okabeVerm] (\ArmARecall,29) circle (1.4mm);
+    \node[anchor=west, font=\scriptsize] at (\ArmARecallHi+2,29) {\ArmARecall\% [\ArmARecallCI\%]};
+
+    % Arm D overall (N=120)
+    \node[anchor=east, font=\footnotesize] at (-2,21) {Arm D — All positives ($n=60$)};
+    \draw[okabeBlue, very thick] (\ArmDRecallLo,21) -- (\ArmDRecallHi,21);
+    \draw[okabeBlue, thick] (\ArmDRecallLo,19.5) -- (\ArmDRecallLo,22.5);
+    \draw[okabeBlue, thick] (\ArmDRecallHi,19.5) -- (\ArmDRecallHi,22.5);
+    \fill[okabeBlue] (\ArmDRecall,21) circle (1.4mm);
+    \node[anchor=west, font=\scriptsize] at (\ArmDRecallHi+2,21) {\textbf{\ArmDRecall\%} [\ArmDRecallCI\%]};
+
+    \draw[gray!45, dashed] (0,15.5) -- (100,15.5);
+
+    % Arm A POS-EXPLOIT (n=45)
+    \node[anchor=east, font=\footnotesize] at (-2,11) {Arm A — \texttt{POS-EXPLOIT} ($n=45$)};
+    \draw[okabeVerm, very thick] (\ArmAExploitLo,11) -- (\ArmAExploitHi,11);
+    \draw[okabeVerm, thick] (\ArmAExploitLo,9.5) -- (\ArmAExploitLo,12.5);
+    \draw[okabeVerm, thick] (\ArmAExploitHi,9.5) -- (\ArmAExploitHi,12.5);
+    \fill[okabeVerm] (\ArmAExploitRecall,11) circle (1.4mm);
+    \node[anchor=west, font=\scriptsize] at (\ArmAExploitHi+2,11) {\ArmAExploitRecall\% [\ArmAExploitCI\%]};
+
+    % Arm D POS-EXPLOIT (n=45)
+    \node[anchor=east, font=\footnotesize] at (-2,3.5) {Arm D — \texttt{POS-EXPLOIT} ($n=45$)};
+    \draw[okabeBlue, very thick] (\ArmDExploitLo,3.5) -- (\ArmDExploitHi,3.5);
+    \draw[okabeBlue, thick] (\ArmDExploitLo,2.0) -- (\ArmDExploitLo,5.0);
+    \draw[okabeBlue, thick] (\ArmDExploitHi,2.0) -- (\ArmDExploitHi,5.0);
+    \fill[okabeBlue] (\ArmDExploitRecall,3.5) circle (1.4mm);
+    \node[anchor=west, font=\scriptsize] at (\ArmDExploitHi+2,3.5) {\textbf{\ArmDExploitRecall\%} [\ArmDExploitCI\%]};
+  \end{tikzpicture}
+  \caption{Root-cause recall with Wilson 95\% confidence intervals on the
+           N=\ArmN{} Tier~2 evaluation (RQ1). Top: all \ArmDNPos{} positive
+           units. Bottom: the \TierTwoPosExploitN{} on-chain exploit units
+           (\texttt{POS-EXPLOIT}), where Arm~A and Arm~D intervals separate
+           cleanly.}
+  \label{fig:forest}
+\end{figure}
+
+Figure~\ref{fig:waterfall} separates finding-level alert attrition from
+unit-level grading. Across all \ArmN{} units (Panel~a), Arm~A raises
+\WaterfallArmARaisedAll{} Critical/High alerts with no executable verification,
+while Arm~D raises \WaterfallArmDRaisedAll{} candidate alerts and its
+fail-closed proof gate demotes \WaterfallArmDDemotedAll{} unconfirmed findings
+(\WaterfallArmDNoiseDrop\% reduction), passing only \WaterfallArmDVerifiedAll{}
+proof-verified findings (\WaterfallArmDVerifiedPos{} on positives and
+\WaterfallArmDVerifiedNeg{} across 7 negative units: 5 unadjudicated false
+positives and the 2 adjudicated mitigation-twin defects). At the unit level
+across the \ArmDNPos{} positives (Panel~b),
+Arm~D narrows the gap between contract-only localization (\ArmDContractTP{}
+units, \ArmDContractPct\%) and root-cause identification (\ArmDTP{} units,
+\ArmDRecall\%), whereas Arm~A drops sharply from \ArmAContractTP{}
+(\ArmAContractPct\%) to \ArmATP{} (\ArmARecall\%).
+
+\begin{figure}[t]
+  \centering
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \begin{tikzpicture}[x=0.078mm, y=1mm]
+      % Panel (a): Finding-level alerts across all 120 units (0..600)
+      \draw[gray] (0,0) -- (600,0);
+      \foreach \v in {0,200,400,600} {
+        \draw[gray] (\v,0) -- (\v,-1.8);
+        \draw[gray!22] (\v,0) -- (\v,33);
+        \node[font=\scriptsize, anchor=north] at (\v,-2.0) {\v};
+      }
+      \node[font=\scriptsize, text=black!75] at (300,-8.5) {Total findings across N=\ArmN{} units};
+
+      % Arm A raised (588)
+      \node[anchor=east, font=\scriptsize] at (-12,28) {Arm A raised};
+      \fill[okabeVerm!30, draw=okabeVerm!80!black] (0,25.5) rectangle (588,30.5);
+      \node[anchor=west, font=\scriptsize] at (598,28) {588};
+
+      % Arm A verified (0)
+      \node[anchor=east, font=\scriptsize] at (-12,20.5) {Arm A verified};
+      \fill[okabeVerm!70] (0,18) rectangle (4,23);
+      \node[anchor=west, font=\scriptsize, text=gray] at (14,20.5) {0 (no gate)};
+
+      % Arm D raised (401)
+      \node[anchor=east, font=\scriptsize] at (-12,11.5) {Arm D raised};
+      \fill[okabeBlue!24, draw=okabeBlue!80!black] (0,9) rectangle (401,14);
+      \node[anchor=west, font=\scriptsize] at (411,11.5) {401};
+
+      % Arm D verified (65)
+      \node[anchor=east, font=\scriptsize] at (-12,4) {Arm D verified};
+      \fill[okabeGreen!35, draw=okabeGreen!80!black] (0,1.5) rectangle (65,6.5);
+      \node[anchor=west, font=\scriptsize] at (75,4) {\textbf{65} ($-83.8\%$)};
+    \end{tikzpicture}
+    \subcaption{Finding-level proof-gate attrition (all 120 units)}
+    \label{fig:waterfall-findings}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \begin{tikzpicture}[x=0.78mm, y=1mm]
+      % Panel (b): Unit-level grading on 60 positives (0..60)
+      \draw[gray] (0,0) -- (60,0);
+      \foreach \v in {0,15,30,45,60} {
+        \draw[gray] (\v,0) -- (\v,-1.8);
+        \draw[gray!22] (\v,0) -- (\v,33);
+        \node[font=\scriptsize, anchor=north] at (\v,-2.0) {\v};
+      }
+      \node[font=\scriptsize, text=black!75] at (30,-8.5) {Matched positive units (out of 60; strict out of 19)};
+
+      % Contract-only (Arm A 31, Arm D 36)
+      \node[anchor=east, font=\scriptsize] at (-1.5,27.5) {Contract-only};
+      \fill[okabeVerm!30, draw=okabeVerm!80!black] (0,28) rectangle (31,31.5);
+      \node[anchor=west, font=\scriptsize] at (32,29.75) {31 (51.7\%)};
+      \fill[okabeBlue!35, draw=okabeBlue!80!black] (0,24) rectangle (36,27.5);
+      \node[anchor=west, font=\scriptsize] at (37,25.75) {\textbf{36} (60.0\%)};
+
+      % Root-cause TP (Arm A 14, Arm D 29)
+      \node[anchor=east, font=\scriptsize] at (-1.5,16.5) {Root-cause TP};
+      \fill[okabeVerm!30, draw=okabeVerm!80!black] (0,17) rectangle (14,20.5);
+      \node[anchor=west, font=\scriptsize] at (15,18.75) {14 (23.3\%)};
+      \fill[okabeBlue!35, draw=okabeBlue!80!black] (0,13) rectangle (29,16.5);
+      \node[anchor=west, font=\scriptsize] at (30,14.75) {\textbf{29} (48.3\%)};
+
+      % Strict TP (Arm A 1/19, Arm D 5/19)
+      \node[anchor=east, font=\scriptsize] at (-1.5,5.5) {Strict TP (/19)};
+      \fill[okabeVerm!30, draw=okabeVerm!80!black] (0,6) rectangle (1,9.5);
+      \node[anchor=west, font=\scriptsize] at (2.2,7.75) {1 (5.3\%)};
+      \fill[okabeBlue!35, draw=okabeBlue!80!black] (0,2) rectangle (5,5.5);
+      \node[anchor=west, font=\scriptsize] at (6.2,3.75) {\textbf{5} (26.3\%)};
+    \end{tikzpicture}
+    \subcaption{Unit-level hits on 60 positives (vermilion: A; blue: D)}
+    \label{fig:waterfall-units}
+  \end{minipage}
+  \caption{Alert attrition and grading progression at N=\ArmN{} (RQ1).
+           Panel~(a) measures total findings raised vs.\@ proof-verified across
+           all \ArmN{} units; Panel~(b) compares unit-level localization and
+           graded hits on the \ArmDNPos{} positives.}
+  \label{fig:waterfall}
+\end{figure}
+
+Paired significance is reported in Table~\ref{tab:mcnemar}. Because a pooled
+McNemar test on overall correctness depends on the 50/50 prevalence chosen by
+design, we test positives and negatives separately: on the \McnPosShared{}
+positives, Arm~D is uniquely correct on \McnPosDOnly{} units versus
+\McnPosAOnly{} for Arm~A ($p=\McnPosP{}$); on the \McnNegShared{} negatives,
+Arm~D uniquely avoids false alarms on \McnNegDOnly{} units versus
+\McnNegAOnly{} for Arm~A ($p=\McnNegP{}$).
+
+\takeaway{Takeaway (RQ1)}{%
+At N=\ArmN{}, Arm~D more than doubles Slither's root-cause recall
+(\ArmDRecall\% vs.\@ \ArmARecall\%, paired $p=\McnPosP{}$) while cutting
+false-positive rate eightfold (\ArmDFPR\% vs.\@ \ArmAFPR\%, paired
+$p=\McnNegP{}$), raising deployer posterior precision at a 5\% prior from
+\ArmABayesPrec\% to \ArmDBayesPrec\% by demoting \WaterfallArmDNoiseDrop\% of
+candidate alerts at the proof gate.}
+
+\begin{table}[t]
+  \centering
+  \caption{Paired McNemar tests against Arm~D (RQ1). Positives (recall) and
+           negatives (true-negative accuracy) are tested separately so
+           significance does not depend on the 50/50 Tier~2 prevalence; the
+           pooled N=\ArmN{} test and N=\PilotN{} pilot tests appear below.}
+  \label{tab:mcnemar}
+  \small
+  \begin{tabular}{@{}llrrrc@{}}
+    \toprule
+    Scale / Split & Comparison & Shared units & D-only correct & Other-only correct & Exact two-sided $p$ \\
+    \midrule
+    Tier~2 positives (recall) & A vs.\@ D & \McnPosShared & \textbf{\McnPosDOnly} & \McnPosAOnly & \McnPosP \\
+    Tier~2 negatives (FPR)    & A vs.\@ D & \McnNegShared & \textbf{\McnNegDOnly} & \McnNegAOnly & \McnNegP \\
+    Tier~2 pooled (50/50)     & A vs.\@ D & \McnemarAvsDShared & \textbf{\McnemarAvsDOnly} & \McnemarAvsDOther & \McnemarAvsDP \\
+    \midrule
+    Pilot (N=\PilotN) & A vs.\@ D & \PilotN & \PilotMcnAvsDOnly & \PilotMcnAvsDOther & \PilotMcnAvsDP \\
+    Pilot (N=\PilotN) & B vs.\@ D & \PilotN & \PilotMcnBvsDOnly & \PilotMcnBvsDOther & \PilotMcnBvsDP \\
+    Pilot (N=\PilotN) & C vs.\@ D & \PilotN & \PilotMcnCvsDOnly & \PilotMcnCvsDOther & \PilotMcnCvsDP \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Stratified analysis: exploits versus audits and negative-pool behavior}
+\label{sec:stratified}
+
+Aggregate recall and false-positive rate conceal two structural boundaries in
+the N=\ArmN{} results (Figure~\ref{fig:dumbbell}, Table~\ref{tab:stratified}).
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[x=0.95mm, y=1mm]
+    \draw[gray] (0,0) -- (100,0);
+    \foreach \p in {0,25,50,75,100} {
+      \draw[gray] (\p,0) -- (\p,-1.8);
+      \draw[gray!22] (\p,0) -- (\p,46);
+      \node[font=\scriptsize, anchor=north] at (\p,-2.0) {\p\%};
+    }
+    \node[font=\scriptsize, text=black!75] at (50,-8.5) {Rate (\%) — higher better (top); lower better (bottom)};
+
+    % Positives (higher is better)
+    \node[anchor=east, font=\scriptsize] at (-2,41) {\texttt{POS-EXPLOIT} (recall, $n=45$)};
+    \draw[-{Stealth[length=2mm]}, thick, okabeBlue!85] (31.1,41) -- (62.8,41);
+    \fill[okabeVerm] (31.1,41) circle (1.4mm);
+    \fill[okabeBlue] (64.4,41) circle (1.5mm);
+    \node[anchor=west, font=\scriptsize] at (66.5,41) {31.1\% $\to$ \textbf{64.4\%}};
+
+    \node[anchor=east, font=\scriptsize] at (-2,33) {\texttt{POS-AUDIT} (recall, $n=15$)};
+    \fill[okabeVerm] (0,33) circle (1.4mm);
+    \fill[okabeBlue] (0,33) circle (0.9mm);
+    \node[anchor=west, font=\scriptsize, text=black!75] at (3,33) {\textbf{0.0\%} (both arms; contract-only: 53.3\% vs.\@ 33.3\%)};
+
+    \draw[gray!50, dashed] (-42,27) -- (100,27);
+
+    % Negatives (lower is better)
+    \node[anchor=east, font=\scriptsize] at (-2,21) {\texttt{NEG-HARDENED} (FPR, $n=10$)};
+    \draw[-{Stealth[length=2mm]}, thick, okabeGreen!80!black] (70.0,21) -- (1.8,21);
+    \fill[okabeVerm] (70.0,21) circle (1.4mm);
+    \fill[okabeBlue] (0.0,21) circle (1.5mm);
+    \node[anchor=west, font=\scriptsize] at (72.2,21) {70.0\% $\to$ \textbf{0.0\%}};
+
+    \node[anchor=east, font=\scriptsize] at (-2,13) {\texttt{NEG-MATCHED} (FPR, $n=40$)};
+    \draw[-{Stealth[length=2mm]}, thick, okabeGreen!80!black] (77.5,13) -- (11.8,13);
+    \fill[okabeVerm] (77.5,13) circle (1.4mm);
+    \fill[okabeBlue] (10.0,13) circle (1.5mm);
+    \node[anchor=west, font=\scriptsize] at (79.7,13) {77.5\% $\to$ \textbf{10.0\%}};
+
+    \node[anchor=east, font=\scriptsize] at (-2,5) {\texttt{NEG-TWIN} (FPR, $n=10$)};
+    \draw[-{Stealth[length=2mm]}, thick, okabeGreen!80!black] (20.0,5) -- (11.8,5);
+    \fill[okabeVerm] (20.0,5) circle (1.4mm);
+    \fill[okabeBlue] (10.0,5) circle (1.5mm);
+    \node[anchor=west, font=\scriptsize] at (22.5,5) {20.0\% $\to$ \textbf{10.0\%} (+2 real new bugs)};
+
+    % Legend
+    \node[anchor=east, font=\scriptsize] at (100,49)
+      {{\color{okabeVerm}$\bullet$} Arm~A (Slither) \quad {\color{okabeBlue}$\bullet$} Arm~D (Fail-Closed)};
+  \end{tikzpicture}
+  \caption{Stratified N=\ArmN{} shift from Arm~A (vermilion) to Arm~D (blue)
+           across positive categories and negative-pool kinds. Arrows show
+           recall gains on \texttt{POS-EXPLOIT} and FPR reductions across all
+           three negative classes, alongside the 0\% \texttt{POS-AUDIT} wall.}
+  \label{fig:dumbbell}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \begin{threeparttable}
+  \caption{Stratified N=\ArmN{} performance for Arm~A (Slither) and Arm~D
+           (\texttt{deepseek/deepseek-v4-flash}) across positive categories
+           and negative-pool kinds, with Wilson 95\% confidence intervals on
+           every stratum.}
+  \label{tab:stratified}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    & & \multicolumn{2}{c}{Arm A (Slither)} & \multicolumn{2}{c}{Arm D (Fail-Closed)} \\
+    \cmidrule(lr){3-4} \cmidrule(lr){5-6}
+    Stratum & $n$ & Root-cause / FPR [95\% CI] & Contract-only & Root-cause / FPR [95\% CI] & Contract-only \\
+    \midrule
+    \multicolumn{6}{@{}l}{\emph{Positives (recall)}} \\
+    \hspace{0.8em}\texttt{POS-EXPLOIT} (on-chain hacks)  & \TierTwoPosExploitN & \ArmAExploitRecall\% [\ArmAExploitCI] & \ArmAExploitContractPct\% & \textbf{\ArmDExploitRecall\%} [\ArmDExploitCI] & \textbf{\ArmDExploitContractPct\%} \\
+    \hspace{0.8em}\texttt{POS-AUDIT} (contest repos)     & \TierTwoPosAuditN   & \ArmAAuditRecall\% [\ArmDAuditCI]       & \ArmAAuditContractPct\%   & \ArmDAuditRecall\% [\ArmDAuditCI]                & \ArmDAuditContractPct\% \\
+    \midrule
+    \multicolumn{6}{@{}l}{\emph{Negatives (false-positive rate)}} \\
+    \hspace{0.8em}\texttt{NEG-HARDENED} (production)     & \TierTwoNegHardenedN & \ArmANegHardenedFPR\% [\ArmANegHardenedCI] & --- & \textbf{\ArmDNegHardenedFPR\%} [\ArmDNegHardenedCI] & --- \\
+    \hspace{0.8em}\texttt{NEG-MATCHED} (chain-matched)   & \TierTwoNegMatchedN  & \ArmANegMatchedFPR\% [\ArmANegMatchedCI]    & --- & \textbf{\ArmDNegMatchedFPR\%} [\ArmDNegMatchedCI]    & --- \\
+    \hspace{0.8em}\texttt{NEG-TWIN} (mitigation twins)   & \TierTwoNegTwinN     & \ArmANegTwinFPR\% [\ArmANegTwinCI]             & --- & \textbf{\ArmDNegTwinFPR\%} [\ArmDNegTwinCI]\tnote{\dag} & --- \\
+    \bottomrule
+  \end{tabular}
+  \begin{tablenotes}[flushleft]
+    \scriptsize
+    \item[\dag] 1/10 across all twins; excluding the \PlausibleNewBug{} adjudicated mitigation twins with verified defects gives 1/8 (\ArmDNegTwinCleanFPR\%, 95\% CI [\ArmDNegTwinCleanCI\%]).
+  \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+First, on-chain exploits and multi-contract audit contests separate sharply. On
+the \TierTwoPosExploitN{} real-world exploits (\texttt{POS-EXPLOIT}), Arm~D
+achieves \ArmDExploitRecall\% root-cause recall [\ArmDExploitCI\%]
+(\ArmDExploitTP/\TierTwoPosExploitN), more than double Slither's
+\ArmAExploitRecall\% [\ArmAExploitCI\%] (\ArmAExploitTP/\TierTwoPosExploitN),
+with only a 4.5-point gap between contract-only localization
+(\ArmDExploitContractPct\%) and root-cause pinpointing (\ArmDExploitRecall\%).
+On the \TierTwoPosAuditN{} multi-contract contest repositories
+(\texttt{POS-AUDIT}), however, both Arm~A and Arm~D score \ArmDAuditRecall\%
+root-cause recall (0/15, 95\% CI [\ArmDAuditCI\%]) even though Arm~D completes
+14 of 15 scans without harness error (status \texttt{ok}) and localizes the
+right contract on \ArmDAuditContractPct\%
+(\ArmDAuditContractTP/\TierTwoPosAuditN). Because contest repositories lack a
+pinned on-chain fork state, a fork-based proof gate cannot validate exploits
+without a local deployment harness—explaining nearly half of all Arm~D misses
+(\TierTwoPosAuditN/\FailMissedTotal) and marking a clear boundary on
+pre-deployment applicability.
+
+Second, the fail-closed proof gate sharply reduces false alarms on hardened
+production code. On \texttt{NEG-HARDENED} (production protocols such as
+Aave~v3), Arm~D produces zero false alarms (0/10, 95\% CI
+[\ArmDNegHardenedCI\%]) compared with Slither's \ArmANegHardenedFPR\%
+(7/10, 95\% CI [\ArmANegHardenedCI\%]). On \texttt{NEG-MATCHED}, Arm~D cuts
+FPR from \ArmANegMatchedFPR\% [\ArmANegMatchedCI\%] to \ArmDNegMatchedFPR\%
+[\ArmDNegMatchedCI\%] (\ArmDNegMatchedFP/\TierTwoNegMatchedN). On
+\texttt{NEG-TWIN}, Arm~D triggers 1 unadjudicated FP out of 10 twins
+(\ArmDNegTwinFPR\%, or 1/8 = \ArmDNegTwinCleanFPR\% [\ArmDNegTwinCleanCI\%]
+over the 8 clean twins excluding the 2 adjudicated mitigation-introduced
+defects). Across the entire \ArmN{}-unit sweep, Arm~D's total estimated API
+spend is \$\ArmDTotalCostUSD{} (median \$\ArmDMedianCostUSD{}, p90
+\$\ArmDPNinetyCostUSD{}, max \$\ArmDMaxCostUSD{} per unit) at a median wall
+time of \ArmDMedianSec\,s (p90 \ArmDPNinetySec\,s), compared with Slither's
+median \ArmAMedianSec\,s (p90 \ArmAPNinetySec\,s) at \$\ArmACostUSD{}.
+
+\takeaway{Takeaway (Stratification)}{%
+Fail-closed fork testing performs strongly on deployed on-chain hacks
+(\ArmDExploitRecall\% recall on \texttt{POS-EXPLOIT}) and produced 0/10 false
+alarms on hardened production protocols (\texttt{NEG-HARDENED}, 95\% CI
+[\ArmDNegHardenedCI\%]), but reaches \ArmDAuditRecall\% on unpinned
+multi-contract contest repos (\texttt{POS-AUDIT}) where no forkable on-chain
+state exists.}
+
+\subsection{Component ablation on the N=10 pilot (PD1)}
+\label{sec:components}
+
+Table~\ref{tab:core}b shows the four-arm progression on the N=\PilotN{} pilot
+subset. Moving from a single-prompt agent (Arm~B: \PilotArmBRecall\% recall,
+\$\PilotArmBCost) to skill decomposition (Arm~C: \PilotArmCRecall\% recall,
+\$\PilotArmCCost) raises root-cause recall by 40 percentage points at lower
+cost, while adding the fail-closed proof gate (Arm~D: \PilotArmDRecall\%
+recall, \PilotArmDFPR\% FPR, \$\PilotArmDCost, \PilotArmDTime\,s) preserves
+that recall at roughly double the per-unit spend. Because N=\PilotN{} has wide
+confidence intervals ($p=\PilotMcnBvsDP$ for B vs.\@ D; $p=\PilotMcnCvsDP$ for
+C vs.\@ D), full N=\ArmN{} runs for Arms~B and~C are required to establish
+tight component deltas.
+
+\subsection{Deployer precision curve, cost, and portability (RQ3, PD2)}
+\label{sec:pareto}
+
+Figure~\ref{fig:pareto} quantifies the practical triage trade-off at N=\ArmN{}.
+Panel~(a) plots Bayes posterior precision (Equation~\ref{eq:bayes}) across
+realistic deployer exploit priors $\pi \in [0.5\%, 25\%]$: Arm~D maintains
+more than a $10\times$ precision advantage over Slither across the entire
+prior range (23.4\% vs.\@ 1.8\% at $\pi=5\%$; 39.2\% vs.\@ 3.7\% at
+$\pi=10\%$; 65.9\% vs.\@ 10.4\% at $\pi=25\%$). Panel~(b) shows the empirical
+CDF of Arm~D's per-unit cost across all 120 runs: 90\% of units complete for
+at most \$\ArmDPNinetyCostUSD{} (median \$\ArmDMedianCostUSD{}), with only a
+5\% heavy tail reaching \$\ArmDMaxCostUSD{}.
+
+Table~\ref{tab:stageb} reports the N=\PortN{} cross-model portability check.
+On that subset, Arm~B served by \PortArmBModel{} achieves \PortArmBRecall\%
+root-cause recall at \PortArmBFPR\% FPR (\$\PortArmBCost{} mean cost,
+\PortArmBTime\,s), versus \PortArmARecall\% recall and \PortArmAFPR\% FPR for
+Slither. However, \PortArmBUnscanned{} of the \PortN{} units on
+\PortArmBModel{} produced no scan (timeouts or clone failures), leaving only
+\PortCrossBScanned{} scanned units. Paired against \ArmDModel{}
+(\PortCrossAScanned{} scanned units on Arm~B), the mutual coverage intersection
+collapses to \PortCrossShared{} shared unit (Table~\ref{tab:stageb}b)—a direct
+empirical demonstration of RQ3's coverage-gap hazard.
+
+\paragraph{Worked triage example.}
+To make Equation~\ref{eq:bayes} concrete, consider auditing 100 contracts
+at a 5\% exploit prior (5 vulnerable, 95 clean), evaluated at the
+root-cause operating points of Table~\ref{tab:core}. Arm~D is expected to
+surface about 2.4 true positives and 7.9 false positives---roughly 10
+unit-level alerts for a human triager to read, at 23.4\% posterior
+precision and about \$17.7 in API spend (mean \$0.18 per unit). Slither
+(Arm~A) surfaces about 1.2 true positives and 63.3 false positives---roughly
+65 alerts at 1.8\% precision, with \$0 API spend but 80\,s/unit of local
+compute. The fail-closed gate thus cuts triage load roughly six-fold while
+doubling expected true positives, at the cost of API spend and a slower
+per-unit turnaround.
+
+\begin{figure}[t]
+  \centering
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        width=\linewidth, height=4.5cm,
+        xlabel={\scriptsize Deployer prior exploit rate $\pi$ (\%)},
+        ylabel={\scriptsize Posterior precision (\%)},
+        xmin=0, xmax=26, ymin=0, ymax=72,
+        xtick={0,5,10,15,20,25},
+        ytick={0,20,40,60},
+        grid=major, grid style={gray!22},
+        tick label style={font=\scriptsize},
+        legend pos=north west,
+        legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.85}
+      ]
+        \addplot[okabeBlue, very thick, mark=*, mark size=1.4pt] coordinates {
+          (0.5,2.8) (1.0,5.5) (2.0,10.6) (5.0,23.4) (10.0,39.2) (15.0,50.6) (20.0,59.2) (25.0,65.9)
+        };
+        \addlegendentry{Arm~D (N=120)}
+        \addplot[okabeVerm, very thick, dashed, mark=square*, mark size=1.3pt] coordinates {
+          (0.5,0.2) (1.0,0.4) (2.0,0.7) (5.0,1.8) (10.0,3.7) (15.0,5.8) (20.0,8.0) (25.0,10.4)
+        };
+        \addlegendentry{Arm~A (N=120)}
+        \draw[gray!60, dotted, thick] (axis cs:5,0) -- (axis cs:5,23.4);
+      \end{axis}
+    \end{tikzpicture}
+    \subcaption{Bayes posterior precision vs.\@ prior $\pi$}
+    \label{fig:pareto-bayes}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        width=\linewidth, height=4.5cm,
+        xlabel={\scriptsize Arm~D per-unit cost (USD)},
+        ylabel={\scriptsize Cumulative share of units (\%)},
+        xmin=0, xmax=1.35, ymin=0, ymax=105,
+        xtick={0,0.25,0.50,0.75,1.00,1.25},
+        ytick={0,25,50,75,100},
+        grid=major, grid style={gray!22},
+        tick label style={font=\scriptsize}
+      ]
+        \addplot[okabeGreen!85!black, very thick, mark=*, mark size=1.3pt] coordinates {
+          (0.014,0) (0.053,10) (0.086,25) (0.140,50) (0.191,75) (0.255,90) (0.670,95) (1.309,100)
+        };
+        \draw[gray!60, dotted, thick] (axis cs:0.255,0) -- (axis cs:0.255,90) -- (axis cs:0,90);
+        \node[anchor=west, font=\scriptsize, text=black!75] at (axis cs:0.30,86) {p90 = \$0.26};
+        \node[anchor=west, font=\scriptsize, text=black!75] at (axis cs:0.22,50) {median = \$0.14};
+      \end{axis}
+    \end{tikzpicture}
+    \subcaption{Arm~D empirical cost CDF (N=120, total \$21.28)}
+    \label{fig:pareto-cdf}
+  \end{minipage}
+  \caption{Deployer triage precision and per-unit cost economics at N=\ArmN{}
+           (RQ3). Left: posterior precision (Equation~\ref{eq:bayes}) across
+           exploit priors $\pi \in [0.5\%, 25\%]$. Right: empirical cost CDF
+           for Arm~D across all 120 Tier~2 units.}
+  \label{fig:pareto}
+\end{figure}
+
+\takeaway{Takeaway (PD1 \& RQ3)}{%
+On the N=\PilotN{} pilot, skill decomposition drives the recall jump (0\% $\to$
+40\%) while the proof gate holds FPR at 0\%. At N=\ArmN{}, Arm~D sustains a
+$>10\times$ posterior-precision advantage over Slither across all realistic
+priors at a median cost of \$\ArmDMedianCostUSD{} per unit (p90
+\$\ArmDPNinetyCostUSD{}). Cross-model checks on N=\PortN{} show that high
+scan-failure rates (\PortArmBUnscanned/\PortN{} unscanned on
+\PortArmBModel{}) collapse paired intersections to \PortCrossShared{} unit.}
+
+\begin{table}[t]
+  \centering
+  \caption{Cross-model portability on the N=\PortN{} subset (PD2 and RQ3).
+           Left: Arm~A vs.\@ Arm~B (\PortArmBModel{}; \PortArmBUnscanned{}
+           unscanned units). Right: Arm~B coverage intersection between two
+           served backends, showing why shared scanned count must be checked
+           before interpreting $p$-values.}
+  \label{tab:stageb}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{minipage}[t]{0.55\textwidth}
+    \centering
+    \subcaptionbox{N=\PortN{} portability subset\label{tab:pareto}}{%
+      \begin{tabular}{@{}llcccc@{}}
+        \toprule
+        Arm & Served model & Recall & FPR & Prec.\@ 5\% & Cost \\
+        \midrule
+        A & \texttt{slither} & \PortArmARecall\% & \PortArmAFPR\% & \PortArmABayesPrec\% & \$0.00 \\
+        B & \PortArmBModel & \PortArmBRecall\% & \PortArmBFPR\% & \PortArmBBayesPrec\% & \$\PortArmBCost \\
+        \bottomrule
+      \end{tabular}}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[t]{0.42\textwidth}
+    \centering
+    \subcaptionbox{Cross-model Arm~B intersection\label{tab:portability}}{%
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Backend pair & Scanned & Shared & $p$ \\
+        \midrule
+        \texttt{deepseek-v4-flash} & \PortCrossAScanned & \multirow{2}{*}{\PortCrossShared} & \multirow{2}{*}{1.0} \\
+        \texttt{glm-5.3-flash} & \PortCrossBScanned & & \\
+        \bottomrule
+      \end{tabular}}
+  \end{minipage}
+\end{table}

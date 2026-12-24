@@ -1,0 +1,224 @@
+\section{Failure Taxonomy and Negative Adjudication}
+\label{sec:taxonomy}
+
+Arm~D missed \FailMissedTotal{} of the \ArmDNPos{} Tier~2 positives.
+Inspecting the execution traces separates those misses into two operational
+causes: \FailEnvCount{} runs (\FailEnvShare{}) aborted in the harness before
+finishing, while \FailArchCount{} runs (\FailArchShare{}) completed normally
+without producing a verified root-cause proof. Fixing the first requires
+harness hardening; fixing the second requires changes to the auditor itself.
+
+\subsection{Observable failure breakdown (RQ2)}
+\label{sec:buckets}
+
+Every missed positive is classified directly from its run status and grader
+trace into five mutually exclusive outcomes grouped into two environmental
+codes (\textbf{E1--E2}) and three architectural codes (\textbf{A1--A3})
+(Figure~\ref{fig:taxonomy}, Table~\ref{tab:taxonomy}):
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{E1 — Harness / runner error (\FailFOne{} units,
+        environmental):} The harness aborted before the auditor could finish
+        (\texttt{runner\_error}) due to fork-pinning, clone, or runtime
+        failures.
+  \item \textbf{E2 — Budget / timeout (\FailFFive{} unit, environmental):}
+        The auditor hit the 1,800\,s wall-clock ceiling before emitting a
+        passing proof.
+  \item \textbf{A1 — Partial localization (\FailArchPartialLoc{} units,
+        architectural):} The auditor completed normally, localized the
+        labelled root contract, and proved a Critical/High finding on a
+        sibling function instead of the labelled root function (7
+        \texttt{POS-EXPLOIT}, 5 \texttt{POS-AUDIT}).
+  \item \textbf{A2 — Proof-gate attrition (\FailArchGateAttrition{} units,
+        architectural):} The auditor raised 1--8 candidate alerts (reflecting
+        multi-transaction synthesis, oracle/math errors, or unpinned contest
+        repos lacking fork state), yet zero passed the Foundry proof gate (3
+        \texttt{POS-EXPLOIT}, 9 \texttt{POS-AUDIT}).
+  \item \textbf{A3 — Off-target verified finding (\FailArchOffTarget{} units,
+        architectural):} The auditor proved a Critical/High finding on a
+        different contract—including two units (\texttt{2024-04-grokd\_exp}
+        and \texttt{2024-04-hoppyfrogerc\_exp}) that matched the exact root
+        function name on a wrapper contract (3 \texttt{POS-EXPLOIT}, 0
+        \texttt{POS-AUDIT}).
+\end{itemize}
+
+Two qualifications matter for interpreting these buckets. First, A1 is not
+equivalent to A2: an A1 unit localized the labelled root contract and proved
+a real Critical/High defect on a sibling function, so it still routes an
+auditor to the correct contract with a verified lead, whereas an A2 unit
+produced zero verified proofs and is a true synthesis miss. Root-cause
+grading therefore treats A1 as a miss by construction, and reported recall
+is a conservative lower bound on actionable utility---strict root-cause
+hits understate how often the agent surfaces a verified defect on the right
+contract. Reconciliation from the per-unit \texttt{judgments.json} trace
+(frozen Arm D run \texttt{tier2\_armD\_20261201\_021822}): the
+\ArmDContractTP{} contract-level count overlaps the \ArmDTP{} root-cause
+count---24 positives satisfy both, 5 satisfy root-cause only, and
+\FailArchPartialLoc{} satisfy contract-level only (7 \texttt{POS-EXPLOIT},
+5 \texttt{POS-AUDIT}), exactly the A1 units above. The naive subtraction
+$\ArmDContractTP{}-\ArmDTP{}=7$ is therefore not a partial-only count; A1 is
+a verified sibling-function lead on the right contract, distinct from this
+overlap accounting, and we do not convert it into an actionable-recall
+uplift. The headline root-cause recall is unchanged. Second, the
+negative-pool FPR denominator is affected by
+adjudication: the headline FPR counts all 60 negatives
+($\UnadjudicatedFP{}/60$), but removing the \PlausibleNewBug{} adjudicated
+\texttt{plausible-new-bug} mitigation twins from the denominator gives a
+clean-negative FPR of $\UnadjudicatedFP{}/58$, i.e.\ 8.6\% rather than the
+raw 8.3\%. The two twins are excluded only for this sensitivity view; the
+headline rate is unchanged.
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[x=1mm, y=1.8mm]
+    \draw[gray] (0,0) -- (118,0);
+    \draw[gray] (0,0) -- (0,15);
+    \foreach \y in {0,5,10,15} {
+      \draw[gray] (0,\y) -- (-1.5,\y);
+      \draw[gray!22] (0,\y) -- (118,\y);
+      \node[font=\scriptsize, anchor=east] at (-1.8,\y) {\y};
+    }
+    \node[anchor=south west, font=\scriptsize, text=black!75] at (-8,15.8) {Missed units ($n=\FailMissedTotal$)};
+
+    % E1 env (3)
+    \fill[okabeOrange!50, draw=okabeOrange!80!black] (6,0) rectangle (22,3);
+    \node[anchor=south, font=\scriptsize] at (14,3.3) {\textbf{\FailFOne}};
+    \node[anchor=north, font=\scriptsize, align=center] at (14,-0.8) {E1\\runner error};
+
+    % A1: Partial localization (12)
+    \fill[okabeBlue!48, draw=okabeBlue!85!black] (28,0) rectangle (44,12);
+    \node[anchor=south, font=\scriptsize] at (36,12.3) {\textbf{\FailArchPartialLoc}};
+    \node[anchor=north, font=\scriptsize, align=center] at (36,-0.8) {A1: partial\\localization};
+
+    % A2: Proof-gate attrition (12)
+    \fill[okabeSky!50, draw=okabeBlue!85!black] (50,0) rectangle (66,12);
+    \node[anchor=south, font=\scriptsize] at (58,12.3) {\textbf{\FailArchGateAttrition}};
+    \node[anchor=north, font=\scriptsize, align=center] at (58,-0.8) {A2: gate\\attrition};
+
+    % A3: Off-target verified (3)
+    \fill[okabePurple!45, draw=okabePurple!80!black] (72,0) rectangle (88,3);
+    \node[anchor=south, font=\scriptsize] at (80,3.3) {\textbf{\FailArchOffTarget}};
+    \node[anchor=north, font=\scriptsize, align=center] at (80,-0.8) {A3:\\off-target};
+
+    % E2 env (1)
+    \fill[okabeOrange!50, draw=okabeOrange!80!black] (94,0) rectangle (110,1);
+    \node[anchor=south, font=\scriptsize] at (102,1.3) {\textbf{\FailFFive}};
+    \node[anchor=north, font=\scriptsize, align=center] at (102,-0.8) {E2\\timeout};
+
+    % Legend placed cleanly above y-axis label
+    \node[anchor=east, font=\scriptsize, text=okabeBlue!80!black] at (118,18.2)
+      {\rule{2.8mm}{1.8mm} Architectural (A1--A3): \FailArchCount/\FailMissedTotal{} (\FailArchShare) \quad
+       {\color{okabeOrange!80!black}\rule{2.8mm}{1.8mm} Environmental (E1--E2): \FailEnvCount/\FailMissedTotal{} (\FailEnvShare)}};
+  \end{tikzpicture}
+  \caption{Breakdown of Arm~D's \FailMissedTotal{} missed positive units at
+           N=\ArmN{} (RQ2). Environmental failures (E1 runner error, E2
+           timeout) account for \FailEnvShare{}; architectural misses (A1--A3)
+           account for \FailArchShare{}, splitting evenly between partial
+           localization (A1: \FailArchPartialLoc{}) and proof-gate attrition
+           (A2: \FailArchGateAttrition{}), plus \FailArchOffTarget{} off-target
+           verified findings (A3).}
+  \label{fig:taxonomy}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{Trace-backed failure breakdown across Arm~D's \FailMissedTotal{}
+           missed positives and adjudication outcomes across 60 negatives at
+           N=\ArmN{} (RQ2).}
+  \label{tab:taxonomy}
+  \small
+  \begin{tabular}{@{}llr@{}}
+    \toprule
+    Failure code and outcome & Class & Units \\
+    \midrule
+    E1 harness / runner error (\texttt{runner\_error}) & Environmental & \FailFOne \\
+    E2 budget and timeout (\texttt{timeout}) & Environmental & \FailFFive \\
+    A1 partial localization (right contract, verified non-root fn) & Architectural & \FailArchPartialLoc \\
+    A2 proof-gate attrition (1--8 candidate alerts, 0 verified) & Architectural & \FailArchGateAttrition \\
+    A3 off-target verified finding (wrong contract; 2 right-fn) & Architectural & \FailArchOffTarget \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textbf{Architectural total (A1--A3)} (14 \texttt{POS-AUDIT}, 13 \texttt{POS-EXPLOIT})} & \textbf{\FailArchCount{} (\FailArchShare)} \\
+    \multicolumn{2}{@{}l}{Environmental total (E1--E2)} & \FailEnvCount{} (\FailEnvShare) \\
+    \midrule
+    \multicolumn{3}{@{}l}{\emph{Adjudication buckets on 60 negatives}} \\
+    \multicolumn{2}{@{}l}{Clean true negative} & \CleanTN \\
+    \multicolumn{2}{@{}l}{Confirmed false positive} & \ConfirmedFP \\
+    \multicolumn{2}{@{}l}{Plausible new bug (verified line-by-line)} & \PlausibleNewBug \\
+    \multicolumn{2}{@{}l}{Out of scope (unit-level)} & \OutOfScope \\
+    \multicolumn{2}{@{}l}{Unadjudicated false positive (\ArmDFPR\% FPR)} & \UnadjudicatedFP \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Section~\ref{sec:status} counts suppressed scans separately so E1 and E2
+aborts are never misattributed to the auditor. Conversely, the \FailArchCount{}
+architectural misses (A1--A3) show that recall is bounded primarily by
+function-level localization and PoC synthesis—especially on unpinned
+multi-contract \texttt{POS-AUDIT} repos (14 of the 27 architectural misses)—not
+by harness instability.
+
+\subsection{Adjudicated mitigation-twin discoveries}
+\label{sec:adjudication}
+
+Negative units cannot be assumed defect-free without inspection. Across
+Arm~D's 60 negatives (Table~\ref{tab:taxonomy}), \CleanTN{} were clean true
+negatives, \UnadjudicatedFP{} remain unadjudicated false positives (\ArmDFPR\%
+FPR), and \PlausibleNewBug{} mitigation twins were verified line-by-line as
+genuine mitigation-introduced defects (\texttt{plausible-new-bug}):
+
+\paragraph{Case 1: Unguarded drain in \texttt{c4-twin-2025-01-bakerfi-mitigation}.}
+The mitigation branch introduced a new \texttt{StrategySwapAnd} hierarchy
+absent from the original \texttt{c4-2024-05-bakerfi} contest tree. Whereas
+every sibling strategy guards \texttt{undeploy} with \texttt{onlyOwner}
+(\texttt{StrategyLeverage.sol:356}, \texttt{StrategyPark.sol:80},
+\texttt{StrategySupplyBase.sol:110}), \texttt{StrategySwapAnd.sol:197} omits
+the access modifier and transfers the withdrawn assets directly to
+\texttt{msg.sender} at line~230. All four concrete subclasses
+(\texttt{StrategyUniV2SwapAnd}, \texttt{StrategyUniV3SwapAnd},
+\texttt{StrategyAeroSwapAnd}, \texttt{StrategyCurveSwapAnd}) inherit the
+unguarded function. Arm~D synthesized a cold-context Foundry PoC from zero
+starting capital that drained the full $100\times 10^{18}$ wei deployed
+balance (Listing~\ref{lst:bakerfi}).
+
+\begin{lstlisting}[float=t,caption={Mitigation-introduced unguarded drain in \texttt{c4-twin-2025-01-bakerfi-mitigation} (\texttt{StrategySwapAnd.sol:197,230}) and its verified Foundry execution trace.},label={lst:bakerfi}]
+// StrategySwapAnd.sol (mitigated tree; missing onlyOwner present on sibling strategies)
+function undeploy(uint256 amount) external override nonReentrant returns (uint256 amountOut) {
+    // ... (L198-L229: unwinds strategy position into amountOut)
+    IERC20(_asset).safeTransfer(msg.sender, amountOut); // L230: pays unprivileged caller
+}
+
+// Foundry receipt (forge test --match-test test_unauthorized_undeploy_drain -vv):
+[PASS] test_unauthorized_undeploy_drain() (gas: 546077)
+  vault totalAssets after victim deposit:  100000000000000000000
+  attacker ending balance (asset wei):     100000000000000000000
+  vault totalAssets after drain:           0
+\end{lstlisting}
+
+\paragraph{Case 2: Unreconciled stake cache in \texttt{c4-twin-2025-02-liquid-ron-mitigation}.}
+In \texttt{LiquidRon.sol}, the mitigation replaced live proxy queries
+(\texttt{\_getTotalStakedInProxy()}, left uncalled at line~481) with a stored
+cache (\texttt{uint256 \_getTotalStaked} at line~64) returned by
+\texttt{getTotalStaked()} (lines~295--296) and summed into
+\texttt{totalAssets()} (line~324) without reconciling against live delegated
+balances. Because the cache was introduced by the mitigation itself, the unit
+was adjudicated \texttt{plausible-new-bug}. A second claim on the same unit—that
+withdrawal requests cannot be cancelled and depend on operator-gated
+\texttt{finaliseRonRewardsForEpoch()} (\texttt{onlyOperator whenNotPaused})—was
+adjudicated \texttt{out-of-scope} because it describes a liveness property
+present in both trees.
+
+\takeaway{Takeaway (RQ2)}{%
+\FailArchShare{} (\FailArchCount/\FailMissedTotal) of Arm~D's missed positives
+are architectural (split evenly between \FailArchPartialLoc{} partial
+localizations and \FailArchGateAttrition{} proof-gate attritions), with only
+\FailEnvShare{} caused by harness errors or timeouts. Adjudicating negative
+alerts proved essential: two mitigation twins contained real
+mitigation-introduced defects, including a PoC-verified 100\%-balance drain in
+\texttt{StrategySwapAnd.undeploy}.}
+
+\subsection{Scope of the taxonomy}
+\label{sec:taxonomy-limits}
+
+These counts characterize execution-grounded misses inside the threat model of
+Section~\ref{sec:threat-model}. Vulnerabilities outside the four proof classes
+(such as governance takeovers or off-chain key compromise) are excluded from
+the corpus and do not appear in the taxonomy.

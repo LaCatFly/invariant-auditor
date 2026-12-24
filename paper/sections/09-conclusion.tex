@@ -1,0 +1,53 @@
+\section{Conclusion and Replication Protocol}
+\label{sec:conclusion}
+
+Our N=\ArmN{} evaluation clarifies where execution-grounded auditing agents
+are ready for deployment today and where open research gaps remain. On
+deployed, forkable EVM protocols (\texttt{POS-EXPLOIT}), a fail-closed agentic
+stack already delivers practical value: Arm~D more than doubles Slither's
+root-cause recall (\ArmDExploitRecall\% vs.\@ \ArmAExploitRecall\%) while
+cutting candidate noise by \WaterfallArmDNoiseDrop\% and producing 0/10 false
+alarms on hardened production cores (\texttt{NEG-HARDENED}, 95\% CI
+[\ArmDNegHardenedCI\%]) at a median spend of \$\ArmDMedianCostUSD{} per unit.
+Its ability to prove a real mitigation-introduced capital drain inside our own
+negative pool (\texttt{StrategySwapAnd.undeploy}) also shows why negative
+benchmarks require human adjudication rather than blind label trust.
+
+Conversely, the 0/15 score on multi-contract audit contests
+(\texttt{POS-AUDIT}) marks the boundary of today's fork-dependent proof
+gates rather than a failure of the approach: pre-deployment repositories
+lack pinned on-chain state, so execution-grounded agents need local
+deployment harnesses and stronger cross-contract synthesis to transfer
+from post-deployment monitoring to pre-deployment auditing. The practical
+rule is therefore two-regime---deploy fork-based fail-closed auditing where
+pinned live state exists, and require a local deployment harness where it
+does not. Ongoing work extends this harness with full N=\ArmN{}
+Arms~B and~C sweeps, expert proof-gate forgery adjudication across all 65
+verified findings, and post-cutoff identifier-renaming ablations.
+
+\subsection*{Replication Protocol and Availability}
+\label{sec:availability}
+
+Every corpus count, table cell, and figure in this paper is tied to the frozen
+release artifacts (\texttt{benchmarks/} corpus, labels, adjudications, frozen
+Arm A/D predictions, and grade traces; \texttt{analysis/metrics.json}; and
+the macro files). The five-step
+protocol below is the reproduction path shipped with this release; a full
+re-execution additionally requires the frozen upstream DeFiHackLabs clone,
+the local workspace cache, and model credentials, which are boundary
+conditions of the archive rather than rerun by the macro/export check:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Rebuild corpus:} clone the frozen upstream archive, verify victim contract sources, and regenerate the corpus manifest and exclusion funnel with zero diff against the release (\texttt{build\_corpus.py --clone-defihacklabs --verify-sources}).
+  \item \textbf{Sample Tier~2 and generate labels:} deterministically sample the \FullRunN{}-unit unseen Tier~2 set under fixed seed \texttt{20261128} and emit per-unit root-cause labels (\texttt{build\_tier2\_labels.py}).
+  \item \textbf{Execute evaluation arms:} run each blinded auditing arm over Tier~2 (\texttt{run\_eval.py --tier 2 --arm \{A,B,C,D\}}, adding \texttt{--pilot} or \texttt{--portability-subset} for nested subsets, and 90-turn / 1,800\,s headroom for Arm~D).
+  \item \textbf{Grade and summarize:} score predictions against ground-truth labels and human adjudication verdicts (\texttt{judge.py}), then aggregate Wilson CIs, McNemar tests, and posterior precision with a zero-drift check (\texttt{summarize.py --verify}).
+  \item \textbf{Export macros and compile PDF:} regenerate the LaTeX macro definitions from the summary and corpus files with drift verification (\texttt{export\_macros.py --summary} \texttt{analysis/metrics.json} \texttt{--corpus benchmarks/corpus.json} \texttt{--verify}), then build the manuscript (\texttt{latexmk -pdf main.tex}).
+\end{enumerate}
+
+The corpus, harness, Docker smoke-test image (1 positive + 1 negative unit),
+per-unit labels, and adjudication records will be archived as a tagged release
+with a permanent Zenodo DOI upon deposition. The frozen predictions,
+grade traces, and summaries in \texttt{benchmarks/} are included so every
+headline number can be re-aggregated and every macro re-exported without a
+new model sweep; only fresh arm execution requires the upstream clone and
+credentials above.

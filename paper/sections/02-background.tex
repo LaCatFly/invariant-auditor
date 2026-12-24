@@ -1,10 +1,70 @@
 \section{Background and Threat Model}
 \label{sec:background}
 
-% Smart contract audit: source review + static analysis + fork PoC.
-% Threat model: attacker extracts value via a reachable state transition; a real
-% Critical/High finding must name the root contract+function AND demonstrate
-% balance extraction on pinned fork state.
-% Why "no proof = no Critical/High" is the right discipline: separates a claim
-% an auditor asserts from a claim an adversary can execute.
+Automated smart-contract auditing spans static pattern matching, fuzzing, and
+LLM-guided code review. PostCut-Audit evaluates auditing agents under a
+fail-closed execution standard paired with an explicit on-chain threat model.
 
+\subsection{The fail-closed proof standard}
+\label{sec:fail-closed}
+
+Any finding lacking a passing Foundry fork test at the pinned block is
+automatically demoted to informational, regardless of how plausible the static
+trace looks. To qualify as Critical or High, an executable proof must satisfy
+one of four classes:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Profit extraction:} asserts positive net profit to an
+        unprivileged attacker after repaying any flash loan.
+  \item \textbf{Solvency or invariant break:} asserts that protocol backing
+        falls below liabilities or that user claims are destroyed against the
+        accounting books.
+  \item \textbf{Liveness freeze:} asserts a revert on a standard user exit
+        under an unprivileged precondition, locking user funds in place.
+  \item \textbf{Privileged blast radius:} resolves the on-chain controller,
+        executes the privileged path at zero delay, and quantifies the
+        single-transaction drain.
+\end{itemize}
+
+\subsection{Weaponization and engine scope}
+\label{sec:weaponization}
+
+A candidate hypothesis reaches a graded severity only through weaponization.
+The auditing engine scaffolds a Foundry fork test pinned to the target block,
+funds an unprivileged attacker account, executes the transaction sequence
+(including flash loans or multi-call state manipulation), and asserts one of
+the four proof classes. If compilation or assertion fails, the finding is
+demoted to informational and logged in the unconfirmed count so alert attrition
+remains auditable.
+
+\paragraph{Engine scope.} While the underlying auditing engine also supports
+Solana/Anchor and Sui/Move runtimes and automated two-way patch verification
+(checking that a candidate fix makes the exploit test revert without breaking
+the project's native test suite), those components fall outside the scope of
+this benchmark. All measurements in this paper evaluate EVM Solidity
+vulnerability detection and proof verification.
+
+\subsection{Threat model and scope boundary}
+\label{sec:threat-model}
+
+We assume an unprivileged attacker able to submit arbitrary transactions to
+the deployed contract closure and arrange single-transaction flash loans where
+supported on-chain. Compromised private keys, governance vote takeovers, and
+unobservable off-chain oracle manipulation are excluded. Proof Class~4
+(privileged blast radius) does not relax this assumption: it scores only
+configuration paths where an on-chain role can drain user funds in a single
+zero-delay transaction (e.g., an unguarded or un-timelocked rescue sweep) and
+is counted toward recall only when the ground-truth label explicitly targets
+that privileged path.
+
+Equally important is what this benchmark does \emph{not} measure. PostCut-Audit
+grades vulnerabilities provable by a single-transaction profit assertion or
+on-chain state break at a pinned block. It does not cover broad
+privileged-configuration hygiene (high-privilege roles without timelocks,
+missing oracle staleness checks without an executable drain) or liveness risks
+from failing external dependencies, even though those classes represent a
+large share of manual audit reports.
+
+The auditor inspects only verified Solidity source and on-chain state at the
+pinned block, with no access to disclosed incident write-ups or exploit
+scripts. Any finding that relies on naming a historical incident without a
+grounded code-level proof is rejected by the grader.

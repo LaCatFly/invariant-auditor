@@ -1,0 +1,219 @@
+\section{Evaluation Methodology and Harness}
+\label{sec:harness}
+
+Evaluating agentic auditors requires separating static coverage from
+cost-bounded LLM runs, blinding target workspaces against leakage, and grading
+findings strictly under the fail-closed proof gate (Figure~\ref{fig:arch}).
+
+\subsection{Three-tier evaluation design and RQ mapping}
+\label{sec:tiers}
+
+Running multi-turn agentic auditors with executable Foundry fork tests across
+all \CorpusUnitsTotal{} corpus units is cost- and time-prohibitive. We
+therefore partition evaluation into three tiers (plus an unexposed holdout
+split), summarized alongside their research-question mapping in
+Table~\ref{tab:tiers}:
+
+\begin{description}[style=unboxed,leftmargin=1em,itemsep=2pt]
+  \item[Tier~1 — Full-corpus deterministic sweep (509 units).] Covers all
+        \CorpusPosExploit{} \texttt{POS-EXPLOIT} units and \CorpusNegMatched{}
+        \texttt{NEG-MATCHED} units. Designed for zero-cost static analyzers
+        (Arm~A) to measure full-window baseline coverage and scan-suppression
+        rates without LLM API spend.
+  \item[Tier~2 — Stratified core benchmark (\FullRunN{} units, seed
+        \texttt{20261128}).] A deterministic stratified sampler
+        (\texttt{build\_tier2\_labels.py}) draws strictly from unseen units
+        (flagged \texttt{seen\_by\_authors = false}) and generates per-unit
+        root-cause and mechanism ground-truth labels: \ArmDNPos{} positives
+        (\TierTwoPosExploitN{} \texttt{POS-EXPLOIT} stratified across
+        2024--2026 and proportionally by chain, plus \TierTwoPosAuditN{}
+        \texttt{POS-AUDIT} contest repos prioritizing paired twins) and
+        \ArmDNPos{} negatives (\TierTwoNegTwinN{} \texttt{NEG-TWIN},
+        \TierTwoNegHardenedN{} \texttt{NEG-HARDENED}, \TierTwoNegMatchedN{}
+        \texttt{NEG-MATCHED}). Tier~2 also defines two nested diagnostic
+        subsets—a \PilotN{}-unit pilot (\texttt{--pilot}) for fast four-arm
+        prototyping and a \PortN{}-unit portability subset
+        (\texttt{--portability-subset}) for cross-model checks—neither of
+        which is ever pooled into full N=\FullRunN{} headline metrics.
+  \item[Tier~3 — Descriptive case studies (\CorpusCase{} units).] Full
+        real-world audit engagements aggregated qualitatively and explicitly
+        excluded from all precision and recall denominators
+        (\texttt{pool\_into\_pr = false}).
+\end{description}
+
+\begin{table}[t]
+  \centering
+  \caption{Three-tier evaluation structure and mapping to Research Questions
+           RQ1--RQ3, plus two preliminary diagnostics. Nested Tier~2 diagnostic subsets (N=\PilotN{} pilot,
+           N=\PortN{} portability) are never pooled with the full N=\FullRunN{}
+           Tier~2 sweep.}
+  \label{tab:tiers}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabularx}{\textwidth}{@{}llclL@{}}
+    \toprule
+    Tier / Subset & Composition & Units & Arms & Research Questions addressed \\
+    \midrule
+    Tier~1 (full) & \CorpusPosExploit{} exploit + \CorpusNegMatched{} matched & 509 & A & RQ1 (static bound), RQ3 (compile/source drops) \\
+    Tier~2 (core) & \TierTwoPosExploitN{} exploit + \TierTwoPosAuditN{} audit + 60 neg & \FullRunN & A, D & RQ1 (recall/FPR/McNemar), RQ2, RQ3 (cost/hygiene) \\
+    \hspace{0.6em}Tier~2 pilot & 5 pos + 5 neg (nested) & \PilotN & A--D & PD1 (pilot ablation: B $\to$ C $\to$ D) \\
+    \hspace{0.6em}Tier~2 port. & 10 pos + 10 neg (nested) & \PortN & A, B & PD2 (cross-model), RQ3 (coverage-gap hazard) \\
+    Tier~3 (cases) & \CorpusCase{} standalone engagements & \CorpusCase & Qual. & Descriptive context only (never pooled into P/R) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Auditing arm configurations and blinding}
+\label{sec:arms}
+
+Every Tier~2 unit is materialized into an isolated, strictly blinded workspace
+containing only the verified Solidity source files (\texttt{src/}), a
+pre-ranked index of core contract files with chain and block metadata
+(\texttt{target\_manifest.json}), and a contract-to-function line-number
+summary (\texttt{target\_summary.md}), with no exploit scripts, commit
+histories, or incident labels exposed. Four arms are evaluated under one
+shared execution harness (\texttt{run\_eval.py}):
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Arm~A (Static baseline):} Slither~\cite{feist2019slither}
+        paired with a deterministic severity-and-deduplication triage filter
+        (\texttt{slither\_triage.py}), zero LLM cost, executed with 2
+        concurrent workers.
+  \item \textbf{Arm~B (Single-prompt monolithic LLM):} A single-prompt LLM
+        reading the contract index and source-file slices (capped at 400 lines
+        per read); no skill decomposition and no executable proof gate.
+  \item \textbf{Arm~C (Skill-decomposed agent, no gate):} The same LLM
+        equipped with structured Invariant Auditor decomposition skills, still
+        without executable Foundry proof verification.
+  \item \textbf{Arm~D (Full fail-closed stack):} Skill decomposition plus the
+        4-class Foundry fork-test weaponization loop (read $\to$ write PoC
+        $\to$ run \texttt{forge test} $\to$ refine) and cold validator,
+        executed serially so runs do not contend for the model gateway
+        (\texttt{--workers 1}) with extended budgets of 90 turns and 1,800\,s
+        per unit (\texttt{--max-turns 90}, \texttt{--timeout-sec 1800}).
+\end{enumerate}
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+      block/.style={draw=black!65, rounded corners=2pt, minimum height=9mm,
+                    minimum width=19mm, align=center, font=\footnotesize,
+                    inner sep=3pt},
+      gate/.style={block, fill=okabeVerm!16, draw=okabeVerm!80!black, thick},
+      data/.style={block, fill=okabeBlue!12},
+      arr/.style={-{Stealth[length=2.2mm]}, thick, black!70}
+    ]
+    \node[data]  (corpus) at (0,0)    {Frozen\\corpus};
+    \node[data]  (fork)   at (2.55,0) {Pinned\\fork};
+    \node[block] (arm)    at (5.10,0) {Auditing\\arm};
+    \node[gate, minimum width=24mm] (proof) at (7.95,0) {\textbf{Proof gate}\\{\tiny Profit / Solvency}\\{\tiny Liveness / Blast}};
+    \node[block] (grade)  at (11.35,0){Root-cause\\grader};
+    \node[block] (adj)    at (13.95,0){Adjudication\\queue};
+
+    \draw[arr] (corpus) -- (fork);
+    \draw[arr] (fork) -- (arm);
+    \draw[arr] (arm) -- (proof);
+    \draw[arr] (proof) -- node[above=2pt, font=\scriptsize, text=okabeGreen!70!black] {\textbf{proven}} (grade);
+    \draw[arr] (grade) -- (adj);
+    \draw[arr, dashed, black!50] (proof.south) -- ++(0,-0.65) -|
+      node[pos=0.25, below=2pt, font=\scriptsize, text=black!65] {unproven $\to$ demoted \& counted}
+      (arm.south);
+  \end{tikzpicture}
+  \caption{Fail-closed evaluation harness. Candidate alerts that fail
+           executable verification at the proof gate are demoted and counted
+           before reaching the grader.}
+  \label{fig:arch}
+\end{figure}
+
+\subsection{Unit of scoring and label derivation}
+\label{sec:unit}
+
+One scored unit is a single labelled contract closure with its own fork block,
+verified source, and ground-truth label. Every arm answers once per unit on
+identical unit sets; units an arm fails to scan remain in the denominator.
+Grading is deterministic and rule-based, eliminating LLM-as-a-judge bias.
+
+Ground-truth root-contract and root-function labels are extracted by
+\texttt{build\_tier2\_labels.py} from the DeFiHackLabs exploit trace (for
+\texttt{POS-EXPLOIT}) or the official contest finding report (for
+\texttt{POS-AUDIT}). Because the external entry function invoked by an exploit
+script is occasionally a router or wrapper around an internal vulnerable
+helper, the label records the underlying root contract and function whenever
+identifiable; we report contract-only localization alongside root-cause hits
+so any entry-vs-helper boundary remains visible.
+
+\subsection{Fail-closed grading}
+\label{sec:grading}
+
+Only after passing the proof gate does a finding reach a scored severity
+(Section~\ref{sec:fail-closed}). The grader then scores passing findings at
+three levels. Level (1)~\emph{root-cause hit} is the primary metric and needs a
+Critical or High finding on both the labelled root contract and root function.
+Level (2)~\emph{contract-only partial match} counts a finding on the right
+contract that misses the labelled function. Level (3)~\emph{strict hit} is the
+secondary metric, and it also needs the labelled mechanism class to match over
+the \StrictScorable{} positives with a finalized mechanism label. The remaining
+\NeedsReviewShare{} carry \texttt{needs\_review} and are excluded from the
+strict denominator.
+
+\subsection{False positives, adjudication, and posterior precision}
+\label{sec:false-positives}
+
+Every Critical or High alert surviving the proof gate on a negative unit
+enters an adjudication queue classified into five buckets: \emph{clean true
+negative} (no alert), \emph{confirmed false positive} (verified non-defect),
+\emph{plausible new bug} (line-by-line verified real defect in the negative
+tree), \emph{out of scope} (real property outside the asset-extraction threat
+model, such as liveness), and \emph{unadjudicated false positive} (awaiting
+human review). Two mitigation twins reached \texttt{plausible-new-bug} after
+line-by-line inspection (Section~\ref{sec:adjudication}).
+
+To translate recall and FPR into deployer triage utility, the grader computes
+posterior precision across deployer prior exploit rates $\pi$ (visualized for
+$\pi \in [0.5\%, 25\%]$ in Figure~\ref{fig:pareto}a and summarized at
+$\pi = 5\%$) via Bayes' rule:
+\begin{equation}
+  \mathrm{Prec}_{\pi} = \frac{\pi \cdot \mathrm{TPR}}{\pi \cdot \mathrm{TPR} + (1 - \pi) \cdot \mathrm{FPR}}
+  \label{eq:bayes}
+\end{equation}
+where $\mathrm{TPR}$ is root-cause recall and $\mathrm{FPR}$ is the
+false-positive rate on the negative pool. The harness also exports a
+stratified 20\% dual-grader spot-check queue for independent human inter-rater
+agreement (Cohen's $\kappa$).
+
+\subsection{Scan status}
+\label{sec:status}
+
+Not every unit produces a scan. A run can fail to compile, analyse no
+contracts, find no local source, or exceed its clone budget. Each of these
+produces zero findings, which would read as a correct true negative on a
+negative unit and as a clean miss on a positive one.
+
+The harness therefore rolls up a status per unit and reports the counts. The
+four statuses that suppress a scan are counted separately from units the arm
+genuinely scanned and found nothing on. In particular a clone timeout is an
+environment failure and is never evidence that a target is clean or invisible.
+Every recall cell carries the count of units that produced no scan, because
+those units lower the numerator of the recall fraction without being a claim
+that the arm looked.
+
+\subsection{Cost accounting}
+\label{sec:cost}
+
+Cost and latency are recorded per unit alongside the findings. A timeout unit
+has no result envelope, so its recorded cost is a stream-sum upper bound.
+Means over all units therefore mix measured and ceiling values; the harness
+reports the measured-only mean separately (\texttt{mean\_cost\_usd\_envelope\_only})
+and flags any mean that includes ceiling units.
+
+\subsection{Reproducibility controls}
+\label{sec:repro}
+
+Three controls are recorded per run because each can silently invalidate a
+comparison. The declared model and the served model are both logged, since a run
+launched under one alias can be served a different backend and the result
+belongs to the served model, not the declared one. Prompt hashes are logged so a
+run can be matched to the exact instructions it saw. Raw token counts are logged
+so costs can be recomputed directly from usage records.
+
+These are the controls that RQ3 exercises. Section~\ref{sec:threats} reports
+what happens to a reproducibility claim when they are not observed.

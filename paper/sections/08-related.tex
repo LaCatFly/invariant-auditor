@@ -1,0 +1,97 @@
+\section{Related Work}
+\label{sec:related}
+
+We situate PostCut-Audit against prior work in four areas: agentic
+smart-contract auditing, static and dynamic baselines, exploit benchmarks, and
+LLM evaluation hygiene. Table~\ref{tab:related} compares PostCut-Audit against
+directly competing smart-contract benchmarks across the dimensions that govern
+comparability.
+
+\begin{table}[t]
+  \centering
+  \caption{Positioning against prior and contemporary smart-contract
+           benchmarks. Only PostCut-Audit combines recorded exclusion funnels,
+           a multi-kind hard negative pool, human negative adjudication, and
+           explicit proof-gate validity controls.}
+  \label{tab:related}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabularx}{\textwidth}{@{}lLLLLLL@{}}
+    \toprule
+    Benchmark & Recorded exclusions & Negative pool & Root-cause labels & Contamination control & Negative adjudication & Proof-gate validity \\
+    \midrule
+    \textbf{PostCut-Audit} & Yes (\CorpusRaw{}$\to$\CorpusEligible) & \CorpusNegatives{} units (3 kinds) & Contract + fn & Per-unit exposure & Yes (5 buckets) & 4-class fail-closed \\
+    SCONE-bench~\cite{anthropic2025scone} & Curated (405+) & None & Exploit profit & Post-cutoff split & None & Fork profit \\
+    EVMbench~\cite{openai2026evmbench} & Curated (117) & None & Audit finding & Audit-date filter & None & Detect / patch / exploit \\
+    CyberChainBench~\cite{huang2026cyberchainbench} & 541 incidents & None & Block + trace & Block-anchored & None & Mainnet-fork PoC \\
+    DeFiHackLabs~\cite{defihacklabs2026} & No (suite) & None & PoC script & None & None & PoC replay \\
+    SmartBugs~\cite{durieux2020smartbugs} & Filter & Wild (unlabelled) & Vuln.\@ class & None & None & None \\
+    GPTScan~\cite{sun2024gptscan} & Manual & Clean top-200 & Logic scenario & None & Manual check & Static only \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+A candid trade-off on contamination control is in order. SCONE-bench's
+post-cutoff split and EVMbench's audit-date filter control for LLM
+pre-training memorization more directly than PostCut-Audit's per-unit
+\texttt{seen\_by\_authors} flags, which record benchmark-author exposure
+during prompt and harness design but do not by themselves rule out model
+memorization (Section~\ref{sec:corpus-threats}). PostCut-Audit's compensating
+strength is measurement breadth rather than cutoff strictness: recorded
+exclusion funnels, a three-kind hard negative pool, and line-by-line
+adjudication make false-positive rates directly measurable alongside recall,
+which the positive-only benchmarks above cannot report.
+
+\subsection{Agentic smart-contract auditing}
+\label{sec:related-agentic}
+
+Recent systems apply language models and LLM-based software-engineering agents
+to smart-contract auditing, differing in repository context, tool use, and
+verification~\cite{jin2024llmagents,sun2024gptscan,li2026collaborative}.
+GPTScan~\cite{sun2024gptscan} pairs GPT with static confirmation to reduce
+false alarms on logic vulnerabilities; IntentChecker~\cite{jeon2026intentchecker}
+targets numeric logic errors in Solidity via value-level intent validation; and
+collaborative pipelines combine static scanners with LLM reasoning to filter
+static-analysis noise~\cite{li2026collaborative}. PostCut-Audit complements
+these systems by supplying measurement infrastructure—recorded exclusions, a
+hard negative pool, and fail-closed executable grading—so recall is always
+paired with FPR on identical units.
+
+\subsection{Static analysis and dynamic verification baselines}
+\label{sec:related-static}
+
+Arm~A uses Slither~\cite{feist2019slither}, which lowers Solidity to SlithIR
+and runs deterministic detectors with zero LLM cost, establishing a floor that
+agentic arms must beat to justify their spend. Other static analyzers, fuzzers,
+and state-inconsistency verifiers—including Securify~\cite{tsankov2018securify},
+Echidna~\cite{grieco2020echidna}, and SAILFISH~\cite{bose2022sailfish}—target
+overlapping defect classes; direct comparison against formal verifiers is left
+to future work to avoid quoting numbers across incompatible threat models.
+
+\subsection{Exploit corpora and contemporary agent benchmarks}
+\label{sec:related-corpora}
+
+SmartBugs~\cite{durieux2020smartbugs} established reproducible evaluation of
+static Ethereum analyzers across 47,587 contracts, exposing high false-positive
+rates. More recently, three agentic benchmarks target on-chain smart-contract
+security: SCONE-bench~\cite{anthropic2025scone} evaluates frontier agents on
+over 400 DeFiHackLabs exploits with dollar-denominated fork profit and a
+post-cutoff split; EVMbench~\cite{openai2026evmbench} evaluates detection,
+patching, and exploitation across 117 curated audit vulnerabilities; and
+CyberChainBench~\cite{huang2026cyberchainbench} evaluates 541 DeFiHackLabs
+incidents across 9 EVM chains with dynamic mainnet-fork tooling. Unlike these
+positive-only benchmarks, PostCut-Audit adds a three-kind hard negative pool
+and line-by-line adjudication queue (Table~\ref{tab:related}), enabling
+direct FPR and Bayes posterior-precision measurement alongside recall.
+
+\subsection{Evaluation hygiene for LLM systems}
+\label{sec:related-hygiene}
+
+Contamination tracking (Section~\ref{sec:contamination}) and served-model
+logging (Section~\ref{sec:served}) build on broader work in LLM evaluation
+reliability~\cite{chang2023evaluation}, benchmark data
+contamination~\cite{xu2024contamination,cheng2025contamination}, and dynamic
+contamination-resistant benchmarks~\cite{chen2025dynamic}. PostCut-Audit
+operationalizes these principles inside the execution harness via per-unit
+exposure flags, per-request served-model attribution, and explicit
+timeout-ceiling cost separation.
